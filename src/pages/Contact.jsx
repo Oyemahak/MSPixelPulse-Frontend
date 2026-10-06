@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { LuCalendar, LuChevronDown, LuClipboardCheck, LuSend, LuSparkles } from "react-icons/lu";
 import Container from "@/components/layout/Container.jsx";
@@ -11,7 +11,7 @@ import { servicePages } from "@/data/servicePages.js";
 import ContactActions from "@/components/ContactActions.jsx";
 import SocialContactLinks from "@/components/SocialContactLinks.jsx";
 import { PageHero } from "@/components/public/PublicPageHeader.jsx";
-import { trackEvent } from "@/lib/analytics.js";
+import { isNewPersistedLead, trackEvent } from "@/lib/analytics.js";
 import {
   buildPlanSummary,
   clearPlanDraft,
@@ -70,6 +70,7 @@ export default function Contact() {
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [status, setStatus] = useState({ type: "", message: "" });
+  const formStarted = useRef(false);
 
   const pageCopy = useMemo(
     () =>
@@ -92,6 +93,12 @@ export default function Contact() {
   );
 
   function setField(key, value) {
+    if (key !== "_hp" && !formStarted.current) {
+      formStarted.current = trackEvent("lead_form_start", {
+        form_id: "contact_inquiry",
+        form_source: demoMode ? "free_demo_request" : builderMode ? "pricing_plan_builder" : "contact_page",
+      });
+    }
     setForm((current) => ({ ...current, [key]: value }));
     if (errors[key]) {
       setErrors((current) => ({ ...current, [key]: "" }));
@@ -167,7 +174,7 @@ export default function Contact() {
       });
 
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) {
+      if (!response.ok || data.ok !== true) {
         throw new Error(data?.error || data?.message || "We could not send your request.");
       }
 
@@ -185,7 +192,7 @@ export default function Contact() {
       });
       setErrors({});
       if (builderMode) clearPlanDraft();
-      trackEvent("generate_lead", {
+      if (isNewPersistedLead(data)) trackEvent("generate_lead", {
         lead_type: demoMode
           ? "free_demo"
           : builderMode || searchParams.get("inquiry") === "plan" || selectedPlan
@@ -197,6 +204,7 @@ export default function Contact() {
             ? "pricing_plan_builder"
             : "contact_page",
       });
+      formStarted.current = false;
     } catch (error) {
       setStatus({
         type: "error",

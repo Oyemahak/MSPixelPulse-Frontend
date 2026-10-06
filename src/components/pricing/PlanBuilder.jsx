@@ -303,7 +303,7 @@ export default function PlanBuilder({ preset, startSignal }) {
               <label htmlFor="builder-notes">Anything we should know? <small>(optional)</small></label>
               <textarea id="builder-notes" rows="6" maxLength="500" placeholder="For example: existing website, course migration, booking needs, or a preferred launch window." value={selection.notes} onChange={(event) => setSelection((current) => ({ ...current, notes: event.target.value }))} />
               <small>{selection.notes.length}/500</small>
-              <Button type="button" size="lg" onClick={requestQuote}>
+              <Button type="button" size="lg" onClick={requestQuote} data-analytics-cta="request_quote" data-analytics-placement="pricing_builder">
                 Request My Quote <LuArrowRight aria-hidden="true" />
               </Button>
               <p>Your choices and notes will be attached to the contact form, so you will not need to enter them again.</p>

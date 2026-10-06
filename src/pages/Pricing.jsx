@@ -88,7 +88,7 @@ export default function Pricing() {
         />
 
         <div className="pricing-hero-actions">
-          <button type="button" className="btn btn-primary" onClick={() => scrollToBuilder("pricing_hero")}>
+          <button type="button" className="btn btn-primary" onClick={() => scrollToBuilder("pricing_hero")} data-analytics-cta="build_plan" data-analytics-placement="pricing_hero">
             Build My Plan <LuArrowRight aria-hidden="true" />
           </button>
           <ButtonLink to="/contact" variant="outline">Talk to MSPixelPulse</ButtonLink>
@@ -117,7 +117,7 @@ export default function Pricing() {
                 <p>{plan.summary}</p>
                 {plan.pricingNote && <p className="pricing-card-note">{plan.pricingNote}</p>}
                 <ul>{plan.features.map((feature) => <li key={feature}><LuCircleCheck aria-hidden="true" />{feature}</li>)}</ul>
-                <button type="button" className="pricing-plan-button" onClick={() => selectPlanPreset(plan)}>{plan.cta}<LuArrowRight aria-hidden="true" /></button>
+                <button type="button" className="pricing-plan-button" onClick={() => selectPlanPreset(plan)} data-analytics-cta="select_plan" data-analytics-placement="pricing_card">{plan.cta}<LuArrowRight aria-hidden="true" /></button>
               </article>
             ))}
           </div>
@@ -141,7 +141,7 @@ export default function Pricing() {
                     <p>{plan.summary}</p>
                     {plan.pricingNote && <p className="pricing-card-note">{plan.pricingNote}</p>}
                     {plan.boundary && <p className="pricing-card-boundary">{plan.boundary}</p>}
-                    <button type="button" onClick={() => selectPlanPreset(plan)}>{plan.cta}<LuArrowRight aria-hidden="true" /></button>
+                    <button type="button" onClick={() => selectPlanPreset(plan)} data-analytics-cta="select_plan" data-analytics-placement="pricing_comparison">{plan.cta}<LuArrowRight aria-hidden="true" /></button>
                   </div>
                 </article>
               );
@@ -184,7 +184,7 @@ export default function Pricing() {
 
         <section className="pricing-final-cta" aria-labelledby="pricing-final-title">
           <div><p className="demo-eyebrow">Ready for a clear next step?</p><h2 id="pricing-final-title">Bring your plan—or just bring your idea.</h2><p>We can confirm the right scope without forcing your project into the wrong package.</p></div>
-          <div><button type="button" className="btn btn-primary" onClick={() => scrollToBuilder("pricing_final_cta")}>Build My Plan</button><ButtonLink to="/contact" variant="outline">Contact MSPixelPulse</ButtonLink></div>
+          <div><button type="button" className="btn btn-primary" onClick={() => scrollToBuilder("pricing_final_cta")} data-analytics-cta="build_plan" data-analytics-placement="pricing_final_cta">Build My Plan</button><ButtonLink to="/contact" variant="outline">Contact MSPixelPulse</ButtonLink></div>
         </section>
       </Container>
     </section>

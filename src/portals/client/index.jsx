@@ -39,7 +39,7 @@ export default function ClientPortal() {
         <Route path="profile" element={<MyAccount />} />
         <Route path="settings" element={<MyAccount />} />
 
-        <Route path="*" element={<Navigate to="." replace />} />
+        <Route path="*" element={<Navigate to="/client/dashboard" replace />} />
         </Routes>
       </Suspense>
     </PortalShell>

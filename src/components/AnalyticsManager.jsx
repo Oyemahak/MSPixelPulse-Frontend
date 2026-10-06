@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import {
   ANALYTICS_CONSENT_EVENT,
+  contactCtaId,
   hasAnalyticsConsent,
   initializeAnalytics,
   isTrackablePublicPath,
@@ -39,7 +40,7 @@ export default function AnalyticsManager() {
         : "";
       const normalizedHref = href.toLowerCase();
       const placement = target.dataset.analyticsPlacement || "public_site";
-      const ctaId = target.dataset.analyticsCta || "";
+      const ctaId = target.dataset.analyticsCta || contactCtaId(href);
       let eventName = "";
 
       if (normalizedHref.startsWith("tel:")) eventName = "phone_click";

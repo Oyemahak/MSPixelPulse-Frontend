@@ -30,6 +30,7 @@ export default function AdminPortal() {
         <Route path="dashboard" element={<AdminDashboard />} />
         <Route path="approvals" element={<Navigate to="../users" replace />} />
         <Route path="leads" element={<Leads />} />
+        <Route path="blog-engagement/*" element={<Navigate to="/admin/leads" replace />} />
         <Route path="content" element={<SiteContent />} />
 
         <Route path="users" element={<Users />} />
@@ -56,7 +57,7 @@ export default function AdminPortal() {
         <Route path="profile" element={<MyAccount />} />
         <Route path="settings" element={<MyAccount />} />
 
-        <Route path="*" element={<Navigate to="dashboard" replace />} />
+        <Route path="*" element={<Navigate to="/admin/dashboard" replace />} />
         </Routes>
       </Suspense>
     </PortalShell>

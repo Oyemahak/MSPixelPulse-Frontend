@@ -47,7 +47,7 @@ export default function DevPortal() {
         <Route path="tasks" element={<Navigate to="projects" replace />} />
 
         {/* Fallback */}
-        <Route path="*" element={<Navigate to="." replace />} />
+        <Route path="*" element={<Navigate to="/dev/dashboard" replace />} />
         </Routes>
       </Suspense>
     </PortalShell>

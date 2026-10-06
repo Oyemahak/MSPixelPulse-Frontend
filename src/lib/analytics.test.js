@@ -3,8 +3,10 @@ import assert from "node:assert/strict";
 import {
   ANALYTICS_MEASUREMENT_ID,
   classifyTrafficSource,
+  contactCtaId,
   containsPotentialPii,
   isTrackablePublicPath,
+  isNewPersistedLead,
   sanitizeAnalyticsParameters,
   sanitizePageLocation,
   sanitizePageReferrer,
@@ -12,6 +14,58 @@ import {
 
 test("uses the production GA4 measurement ID", () => {
   assert.equal(ANALYTICS_MEASUREMENT_ID, "G-02FD3CJQ9V");
+});
+
+test("counts only a newly persisted backend lead as a conversion", () => {
+  assert.equal(isNewPersistedLead({ ok: true, leadId: "lead-123" }), true);
+  assert.equal(isNewPersistedLead({ ok: true, leadId: "lead-123", duplicate: true }), false);
+  assert.equal(isNewPersistedLead({ ok: true }), false);
+  assert.equal(isNewPersistedLead({ ok: true, leadId: " " }), false);
+  assert.equal(isNewPersistedLead({ ok: false, leadId: "lead-123" }), false);
+});
+
+test("recognizes inquiry CTA variants without classifying external or unrelated links", () => {
+  assert.equal(contactCtaId("/contact"), "contact_link");
+  assert.equal(contactCtaId("/contact?service=Website%20design&location=Brampton"), "contact_link");
+  assert.equal(contactCtaId("/contact?request=free-demo"), "request_free_demo");
+  assert.equal(contactCtaId("https://other.example/contact"), "");
+  assert.equal(contactCtaId("/projects"), "");
+  assert.equal(contactCtaId("mailto:info@mspixelpulse.com"), "");
+});
+
+test("late consent records the current page and initializes once", async () => {
+  const previousWindow = globalThis.window;
+  const previousDocument = globalThis.document;
+  let consent = "essential";
+  globalThis.window = {
+    location: { href: "https://mspixelpulse.com/", origin: "https://mspixelpulse.com", search: "" },
+    localStorage: { getItem: () => consent },
+    dataLayer: [],
+  };
+  globalThis.document = {
+    referrer: "https://www.google.ca/",
+    getElementById: () => null,
+    createElement: () => ({}),
+    head: { appendChild: () => {} },
+  };
+  try {
+    const analytics = await import("./analytics.js?late-consent-test");
+    assert.equal(analytics.trackEvent("cta_click"), false);
+    assert.equal(window.dataLayer.length, 0);
+    window.location.href = "https://mspixelpulse.com/contact";
+    consent = "granted";
+    analytics.initializeAnalytics();
+    analytics.initializeAnalytics();
+    const configs = window.dataLayer.filter((args) => args[0] === "config");
+    assert.equal(configs.length, 1);
+    assert.equal(configs[0][2].page_location, "https://mspixelpulse.com/contact");
+    assert.equal(configs[0][2].send_page_view, true);
+  } finally {
+    if (previousWindow === undefined) delete globalThis.window;
+    else globalThis.window = previousWindow;
+    if (previousDocument === undefined) delete globalThis.document;
+    else globalThis.document = previousDocument;
+  }
 });
 
 test("classifies priority AI and search referrers", () => {

@@ -253,7 +253,7 @@ export function initializeAnalytics() {
     allow_ad_personalization_signals: false,
     ads_data_redaction: true,
     ...initialAttribution,
-    page_location: sanitizePageLocation(initialContext.landingUrl),
+    page_location: sanitizePageLocation(),
     ...(initialReferrer ? { page_referrer: initialReferrer } : {}),
     ...(isDebugMode() ? { debug_mode: true } : {}),
   });
@@ -286,6 +286,19 @@ export function sanitizeAnalyticsParameters(parameters = {}) {
   });
 
   return safe;
+}
+
+export function isNewPersistedLead(data) {
+  return data?.ok === true &&
+    typeof data.leadId === "string" &&
+    data.leadId.trim().length > 0 &&
+    data.duplicate !== true;
+}
+
+export function contactCtaId(href) {
+  const url = parseUrl(href);
+  if (!url || url.origin !== "https://mspixelpulse.com" || url.pathname !== "/contact") return "";
+  return url.searchParams.get("request") === "free-demo" ? "request_free_demo" : "contact_link";
 }
 
 export function trackEvent(name, parameters = {}, options = {}) {

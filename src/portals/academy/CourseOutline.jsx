@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Pencil, Plus, Sparkles } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BookOpen, CheckCircle2, Pencil, Plus, Sparkles } from "lucide-react";
 import { academyRequest, portalErrorMessage } from "@/lib/api.js";
 import AcademyRichText, { AcademyFormatted } from "./AcademyRichText.jsx";
 import LessonMaterials from "./LessonMaterials.jsx";
@@ -65,7 +65,7 @@ function NewItem({ lesson = false, item, onSave, generatorPath, published }) {
   return <details className="academy-disclosure">
     <summary><span className="academy-icon-heading">
       {item ? <Pencil size={17} aria-hidden="true" /> : <Plus size={18} aria-hidden="true" />}
-      {item ? "Edit lesson" : lesson ? "Add lesson" : "Add module"}
+      {item ? "Edit " + noun : "Add " + noun}
     </span></summary>
     <form className="stack" onSubmit={submit}>
       <label className="form-field"><span className="form-label">{lesson ? "Lesson" : "Module"} title</span>
@@ -88,6 +88,15 @@ function NewItem({ lesson = false, item, onSave, generatorPath, published }) {
   </details>;
 }
 
+function OrderButtons({ index, count, title, disabled, move }) {
+  return <div className="flex flex-wrap gap-2">
+    <button type="button" className="btn btn-outline" aria-label={"Move " + title + " up"}
+      disabled={disabled || index === 0} onClick={() => move(-1)}><ArrowUp size={16} aria-hidden="true" /></button>
+    <button type="button" className="btn btn-outline" aria-label={"Move " + title + " down"}
+      disabled={disabled || index === count - 1} onClick={() => move(1)}><ArrowDown size={16} aria-hidden="true" /></button>
+  </div>;
+}
+
 export default function CourseOutline({ course, role }) {
   const [modules, setModules] = useState(null);
   const [selectedId, setSelectedId] = useState(null);
@@ -96,6 +105,8 @@ export default function CourseOutline({ course, role }) {
   const [saving, setSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
   const [claude, setClaude] = useState(false);
+  const [ordering, setOrdering] = useState(false);
+  const [orderMessage, setOrderMessage] = useState("");
   const path = "/academy/courses/" + course.id;
   const student = role === "student";
   const canBuild = !student && course.status !== "archived";
@@ -131,6 +142,7 @@ export default function CourseOutline({ course, role }) {
   const selected = lessons.find(item => item.id === selectedId) || lessons.find(item => !item.completedAt) || lessons[0];
   const index = lessons.indexOf(selected);
   const completed = lessons.filter(item => item.completedAt).length;
+  const selectedModule = modules.find(module => module.lessons.includes(selected));
 
   async function saveModule(fields) {
     const {id} = await academyRequest(path + "/modules", {method: "POST", body: fields});
@@ -142,6 +154,33 @@ export default function CourseOutline({ course, role }) {
     const lesson = {id, title: fields.title.trim(), instructionsHtml: fields.instructionsHtml, completedAt: null};
     setModules(current => current.map(item => item.id === moduleId ? {...item, lessons: [...item.lessons, lesson]} : item));
     setSelectedId(id);
+  }
+
+  async function editModule(moduleId, fields) {
+    const updated = await academyRequest(path + "/modules/" + moduleId, { method: "PUT", body: fields });
+    setModules(current => current.map(module => module.id === moduleId ? { ...module, ...updated } : module));
+  }
+
+  async function move(item, offset, module) {
+    const items = module ? module.lessons : modules;
+    const from = items.indexOf(item);
+    const next = [...items];
+    next.splice(from + offset, 0, ...next.splice(from, 1));
+    const positions = new Map(next.map((entry, position) => [entry.id, position]));
+    const sort = (entries) => [...entries].sort((left, right) => positions.get(left.id) - positions.get(right.id));
+    const orderPath = module ? "/modules/" + module.id + "/lessons/order" : "/modules/order";
+    setOrdering(true);
+    setOrderMessage("");
+    try {
+      await academyRequest(path + orderPath, { method: "PUT", body: { ids: next.map(({ id }) => id) } });
+      setModules(current => module ? current.map(entry => entry.id === module.id
+        ? { ...entry, lessons: sort(entry.lessons) } : entry) : sort(current));
+      setOrderMessage("Order saved.");
+    } catch (failure) {
+      setOrderMessage(portalErrorMessage(failure, "outline order"));
+    } finally {
+      setOrdering(false);
+    }
   }
 
   async function editLesson(fields) {
@@ -177,8 +216,13 @@ export default function CourseOutline({ course, role }) {
         <progress id="academy-progress" value={completed} max={lessons.length} />
       </div>}
       {modules.length === 0 && <p className="text-muted">No modules yet.</p>}
+      <span role="status">{orderMessage}</span>
       <ol className="academy-modules stack">{modules.map((module, i) => <li key={module.id}>
         <h4 className="academy-module-title"><span>{i + 1}</span>{module.title}</h4>
+        {module.description && <AcademyFormatted html={module.descriptionHtml} text={module.description} />}
+        {canBuild && <NewItem item={module} onSave={fields => editModule(module.id, fields)} published={published} />}
+        {canBuild && modules.length > 1 && <OrderButtons index={i} count={modules.length}
+          title={module.title} disabled={ordering} move={offset => move(module, offset)} />}
         <ul>{module.lessons.map(lesson => <li key={lesson.id}>
           <button className="academy-lesson-button" type="button" aria-pressed={lesson.id === selected?.id}
             onClick={() => { setSelectedId(lesson.id); setStatusMessage(""); }}>
@@ -197,6 +241,8 @@ export default function CourseOutline({ course, role }) {
       <AcademyFormatted html={selected.instructionsHtml} text={selected.instructions} />
       {!student && <TeachingNotes path={path + "/lessons/" + selected.id + "/teaching-notes"} key={selected.id} />}
       {canBuild && <NewItem key={selected.id} lesson item={selected} onSave={editLesson} published={published} />}
+      {canBuild && selectedModule?.lessons.length > 1 && <OrderButtons index={selectedModule.lessons.indexOf(selected)}
+        count={selectedModule.lessons.length} title={selected.title} disabled={ordering} move={offset => move(selected, offset, selectedModule)} />}
       <LessonMaterials key={selected.id} path={path + "/lessons/" + selected.id + "/materials"}
         canUpload={!student && course.status !== "archived"} />
       {student && <div>{selected.completedAt ? <strong>Completed</strong> :

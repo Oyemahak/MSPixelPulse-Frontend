@@ -87,6 +87,18 @@
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }]
     },
     {
+      "source": "/academy/set-password",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" },
+        { "key": "Referrer-Policy", "value": "no-referrer" },
+        { "key": "Cache-Control", "value": "private, no-store" }
+      ]
+    },
+    {
+      "source": "/academy/verify",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }]
+    },
+    {
       "source": "/dev/:path*",
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }]
     }
@@ -96,6 +108,8 @@
     { "source": "/client/:path*", "destination": "/portal-shell" },
     { "source": "/student/:path*", "destination": "/portal-shell" },
     { "source": "/tutor/:path*", "destination": "/portal-shell" },
+    { "source": "/academy/set-password", "destination": "/portal-shell" },
+    { "source": "/academy/verify", "destination": "/portal-shell" },
     { "source": "/dev/:path*", "destination": "/portal-shell" }
   ]
 }

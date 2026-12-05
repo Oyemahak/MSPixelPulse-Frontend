@@ -1,66 +1,71 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BookOpen, CheckCircle2, ClipboardCheck, Lock, Pencil, Plus, Sparkles } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BookOpen, CheckCircle2, ChevronDown, ChevronRight, ClipboardCheck, Ellipsis, Lock, Pencil, Plus, Sparkles } from "lucide-react";
 import { academyRequest, portalErrorMessage } from "@/lib/api.js";
 import AcademyRichText, { AcademyFormatted } from "./AcademyRichText.jsx";
 import LessonMaterials from "./LessonMaterials.jsx";
 import AcademyStudentMaterials from "./AcademyStudentMaterials.jsx";
+import AcademyLessonBlocks from "./AcademyLessonBlocks.jsx";
+import CourseWorkspace from "./CourseWorkspace.jsx";
 
-const homeworkState = { submitted:"Submitted", needs_revision:"Needs more practice", graded:"Completed", completed:"Completed" };
+const quizState = { submitted: "Submitted", needs_revision: "Try again", graded: "Completed", completed: "Completed" };
 
-function NewItem({ lesson = false, item, onSave, draft, published }) {
+function ItemEditor({ lesson = false, item, onSave, onCancel, draft, published, guard }) {
   const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [editorKey, setEditorKey] = useState(0);
+  const titleInput = useRef(null);
+  const changed = useRef(false);
+  const pending = useRef(false);
   const noun = lesson ? "lesson" : "module";
+  const markChanged = () => { changed.current = true; };
+  useEffect(() => {
+    titleInput.current?.focus();
+    guard.current = () => !pending.current && (!changed.current || window.confirm("Discard your unsaved changes?"));
+    return () => { guard.current = null; };
+  }, [guard]);
 
   async function submit(event) {
     event.preventDefault();
-    const form = event.currentTarget;
-    const fields = Object.fromEntries(new FormData(form));
+    if (pending.current) return;
+    const fields = Object.fromEntries(new FormData(event.currentTarget));
+    pending.current = true;
     setSaving(true);
-    setMessage("");
     setError("");
     try {
       await onSave(fields);
-      if (!item) {
-        form.reset();
-        setEditorKey((key) => key + 1);
-      }
-      setMessage(item ? "Changes saved." : lesson ? "Lesson added." : "Module added.");
     } catch (failure) {
       setError(portalErrorMessage(failure, noun));
     } finally {
+      pending.current = false;
       setSaving(false);
     }
   }
 
-  return <details className="academy-disclosure">
-    <summary><span className="academy-icon-heading">
-      {item ? <Pencil size={17} aria-hidden="true" /> : <Plus size={18} aria-hidden="true" />}
-      {item ? "Edit " + noun : "Add " + noun}
-    </span></summary>
+  return <article className="card card-pad-lg stack">
+    <h3 className="academy-title">{item ? "Edit " + noun : "Add " + noun}</h3>
     <form className="stack" onSubmit={submit}>
       <label className="form-field"><span className="form-label">{lesson ? "Lesson" : "Module"} title</span>
-        <input className="form-input" name="title" defaultValue={item?.title} maxLength={160} required disabled={saving} /></label>
-      {lesson ? <AcademyRichText key={editorKey} label="Lesson instructions" name="instructionsHtml"
-        initialHtml={item?.instructionsHtml} initialText={item?.instructions} draft={draft} /> :
-        <AcademyRichText key={editorKey} label="Module description" name="descriptionHtml"
-          initialHtml={item?.descriptionHtml} initialText={item?.description} draft={draft} />}
+        <input className="form-input" name="title" ref={titleInput} defaultValue={item?.title} maxLength={160}
+          required disabled={saving} onChange={markChanged} /></label>
+      {lesson ? <AcademyRichText label="Lesson instructions" name="instructionsHtml"
+        initialHtml={item?.instructionsHtml} initialText={item?.instructions} draft={draft} onChange={markChanged} /> :
+        <AcademyRichText label="Module description" name="descriptionHtml"
+          initialHtml={item?.descriptionHtml} initialText={item?.description} draft={draft} onChange={markChanged} />}
       {published && <small className="text-muted">Students see these changes when you save.</small>}
-      <div><button type="submit" className="btn btn-primary" disabled={saving}>{saving ? "Saving…" : "Save " + noun}</button></div>
+      <div className="academy-workspace-actions">
+        <button type="submit" className="btn btn-primary" disabled={saving}>{saving ? "Saving…" : "Save " + noun}</button>
+        <button type="button" className="btn btn-outline" onClick={() => { if (guard.current()) onCancel(); }} disabled={saving}>Cancel</button>
+      </div>
       {error && <p role="alert" className="text-error">{error}</p>}
-      <span role="status">{message}</span>
     </form>
-  </details>;
+  </article>;
 }
 
 function OrderButtons({ index, count, title, disabled, move }) {
-  return <div className="flex flex-wrap gap-2">
-    <button type="button" className="btn btn-outline" aria-label={"Move " + title + " up"}
+  return <div className="academy-workspace-actions">
+    <button type="button" className="academy-workspace-icon" aria-label={"Move " + title + " up"} title={"Move " + title + " up"}
       disabled={disabled || index === 0} onClick={() => move(-1)}><ArrowUp size={16} aria-hidden="true" /></button>
-    <button type="button" className="btn btn-outline" aria-label={"Move " + title + " down"}
+    <button type="button" className="academy-workspace-icon" aria-label={"Move " + title + " down"} title={"Move " + title + " down"}
       disabled={disabled || index === count - 1} onClick={() => move(1)}><ArrowDown size={16} aria-hidden="true" /></button>
   </div>;
 }
@@ -68,6 +73,9 @@ function OrderButtons({ index, count, title, disabled, move }) {
 export default function CourseOutline({ course, role }) {
   const [modules, setModules] = useState(null);
   const [selectedId, setSelectedId] = useState(null);
+  const [moduleId, setModuleId] = useState(null);
+  const [openModules, setOpenModules] = useState({});
+  const [editing, setEditing] = useState(null);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
   const [saving, setSaving] = useState(false);
@@ -75,6 +83,8 @@ export default function CourseOutline({ course, role }) {
   const [claude, setClaude] = useState(false);
   const [ordering, setOrdering] = useState(false);
   const [orderMessage, setOrderMessage] = useState("");
+  const outlineId = useId();
+  const draftGuard = useRef(null);
   const path = "/academy/courses/" + course.id;
   const student = role === "student";
   const canBuild = !student && course.status !== "archived";
@@ -112,10 +122,13 @@ export default function CourseOutline({ course, role }) {
   const index = lessons.indexOf(selected);
   const completed = lessons.filter(item => item.completedAt).length;
   const selectedModule = modules.find(module => module.lessons.includes(selected));
+  const activeModule = modules.find(module => module.id === moduleId) || (canBuild && !selected ? modules[0] : undefined);
 
   async function saveModule(fields) {
     const {id} = await academyRequest(path + "/modules", {method: "POST", body: fields});
     setModules(current => [...current, {id, title: fields.title.trim(), descriptionHtml: fields.descriptionHtml, lessons: []}]);
+    setModuleId(id);
+    setOpenModules(current => ({ ...current, [id]: true }));
   }
 
   async function saveLesson(moduleId, fields) {
@@ -123,6 +136,8 @@ export default function CourseOutline({ course, role }) {
     const lesson = {id, title: fields.title.trim(), instructionsHtml: fields.instructionsHtml, completedAt: null};
     setModules(current => current.map(item => item.id === moduleId ? {...item, lessons: [...item.lessons, lesson]} : item));
     setSelectedId(id);
+    setModuleId(null);
+    setOpenModules(current => ({ ...current, [moduleId]: true }));
   }
 
   async function editModule(moduleId, fields) {
@@ -140,6 +155,7 @@ export default function CourseOutline({ course, role }) {
     const orderPath = module ? "/modules/" + module.id + "/lessons/order" : "/modules/order";
     setOrdering(true);
     setOrderMessage("");
+    setStatusMessage("");
     try {
       await academyRequest(path + orderPath, { method: "PUT", body: { ids: next.map(({ id }) => id) } });
       setModules(current => module ? current.map(entry => entry.id === module.id
@@ -152,13 +168,19 @@ export default function CourseOutline({ course, role }) {
     }
   }
 
-  function selectLesson(lesson) {
+  function selectLesson(lesson, focusMain) {
     if (lesson.locked) {
       setStatusMessage(lesson.lockReason || "Complete the current lesson to continue.");
       return;
     }
+    if (draftGuard.current && !draftGuard.current()) return;
+    const parent = modules.find(module => module.lessons.includes(lesson));
+    if (parent) setOpenModules(current => ({ ...current, [parent.id]: true }));
     setSelectedId(lesson.id);
+    setModuleId(null);
+    setEditing(null);
     setStatusMessage("");
+    focusMain?.();
   }
 
   async function editLesson(fields) {
@@ -190,80 +212,147 @@ export default function CourseOutline({ course, role }) {
     course: course.id, topic, preset: "materials", ...(lesson && { lesson }),
   });
   const nextLesson = lessons[index + 1];
-  const homework = selected?.homework || [];
+  const quizzes = selected?.homework || [];
 
-  return <section className={student ? "academy-outline academy-student-layout" : "academy-outline"} aria-label={course.title + " outline"}>
-    <aside className="academy-lesson-menu card card-pad-lg stack">
-      <h3 className="academy-icon-heading"><BookOpen size={19} aria-hidden="true" /> Lessons</h3>
-      {student && lessons.length > 0 && <div className="academy-progress">
-        <label htmlFor="academy-progress">{completed} of {lessons.length} lessons completed</label>
-        <progress id="academy-progress" value={completed} max={lessons.length} />
-      </div>}
-      {modules.length === 0 && <p className="text-muted">No modules yet.</p>}
-      <span role="status">{orderMessage}</span>
-      <ol className="academy-modules stack">{modules.map((module, i) => <li key={module.id}>
-        <h4 className="academy-module-title"><span>{i + 1}</span>{module.title}</h4>
-        {!student && <p className="text-muted">
-          {module.lessons.length} lessons · {module.lessons.reduce((sum,item) => sum + Number(item.materialCount || 0),0)} materials · {module.lessons.reduce((sum,item) => sum + Number(item.assignmentCount || 0),0)} assignments
-          {module.estimatedMinutes ? " · " + module.estimatedMinutes + " min" : ""}
-        </p>}
-        {!student && module.description && <details><summary>Module description</summary>
-          <AcademyFormatted html={module.descriptionHtml} text={module.description} />
-        </details>}
-        {canBuild && <NewItem item={module} onSave={fields => editModule(module.id, fields)} published={published}
-          draft={draftFor("module", module.title)} />}
-        {canBuild && modules.length > 1 && <OrderButtons index={i} count={modules.length}
-          title={module.title} disabled={ordering} move={offset => move(module, offset)} />}
-        <ul>{module.lessons.map(lesson => <li key={lesson.id}>
-          <button className="academy-lesson-button" type="button" aria-pressed={lesson.id === selected?.id}
-            aria-disabled={lesson.locked || undefined} onClick={() => selectLesson(lesson)}>
-            {lesson.locked ? <Lock size={17} aria-hidden="true" /> : student && lesson.completedAt ?
-              <CheckCircle2 size={17} aria-label="Completed" /> : <BookOpen size={16} aria-hidden="true" />}
-            <span>{lesson.title}{lesson.locked && <small>Locked</small>}</span>
+  function startEditing(next) {
+    if (draftGuard.current && !draftGuard.current()) return false;
+    setStatusMessage("");
+    setOrderMessage("");
+    setEditing(next);
+    return true;
+  }
+
+  async function saveItem(fields) {
+    if (editing === "add-module") await saveModule(fields);
+    if (editing === "edit-module") await editModule(activeModule.id, fields);
+    if (editing === "add-lesson") await saveLesson(activeModule.id, fields);
+    if (editing === "edit-lesson") await editLesson(fields);
+    setStatusMessage(editing === "add-module" ? "Module added." : editing === "add-lesson" ? "Lesson added." : "Changes saved.");
+    setEditing(null);
+  }
+
+  const editingLesson = editing === "add-lesson" || editing === "edit-lesson";
+  const editedItem = editing === "edit-lesson" ? selected : editing === "edit-module" ? activeModule : undefined;
+
+  return <CourseWorkspace title={course.title} navigation={(focusMain) => <>
+    <h3 className="academy-icon-heading"><BookOpen size={18} aria-hidden="true" /> Lessons</h3>
+    {student && lessons.length > 0 && <div className="academy-progress">
+      <label htmlFor={outlineId + "-progress"}>{completed} of {lessons.length} lessons completed</label>
+      <progress id={outlineId + "-progress"} value={completed} max={lessons.length} />
+    </div>}
+    {modules.length === 0 && <p className="text-muted">No modules yet.</p>}
+    <ol className="academy-modules">{modules.map((module, moduleIndex) => {
+      const open = openModules[module.id] ?? (module.id === (activeModule || selectedModule)?.id);
+      const lessonsId = outlineId + "-module-" + moduleIndex;
+      return <li key={module.id}>
+        <div className="academy-module-row">
+          <button className="academy-module-toggle" type="button" aria-expanded={open} aria-controls={lessonsId}
+            aria-current={activeModule?.id === module.id ? "true" : undefined}
+            onClick={() => setOpenModules(current => ({ ...current, [module.id]: !open }))}>
+            {open ? <ChevronDown size={15} aria-hidden="true" /> : <ChevronRight size={15} aria-hidden="true" />}
+            <span className="academy-module-index" aria-hidden="true">{moduleIndex + 1}</span><span>{module.title}</span>
           </button>
-        </li>)}</ul>
-        {canBuild && <NewItem lesson draft={draftFor("lesson", module.title)} published={published}
-          onSave={fields => saveLesson(module.id, fields)} />}
-        {canBuild && claude && <Link className="btn btn-outline" to={materialsUrl(module.title, module.lessons[0]?.id)}>
-          <Sparkles size={16} aria-hidden="true" /> Draft module materials
-        </Link>}
-      </li>)}</ol>
-      {canBuild && <NewItem onSave={saveModule} published={published} draft={draftFor("module", course.title)} />}
-    </aside>
-    {selected && <article className="card card-pad-lg academy-lesson stack">
-      <p>Lesson {index + 1} of {lessons.length}</p>
-      <h3 className="academy-title">{selected.title}</h3>
-      <AcademyFormatted html={selected.instructionsHtml} text={selected.instructions} />
-      {student && homework.length > 0 && <section className="academy-learning-homework stack" aria-label="Your homework">
-        <h4 className="academy-icon-heading"><ClipboardCheck size={18} aria-hidden="true" /> Your homework</h4>
-        {homework.map((item) => <p key={item.id}>{item.title} · {homeworkState[item.status] || "Ready to do"}</p>)}
-      </section>}
-      {!student && <TeachingNotes path={path + "/lessons/" + selected.id + "/teaching-notes"} key={selected.id} />}
-      {canBuild && <NewItem key={selected.id} lesson item={selected} onSave={editLesson} published={published}
-        draft={draftFor("lesson", selected.title)} />}
-      {canBuild && claude && <Link className="btn btn-outline" to={materialsUrl(selected.title, selected.id)}>
-        <Sparkles size={16} aria-hidden="true" /> Draft PowerPoint or PDF
-      </Link>}
-      {canBuild && selectedModule?.lessons.length > 1 && <OrderButtons index={selectedModule.lessons.indexOf(selected)}
-        count={selectedModule.lessons.length} title={selected.title} disabled={ordering} move={offset => move(selected, offset, selectedModule)} />}
-      {canBuild && course.progressionMode && course.progressionMode !== "free" &&
-        <UnlockLesson key={selected.id} coursePath={path} lessonId={selected.id} />}
-      {student ? <AcademyStudentMaterials key={selected.id} path={path + "/lessons/" + selected.id + "/materials"} /> :
-        <LessonMaterials key={selected.id} path={path + "/lessons/" + selected.id + "/materials"} canUpload={canBuild} />}
-      {student && homework.map((item) => <div key={item.id}>
-        <Link className="btn btn-primary" to={"/student/homework?" + new URLSearchParams({ course: course.id, assignment: item.id })}>
-          {item.status ? "Open homework" : "Do homework"}
-        </Link></div>)}
-      {student && <div>{selected.completedAt ? <strong>Completed</strong> :
-        <button type="button" className={homework.length ? "btn btn-outline" : "btn btn-primary"}
-          disabled={saving || selected.canComplete === false} onClick={markCompleted}>Mark complete</button>}</div>}
-      <div className="flex flex-wrap gap-2">{index > 0 && <button type="button" className="btn btn-outline" onClick={() => {setSelectedId(lessons[index - 1].id); setStatusMessage("");}}><ArrowLeft size={17} aria-hidden="true" /> Previous</button>}
-        {nextLesson && <button type="button" className="btn btn-outline" aria-disabled={nextLesson.locked || undefined}
-          onClick={() => selectLesson(nextLesson)}>Next lesson {nextLesson.locked ? <Lock size={17} aria-hidden="true" /> : <ArrowRight size={17} aria-hidden="true" />}</button>}</div>
-      {student && nextLesson?.locked && <small>{nextLesson.lockReason}</small>}
-      <span role="status">{statusMessage}</span>
-    </article>}
-  </section>;
+          {canBuild && <button type="button" className="academy-workspace-icon" aria-label={"Manage " + module.title}
+            title={"Manage " + module.title} onClick={() => {
+              if (!startEditing(null)) return;
+              setModuleId(module.id);
+              setOpenModules(current => ({ ...current, [module.id]: true }));
+              focusMain();
+            }}><Ellipsis size={18} aria-hidden="true" /></button>}
+        </div>
+        <div id={lessonsId} hidden={!open}>
+          {module.lessons.length === 0 && <p className="academy-module-empty">No lessons yet.</p>}
+          <ul>{module.lessons.map(lesson => <li key={lesson.id}>
+            <button className="academy-lesson-button" type="button"
+              aria-current={!activeModule && lesson.id === selected?.id ? "true" : undefined}
+              aria-disabled={lesson.locked || undefined} onClick={() => selectLesson(lesson, focusMain)}>
+              {lesson.locked ? <Lock size={17} aria-hidden="true" /> : student && lesson.completedAt ?
+                <CheckCircle2 size={17} aria-label="Completed" /> : <BookOpen size={16} aria-hidden="true" />}
+              <span>{lesson.title}{lesson.locked && <small>Locked</small>}</span>
+            </button>
+          </li>)}</ul>
+        </div>
+      </li>;
+    })}</ol>
+    {canBuild && modules.length > 0 && <div><button type="button" className="btn btn-outline" onClick={() => {
+      if (startEditing("add-module")) focusMain();
+    }}><Plus size={17} aria-hidden="true" /> Add module</button></div>}
+  </>}>
+    {editing ? <ItemEditor key={editing + (editedItem?.id || activeModule?.id || "")} lesson={editingLesson} item={editedItem}
+      onSave={saveItem} onCancel={() => setEditing(null)} published={published} guard={draftGuard}
+      draft={draftFor(editingLesson ? "lesson" : "module", editedItem?.title || (editing === "add-lesson" ? activeModule?.title : course.title))} /> : activeModule ?
+      <article className="card card-pad-lg stack academy-lesson">
+        <header className="academy-lesson-header">
+          <p className="academy-workspace-meta">Module {modules.indexOf(activeModule) + 1} of {modules.length}</p>
+          <h3 className="academy-title">{activeModule.title}</h3>
+          <p className="academy-workspace-meta">{activeModule.lessons.length} {activeModule.lessons.length === 1 ? "lesson" : "lessons"}
+            {" · "}{activeModule.lessons.reduce((sum, item) => sum + Number(item.materialCount || 0), 0)} materials
+            {" · "}{activeModule.lessons.reduce((sum, item) => sum + Number(item.assignmentCount || 0), 0)} quizzes
+            {activeModule.estimatedMinutes ? " · " + activeModule.estimatedMinutes + " min" : ""}</p>
+        </header>
+        <div className="academy-workspace-actions">
+          <button type="button" className="btn btn-primary" onClick={() => startEditing("add-lesson")}>
+            <Plus size={16} aria-hidden="true" /> Add lesson</button>
+          <button type="button" className="btn btn-outline" onClick={() => startEditing("edit-module")}>
+            <Pencil size={16} aria-hidden="true" /> Edit module</button>
+          {claude && <Link className="btn btn-outline" to={materialsUrl(activeModule.title, activeModule.lessons[0]?.id)}>
+            <Sparkles size={16} aria-hidden="true" /> Draft materials</Link>}
+          {modules.length > 1 && <OrderButtons index={modules.indexOf(activeModule)} count={modules.length}
+            title={activeModule.title} disabled={ordering} move={offset => move(activeModule, offset)} />}
+        </div>
+        <AcademyFormatted html={activeModule.descriptionHtml} text={activeModule.description} />
+      </article> : selected ?
+      <article className="card card-pad-lg academy-lesson stack">
+        <header className="academy-lesson-header">
+          <p className="academy-workspace-meta">Lesson {index + 1} of {lessons.length}</p>
+          <h3 className="academy-title">{selected.title}</h3>
+        </header>
+        {canBuild && <div className="academy-workspace-actions">
+          <button type="button" className="btn btn-outline" onClick={() => startEditing("edit-lesson")}>
+            <Pencil size={16} aria-hidden="true" /> Edit lesson</button>
+          {claude && <Link className="btn btn-outline" to={materialsUrl(selected.title, selected.id)}>
+            <Sparkles size={16} aria-hidden="true" /> Draft materials</Link>}
+          {selectedModule?.lessons.length > 1 && <OrderButtons index={selectedModule.lessons.indexOf(selected)}
+            count={selectedModule.lessons.length} title={selected.title} disabled={ordering}
+            move={offset => move(selected, offset, selectedModule)} />}
+        </div>}
+        <AcademyFormatted html={selected.instructionsHtml} text={selected.instructions} />
+        <AcademyLessonBlocks key={"blocks-" + selected.id} path={path + "/lessons/" + selected.id + "/blocks"} canEdit={canBuild} />
+        {student ? <AcademyStudentMaterials key={"materials-" + selected.id} path={path + "/lessons/" + selected.id + "/materials"} /> :
+          <LessonMaterials key={"materials-" + selected.id} path={path + "/lessons/" + selected.id + "/materials"} canUpload={canBuild} />}
+        {!student && <TeachingNotes path={path + "/lessons/" + selected.id + "/teaching-notes"} key={"notes-" + selected.id} />}
+        {canBuild && course.progressionMode && course.progressionMode !== "free" &&
+          <UnlockLesson key={"unlock-" + selected.id} coursePath={path} lessonId={selected.id} />}
+        {student && quizzes.length > 0 && <section className="academy-learning-homework stack" aria-label="Lesson quizzes">
+          <h4 className="academy-icon-heading"><ClipboardCheck size={18} aria-hidden="true" /> Lesson quizzes</h4>
+          {quizzes.map((quiz) => <div className="academy-quiz-link" key={quiz.id}>
+            <div><p>{quiz.title}</p><small>{quizState[quiz.status] || "Ready"}</small></div>
+            <Link className="btn btn-primary" to={"/student/homework?" + new URLSearchParams({ course: course.id, assignment: quiz.id })}
+              aria-label={(quiz.status ? "Open quiz: " : "Start quiz: ") + quiz.title}>
+              {quiz.status ? "Open quiz" : "Start quiz"}
+            </Link>
+          </div>)}
+        </section>}
+        <div className="academy-lesson-actions">
+          {student && (selected.completedAt ? <strong className="academy-icon-heading"><CheckCircle2 size={18} aria-hidden="true" /> Completed</strong> :
+            <button type="button" className={quizzes.length ? "btn btn-outline" : "btn btn-primary"}
+              disabled={saving || selected.canComplete === false} onClick={markCompleted}>{saving ? "Saving…" : "Mark complete"}</button>)}
+          <div className="academy-workspace-actions">
+            {index > 0 && <button type="button" className="btn btn-outline" onClick={() => selectLesson(lessons[index - 1])}>
+              <ArrowLeft size={17} aria-hidden="true" /> Previous</button>}
+            {nextLesson && <button type="button" className="btn btn-outline" aria-disabled={nextLesson.locked || undefined}
+              onClick={() => selectLesson(nextLesson)}>Next lesson {nextLesson.locked ? <Lock size={17} aria-hidden="true" /> : <ArrowRight size={17} aria-hidden="true" />}</button>}
+          </div>
+        </div>
+        {student && nextLesson?.locked && <small>{nextLesson.lockReason}</small>}
+      </article> : <article className="card card-pad-lg stack">
+        <h3 className="academy-title">Lessons</h3>
+        <p>{canBuild ? "Add a module or choose one from the outline to build your course." : "Lessons will appear here when your tutor makes them available."}</p>
+        {canBuild && modules.length === 0 && <div><button type="button" className="btn btn-primary" onClick={() => startEditing("add-module")}>
+          <Plus size={16} aria-hidden="true" /> Add module</button></div>}
+      </article>}
+    <p role="status" className="academy-workspace-status">{statusMessage || orderMessage}</p>
+  </CourseWorkspace>;
 }
 
 function UnlockLesson({ coursePath, lessonId }) {

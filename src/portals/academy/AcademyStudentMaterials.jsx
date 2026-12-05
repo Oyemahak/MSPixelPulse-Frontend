@@ -1,11 +1,11 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import { BookOpen, ExternalLink } from "lucide-react";
+import { BookOpen, ExternalLink, Presentation } from "lucide-react";
 import { academy, academyRequest, portalErrorMessage } from "@/lib/api.js";
 import "./academy-learning.css";
 
 const PdfViewer = lazy(() => import("./AcademyPdfViewer.jsx"));
 
-function InlineMaterial({ path, file }) {
+function InlineMaterial({ path, file, presentation = false }) {
   const [source, setSource] = useState("");
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
@@ -29,7 +29,9 @@ function InlineMaterial({ path, file }) {
     <div><button className="btn btn-outline" type="button" onClick={() => { setError(""); setAttempt(attempt + 1); }}>Retry preview</button></div></div>;
   if (!source) return <p role="status">Opening material…</p>;
   const type = file.mimeType;
-  if (type === "application/pdf") return <Suspense fallback={<p role="status">Opening PDF…</p>}><PdfViewer source={source} label={file.name} /></Suspense>;
+  if (type === "application/pdf") return <Suspense fallback={<p role="status">Opening preview…</p>}>
+    <PdfViewer source={source} label={presentation ? "Presentation" : file.name} presentation={presentation} />
+  </Suspense>;
   if (type.startsWith("image/")) return <img className="academy-material-image" src={source} alt={file.name} />;
   if (type.startsWith("video/")) return <video className="academy-material-image" src={source} controls aria-label={file.name} />;
   return <audio src={source} controls aria-label={file.name} />;
@@ -55,7 +57,15 @@ export default function AcademyStudentMaterials({ path }) {
   if (!materials.length) return null;
   const previews = materials.filter((item) => !item.url);
   const links = materials.filter((item) => item.url);
+  const presentation = previews.find(({ presentation }) => presentation);
   const selected = previews.find(({ id }) => id === selectedId) || previews.find(({ mimeType }) => mimeType === "application/pdf") || previews[0];
+  if (presentation) return <section className="academy-material-preview academy-disclosure stack" aria-label="Presentation">
+    <h3 className="academy-icon-heading"><Presentation size={20} aria-hidden="true" /> Presentation</h3>
+    <InlineMaterial path={path} key={presentation.id} file={presentation} presentation />
+    {links.length > 0 && <ul className="stack">{links.map(({ id,name,url }) => <li key={id}>
+      <a href={url} target="_blank" rel="noreferrer">{name} <ExternalLink size={14} aria-hidden="true" /></a>
+    </li>)}</ul>}
+  </section>;
   return <details className="academy-disclosure academy-material-preview" open={open} onToggle={(event) => {
     if (event.target === event.currentTarget) setOpen(event.currentTarget.open);
   }}>

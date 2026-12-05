@@ -101,7 +101,7 @@ function Courses({ role, studentMode }) {
   if (current) {
     const sections = [
       { id: "lessons", label: "Lessons", icon: BookOpen },
-      { id: "assignments", label: "Assignments", icon: ClipboardList },
+      { id: "assignments", label: "Quizzes", icon: ClipboardList },
       ...(!student ? [{ id: "settings", label: "Manage", icon: Settings2 }] : []),
     ];
     const active = sections.find((item) => item.id === section) || sections[0];

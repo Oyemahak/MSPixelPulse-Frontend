@@ -9,9 +9,10 @@ const outcomes = {
   completed: "Completed",
 };
 
-function AssignmentForm({ path, onCreated }) {
+function AssignmentForm({ path, courseId, onCreated }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [editorKey, setEditorKey] = useState(0);
 
   async function create(event) {
     event.preventDefault();
@@ -24,6 +25,7 @@ function AssignmentForm({ path, onCreated }) {
         method: "POST", body: { title, instructionsHtml, maxMarks: maxMarks ? Number(maxMarks) : null },
       });
       form.reset();
+      setEditorKey((key) => key + 1);
       onCreated(created);
     } catch (failure) {
       setError(portalErrorMessage(failure, "assignment"));
@@ -40,7 +42,7 @@ function AssignmentForm({ path, onCreated }) {
           <span className="form-label">Assignment title</span>
           <input className="form-input" name="title" required maxLength={160} />
         </label>
-        <AcademyRichText label="Instructions" name="instructionsHtml" />
+        <AcademyRichText key={editorKey} label="Instructions" name="instructionsHtml" draft={{ kind: "assignment", courseId }} />
         <label className="form-field"><span className="form-label">Maximum marks (optional)</span>
           <input className="form-input" name="maxMarks" type="number" min={1} max={10000} step={1} />
         </label>
@@ -92,7 +94,7 @@ function AnswerForm({ path, draft, previousAttempt, onSaved, attachments }) {
   );
 }
 
-function ReviewForm({ path, maxMarks, onSaved }) {
+function ReviewForm({ path, maxMarks, courseId, topic, onSaved }) {
   const [outcome, setOutcome] = useState(maxMarks ? "graded" : "completed");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -129,7 +131,7 @@ function ReviewForm({ path, maxMarks, onSaved }) {
         <span className="form-label">Marks out of {maxMarks}</span>
         <input className="form-input" name="score" type="number" min={0} max={maxMarks} step={1} required />
       </label>}
-      <AcademyRichText simple label="Feedback" name="feedbackHtml" />
+      <AcademyRichText simple label="Feedback" name="feedbackHtml" draft={{ kind: "feedback", courseId, topic }} />
       {error && <p className="text-error" role="alert">{error}</p>}
       <div><button className="btn btn-primary" type="submit" disabled={saving}>
         {saving ? "Saving review…" : "Save review"}
@@ -174,7 +176,7 @@ function PracticeConfirmation({ path, students, onSaved }) {
   </details>;
 }
 
-function AssignmentDetail({ path, result, student, roster, onSaved }) {
+function AssignmentDetail({ path, result, student, roster, courseId, onSaved }) {
   const { assignment, attempts, draft, files = [] } = result;
   const latest = student ? attempts.reduce((current, item) =>
     !current || item.attempt > current.attempt ? item : current, null) : null;
@@ -208,7 +210,8 @@ function AssignmentDetail({ path, result, student, roster, onSaved }) {
               {attempt.score !== null && <p>Grade {attempt.score} / {assignment.max_marks}</p>}
               {attempt.feedback && <AcademyFormatted images={false} html={attempt.feedback_html} text={attempt.feedback} />}
               {!student && attempt.status === "submitted" && (
-                <ReviewForm path={path + "/attempts/" + attempt.id} maxMarks={assignment.max_marks} onSaved={onSaved} />
+                <ReviewForm path={path + "/attempts/" + attempt.id} maxMarks={assignment.max_marks} courseId={courseId}
+                  topic={assignment.title} onSaved={onSaved} />
               )}
             </li>
           ))}
@@ -309,7 +312,7 @@ export default function CourseAssignments({ courseId, role }) {
               </li>)}
             </ul>
           ) : <p>No assignments yet.</p>}
-          {role !== "student" && <AssignmentForm path={path} onCreated={(item) => {
+          {role !== "student" && <AssignmentForm path={path} courseId={courseId} onCreated={(item) => {
             setList((items) => [...items, item]);
             open(item.id);
             setMessage("Assignment added.");
@@ -322,7 +325,8 @@ export default function CourseAssignments({ courseId, role }) {
         <button className="btn btn-outline" type="button" onClick={reloadDetail}>Retry assignment</button>
       </div>}
       {detailPath && !detail && !detailError && <p role="status">Loading assignment…</p>}
-      {detail && <AssignmentDetail path={detailPath} result={detail} student={role === "student"} roster={roster} onSaved={afterSave} />}
+      {detail && <AssignmentDetail path={detailPath} result={detail} student={role === "student"} roster={roster}
+        courseId={courseId} onSaved={afterSave} />}
     </section>
   );
 }

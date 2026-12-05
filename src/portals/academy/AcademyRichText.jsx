@@ -5,6 +5,13 @@ import Image from "@tiptap/extension-image";
 import { TableKit } from "@tiptap/extension-table";
 import TextAlign from "@tiptap/extension-text-align";
 import DOMPurify from "dompurify";
+import AcademyDraftAction from "./AcademyDraftAction.jsx";
+
+function textDocument(text) {
+  return { type: "doc", content: text.split(/\n/).map((line) => ({
+    type: "paragraph", ...(line && { content: [{ type: "text", text: line }] }),
+  })) };
+}
 
 function clean(html, images) {
   const safe = DOMPurify.sanitize(html || "", {
@@ -35,7 +42,7 @@ export function AcademyFormatted({ html, text, images = true }) {
   return <div className="academy-formatted" dangerouslySetInnerHTML={{ __html: clean(html, images) }} />;
 }
 
-export default function AcademyRichText({ label, name, initialHtml, initialText, simple = false }) {
+export default function AcademyRichText({ label, name, initialHtml, initialText, simple = false, draft }) {
   const labelId = useId();
   const [mode, setMode] = useState("edit");
   const [value, setValue] = useState(initialHtml ? clean(initialHtml, !simple) : "");
@@ -53,10 +60,7 @@ export default function AcademyRichText({ label, name, initialHtml, initialText,
     },
     onCreate({ editor: instance }) {
       if (!initialHtml && initialText) {
-        const content = initialText.split(/\n/).map((text) => ({
-          type: "paragraph", ...(text && { content: [{ type: "text", text }] }),
-        }));
-        instance.commands.setContent({ type: "doc", content });
+        instance.commands.setContent(textDocument(initialText));
         setValue(instance.getHTML());
       }
     },
@@ -92,9 +96,19 @@ export default function AcademyRichText({ label, name, initialHtml, initialText,
     setMode(next);
   }
 
+  function insertDraft(text, replace) {
+    if (replace && value !== "<p></p>" && value && !window.confirm("Replace the current text with this draft?")) return;
+    if (mode === "source") changeMode("edit");
+    const content = textDocument(text);
+    if (replace || editor.isEmpty) editor.chain().focus().setContent(content).run();
+    else editor.chain().focus("end").insertContent(content.content).run();
+    setMode("edit");
+  }
+
   return <div className="academy-rich-editor stack">
     <span className="form-label" id={labelId}>{label}</span>
     <input type="hidden" name={name} value={value} />
+    {draft && editor && <AcademyDraftAction {...draft} onUse={insertDraft} />}
     {editor && <div className="academy-rich-tools" role="group" aria-label={label + " formatting"}>
       {mode === "edit" && commands.map(([text, action]) => <button type="button" className="btn btn-outline" key={text} onClick={action}>{text}</button>)}
       {!simple && mode !== "source" && <button type="button" className="btn btn-outline" onClick={() => changeMode("source")}>HTML source</button>}

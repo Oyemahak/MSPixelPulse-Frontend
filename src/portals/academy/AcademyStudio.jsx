@@ -72,13 +72,16 @@ function DraftReview({ draft, setDraft }) {
 export default function AcademyStudio({ role }) {
   const home = role === "admin" ? "/admin/training" : "/tutor/dashboard";
   const [params] = useSearchParams();
+  const preferredLesson = params.get("lesson") || "";
+  const topic = params.get("topic")?.slice(0, 180) || "";
+  const initialMaterials = params.get("preset") === "materials" ? ["slides", "handout"] : ["outline", "lesson", "assignment"];
   const [status, setStatus] = useState(null);
   const [draft, setDraft] = useState(null);
   const [draftId, setDraftId] = useState("");
   const [minutes, setMinutes] = useState(60);
   const [saved, setSaved] = useState(null);
   const [outline, setOutline] = useState([]);
-  const [target, setTarget] = useState("");
+  const [target, setTarget] = useState(preferredLesson);
   const [artifactModule, setArtifactModule] = useState(0);
   const [busy, setBusy] = useState("");
   const [message, setMessage] = useState("");
@@ -119,7 +122,7 @@ export default function AcademyStudio({ role }) {
     void run("Generating draft", async () => {
       const reply = await academyRequest("/academy/studio/generate", { method: "POST", body: input });
       setDraftId(reply.id); setDraft(reply.result); setMinutes(Math.round(Number(input.totalHours) * 60));
-      setSaved(null); setTarget(""); setArtifactModule(0);
+      setSaved(null); setTarget(preferredLesson); setArtifactModule(0);
       setMessage(reply.cached ? "Saved generation reopened." : "Claude draft ready for review.");
     });
   }
@@ -146,14 +149,16 @@ export default function AcademyStudio({ role }) {
   }
 
   return <div className="page-shell academy-page stack">
-    <div><Link to={home} className="btn btn-outline"><ArrowLeft size={17} aria-hidden="true" /> Courses</Link></div>
+    <div><Link to={home + (courseId ? "?course=" + courseId : "")} className="btn btn-outline"><ArrowLeft size={17} aria-hidden="true" />
+      {courseId ? "Back to course" : "Courses"}</Link></div>
     <header className="academy-course-header"><span className="academy-small-icon"><Sparkles aria-hidden="true" /></span>
       <h2 className="academy-title">AI Course Studio</h2></header>
     {status && !status.enabled && <p role="status">Claude is unavailable. <Link to={home}>Create a course manually</Link>.</p>}
     <form onSubmit={generate} className="card card-pad-lg stack">
       <div className="academy-studio-grid">
         {primaryFields.map(([name, label, maxLength]) => <label key={name} className="form-field"><span className="form-label">{label}</span>
-          <input name={name} className="form-input" maxLength={maxLength} required={name === "topic"} defaultValue={name === "language" ? "English (Canada)" : ""} />
+          <input name={name} className="form-input" maxLength={maxLength} required={name === "topic"}
+            defaultValue={name === "language" ? "English (Canada)" : name === "topic" ? topic : ""} />
         </label>)}
         <label className="form-field"><span className="form-label">Experience</span><select name="level" className="form-input">
           <option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></label>
@@ -171,7 +176,7 @@ export default function AcademyStudio({ role }) {
           <textarea className="form-input" name={name} maxLength={maxLength} rows={3} /></label>)}</details>
       <fieldset className="academy-studio-checks"><legend>Materials to draft</legend>
         {Object.entries(materialLabels).map(([value,label]) => <label key={value}><input type="checkbox" name="materials" value={value}
-          defaultChecked={["outline","lesson","assignment"].includes(value)} />{label}</label>)}
+          defaultChecked={initialMaterials.includes(value)} />{label}</label>)}
       </fieldset>
       <small>Use general topics and fictional examples. Keep student details out of requests.</small>
       <div className="flex flex-wrap gap-2"><button className="btn btn-primary" type="submit" disabled={!status?.enabled || Boolean(busy)}>
@@ -193,7 +198,8 @@ export default function AcademyStudio({ role }) {
         <label className="form-field"><span className="form-label">Attach to a lesson</span><select className="form-input" value={target} onChange={(event) => setTarget(event.target.value)}>
           <option value="">Choose a lesson</option>{outline.map((lesson) => <option key={lesson.id} value={lesson.id}>{lesson.title}</option>)}</select></label>
         <div className="flex flex-wrap gap-2">{["pptx","pdf"].map((format) => <button key={format} type="button" className="btn btn-outline"
-          disabled={!target || Boolean(busy)} onClick={() => exportFile(format, true)}>Attach {format.toUpperCase()}</button>)}</div>
+          disabled={!outline.some((lesson) => lesson.id === target) || Boolean(busy)}
+          onClick={() => exportFile(format, true)}>Attach {format.toUpperCase()}</button>)}</div>
       </div>}
     </section>}
     {error && <p role="alert" className="text-error">{error}</p>}
@@ -225,7 +231,11 @@ export function AcademyAiSettings() {
     setBusy(true); setError(""); setNotice("");
     try {
       const result = await academyRequest("/academy/studio/settings/check", { method: "POST", body: {} });
-      setNotice(result.connected ? "The selected Claude model is reachable." : "Claude is not connected.");
+      if (result.connected && result.organization) {
+        setNotice("Claude is connected to " + result.organization + ".");
+      } else {
+        setNotice(result.connected ? "The model is reachable. The provider did not report an organization." : "Claude is not connected.");
+      }
     } catch (failure) { setError(portalErrorMessage(failure, "Claude connection")); }
     finally { setBusy(false); }
   }

@@ -125,7 +125,8 @@ function CourseDetails({ course, onChange }) {
       <label className="form-field"><span className="form-label">Course title</span>
         <input className="form-input" name="title" defaultValue={course.title} required maxLength={160} />
       </label>
-      <AcademyRichText label="Description" name="descriptionHtml" initialHtml={course.descriptionHtml} initialText={course.description} />
+      <AcademyRichText label="Description" name="descriptionHtml" initialHtml={course.descriptionHtml} initialText={course.description}
+        draft={course.status !== "archived" ? { kind: "course", courseId: course.id, topic: course.title } : undefined} />
       <label className="form-field"><span className="form-label">Cover image HTTPS address</span>
         <input type="url" className="form-input" name="coverUrl" defaultValue={course.coverUrl || ""} /></label>
       <fieldset className="academy-studio-checks"><legend>Certificate requirements</legend>

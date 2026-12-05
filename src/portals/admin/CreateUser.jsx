@@ -1,16 +1,18 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, UserRoundPlus } from "lucide-react";
-import { admin } from "@/lib/api.js";
+import { admin, academyRequest } from "@/lib/api.js";
 
-export default function CreateUser({ studentOnly = false }) {
+export default function CreateUser({ studentOnly = false, tutorOnly = false }) {
+  const academyRole = studentOnly ? "student" : tutorOnly ? "tutor" : null;
   const nav = useNavigate();
   const [form, setForm] = useState({
-    name: "", email: "", password: "", role: studentOnly ? "student" : "client", status: "active",
+    name: "", email: "", password: "", role: academyRole || "client", status: "active",
   });
   const [err, setErr] = useState(""); 
   const [saving, setSaving] = useState(false);
   const [student, setStudent] = useState(null);
+  const [link, setLink] = useState("");
 
   const set = (k) => (e) => setForm((s) => ({ ...s, [k]: e.target.value }));
 
@@ -20,10 +22,13 @@ export default function CreateUser({ studentOnly = false }) {
     setErr("");
     setSaving(true);
     try {
-      const { user } = await admin.createUser(studentOnly ? { ...form, role: "student" } : form);
-      if (studentOnly) {
+      const password = academyRole ? Array.from(crypto.getRandomValues(new Uint8Array(24)), (byte) => byte.toString(16).padStart(2, "0")).join("") : form.password;
+      const { user } = await admin.createUser({ ...form, password });
+      if (academyRole) {
         setForm((current) => ({ ...current, password: "" }));
         setStudent(user);
+        const setup = await academyRequest("/academy/accounts/" + encodeURIComponent(user._id) + "/setup-link", { method: "POST", body: {} });
+        setLink(setup.url);
       } else {
         nav(`/admin/users/${user._id}`, { replace: true });
       }
@@ -36,16 +41,20 @@ export default function CreateUser({ studentOnly = false }) {
 
   return (
     <div className="page-shell stack">
-      {studentOnly && <div><Link className="btn btn-outline" to="/admin/training">
+      {academyRole && <div><Link className="btn btn-outline" to="/admin/training">
         <ArrowLeft size={17} aria-hidden="true" /> Academy
       </Link></div>}
       <div className="page-header">
-        <h2 className="page-title">{studentOnly ? "Add student" : "Create user"}</h2>
+        <h2 className="page-title">{academyRole ? "Add " + academyRole : "Create user"}</h2>
       </div>
 
       {student ? <section className="card card-pad-lg stack form-narrow">
-        <p role="status">{student.name} can now sign in.</p>
-        <p>Enroll them in a published course to give them access.</p>
+        <p role="status">{student.name}’s account was created.</p>
+        {link ? <>
+          <p>Share this private link so they can choose a password. It expires in 24 hours.</p>
+          <input className="form-input" aria-label="Private setup link" value={link} readOnly onFocus={(event) => event.currentTarget.select()} />
+        </> : <p>Open the account directory to retry creating a password setup link.</p>}
+        {err && <p role="alert">{err}</p>}
         <div className="flex flex-wrap gap-2">
           <Link className="btn btn-primary" to="/admin/training">Go to courses</Link>
           <Link className="btn btn-outline" to={`/admin/users/${student._id}`}>Open profile</Link>
@@ -63,14 +72,12 @@ export default function CreateUser({ studentOnly = false }) {
           <input className="form-input" type="email" value={form.email} onChange={set("email")} autoComplete="off" required />
         </label>
 
-        <label className="form-field">
-          <div className="form-label">{studentOnly ? "Initial password" : "Password"}</div>
-          <input className="form-input" type="password" value={form.password} onChange={set("password")}
-            autoComplete="new-password" minLength={8} maxLength={72} required />
-          {studentOnly && <small className="text-muted">Share it privately with the student.</small>}
-        </label>
+        {!academyRole && <label className="form-field">
+          <span className="form-label">Password</span>
+          <input className="form-input" type="password" value={form.password} onChange={set("password")} autoComplete="new-password" minLength={8} maxLength={72} required />
+        </label>}
 
-        {!studentOnly && <div className="form-grid-2">
+        {!academyRole && <div className="form-grid-2">
           <label className="form-field">
             <div className="form-label">Role</div>
             <select className="form-input bg-transparent" value={form.role} onChange={set("role")}>
@@ -94,8 +101,8 @@ export default function CreateUser({ studentOnly = false }) {
 
         <div className="form-actions">
           <button className="btn btn-primary" type="submit" disabled={saving}>
-            {studentOnly && <UserRoundPlus size={18} aria-hidden="true" />}
-            {saving ? "Creating…" : studentOnly ? "Create student" : "Create user"}
+            {academyRole && <UserRoundPlus size={18} aria-hidden="true" />}
+            {saving ? "Creating…" : academyRole ? "Create " + academyRole : "Create user"}
           </button>
         </div>
       </form>}

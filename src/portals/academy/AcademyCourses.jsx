@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowLeft, ArrowUpRight, BookOpen, ClipboardList, GraduationCap, Plus, Settings2, UserRoundPlus, Users } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, BookOpen, ClipboardList, GraduationCap, Plus, Settings2, Sparkles, UserRoundPlus, Users } from "lucide-react";
 import { useAuth } from "@/context/AuthContext.jsx";
 import { academy, portalErrorMessage } from "@/lib/api.js";
 import CourseAdministration from "./CourseAdministration.jsx";
@@ -64,6 +64,9 @@ function NewCourse({ onCreated }) {
 
 function Courses({ role }) {
   const student = role === "student";
+  const workspace = role === "admin" ? "/admin/training" : "/" + role;
+  const operations = workspace + "/operations";
+  const studio = workspace + "/studio";
   const [query, setQuery] = useSearchParams();
   const openCourseId = query.get("course");
   const section = query.get("view") || "lessons";
@@ -112,6 +115,9 @@ function Courses({ role }) {
           <div><h2 className="academy-title">{current.title}</h2>
             {!student && <span className="academy-status">{current.status}</span>}</div>
         </header>
+        {!student && <div><Link className="btn btn-outline" to={studio + "?course=" + current.id}>
+          <Sparkles size={17} aria-hidden="true" /> Draft materials with AI
+        </Link></div>}
         <nav className="academy-switcher" aria-label="Course sections">
           {sections.map(({ id, label, icon }) => {
             const Icon = icon;
@@ -125,7 +131,7 @@ function Courses({ role }) {
         {active.id === "assignments" && <CourseAssignments key={current.id} courseId={current.id} role={role} />}
         {active.id === "settings" && (
           <CourseAdministration key={current.id} course={current} role={role}
-            onChange={(updated) => setCourses((items) => items.map((item) => item.id === updated.id ? updated : item))} />
+            onChange={(updated) => setCourses((items) => items.map((item) => item.id === updated.id ? updated : item))} onDuplicate={addCourse} />
         )}
       </div>
     );
@@ -143,8 +149,10 @@ function Courses({ role }) {
           {!student && <div className="academy-banner-actions">
             <button type="button" className="academy-banner-primary" aria-expanded={showNew}
               onClick={() => setShowNew(!showNew)} disabled={!courses}>
-              <Plus size={19} aria-hidden="true" /> New course
+              <Plus size={19} aria-hidden="true" /> Create manually
             </button>
+            <Link className="academy-banner-secondary" to={studio}><Sparkles size={18} aria-hidden="true" /> Create with AI</Link>
+            <Link className="academy-banner-secondary" to={operations}><Settings2 size={18} aria-hidden="true" /> {role === "admin" ? "Manage Academy" : "Teaching desk"}</Link>
             {role === "admin" && <>
               <Link className="academy-banner-secondary" to="/admin/training/students/new">
                 <UserRoundPlus size={18} aria-hidden="true" /> Add student
@@ -162,6 +170,10 @@ function Courses({ role }) {
           <span className="academy-banner-mini"><BookOpen size={22} /></span>
         </div>
       </header>
+      {student && <nav className="academy-ops-nav" aria-label="My learning">
+        {Object.entries({ overview: "My learning", schedule: "My classes", enrollments: "My progress", certificates: "My certificates", questions: "Ask my tutor" }).map(([key,label]) =>
+          <Link className="btn btn-outline" key={key} to={operations + "?section=" + key}>{label}</Link>)}
+      </nav>}
       {showNew && courses && <NewCourse onCreated={addCourse} />}
       <section className="academy-library stack" aria-labelledby="academy-courses-heading">
         <h2 id="academy-courses-heading" className="text-xl font-semibold">
@@ -182,7 +194,8 @@ function Courses({ role }) {
               <li key={course.id}>
                 <button type="button" className={`academy-course-card academy-course-tone-${index % 3}`}
                   onClick={() => { setConfirmation(""); setQuery({ course: course.id }); }}>
-                  <span className="academy-cover"><BookOpen size={37} strokeWidth={1.5} aria-hidden="true" /></span>
+                  <span className="academy-cover">{course.coverUrl ? <img src={course.coverUrl} alt="" loading="lazy" referrerPolicy="no-referrer" /> :
+                    <BookOpen size={37} strokeWidth={1.5} aria-hidden="true" />}</span>
                   <span className="academy-card-content">
                     <span className="academy-card-title">{course.title}</span>
                     {!student && <span className="academy-status">{course.status}</span>}

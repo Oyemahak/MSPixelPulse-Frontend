@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Download, FileText, Paperclip, UploadCloud } from "lucide-react";
+import { ArrowDown, ArrowUp, Download, Eye, FileText, Paperclip, UploadCloud } from "lucide-react";
 import { academy, academyRequest, portalErrorMessage } from "@/lib/api.js";
 
 export default function LessonMaterials({ path, canUpload }) {
@@ -11,6 +11,9 @@ export default function LessonMaterials({ path, canUpload }) {
   const [stage, setStage] = useState("");
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [replaceId, setReplaceId] = useState(null);
+  const [preview, setPreview] = useState(null);
+  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview.url); }, [preview]);
 
   useEffect(() => {
     let active = true;
@@ -32,12 +35,14 @@ export default function LessonMaterials({ path, canUpload }) {
       let receipt = pending;
       if (!receipt) {
         setStage("Uploading…");
-        receipt = await academy.sendMaterial(path, file);
+        receipt = await academy.sendMaterial(path, file, replaceId ? { replaceId } : {});
         setPending(receipt);
       }
       setStage("Adding to lesson…");
       const saved = await academy.finishMaterial(path, receipt);
-      setMaterials((items) => [...(items || []).filter((item) => item.id !== saved.id), saved]);
+      setMaterials((items) => items.some((item) => item.id === saved.id)
+        ? items.map((item) => item.id === saved.id ? saved : item) : [...items, saved]);
+      setReplaceId(null);
       setPending(null);
       setFile(null);
       form.reset();
@@ -62,6 +67,37 @@ export default function LessonMaterials({ path, canUpload }) {
     }
   }
 
+  async function change(label, run) {
+    setStage(label); setError(""); setMessage("");
+    try { await run(); setMessage("Material list updated."); }
+    catch (failure) { setError(portalErrorMessage(failure, "lesson materials")); }
+    finally { setStage(""); }
+  }
+  function move(index, shift) {
+    const ordered = [...materials];
+    [ordered[index], ordered[index + shift]] = [ordered[index + shift], ordered[index]];
+    void change("Reordering…", async () => {
+      await academyRequest(path + "/order", { method: "PUT", body: { ids: ordered.map((item) => item.id) } });
+      setMaterials(ordered);
+    });
+  }
+  function addLink(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const body = Object.fromEntries(new FormData(form));
+    void change("Adding link…", async () => {
+      const saved = await academyRequest(path + "/links", { method: "POST", body });
+      setMaterials((items) => [...items, saved]); form.reset();
+    });
+  }
+  function previewFile(item) {
+    void change("Opening file…", async () => {
+      const bytes = await academy.materialBlob(path, item);
+      const url = URL.createObjectURL(new Blob([bytes], { type: item.mimeType }));
+      setPreview({ url, item });
+    });
+  }
+
   return (
     <section className="academy-lesson-files stack" aria-label="Lesson files">
       <h4 className="academy-icon-heading"><Paperclip size={18} aria-hidden="true" /> Lesson files</h4>
@@ -73,23 +109,59 @@ export default function LessonMaterials({ path, canUpload }) {
         }}>Retry files</button>
       </div> : materials === null ? <p role="status">Loading files…</p> : materials.length ? (
         <ul className="academy-file-list">
-          {materials.map((item) => (
-            <li key={item.id}>
-              <button type="button" className="academy-file-action" disabled={Boolean(stage)} onClick={() => download(item)}
+          {materials.map((item,index) => (
+            <li key={item.id} className="stack">
+              {item.url ? <a className="academy-file-action" href={item.url} target="_blank" rel="noreferrer">
+                <FileText size={19} aria-hidden="true" /><span>{item.name}</span>
+              </a> : <button type="button" className="academy-file-action" disabled={Boolean(stage)} onClick={() => download(item)}
                 aria-label={"Download " + item.name}>
-                <FileText size={19} aria-hidden="true" />
-                <span>{item.name}</span>
-                <Download size={17} aria-hidden="true" />
-              </button>
+                <FileText size={19} aria-hidden="true" /><span>{item.name}</span><Download size={17} aria-hidden="true" />
+              </button>}
+              {!item.url && /^(application\/pdf|image\/(jpeg|png|webp|gif)|video\/mp4|audio\/(mpeg|mp4|wav))$/.test(item.mimeType) &&
+                <button type="button" className="btn btn-outline" disabled={Boolean(stage)} onClick={() => previewFile(item)}>
+                  <Eye size={17} aria-hidden="true" /> Preview {item.name}</button>}
+              {canUpload && <details className="academy-disclosure"><summary>Manage {item.name}</summary>
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" className="btn btn-outline" disabled={Boolean(stage) || index === 0} onClick={() => move(index,-1)}><ArrowUp size={17} aria-hidden="true" /> Move up</button>
+                  <button type="button" className="btn btn-outline" disabled={Boolean(stage) || index === materials.length - 1} onClick={() => move(index,1)}><ArrowDown size={17} aria-hidden="true" /> Move down</button>
+                  {!item.url && <button type="button" className="btn btn-outline" disabled={Boolean(stage)} onClick={() => { setReplaceId(item.id); setPending(null); }}>Replace</button>}
+                  <button type="button" className="btn btn-outline" disabled={Boolean(stage)} onClick={() => {
+                    if (!window.confirm("Remove this material from the lesson?")) return;
+                    void change("Removing material…", async () => {
+                      await academyRequest(path + "/" + item.id, { method: "DELETE", body: {} });
+                      setMaterials((current) => current.filter((record) => record.id !== item.id));
+                    });
+                  }}>Remove</button>
+                </div>
+                <form className="stack" onSubmit={(event) => {
+                  event.preventDefault();
+                  const name = new FormData(event.currentTarget).get("name").trim();
+                  void change("Renaming…", async () => {
+                    await academyRequest(path + "/" + item.id, { method:"PATCH", body: { name } });
+                    setMaterials((current) => current.map((record) => record.id === item.id ? { ...record, name } : record));
+                  });
+                }}>
+                  <label className="form-field"><span className="form-label">File display name</span>
+                    <input className="form-input" name="name" defaultValue={item.name} required maxLength={180} /></label>
+                  <div><button className="btn btn-primary" disabled={Boolean(stage)}>Rename</button></div>
+                </form>
+              </details>}
             </li>
           ))}
         </ul>
       ) : <p className="text-muted">No files yet.</p>}
+      {preview && <div className="card card-pad-lg stack">
+        <button type="button" className="btn btn-outline" onClick={() => setPreview(null)}>Close preview</button>
+        {preview.item.mimeType.startsWith("image/") ? <img src={preview.url} alt={preview.item.name} /> :
+          preview.item.mimeType.startsWith("video/") ? <video src={preview.url} controls aria-label={preview.item.name} /> :
+          preview.item.mimeType.startsWith("audio/") ? <audio src={preview.url} controls aria-label={preview.item.name} /> :
+          <a className="btn btn-outline" href={preview.url} target="_blank" rel="noreferrer">Open PDF preview</a>}
+      </div>}
       {canUpload && materials !== null && <form className="academy-upload stack" onSubmit={upload}>
         <label className="form-field">
           <span className="form-label">Choose a file</span>
           <input className="academy-file-picker" type="file" disabled={Boolean(stage)}
-            accept=".pdf,.jpg,.jpeg,.png,.webp,.mp4,.mp3,.m4a"
+            accept=".pdf,.pptx,.docx,.jpg,.jpeg,.png,.webp,.gif,.heic,.heif,.mp4,.mp3,.m4a,.wav"
             onChange={(event) => {
               setFile(event.target.files?.[0] ?? null);
               setPending(null);
@@ -97,11 +169,19 @@ export default function LessonMaterials({ path, canUpload }) {
               setMessage("");
             }} />
         </label>
-        <small className="text-muted">PDF, photos, audio or MP4 · 50 MB max</small>
+        <small className="text-muted">PDF, PPTX, DOCX, photos, audio or MP4 · 50 MB max</small>
         <div><button className="btn btn-primary" type="submit" disabled={Boolean(stage) || (!file && !pending)}>
-          <UploadCloud size={18} aria-hidden="true" /> {pending ? "Finish upload" : "Upload file"}
+          <UploadCloud size={18} aria-hidden="true" /> {pending ? "Finish upload" : replaceId ? "Upload replacement" : "Upload file"}
         </button></div>
       </form>}
+      {replaceId && <button type="button" className="btn btn-outline" disabled={Boolean(stage)} onClick={() => { setReplaceId(null); setPending(null); }}>Cancel replacement</button>}
+      {canUpload && materials !== null && <details className="academy-disclosure"><summary>Add a learning link</summary>
+        <form className="stack" onSubmit={addLink}>
+          <label className="form-field"><span className="form-label">Link name</span><input className="form-input" name="name" required maxLength={180} /></label>
+          <label className="form-field"><span className="form-label">HTTPS address</span><input className="form-input" name="url" type="url" required /></label>
+          <div><button className="btn btn-primary" disabled={Boolean(stage)}>Add link</button></div>
+        </form>
+      </details>}
       {error && <p role="alert" className="text-error">{error}</p>}
       {(stage || message) && <p role="status">{stage || message}</p>}
     </section>

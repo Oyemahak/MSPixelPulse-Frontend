@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
-import { academyRequest, portalErrorMessage } from "@/lib/api.js";
+import AcademyRichText, { AcademyFormatted } from "./AcademyRichText.jsx";
+import { academy, academyRequest, portalErrorMessage } from "@/lib/api.js";
 
 const outcomes = {
   submitted: "Submitted for review",
-  needs_revision: "Revision requested",
-  graded: "Graded",
+  needs_revision: "Needs more practice",
+  graded: "Completed",
+  completed: "Completed",
 };
 
 function AssignmentForm({ path, onCreated }) {
@@ -14,12 +16,12 @@ function AssignmentForm({ path, onCreated }) {
   async function create(event) {
     event.preventDefault();
     const form = event.currentTarget;
-    const { title, instructions, maxMarks } = Object.fromEntries(new FormData(form));
+    const { title, instructionsHtml, maxMarks } = Object.fromEntries(new FormData(form));
     setSaving(true);
     setError("");
     try {
       const created = await academyRequest(path, {
-        method: "POST", body: { title, instructions, maxMarks: Number(maxMarks) },
+        method: "POST", body: { title, instructionsHtml, maxMarks: maxMarks ? Number(maxMarks) : null },
       });
       form.reset();
       onCreated(created);
@@ -38,13 +40,9 @@ function AssignmentForm({ path, onCreated }) {
           <span className="form-label">Assignment title</span>
           <input className="form-input" name="title" required maxLength={160} />
         </label>
-        <label className="form-field">
-          <span className="form-label">Instructions</span>
-          <textarea className="form-input" name="instructions" required maxLength={12000} rows={4} />
-        </label>
-        <label className="form-field">
-          <span className="form-label">Maximum marks</span>
-          <input className="form-input" name="maxMarks" type="number" required min={1} max={10000} step={1} />
+        <AcademyRichText label="Instructions" name="instructionsHtml" />
+        <label className="form-field"><span className="form-label">Maximum marks (optional)</span>
+          <input className="form-input" name="maxMarks" type="number" min={1} max={10000} step={1} />
         </label>
         {error && <p role="alert" className="text-error">{error}</p>}
         <div><button className="btn btn-primary" type="submit" disabled={saving}>
@@ -55,20 +53,20 @@ function AssignmentForm({ path, onCreated }) {
   );
 }
 
-function AnswerForm({ path, draft, previousAttempt, onSaved }) {
+function AnswerForm({ path, draft, previousAttempt, onSaved, attachments }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
   async function save(event) {
     event.preventDefault();
     const submitting = event.nativeEvent.submitter?.value === "submit";
-    const answer = new FormData(event.currentTarget).get("answer");
+    const answerHtml = new FormData(event.currentTarget).get("answerHtml");
     setSaving(true);
     setError("");
     try {
       await academyRequest(path + (submitting ? "/submit" : "/draft"), {
         method: "PUT",
-        body: { answer, previousAttempt: previousAttempt?.id ?? null, revision: draft?.revision ?? null },
+        body: { answerHtml, previousAttempt: previousAttempt?.id ?? null, revision: draft?.revision ?? null },
       });
       onSaved(submitting ? "Assignment submitted." : "Draft saved.");
     } catch (failure) {
@@ -80,15 +78,14 @@ function AnswerForm({ path, draft, previousAttempt, onSaved }) {
 
   return (
     <form className="stack" onSubmit={save}>
-      <label className="form-field">
-        <span className="form-label">Your answer</span>
-        <textarea className="form-input" name="answer" defaultValue={draft?.draft_text ?? previousAttempt?.answer ?? ""}
-          maxLength={30000} required rows={6} />
-      </label>
+      <AcademyRichText simple label="Your answer" name="answerHtml"
+        initialHtml={draft?.draft_html ?? previousAttempt?.answer_html}
+        initialText={draft?.draft_text ?? previousAttempt?.answer} />
+      <AssignmentFiles path={path} attachments={attachments} canUpload />
       {error && <p className="text-error" role="alert">{error}</p>}
       <div className="flex flex-wrap gap-2">
         <button className="btn btn-outline" value="draft" type="submit" formNoValidate disabled={saving}>Save draft</button>
-        <button className="btn btn-primary" value="submit" type="submit" disabled={saving}>Submit answer</button>
+        <button className="btn btn-primary" value="submit" type="submit" disabled={saving}>Submit My Work</button>
       </div>
       {saving && <p role="status">Saving your answer…</p>}
     </form>
@@ -96,21 +93,21 @@ function AnswerForm({ path, draft, previousAttempt, onSaved }) {
 }
 
 function ReviewForm({ path, maxMarks, onSaved }) {
-  const [outcome, setOutcome] = useState("graded");
+  const [outcome, setOutcome] = useState(maxMarks ? "graded" : "completed");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const graded = outcome === "graded";
 
   async function review(event) {
     event.preventDefault();
-    const { score, feedback } = Object.fromEntries(new FormData(event.currentTarget));
+    const { score, feedbackHtml } = Object.fromEntries(new FormData(event.currentTarget));
     setSaving(true);
     setError("");
     try {
       await academyRequest(path, {
-        method: "PATCH", body: { status: outcome, score: graded ? Number(score) : null, feedback },
+        method: "PATCH", body: { status: outcome, score: graded ? Number(score) : null, feedbackHtml },
       });
-      onSaved(graded ? "Grade saved." : "Revision requested.");
+      onSaved(graded ? "Grade saved." : outcome === "completed" ? "Marked complete." : "More practice requested.");
     } catch (failure) {
       setError(portalErrorMessage(failure, "assignment review"));
     } finally {
@@ -123,7 +120,8 @@ function ReviewForm({ path, maxMarks, onSaved }) {
       <label className="form-field">
         <span className="form-label">Review outcome</span>
         <select className="form-input" value={outcome} onChange={(event) => setOutcome(event.target.value)}>
-          <option value="graded">Give a grade</option>
+          <option value="completed">Mark completed</option>
+          {maxMarks && <option value="graded">Give a grade</option>}
           <option value="needs_revision">Request a revision</option>
         </select>
       </label>
@@ -131,10 +129,7 @@ function ReviewForm({ path, maxMarks, onSaved }) {
         <span className="form-label">Marks out of {maxMarks}</span>
         <input className="form-input" name="score" type="number" min={0} max={maxMarks} step={1} required />
       </label>}
-      <label className="form-field">
-        <span className="form-label">Feedback {graded ? "(optional)" : ""}</span>
-        <textarea className="form-input" name="feedback" maxLength={12000} required={!graded} rows={3} />
-      </label>
+      <AcademyRichText simple label="Feedback" name="feedbackHtml" />
       {error && <p className="text-error" role="alert">{error}</p>}
       <div><button className="btn btn-primary" type="submit" disabled={saving}>
         {saving ? "Saving review…" : "Save review"}
@@ -143,27 +138,75 @@ function ReviewForm({ path, maxMarks, onSaved }) {
   );
 }
 
-function AssignmentDetail({ path, result, student, onSaved }) {
-  const { assignment, attempts, draft } = result;
+function PracticeConfirmation({ path, students, onSaved }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  if (!students.length) return null;
+
+  async function submit(event) {
+    event.preventDefault();
+    const body = Object.fromEntries(new FormData(event.currentTarget));
+    setBusy(true);
+    setError("");
+    try {
+      await academyRequest(path + "/confirm-practice", { method: "POST", body });
+      onSaved("Practical work marked complete.");
+    } catch (failure) {
+      setError(portalErrorMessage(failure, "practical work"));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return <details className="academy-disclosure">
+    <summary>Confirm practical work</summary>
+    <form className="stack" onSubmit={submit}>
+      <label className="form-field"><span className="form-label">Student</span>
+        <select className="form-input" name="studentId" defaultValue="" required>
+          <option value="" disabled>Choose a student</option>
+          {students.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+        </select>
+      </label>
+      <AcademyRichText simple label="Feedback (optional)" name="feedbackHtml" />
+      <div><button className="btn btn-primary" type="submit" disabled={busy}>Mark complete</button></div>
+      {error && <p role="alert" className="text-error">{error}</p>}
+    </form>
+  </details>;
+}
+
+function AssignmentDetail({ path, result, student, roster, onSaved }) {
+  const { assignment, attempts, draft, files = [] } = result;
   const latest = student ? attempts.reduce((current, item) =>
     !current || item.attempt > current.attempt ? item : current, null) : null;
   const canAnswer = student && (!latest || latest.status === "needs_revision");
+  const names = new Map(roster.map(({ id, name }) => [id, name]));
+  const currentByStudent = new Map();
+  for (const attempt of attempts) {
+    const current = currentByStudent.get(attempt.student_id);
+    if (!current || current.attempt < attempt.attempt) currentByStudent.set(attempt.student_id, attempt);
+  }
+  const eligible = roster.filter(({ id }) => {
+    const current = currentByStudent.get(id);
+    return !current || current.status === "needs_revision";
+  });
 
   return (
     <div className="stack">
       <h4 className="font-semibold break-words">{assignment.title}</h4>
-      <p className="whitespace-pre-wrap break-words">{assignment.instructions}</p>
-      <p>Maximum marks {assignment.max_marks}</p>
-      {canAnswer && <AnswerForm path={path} draft={draft} previousAttempt={latest} onSaved={onSaved} />}
+      <AcademyFormatted html={assignment.instructionsHtml} text={assignment.instructions} />
+      {assignment.max_marks && <p>Maximum marks {assignment.max_marks}</p>}
+      {canAnswer && <AnswerForm path={path} draft={draft} previousAttempt={latest} onSaved={onSaved} attachments={files.filter((file) => !file.attempt_id)} />}
+      {!student && <PracticeConfirmation path={path} students={eligible} onSaved={onSaved} />}
       {attempts.length > 0 && (
         <ul className="stack" aria-label="Submission history">
           {attempts.map((attempt) => (
             <li key={attempt.id} className="card card-pad-lg stack">
               <h5 className="font-semibold">Attempt {attempt.attempt} · {outcomes[attempt.status]}</h5>
-              {!student && <p className="break-words">Student ID {attempt.student_id}</p>}
-              <p className="whitespace-pre-wrap break-words">{attempt.answer}</p>
+              {!student && <p className="break-words">{names.get(attempt.student_id) || "Student " + attempt.student_id}</p>}
+              <AcademyFormatted images={false} html={attempt.answer_html} text={attempt.answer} />
+              <AssignmentFiles path={path} attachments={files.filter((file) => file.attempt_id === attempt.id)} />
               {attempt.score !== null && <p>Grade {attempt.score} / {assignment.max_marks}</p>}
-              {attempt.feedback && <p className="whitespace-pre-wrap break-words">{attempt.feedback}</p>}
+              {attempt.feedback && <AcademyFormatted images={false} html={attempt.feedback_html} text={attempt.feedback} />}
               {!student && attempt.status === "submitted" && (
                 <ReviewForm path={path + "/attempts/" + attempt.id} maxMarks={assignment.max_marks} onSaved={onSaved} />
               )}
@@ -184,8 +227,28 @@ export default function CourseAssignments({ courseId, role }) {
   const [detailError, setDetailError] = useState("");
   const [detailVersion, setDetailVersion] = useState(0);
   const [message, setMessage] = useState("");
+  const [roster, setRoster] = useState([]);
   const path = "/academy/courses/" + courseId + "/assignments";
   const detailPath = selected ? path + "/" + selected : null;
+
+  useEffect(() => {
+    if (role === "student") return;
+    let active = true;
+    const operations = "/academy/operations";
+    Promise.all([
+      academyRequest(operations + "/enrollments"),
+      role === "admin" ? academyRequest(operations + "/directory/student") : Promise.resolve([]),
+    ]).then(([enrollments, directory]) => {
+      if (!active) return;
+      const names = new Map(directory.map((person) => [person.id, person.name]));
+      setRoster(enrollments.filter((row) => row.course_id === courseId && row.status === "active").map((row) => ({
+        id: row.user_id, name: names.get(row.user_id) || row.student_name || "Student " + row.user_id,
+      })));
+    }).catch(() => {
+      if (active) setRoster([]);
+    });
+    return () => { active = false; };
+  }, [courseId, role]);
 
   useEffect(() => {
     let active = true;
@@ -259,7 +322,41 @@ export default function CourseAssignments({ courseId, role }) {
         <button className="btn btn-outline" type="button" onClick={reloadDetail}>Retry assignment</button>
       </div>}
       {detailPath && !detail && !detailError && <p role="status">Loading assignment…</p>}
-      {detail && <AssignmentDetail path={detailPath} result={detail} student={role === "student"} onSaved={afterSave} />}
+      {detail && <AssignmentDetail path={detailPath} result={detail} student={role === "student"} roster={roster} onSaved={afterSave} />}
     </section>
   );
+}
+
+function AssignmentFiles({ path, attachments, canUpload = false }) {
+  const [files, setFiles] = useState(attachments);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  if (!files.length && !canUpload) return null;
+  async function upload(event) {
+    const input = event.currentTarget;
+    const chosen = Array.from(input.files || []);
+    setError("");
+    setBusy(true);
+    try {
+      for (const file of chosen) {
+        const upload = await academy.sendMaterial(path + "/files", file);
+        const saved = await academy.finishMaterial(path + "/files", upload);
+        setFiles((items) => [...items, saved]);
+      }
+    } catch (failure) { setError(portalErrorMessage(failure, "attachment")); }
+    finally { setBusy(false); input.value = ""; }
+  }
+  return <div className="stack">
+    {canUpload && <label className="form-field"><span className="form-label">Add photos or files</span>
+      <input type="file" className="academy-file-picker" multiple onChange={upload} disabled={busy}
+        accept="image/*,.pdf,.pptx,.docx,.mp4,.mp3,.m4a,.wav" />
+    </label>}
+    {busy && <p role="status">Uploading files…</p>}
+    {error && <p role="alert">{error}</p>}
+    {files.length > 0 && <ul>{files.map((file) => <li key={file.id}>
+      <button type="button" className="btn btn-outline" onClick={() => {
+        academy.downloadMaterial(path + "/files", file).catch((failure) => setError(portalErrorMessage(failure, "attachment")));
+      }}>{file.name}</button>
+    </li>)}</ul>}
+  </div>;
 }

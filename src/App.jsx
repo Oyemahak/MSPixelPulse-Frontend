@@ -39,6 +39,8 @@ const AdminPortal = lazy(() => import("@/portals/admin/index.jsx"));
 const ClientPortal = lazy(() => import("@/portals/client/index.jsx"));
 const DevPortal = lazy(() => import("@/portals/dev/index.jsx"));
 
+const AcademyPasswordSetup = lazy(() => import("@/portals/academy/AcademyPublic.jsx").then((module) => ({ default: module.AcademyPasswordSetup })));
+const VerifyAcademyCertificate = lazy(() => import("@/portals/academy/AcademyPublic.jsx").then((module) => ({ default: module.VerifyAcademyCertificate })));
 const AcademyPortal = lazy(() => import("@/portals/academy/index.jsx"));
 
 /** Optional utilities */
@@ -220,6 +222,8 @@ export default function App() {
               <Route path="/accessibility" element={<LegalPage page="accessibility" />} />
               <Route path="/security" element={<LegalPage page="security" />} />
               <Route path="/login" element={<Login />} />
+              <Route path="/academy/set-password" element={<AcademyPasswordSetup />} />
+              <Route path="/academy/verify" element={<VerifyAcademyCertificate />} />
               <Route path="/register" element={<Navigate to="/login" replace />} />
               {import.meta.env.DEV && DebugConnection && (
                 <Route path="/debug" element={<DebugConnection />} />

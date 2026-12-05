@@ -3,6 +3,30 @@
   color: var(--student-accent, inherit);
 }
 
+section.academy-material-preview { padding: clamp(.75rem, 2vw, 1.25rem); }
+
+.academy-presentation-dialog {
+  width: min(76rem, calc(100vw - 1rem));
+  max-height: calc(100dvh - 1rem);
+  margin: auto;
+  padding: clamp(.75rem, 2vw, 1.5rem);
+  border: 1px solid var(--student-border, ButtonBorder);
+  border-radius: .8rem;
+  background: var(--student-panel, Canvas);
+  color: var(--student-text, CanvasText);
+}
+
+.academy-presentation-dialog::backdrop { background: rgb(12 10 25 / 75%); }
+.academy-presentation-close { display: flex; margin: 0 0 .75rem auto; }
+
+.academy-pdf-controls .btn {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: .45rem;
+}
+
 .academy-pdf-controls {
   display: flex;
   align-items: center;

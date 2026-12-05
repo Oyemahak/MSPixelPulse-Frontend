@@ -1,0 +1,132 @@
+.academy-workspace-container {
+  container: academy-course / inline-size;
+  min-width: 0;
+}
+
+.academy-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: .75rem;
+  min-width: 0;
+}
+
+.academy-workspace > * { min-width: 0; }
+
+.academy-workspace-tools,
+.academy-workspace-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem;
+}
+
+.academy-workspace button.academy-workspace-desktop,
+.academy-workspace-divider,
+.academy-workspace[data-mobile-open="false"] .academy-workspace-nav { display: none; }
+
+.academy-workspace-nav {
+  padding: 1rem;
+  gap: .85rem;
+  background: var(--academy-surface);
+}
+
+.academy-workspace-nav h3 { margin: 0; }
+.academy-workspace-main { scroll-margin-top: 1rem; }
+.academy-workspace-main .academy-lesson { overflow-wrap: anywhere; }
+
+.academy-workspace-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 2.35rem;
+  height: 2.35rem;
+  border: 1px solid transparent;
+  border-radius: .55rem;
+  color: var(--academy-muted);
+  background: transparent;
+}
+
+.academy-workspace-icon:disabled { opacity: .55; cursor: default; }
+.academy-workspace-icon:hover:not(:disabled),
+.academy-workspace-icon[aria-pressed="true"],
+.academy-workspace .academy-module-toggle:hover,
+.academy-workspace .academy-module-toggle[aria-current="true"] {
+  color: var(--academy-accent);
+  background: var(--academy-active);
+}
+
+.academy-workspace .academy-modules { margin: 0; padding: 0; list-style: none; }
+.academy-workspace .academy-modules > li + li { border-top: 1px solid var(--academy-line); padding-top: .45rem; }
+.academy-workspace .academy-modules ul { margin: .15rem 0 0; padding: 0 0 0 .7rem; list-style: none; }
+.academy-workspace .academy-module-row { display: flex; align-items: flex-start; gap: .15rem; }
+.academy-workspace .academy-module-toggle {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  flex: 1;
+  min-width: 0;
+  min-height: 2.5rem;
+  padding: .4rem .5rem;
+  border-radius: .55rem;
+  font-weight: 650;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.academy-workspace .academy-module-toggle :is(svg, .academy-module-index) { flex-shrink: 0; }
+.academy-workspace .academy-module-toggle > span:last-child { min-width: 0; }
+.academy-module-index {
+  display: grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: .4rem;
+  color: var(--academy-accent);
+  background: var(--academy-active);
+  font-size: .74rem;
+  font-variant-numeric: tabular-nums;
+}
+.academy-workspace .academy-module-empty { margin: .3rem 0 .3rem 1.15rem; color: var(--academy-muted); }
+.academy-workspace .academy-lesson-button[aria-current="true"] { color: var(--academy-accent); background: var(--academy-active); }
+.academy-workspace-meta { margin: 0; color: var(--academy-muted); font-size: .875rem; }
+.academy-workspace .academy-lesson-header { display: grid; gap: .4rem; }
+.academy-workspace .academy-lesson-header h3 { margin: 0; }
+.academy-workspace .academy-lesson-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+.academy-workspace .academy-quiz-link { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: .5rem; }
+.academy-workspace .academy-quiz-link p { margin: 0; }
+
+@container academy-course (min-width: 48.75rem) {
+  .academy-workspace { grid-template-columns: var(--academy-outline-width) 1.25rem minmax(0, 1fr); gap: 0; }
+  .academy-workspace .academy-workspace-tools { grid-column: 1 / -1; margin-block-end: .75rem; }
+  .academy-workspace button.academy-workspace-mobile { display: none; }
+  .academy-workspace button.academy-workspace-desktop { display: inline-flex; align-items: center; justify-content: center; }
+  .academy-workspace[data-mobile-open] .academy-workspace-nav {
+    display: grid;
+    grid-column: 1;
+    position: sticky;
+    top: 1rem;
+  }
+  .academy-workspace .academy-workspace-main { grid-column: 3; }
+  .academy-workspace .academy-workspace-divider {
+    grid-column: 2;
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--academy-muted);
+    background: linear-gradient(var(--academy-line), var(--academy-line)) center / 1px 100% no-repeat;
+    cursor: col-resize;
+    touch-action: none;
+  }
+  .academy-workspace-divider svg { background: var(--academy-surface); border-radius: .4rem; }
+  .academy-workspace-divider:is(:focus-visible, :hover) { color: var(--academy-accent); }
+  .academy-workspace[data-resizing="true"] { user-select: none; cursor: col-resize; }
+  .academy-workspace[data-focus="true"] { grid-template-columns: minmax(0, 1fr); }
+  .academy-workspace[data-focus="true"] :is(.academy-workspace-nav, .academy-workspace-divider) { display: none; }
+  .academy-workspace[data-focus="true"] .academy-workspace-main { grid-column: 1; }
+}
+
+@media (pointer: coarse) {
+  .academy-workspace-icon { width: 44px; height: 44px; }
+  .academy-workspace .academy-module-toggle { min-height: 44px; }
+}

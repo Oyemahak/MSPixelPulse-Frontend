@@ -40,7 +40,7 @@ function resultText(result, field) {
   return Array.isArray(content) ? content.map((point) => "• " + point).join("\n") : content;
 }
 
-export default function AcademyDraftAction({ kind, courseId, topic, onUse }) {
+export default function AcademyDraftAction({ kind, courseId, topic, onUse, embedded = false }) {
   const [index, setIndex] = useState(0);
   const [context, setContext] = useState("");
   const [draft, setDraft] = useState("");
@@ -87,9 +87,7 @@ export default function AcademyDraftAction({ kind, courseId, topic, onUse }) {
     }
   }
 
-  return <details className="academy-disclosure">
-    <summary><span className="academy-icon-heading"><Sparkles size={16} aria-hidden="true" /> Draft with Claude</span></summary>
-    <div className="stack">
+  const content = <div className="stack">
       <label className="form-field"><span className="form-label">What do you want to draft?</span>
         <select className="form-input" value={index} onChange={(event) => {
           setIndex(Number(event.target.value)); setDraft(""); setError("");
@@ -113,6 +111,11 @@ export default function AcademyDraftAction({ kind, courseId, topic, onUse }) {
         <button type="button" className="btn btn-outline" onClick={() => onUse(draft, true)} disabled={busy || !draft.trim()}>Replace editor text</button>
       </div>}
       {error && <p role="alert" className="text-error">{error}</p>}
-    </div>
+    </div>;
+
+  if (embedded) return content;
+  return <details className="academy-disclosure">
+    <summary><span className="academy-icon-heading"><Sparkles size={16} aria-hidden="true" /> Draft with Claude</span></summary>
+    {content}
   </details>;
 }

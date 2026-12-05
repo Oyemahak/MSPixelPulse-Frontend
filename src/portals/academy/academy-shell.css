@@ -157,3 +157,49 @@
     transition: none;
   }
 }
+
+/* Match the specificity of the shared portal themes inside the learner workspace. */
+html:root .portal-frame.portal-student,
+html:root .portal-frame.portal-student .portal-main {
+  background: var(--student-canvas);
+  color: var(--student-ink);
+  box-shadow: none;
+}
+
+html:root .portal-frame.portal-student :is(.portal-sidebar,.portal-topbar,.portal-drawer,.academy-page .card,.portal-user-chip) {
+  background: var(--student-panel);
+  color: var(--student-ink);
+  border-color: var(--student-border);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+html:root .portal-frame.portal-student :is(.portal-sidebar,.portal-topbar,.portal-drawer,.academy-page .card)::before {
+  display: none;
+}
+
+html:root .portal-frame.portal-student :is(.portal-nav-item.is-active,.portal-nav-item:hover) {
+  background: var(--student-tint);
+  color: var(--student-accent);
+  border-color: var(--student-border);
+  box-shadow: none;
+}
+
+html:root .portal-frame.portal-student .academy-page .btn-primary {
+  background: var(--student-accent);
+  color: var(--student-panel);
+  border-color: var(--student-accent);
+  box-shadow: none;
+}
+
+html:root .portal-frame.portal-student .academy-page .btn-outline {
+  background: var(--student-panel);
+  color: var(--student-ink);
+  border-color: var(--student-border);
+  box-shadow: none;
+}
+
+html:root .portal-frame.portal-student :is(.portal-nav-item,.portal-icon-button,.academy-page .btn):focus-visible {
+  outline: 2px solid var(--student-accent);
+  outline-offset: 2px;
+}

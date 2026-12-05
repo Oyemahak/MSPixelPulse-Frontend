@@ -38,7 +38,7 @@ function InlineMaterial({ path, file }) {
 export default function AcademyStudentMaterials({ path }) {
   const [materials, setMaterials] = useState(null);
   const [selectedId, setSelectedId] = useState("");
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
 
@@ -56,7 +56,9 @@ export default function AcademyStudentMaterials({ path }) {
   const previews = materials.filter((item) => !item.url);
   const links = materials.filter((item) => item.url);
   const selected = previews.find(({ id }) => id === selectedId) || previews.find(({ mimeType }) => mimeType === "application/pdf") || previews[0];
-  return <details className="academy-disclosure academy-material-preview" onToggle={(event) => setOpen(event.currentTarget.open)}>
+  return <details className="academy-disclosure academy-material-preview" open={open} onToggle={(event) => {
+    if (event.target === event.currentTarget) setOpen(event.currentTarget.open);
+  }}>
     <summary className="academy-icon-heading"><BookOpen size={18} aria-hidden="true" /> Lesson materials</summary>
     <div className="stack">
       {previews.length > 1 && <label className="form-field"><span className="form-label">Choose material</span>

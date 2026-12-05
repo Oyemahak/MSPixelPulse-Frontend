@@ -1,3 +1,4 @@
+import { isPortalPath, portalPathForRole } from "@/lib/portalRoutes.js";
 // src/components/layout/AppHeader.jsx
 import { useEffect, useRef, useState, useCallback } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
@@ -52,15 +53,8 @@ export default function AppHeader() {
   const avatarUrl = user?.avatarUrl || "";
 
   // portal routes
-  const portalPath =
-    role === "admin" ? "/admin" : role === "developer" ? "/dev" : "/client";
-
-  const myAccountPath =
-    role === "admin"
-      ? "/admin/my-account"
-      : role === "developer"
-        ? "/dev/my-account"
-        : "/client/my-account";
+  const portalPath = portalPathForRole(role);
+  const myAccountPath = `${portalPath}/profile`;
 
   const supportPath = "/client/support";
 
@@ -527,7 +521,7 @@ function MenuLink({ to, onClick, children, dark }) {
   return (
     <Link
       to={to}
-      reloadDocument={to.startsWith("/admin") || to.startsWith("/client") || to.startsWith("/dev")}
+      reloadDocument={isPortalPath(to)}
       onClick={onClick}
       className={
         dark
@@ -586,7 +580,7 @@ function MobileCTA({ to, variant = "primary", onClick, children, dark }) {
   return (
     <Link
       to={to}
-      reloadDocument={to === "/login" || to.startsWith("/admin") || to.startsWith("/client") || to.startsWith("/dev")}
+      reloadDocument={to === "/login" || isPortalPath(to)}
       onClick={onClick}
       className={[base, styles].join(" ")}
     >

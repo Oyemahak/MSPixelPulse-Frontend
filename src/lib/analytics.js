@@ -1,3 +1,5 @@
+import { isPortalPath } from "./portalRoutes.js";
+
 export const ANALYTICS_CONSENT_KEY = "mspixelpulse-analytics-consent-v1";
 export const ANALYTICS_CONSENT_EVENT = "mspixelpulse:analytics-consent";
 export const ANALYTICS_PREFERENCES_EVENT = "mspixelpulse:open-analytics-preferences";
@@ -28,7 +30,7 @@ const clickIdKeys = new Set([
   "wbraid",
   "msclkid",
 ]);
-const privatePaths = ["/admin", "/client", "/dev"];
+
 const excludedPublicPaths = new Set(["/login", "/register", "/debug"]);
 const emailPattern = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i;
 const phonePattern = /(?:\+?\d[\s().-]*){10,}/;
@@ -196,7 +198,7 @@ export function isTrackablePublicPath(pathname) {
   const path = String(pathname || "/");
   return !(
     excludedPublicPaths.has(path) ||
-    privatePaths.some((prefix) => path === prefix || path.startsWith(`${prefix}/`))
+    isPortalPath(path)
   );
 }
 

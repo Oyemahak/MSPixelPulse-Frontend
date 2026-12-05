@@ -479,7 +479,9 @@ export default function UserDetail() {
                   Developer
                 </option>
 
-                <option value="admin">
+                <option value="tutor">Tutor</option>
+              <option value="student">Student</option>
+              <option value="admin">
                   Admin
                 </option>
               </select>

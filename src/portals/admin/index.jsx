@@ -5,6 +5,7 @@ import PortalShell from "@/components/portal/PortalShell.jsx";
 import PortalRouteFallback from "@/components/portal/PortalRouteFallback.jsx";
 
 import AdminDashboard from "./AdminDashboard.jsx";
+const AcademyCourses = lazy(() => import("../academy/AcademyCourses.jsx"));
 const Users = lazy(() => import("./Users.jsx"));
 const UserDetail = lazy(() => import("./UserDetail.jsx"));
 const CreateUser = lazy(() => import("./CreateUser.jsx"));
@@ -29,6 +30,8 @@ export default function AdminPortal() {
         <Route index element={<Navigate to="dashboard" replace />} />
         <Route path="dashboard" element={<AdminDashboard />} />
         <Route path="approvals" element={<Navigate to="../users" replace />} />
+        <Route path="training" element={<AcademyCourses />} />
+        <Route path="training/students/new" element={<CreateUser studentOnly />} />
         <Route path="leads" element={<Leads />} />
         <Route path="content" element={<SiteContent />} />
 

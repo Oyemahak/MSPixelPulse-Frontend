@@ -392,6 +392,42 @@ export const auth = {
    Admin
    --------------------------------------------------------- */
 
+export const academy = {
+  courses: () => http("/academy/courses"),
+  createCourse: (course) => http("/academy/courses", { method: "POST", body: course }),
+  async sendMaterial(path, file) {
+    const session = await http(path + "/upload", {
+      method: "POST", body: { name: file.name, size: file.size },
+    });
+    const response = await fetch(session.url, {
+      method: "PUT",
+      headers: { "Content-Type": session.mimeType },
+      credentials: "omit",
+      body: file,
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.id) throw new Error("The file did not reach Google Drive. Try again.");
+    return { token: session.token, driveId: result.id };
+  },
+  finishMaterial: (path, upload) => http(path + "/complete", { method: "POST", body: upload }),
+  async downloadMaterial(path, file) {
+    const token = getToken();
+    const response = await fetch(API_BASE + path + "/" + file.id + "/download", {
+      headers: token ? { Authorization: "Bearer " + token } : {},
+      credentials: "include",
+    });
+    if (!response.ok) throw errorFromResponse(await readResponse(response), response.status);
+    const objectUrl = URL.createObjectURL(await response.blob());
+    const link = document.createElement("a");
+    link.href = objectUrl;
+    link.download = file.name;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 30000);
+  },
+};
+
 export const admin = {
   users: (q = "") =>
     http(
@@ -1556,3 +1592,5 @@ export function portalErrorMessage(
     "Something went wrong. Please try again."
   );
 }
+
+export { http as academyRequest };

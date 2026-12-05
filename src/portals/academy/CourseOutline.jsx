@@ -1,0 +1,201 @@
+import { useEffect, useState } from "react";
+import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Pencil, Plus, Sparkles } from "lucide-react";
+import { academyRequest, portalErrorMessage } from "@/lib/api.js";
+import LessonMaterials from "./LessonMaterials.jsx";
+
+function NewItem({ lesson = false, item, onSave, generatorPath, published }) {
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [generating, setGenerating] = useState(false);
+  const [instructions, setInstructions] = useState(item?.instructions || "");
+  const noun = lesson ? "lesson" : "module";
+  const busy = saving || generating;
+
+  async function submit(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const fields = Object.fromEntries(new FormData(form));
+    setSaving(true);
+    setMessage("");
+    setError("");
+    try {
+      await onSave(fields);
+      if (!item) {
+        form.reset();
+        setInstructions("");
+      }
+      setMessage(item ? "Changes saved." : lesson ? "Lesson added." : "Module added.");
+    } catch (failure) {
+      setError(portalErrorMessage(failure, noun));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function generate(event) {
+    const form = event.currentTarget.form;
+    const topic = new FormData(form).get("title").trim();
+    if (!topic) {
+      setError("Enter a lesson title first.");
+      form.elements.title.focus();
+      return;
+    }
+    if (instructions.trim() && !window.confirm("Replace the current lesson text with a new draft?")) return;
+    setGenerating(true);
+    setError("");
+    setMessage("");
+    try {
+      const result = await academyRequest(generatorPath, { method: "POST", body: { topic } });
+      setInstructions(result.instructions);
+      setMessage("Draft ready. Review it before saving.");
+    } catch (failure) {
+      setError(portalErrorMessage(failure, "Claude draft"));
+    } finally {
+      setGenerating(false);
+    }
+  }
+
+  return <details className="academy-disclosure">
+    <summary><span className="academy-icon-heading">
+      {item ? <Pencil size={17} aria-hidden="true" /> : <Plus size={18} aria-hidden="true" />}
+      {item ? "Edit lesson" : lesson ? "Add lesson" : "Add module"}
+    </span></summary>
+    <form className="stack" onSubmit={submit}>
+      <label className="form-field"><span className="form-label">{lesson ? "Lesson" : "Module"} title</span>
+        <input className="form-input" name="title" defaultValue={item?.title} maxLength={160} required disabled={busy} /></label>
+      {generatorPath && <div>
+        <button type="button" className="btn btn-outline" onClick={generate} disabled={busy}>
+          <Sparkles size={17} aria-hidden="true" /> {generating ? "Drafting…" : "Draft with Claude"}
+        </button>
+        <small className="academy-form-note text-muted">Use a topic without student details.</small>
+      </div>}
+      {lesson && <label className="form-field"><span className="form-label">Lesson instructions</span>
+        <textarea className="form-input" name="instructions" maxLength={20000} rows={5}
+          value={instructions} onChange={(event) => setInstructions(event.target.value)} required disabled={busy} /></label>}
+      {published && <small className="text-muted">Students see these changes when you save.</small>}
+      <div><button type="submit" className="btn btn-primary" disabled={busy}>{saving ? "Saving…" : "Save " + noun}</button></div>
+      {error && <p role="alert" className="text-error">{error}</p>}
+      <span role="status">{message}</span>
+    </form>
+  </details>;
+}
+
+export default function CourseOutline({ course, role }) {
+  const [modules, setModules] = useState(null);
+  const [selectedId, setSelectedId] = useState(null);
+  const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  const [saving, setSaving] = useState(false);
+  const [statusMessage, setStatusMessage] = useState("");
+  const [claude, setClaude] = useState(false);
+  const path = "/academy/courses/" + course.id;
+  const student = role === "student";
+  const canBuild = !student && course.status !== "archived";
+  const published = course.status === "published";
+
+  useEffect(() => {
+    if (!canBuild) return;
+    let current = true;
+    academyRequest(path + "/draft-tools").then((result) => {
+      if (current) setClaude(result.claude);
+    }).catch(() => {
+      if (current) setClaude(false);
+    });
+    return () => { current = false; };
+  }, [canBuild, path]);
+
+  useEffect(() => {
+    let current = true;
+    setError("");
+    setModules(null);
+    academyRequest(path + "/outline").then(data => {
+      if (current) setModules(data.modules);
+    }).catch(failure => {
+      if (current) setError(portalErrorMessage(failure, "course outline"));
+    });
+    return () => { current = false; };
+  }, [path, attempt]);
+
+  if (error) return <div><p role="alert">{error}</p>
+    <button type="button" className="btn btn-outline" onClick={() => setAttempt(a => a + 1)}>Retry course outline</button></div>;
+  if (!modules) return <p role="status">Loading your course outline…</p>;
+  const lessons = modules.flatMap(module => module.lessons);
+  const selected = lessons.find(item => item.id === selectedId) || lessons.find(item => !item.completedAt) || lessons[0];
+  const index = lessons.indexOf(selected);
+  const completed = lessons.filter(item => item.completedAt).length;
+
+  async function saveModule(fields) {
+    const {id} = await academyRequest(path + "/modules", {method: "POST", body: fields});
+    setModules(current => [...current, {id, title: fields.title.trim(), lessons: []}]);
+  }
+
+  async function saveLesson(moduleId, fields) {
+    const {id} = await academyRequest(path + "/modules/" + moduleId + "/lessons", {method: "POST", body: fields});
+    const lesson = {id, title: fields.title.trim(), instructions: fields.instructions.trim(), completedAt: null};
+    setModules(current => current.map(item => item.id === moduleId ? {...item, lessons: [...item.lessons, lesson]} : item));
+    setSelectedId(id);
+  }
+
+  async function editLesson(fields) {
+    const updated = await academyRequest(path + "/lessons/" + selected.id, { method: "PUT", body: fields });
+    setModules((current) => current.map((module) => ({ ...module,
+      lessons: module.lessons.map((lesson) => lesson.id === updated.id ? { ...lesson, ...updated } : lesson),
+    })));
+  }
+
+  async function markCompleted() {
+    setSaving(true);
+    setStatusMessage("");
+    try {
+      await academyRequest(path + "/lessons/" + selected.id + "/completion", {method: "PUT", body: {}});
+      setSelectedId(selected.id);
+      setModules(current => current.map(module => ({...module, lessons: module.lessons.map(lesson =>
+        lesson.id === selected.id ? {...lesson, completedAt: true} : lesson)})));
+      setStatusMessage("Lesson marked as completed.");
+    } catch (failure) {
+      setStatusMessage(portalErrorMessage(failure, "lesson progress"));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const generatorPath = claude ? path + "/generate-lesson" : undefined;
+
+  return <section className={student ? "academy-outline academy-student-layout" : "academy-outline"} aria-label={course.title + " outline"}>
+    <aside className="academy-lesson-menu card card-pad-lg stack">
+      <h3 className="academy-icon-heading"><BookOpen size={19} aria-hidden="true" /> Lessons</h3>
+      {student && lessons.length > 0 && <div className="academy-progress">
+        <label htmlFor="academy-progress">{completed} of {lessons.length} lessons completed</label>
+        <progress id="academy-progress" value={completed} max={lessons.length} />
+      </div>}
+      {modules.length === 0 && <p className="text-muted">No modules yet.</p>}
+      <ol className="academy-modules stack">{modules.map((module, i) => <li key={module.id}>
+        <h4 className="academy-module-title"><span>{i + 1}</span>{module.title}</h4>
+        <ul>{module.lessons.map(lesson => <li key={lesson.id}>
+          <button className="academy-lesson-button" type="button" aria-pressed={lesson.id === selected?.id}
+            onClick={() => { setSelectedId(lesson.id); setStatusMessage(""); }}>
+            {student && lesson.completedAt ? <CheckCircle2 size={17} aria-label="Completed" /> : <BookOpen size={16} aria-hidden="true" />}
+            {lesson.title}
+          </button>
+        </li>)}</ul>
+        {canBuild && <NewItem lesson generatorPath={generatorPath} published={published}
+          onSave={fields => saveLesson(module.id, fields)} />}
+      </li>)}</ol>
+      {canBuild && <NewItem onSave={saveModule} published={published} />}
+    </aside>
+    {selected && <article className="card card-pad-lg academy-lesson stack">
+      <p>Lesson {index + 1} of {lessons.length}</p>
+      <h3 className="academy-title">{selected.title}</h3>
+      <p className="whitespace-pre-wrap break-words">{selected.instructions}</p>
+      {canBuild && <NewItem key={selected.id} lesson item={selected} onSave={editLesson} published={published} />}
+      <LessonMaterials key={selected.id} path={path + "/lessons/" + selected.id + "/materials"}
+        canUpload={!student && course.status !== "archived"} />
+      {student && <div>{selected.completedAt ? <strong>Completed</strong> :
+        <button type="button" className="btn btn-primary" disabled={saving} onClick={markCompleted}>Mark complete</button>}</div>}
+      <div className="flex flex-wrap gap-2">{index > 0 && <button type="button" className="btn btn-outline" onClick={() => {setSelectedId(lessons[index - 1].id); setStatusMessage("");}}><ArrowLeft size={17} aria-hidden="true" /> Previous</button>}
+        {index + 1 < lessons.length && <button type="button" className="btn btn-outline" onClick={() => {setSelectedId(lessons[index + 1].id); setStatusMessage("");}}>Next <ArrowRight size={17} aria-hidden="true" /></button>}</div>
+      <span role="status">{statusMessage}</span>
+    </article>}
+  </section>;
+}

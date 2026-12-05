@@ -13,6 +13,7 @@ import { queueAccountThemeSave } from "@/lib/accountTheme.js";
 import NotificationCenter from "@/components/portal/NotificationCenter.jsx";
 import {
   LuBell,
+  LuBookOpen,
   LuBriefcaseBusiness,
   LuChevronRight,
   LuCreditCard,
@@ -34,13 +35,27 @@ import {
   LuX,
 } from "react-icons/lu";
 
+function academyNavigation(role, label) {
+  const home = `/${role}`;
+  return {
+    label, home, tone: "MSPixelPulse Academy", academy: true,
+    nav: [
+      { to: home + "/dashboard", label: "My courses", icon: LuBookOpen, end: true },
+      { to: home + "/profile", label: "Profile", icon: LuUserRound, section: "account" },
+    ],
+  };
+}
+
 const roleMeta = {
+  tutor: academyNavigation("tutor", "Tutor portal"),
+  student: academyNavigation("student", "Student portal"),
   admin: {
     label: "Admin Portal",
     home: "/admin",
     tone: "Operations",
     nav: [
       { to: "/admin/dashboard", label: "Dashboard", icon: LuLayoutDashboard, end: true },
+      { to: "/admin/training", label: "Academy", icon: LuBookOpen },
       { to: "/admin/projects", label: "Projects", icon: LuFolderKanban },
       { to: "/admin/users", label: "Users", icon: LuUsers },
       { to: "/admin/leads", label: "Leads", icon: LuInbox },
@@ -244,7 +259,7 @@ export default function PortalShell({ children }) {
           <LuBriefcaseBusiness className="h-4 w-4" aria-hidden="true" />
           <div>
             <div className="portal-context-kicker">{meta.tone}</div>
-            <div className="portal-context-title">Agency workspace</div>
+            <div className="portal-context-title">{meta.academy ? "Learning workspace" : "Agency workspace"}</div>
           </div>
         </div>
 
@@ -333,7 +348,7 @@ export default function PortalShell({ children }) {
           </div>
 
           <div className="portal-actions">
-            <NotificationCenter notificationsPath={`${meta.home}/notifications`} />
+            {!meta.academy && <NotificationCenter notificationsPath={`${meta.home}/notifications`} />}
             <button
               type="button"
               className="portal-icon-button"
@@ -391,7 +406,7 @@ export default function PortalShell({ children }) {
         <footer className="portal-footer">
           <span>MSPixelPulse secure workspace</span>
           <span className="portal-footer-dot" />
-          <span>Toronto agency operations</span>
+          <span>{meta.academy ? "MSPixelPulse Academy" : "Toronto agency operations"}</span>
           <span className="portal-footer-dot" />
           <Link to="/privacy">Privacy</Link>
           <Link to="/terms">Terms</Link>

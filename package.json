@@ -21,6 +21,13 @@
     "seo:validate": "node scripts/validate-seo-release.mjs"
   },
   "dependencies": {
+    "@tiptap/extension-image": "^3.35.1",
+    "@tiptap/extension-table": "^3.35.1",
+    "@tiptap/extension-text-align": "^3.35.1",
+    "@tiptap/pm": "^3.35.1",
+    "@tiptap/react": "^3.35.1",
+    "@tiptap/starter-kit": "^3.35.1",
+    "dompurify": "^3.5.1",
     "framer-motion": "^12.23.13",
     "lucide-react": "^0.544.0",
     "pdf-lib": "^1.17.1",

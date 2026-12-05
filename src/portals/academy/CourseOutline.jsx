@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Pencil, Plus, Sparkles } from "lucide-react";
 import { academyRequest, portalErrorMessage } from "@/lib/api.js";
+import AcademyRichText, { AcademyFormatted } from "./AcademyRichText.jsx";
 import LessonMaterials from "./LessonMaterials.jsx";
 
 function NewItem({ lesson = false, item, onSave, generatorPath, published }) {
@@ -9,6 +10,8 @@ function NewItem({ lesson = false, item, onSave, generatorPath, published }) {
   const [error, setError] = useState("");
   const [generating, setGenerating] = useState(false);
   const [instructions, setInstructions] = useState(item?.instructions || "");
+  const [editorKey, setEditorKey] = useState(0);
+  const [generated, setGenerated] = useState(false);
   const noun = lesson ? "lesson" : "module";
   const busy = saving || generating;
 
@@ -24,6 +27,7 @@ function NewItem({ lesson = false, item, onSave, generatorPath, published }) {
       if (!item) {
         form.reset();
         setInstructions("");
+        setEditorKey((key) => key + 1);
       }
       setMessage(item ? "Changes saved." : lesson ? "Lesson added." : "Module added.");
     } catch (failure) {
@@ -41,13 +45,15 @@ function NewItem({ lesson = false, item, onSave, generatorPath, published }) {
       form.elements.title.focus();
       return;
     }
-    if (instructions.trim() && !window.confirm("Replace the current lesson text with a new draft?")) return;
+    if (new FormData(form).get("instructionsHtml")?.replace(/<[^>]+>/g, "").trim() && !window.confirm("Replace the current lesson text with a new draft?")) return;
     setGenerating(true);
     setError("");
     setMessage("");
     try {
       const result = await academyRequest(generatorPath, { method: "POST", body: { topic } });
       setInstructions(result.instructions);
+      setGenerated(true);
+      setEditorKey((key) => key + 1);
       setMessage("Draft ready. Review it before saving.");
     } catch (failure) {
       setError(portalErrorMessage(failure, "Claude draft"));
@@ -70,9 +76,10 @@ function NewItem({ lesson = false, item, onSave, generatorPath, published }) {
         </button>
         <small className="academy-form-note text-muted">Use a topic without student details.</small>
       </div>}
-      {lesson && <label className="form-field"><span className="form-label">Lesson instructions</span>
-        <textarea className="form-input" name="instructions" maxLength={20000} rows={5}
-          value={instructions} onChange={(event) => setInstructions(event.target.value)} required disabled={busy} /></label>}
+      {lesson ? <AcademyRichText key={editorKey} label="Lesson instructions" name="instructionsHtml"
+        initialHtml={generated ? null : item?.instructionsHtml} initialText={instructions} /> :
+        <AcademyRichText key={editorKey} label="Module description" name="descriptionHtml"
+          initialHtml={item?.descriptionHtml} initialText={item?.description} />}
       {published && <small className="text-muted">Students see these changes when you save.</small>}
       <div><button type="submit" className="btn btn-primary" disabled={busy}>{saving ? "Saving…" : "Save " + noun}</button></div>
       {error && <p role="alert" className="text-error">{error}</p>}
@@ -127,12 +134,12 @@ export default function CourseOutline({ course, role }) {
 
   async function saveModule(fields) {
     const {id} = await academyRequest(path + "/modules", {method: "POST", body: fields});
-    setModules(current => [...current, {id, title: fields.title.trim(), lessons: []}]);
+    setModules(current => [...current, {id, title: fields.title.trim(), descriptionHtml: fields.descriptionHtml, lessons: []}]);
   }
 
   async function saveLesson(moduleId, fields) {
     const {id} = await academyRequest(path + "/modules/" + moduleId + "/lessons", {method: "POST", body: fields});
-    const lesson = {id, title: fields.title.trim(), instructions: fields.instructions.trim(), completedAt: null};
+    const lesson = {id, title: fields.title.trim(), instructionsHtml: fields.instructionsHtml, completedAt: null};
     setModules(current => current.map(item => item.id === moduleId ? {...item, lessons: [...item.lessons, lesson]} : item));
     setSelectedId(id);
   }
@@ -187,7 +194,8 @@ export default function CourseOutline({ course, role }) {
     {selected && <article className="card card-pad-lg academy-lesson stack">
       <p>Lesson {index + 1} of {lessons.length}</p>
       <h3 className="academy-title">{selected.title}</h3>
-      <p className="whitespace-pre-wrap break-words">{selected.instructions}</p>
+      <AcademyFormatted html={selected.instructionsHtml} text={selected.instructions} />
+      {!student && <TeachingNotes path={path + "/lessons/" + selected.id + "/teaching-notes"} key={selected.id} />}
       {canBuild && <NewItem key={selected.id} lesson item={selected} onSave={editLesson} published={published} />}
       <LessonMaterials key={selected.id} path={path + "/lessons/" + selected.id + "/materials"}
         canUpload={!student && course.status !== "archived"} />
@@ -198,4 +206,27 @@ export default function CourseOutline({ course, role }) {
       <span role="status">{statusMessage}</span>
     </article>}
   </section>;
+}
+
+
+function TeachingNotes({ path }) {
+  const [notes, setNotes] = useState(undefined);
+  const [error, setError] = useState("");
+  async function open(event) {
+    if (!event.currentTarget.open || notes !== undefined) return;
+    setError("");
+    try { setNotes((await academyRequest(path)).notes); }
+    catch (failure) { setError(portalErrorMessage(failure, "teaching notes")); }
+  }
+  return <details className="academy-disclosure" onToggle={open}>
+    <summary>Teaching notes</summary>
+    {error && <p role="alert">{error}</p>}
+    {notes === null && <p>No teaching notes yet.</p>}
+    {notes && <div className="stack">
+      <p className="whitespace-pre-wrap">{notes.notes}</p>
+      <ul>{notes.criteria.map((point) => <li key={point}>{point}</li>)}</ul>
+      {notes.quiz.map(({question, answer}) => <p key={question}>{question} — {answer}</p>)}
+      {notes.revision_script && <details><summary>Revision video script</summary><p className="whitespace-pre-wrap">{notes.revision_script}</p></details>}
+    </div>}
+  </details>;
 }

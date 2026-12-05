@@ -395,9 +395,9 @@ export const auth = {
 export const academy = {
   courses: () => http("/academy/courses"),
   createCourse: (course) => http("/academy/courses", { method: "POST", body: course }),
-  async sendMaterial(path, file) {
+  async sendMaterial(path, file, options = {}) {
     const session = await http(path + "/upload", {
-      method: "POST", body: { name: file.name, size: file.size },
+      method: "POST", body: { name: file.name, size: file.size, ...options },
     });
     const response = await fetch(session.url, {
       method: "PUT",
@@ -410,14 +410,17 @@ export const academy = {
     return { token: session.token, driveId: result.id };
   },
   finishMaterial: (path, upload) => http(path + "/complete", { method: "POST", body: upload }),
-  async downloadMaterial(path, file) {
+  async materialBlob(path, file) {
     const token = getToken();
     const response = await fetch(API_BASE + path + "/" + file.id + "/download", {
       headers: token ? { Authorization: "Bearer " + token } : {},
       credentials: "include",
     });
     if (!response.ok) throw errorFromResponse(await readResponse(response), response.status);
-    const objectUrl = URL.createObjectURL(await response.blob());
+    return response.blob();
+  },
+  async downloadMaterial(path, file) {
+    const objectUrl = URL.createObjectURL(await academy.materialBlob(path, file));
     const link = document.createElement("a");
     link.href = objectUrl;
     link.download = file.name;

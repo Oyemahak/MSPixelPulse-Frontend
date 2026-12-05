@@ -1,3 +1,4 @@
+import AcademyRichText from "./AcademyRichText.jsx";
 import { useState } from "react";
 import { Settings2, Users } from "lucide-react";
 import { academyRequest, admin, portalErrorMessage } from "@/lib/api.js";
@@ -100,14 +101,14 @@ function CourseDetails({ course, onChange }) {
 
   async function save(event) {
     event.preventDefault();
-    const { title, description } = Object.fromEntries(new FormData(event.currentTarget));
+    const { title, descriptionHtml, coverUrl, requireAllLessons, requireAllAssignments, certificateEnabled } = Object.fromEntries(new FormData(event.currentTarget));
     setSaving(true);
     setMessage("");
     setError("");
     try {
       const result = await academyRequest(`/academy/courses/${course.id}`, {
         method: "PUT",
-        body: { title, description, slug: course.slug, visibility: course.visibility },
+        body: { title, descriptionHtml, coverUrl, requireAllLessons: Boolean(requireAllLessons), requireAllAssignments: Boolean(requireAllAssignments), certificateEnabled: Boolean(certificateEnabled), slug: course.slug, visibility: course.visibility },
       });
       onChange(result.course);
       setMessage("Course details saved.");
@@ -124,9 +125,13 @@ function CourseDetails({ course, onChange }) {
       <label className="form-field"><span className="form-label">Course title</span>
         <input className="form-input" name="title" defaultValue={course.title} required maxLength={160} />
       </label>
-      <label className="form-field"><span className="form-label">Description</span>
-        <textarea className="form-input" name="description" defaultValue={course.description} maxLength={12000} rows={3} />
-      </label>
+      <AcademyRichText label="Description" name="descriptionHtml" initialHtml={course.descriptionHtml} initialText={course.description} />
+      <label className="form-field"><span className="form-label">Cover image HTTPS address</span>
+        <input type="url" className="form-input" name="coverUrl" defaultValue={course.coverUrl || ""} /></label>
+      <fieldset className="academy-studio-checks"><legend>Certificate requirements</legend>
+        {[["certificateEnabled","Enable certificates"],["requireAllLessons","Require all lessons"],["requireAllAssignments","Require all practical work"]]
+          .map(([key,label]) => <label key={key}><input type="checkbox" name={key} defaultChecked={course[key] ?? true} />{label}</label>)}
+      </fieldset>
       <div><button className="btn btn-primary" type="submit" disabled={saving}>{saving ? "Saving…" : "Save details"}</button></div>
       {error && <p role="alert" className="text-error">{error}</p>}
       {message && <p role="status">{message}</p>}
@@ -134,7 +139,7 @@ function CourseDetails({ course, onChange }) {
   </details>;
 }
 
-export default function CourseAdministration({ course, role, onChange }) {
+export default function CourseAdministration({ course, role, onChange, onDuplicate }) {
   const [status, setStatus] = useState(course.status);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -177,6 +182,12 @@ export default function CourseAdministration({ course, role, onChange }) {
         {error && <p role="alert" className="text-error">{error}</p>}
         {feedback && <p role="status">{feedback}</p>}
       </form>
+      <div><button type="button" className="btn btn-outline" disabled={busy} onClick={async () => {
+        setBusy(true); setError("");
+        try { onDuplicate((await academyRequest("/academy/courses/" + course.id + "/duplicate", { method:"POST", body:{} })).course); }
+        catch (failure) { setError(portalErrorMessage(failure, "course copy")); }
+        finally { setBusy(false); }
+      }}>Duplicate lesson and assignment content</button></div>
       {role === "admin" && <MembershipForm courseId={course.id} />}
     </>
   );

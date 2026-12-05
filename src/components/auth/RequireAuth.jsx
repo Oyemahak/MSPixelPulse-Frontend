@@ -1,3 +1,4 @@
+import { portalPathForRole } from "@/lib/portalRoutes.js";
 import { Navigate, Outlet } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 
@@ -16,7 +17,7 @@ export default function RequireAuth({ roles }) {
 
   if (roles && !roles.includes(user.role)) {
     // send them to their own home
-    const fallback = user.role === 'admin' ? '/admin' : user.role === 'developer' ? '/dev' : '/client';
+    const fallback = portalPathForRole(user.role);
     return <Navigate to={fallback} replace />;
   }
 

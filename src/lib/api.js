@@ -392,6 +392,11 @@ export const auth = {
    Admin
    --------------------------------------------------------- */
 
+export const academy = {
+  courses: () => http("/academy/courses"),
+  createCourse: (course) => http("/academy/courses", { method: "POST", body: course }),
+};
+
 export const admin = {
   users: (q = "") =>
     http(

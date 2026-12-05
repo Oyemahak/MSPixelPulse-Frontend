@@ -17,14 +17,9 @@ import Container from "@/components/layout/Container.jsx";
 import Meta from "@/components/Meta.jsx";
 import { seoPages } from "@/data/seoPages.js";
 import { useAuth } from "@/context/AuthContext.jsx";
+import { portalPathForRole } from "@/lib/portalRoutes.js";
 import { API_BASE } from "@/lib/api.js";
 import { site, whatsappUrl } from "@/data/site.js";
-
-function portalPathForRole(role) {
-  if (role === "admin") return "/admin";
-  if (role === "developer") return "/dev";
-  return "/client";
-}
 
 export default function Login() {
   const { isAuthed, role, login } = useAuth();
@@ -95,10 +90,9 @@ export default function Login() {
               <LuShieldCheck aria-hidden="true" />
               Secure workspace access
             </div>
-            <h1 id="login-heading">Welcome back to your project workspace.</h1>
+            <h1 id="login-heading">Welcome back to your workspace.</h1>
             <p>
-              Sign in with the account assigned by MSPixelPulse. We will take you
-              directly to the correct client, developer, or admin portal.
+              Sign in with your MSPixelPulse account to open your workspace.
             </p>
           </div>
 

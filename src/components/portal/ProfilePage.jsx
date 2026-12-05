@@ -30,6 +30,8 @@ import PresenceIndicator from "@/components/portal/PresenceIndicator.jsx";
 import { formatLocalDateTime } from "@/lib/messageTime.js";
 
 const roleLabels = {
+  tutor: "Tutor",
+  student: "Student",
   admin: "Admin",
   developer: "Developer",
   client: "Client",

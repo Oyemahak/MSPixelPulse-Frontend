@@ -79,6 +79,14 @@
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }]
     },
     {
+      "source": "/student/:path*",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }]
+    },
+    {
+      "source": "/tutor/:path*",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }]
+    },
+    {
       "source": "/dev/:path*",
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }]
     }
@@ -86,6 +94,8 @@
   "rewrites": [
     { "source": "/admin/:path*", "destination": "/portal-shell" },
     { "source": "/client/:path*", "destination": "/portal-shell" },
+    { "source": "/student/:path*", "destination": "/portal-shell" },
+    { "source": "/tutor/:path*", "destination": "/portal-shell" },
     { "source": "/dev/:path*", "destination": "/portal-shell" }
   ]
 }

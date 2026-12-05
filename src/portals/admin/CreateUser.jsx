@@ -56,6 +56,8 @@ export default function CreateUser() {
             <select className="form-input bg-transparent" value={form.role} onChange={set("role")}>
               <option value="client">Client</option>
               <option value="developer">Developer</option>
+              <option value="tutor">Tutor</option>
+              <option value="student">Student</option>
               <option value="admin">Admin</option>
             </select>
           </label>

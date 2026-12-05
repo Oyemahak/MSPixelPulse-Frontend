@@ -16,6 +16,8 @@ import {
 } from "@/lib/theme.js";
 import { queueAccountThemeSave } from "@/lib/accountTheme.js";
 
+import { isPortalPath, portalPathForRole } from "@/lib/portalRoutes.js";
+
 /** Public pages */
 const Projects = lazy(() => import("./pages/Projects.jsx"));
 const ProjectDetail = lazy(() => import("./pages/ProjectDetail.jsx"));
@@ -36,6 +38,8 @@ const NotFound = lazy(() => import("./pages/NotFound.jsx"));
 const AdminPortal = lazy(() => import("@/portals/admin/index.jsx"));
 const ClientPortal = lazy(() => import("@/portals/client/index.jsx"));
 const DevPortal = lazy(() => import("@/portals/dev/index.jsx"));
+
+const AcademyPortal = lazy(() => import("@/portals/academy/index.jsx"));
 
 /** Optional utilities */
 const DebugConnection = import.meta.env.DEV
@@ -93,9 +97,7 @@ function RequireRole({ allow, children }) {
     return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   }
   if (!allowed.includes(role)) {
-    if (role === "admin") return <Navigate to="/admin" replace />;
-    if (role === "developer") return <Navigate to="/dev" replace />;
-    return <Navigate to="/client" replace />;
+    return <Navigate to={portalPathForRole(role)} replace />;
   }
   return children;
 }
@@ -170,10 +172,7 @@ function AccountThemeSync() {
 
 export default function App() {
   const { pathname } = useLocation();
-  const isPortalRoute =
-    pathname.startsWith("/admin") ||
-    pathname.startsWith("/client") ||
-    pathname.startsWith("/dev");
+  const isPortalRoute = isPortalPath(pathname);
   const hidePublicChrome = isPortalRoute;
   const ContentRoot = hidePublicChrome ? "div" : "main";
   // The entry fade runs only after in-app navigation, never on the first load.
@@ -258,6 +257,14 @@ export default function App() {
               >
                 <Route path="/client/*" element={<ClientPortal />} />
               </Route>
+
+              {["tutor", "student"].map((role) => (
+                <Route
+                  key={role}
+                  path={`/${role}/*`}
+                  element={<RequireRole allow={role}><AcademyPortal /></RequireRole>}
+                />
+              ))}
 
               {/* 404 fallback — must be LAST */}
               <Route path="*" element={<NotFound />} />

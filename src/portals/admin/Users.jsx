@@ -99,6 +99,8 @@ export default function Users() {
   const grouped = useMemo(() => {
     const base = {
       admin: [],
+      tutor: [],
+      student: [],
       developer: [],
       client: [],
     };
@@ -383,6 +385,8 @@ export default function Users() {
           title="Clients"
           items={grouped.client}
         />
+        <Section title="Tutors" items={grouped.tutor} />
+        <Section title="Students" items={grouped.student} />
       </div>
 
       <div className="toolbar-bottom">

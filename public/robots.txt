@@ -2,6 +2,8 @@ User-agent: OAI-SearchBot
 Allow: /
 Allow: /api/public/organization
 Disallow: /admin
+Disallow: /student
+Disallow: /tutor
 Disallow: /client
 Disallow: /dev
 Disallow: /debug
@@ -13,6 +15,8 @@ User-agent: PerplexityBot
 Allow: /
 Allow: /api/public/organization
 Disallow: /admin
+Disallow: /student
+Disallow: /tutor
 Disallow: /client
 Disallow: /dev
 Disallow: /debug
@@ -24,6 +28,8 @@ User-agent: Googlebot
 Allow: /
 Allow: /api/public/organization
 Disallow: /admin
+Disallow: /student
+Disallow: /tutor
 Disallow: /client
 Disallow: /dev
 Disallow: /debug
@@ -35,6 +41,8 @@ User-agent: Bingbot
 Allow: /
 Allow: /api/public/organization
 Disallow: /admin
+Disallow: /student
+Disallow: /tutor
 Disallow: /client
 Disallow: /dev
 Disallow: /debug
@@ -50,6 +58,8 @@ User-agent: ClaudeBot
 Allow: /
 Allow: /api/public/organization
 Disallow: /admin
+Disallow: /student
+Disallow: /tutor
 Disallow: /client
 Disallow: /dev
 Disallow: /debug
@@ -61,6 +71,8 @@ User-agent: *
 Allow: /
 Allow: /api/public/organization
 Disallow: /admin
+Disallow: /student
+Disallow: /tutor
 Disallow: /client
 Disallow: /dev
 Disallow: /debug

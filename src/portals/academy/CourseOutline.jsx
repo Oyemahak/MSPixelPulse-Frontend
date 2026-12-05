@@ -1,19 +1,16 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BookOpen, CheckCircle2, Pencil, Plus, Sparkles } from "lucide-react";
 import { academyRequest, portalErrorMessage } from "@/lib/api.js";
 import AcademyRichText, { AcademyFormatted } from "./AcademyRichText.jsx";
 import LessonMaterials from "./LessonMaterials.jsx";
 
-function NewItem({ lesson = false, item, onSave, generatorPath, published }) {
+function NewItem({ lesson = false, item, onSave, draft, published }) {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [generating, setGenerating] = useState(false);
-  const [instructions, setInstructions] = useState(item?.instructions || "");
   const [editorKey, setEditorKey] = useState(0);
-  const [generated, setGenerated] = useState(false);
   const noun = lesson ? "lesson" : "module";
-  const busy = saving || generating;
 
   async function submit(event) {
     event.preventDefault();
@@ -26,7 +23,6 @@ function NewItem({ lesson = false, item, onSave, generatorPath, published }) {
       await onSave(fields);
       if (!item) {
         form.reset();
-        setInstructions("");
         setEditorKey((key) => key + 1);
       }
       setMessage(item ? "Changes saved." : lesson ? "Lesson added." : "Module added.");
@@ -37,31 +33,6 @@ function NewItem({ lesson = false, item, onSave, generatorPath, published }) {
     }
   }
 
-  async function generate(event) {
-    const form = event.currentTarget.form;
-    const topic = new FormData(form).get("title").trim();
-    if (!topic) {
-      setError("Enter a lesson title first.");
-      form.elements.title.focus();
-      return;
-    }
-    if (new FormData(form).get("instructionsHtml")?.replace(/<[^>]+>/g, "").trim() && !window.confirm("Replace the current lesson text with a new draft?")) return;
-    setGenerating(true);
-    setError("");
-    setMessage("");
-    try {
-      const result = await academyRequest(generatorPath, { method: "POST", body: { topic } });
-      setInstructions(result.instructions);
-      setGenerated(true);
-      setEditorKey((key) => key + 1);
-      setMessage("Draft ready. Review it before saving.");
-    } catch (failure) {
-      setError(portalErrorMessage(failure, "Claude draft"));
-    } finally {
-      setGenerating(false);
-    }
-  }
-
   return <details className="academy-disclosure">
     <summary><span className="academy-icon-heading">
       {item ? <Pencil size={17} aria-hidden="true" /> : <Plus size={18} aria-hidden="true" />}
@@ -69,19 +40,13 @@ function NewItem({ lesson = false, item, onSave, generatorPath, published }) {
     </span></summary>
     <form className="stack" onSubmit={submit}>
       <label className="form-field"><span className="form-label">{lesson ? "Lesson" : "Module"} title</span>
-        <input className="form-input" name="title" defaultValue={item?.title} maxLength={160} required disabled={busy} /></label>
-      {generatorPath && <div>
-        <button type="button" className="btn btn-outline" onClick={generate} disabled={busy}>
-          <Sparkles size={17} aria-hidden="true" /> {generating ? "Drafting…" : "Draft with Claude"}
-        </button>
-        <small className="academy-form-note text-muted">Use a topic without student details.</small>
-      </div>}
+        <input className="form-input" name="title" defaultValue={item?.title} maxLength={160} required disabled={saving} /></label>
       {lesson ? <AcademyRichText key={editorKey} label="Lesson instructions" name="instructionsHtml"
-        initialHtml={generated ? null : item?.instructionsHtml} initialText={instructions} /> :
+        initialHtml={item?.instructionsHtml} initialText={item?.instructions} draft={draft} /> :
         <AcademyRichText key={editorKey} label="Module description" name="descriptionHtml"
-          initialHtml={item?.descriptionHtml} initialText={item?.description} />}
+          initialHtml={item?.descriptionHtml} initialText={item?.description} draft={draft} />}
       {published && <small className="text-muted">Students see these changes when you save.</small>}
-      <div><button type="submit" className="btn btn-primary" disabled={busy}>{saving ? "Saving…" : "Save " + noun}</button></div>
+      <div><button type="submit" className="btn btn-primary" disabled={saving}>{saving ? "Saving…" : "Save " + noun}</button></div>
       {error && <p role="alert" className="text-error">{error}</p>}
       <span role="status">{message}</span>
     </form>
@@ -206,7 +171,11 @@ export default function CourseOutline({ course, role }) {
     }
   }
 
-  const generatorPath = claude ? path + "/generate-lesson" : undefined;
+  const draftFor = (kind, topic) => claude ? { kind, courseId: course.id, topic } : undefined;
+  const studioUrl = role === "admin" ? "/admin/training/studio" : "/tutor/studio";
+  const materialsUrl = (topic, lesson) => studioUrl + "?" + new URLSearchParams({
+    course: course.id, topic, preset: "materials", ...(lesson && { lesson }),
+  });
 
   return <section className={student ? "academy-outline academy-student-layout" : "academy-outline"} aria-label={course.title + " outline"}>
     <aside className="academy-lesson-menu card card-pad-lg stack">
@@ -220,7 +189,8 @@ export default function CourseOutline({ course, role }) {
       <ol className="academy-modules stack">{modules.map((module, i) => <li key={module.id}>
         <h4 className="academy-module-title"><span>{i + 1}</span>{module.title}</h4>
         {module.description && <AcademyFormatted html={module.descriptionHtml} text={module.description} />}
-        {canBuild && <NewItem item={module} onSave={fields => editModule(module.id, fields)} published={published} />}
+        {canBuild && <NewItem item={module} onSave={fields => editModule(module.id, fields)} published={published}
+          draft={draftFor("module", module.title)} />}
         {canBuild && modules.length > 1 && <OrderButtons index={i} count={modules.length}
           title={module.title} disabled={ordering} move={offset => move(module, offset)} />}
         <ul>{module.lessons.map(lesson => <li key={lesson.id}>
@@ -230,17 +200,24 @@ export default function CourseOutline({ course, role }) {
             {lesson.title}
           </button>
         </li>)}</ul>
-        {canBuild && <NewItem lesson generatorPath={generatorPath} published={published}
+        {canBuild && <NewItem lesson draft={draftFor("lesson", module.title)} published={published}
           onSave={fields => saveLesson(module.id, fields)} />}
+        {canBuild && claude && <Link className="btn btn-outline" to={materialsUrl(module.title, module.lessons[0]?.id)}>
+          <Sparkles size={16} aria-hidden="true" /> Draft module materials
+        </Link>}
       </li>)}</ol>
-      {canBuild && <NewItem onSave={saveModule} published={published} />}
+      {canBuild && <NewItem onSave={saveModule} published={published} draft={draftFor("module", course.title)} />}
     </aside>
     {selected && <article className="card card-pad-lg academy-lesson stack">
       <p>Lesson {index + 1} of {lessons.length}</p>
       <h3 className="academy-title">{selected.title}</h3>
       <AcademyFormatted html={selected.instructionsHtml} text={selected.instructions} />
       {!student && <TeachingNotes path={path + "/lessons/" + selected.id + "/teaching-notes"} key={selected.id} />}
-      {canBuild && <NewItem key={selected.id} lesson item={selected} onSave={editLesson} published={published} />}
+      {canBuild && <NewItem key={selected.id} lesson item={selected} onSave={editLesson} published={published}
+        draft={draftFor("lesson", selected.title)} />}
+      {canBuild && claude && <Link className="btn btn-outline" to={materialsUrl(selected.title, selected.id)}>
+        <Sparkles size={16} aria-hidden="true" /> Draft PowerPoint or PDF
+      </Link>}
       {canBuild && selectedModule?.lessons.length > 1 && <OrderButtons index={selectedModule.lessons.indexOf(selected)}
         count={selectedModule.lessons.length} title={selected.title} disabled={ordering} move={offset => move(selected, offset, selectedModule)} />}
       <LessonMaterials key={selected.id} path={path + "/lessons/" + selected.id + "/materials"}

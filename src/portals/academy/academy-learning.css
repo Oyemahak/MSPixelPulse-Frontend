@@ -19,12 +19,19 @@ section.academy-material-preview { padding: clamp(.75rem, 2vw, 1.25rem); }
 .academy-presentation-dialog::backdrop { background: rgb(12 10 25 / 75%); }
 .academy-presentation-close { display: flex; margin: 0 0 .75rem auto; }
 
-.academy-pdf-controls .btn {
+.academy-pdf-controls .btn.btn-outline {
   display: inline-grid;
   place-items: center;
   min-width: 44px;
   min-height: 44px;
   padding: .45rem;
+  border: 1px solid var(--student-border, var(--academy-line, ButtonBorder));
+  background: var(--student-panel, var(--academy-surface, Canvas));
+  color: var(--student-accent, var(--academy-accent, ButtonText));
+}
+
+.academy-pdf-controls .btn.btn-outline:hover:not(:disabled) {
+  background: var(--student-tint, var(--academy-active, Canvas));
 }
 
 .academy-pdf-controls {

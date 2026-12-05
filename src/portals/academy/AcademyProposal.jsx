@@ -3,7 +3,7 @@ import { academyRequest, portalErrorMessage } from "@/lib/api.js";
 import { AcademyFormatted } from "./AcademyRichText.jsx";
 
 const operations = [
-  ["lesson", "Update a lesson"], ["assignment", "Update homework"],
+  ["lesson", "Update a lesson"], ["update-lessons", "Update several lessons"], ["assignment", "Update homework"],
   ["course-description", "Update the course description"], ["module-description", "Update a module description"],
   ["add-lessons", "Add lessons to a module"], ["add-modules", "Add modules"],
 ];
@@ -11,12 +11,17 @@ const operations = [
 export default function AcademyProposal({ courseId, draftId, draft, modules, preferredLesson }) {
   const [operation, setOperation] = useState(preferredLesson ? "lesson" : "add-lessons");
   const [selected, setSelected] = useState(preferredLesson);
+  const [lessonIds, setLessonIds] = useState([]);
   const [assignments, setAssignments] = useState([]);
   const [proposal, setProposal] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const courseTarget = ["course-description", "add-modules"].includes(operation);
-  const targets = operation === "assignment" ? assignments : operation === "lesson" ? modules.flatMap(({ lessons }) => lessons) : modules;
+  const bulk = operation === "update-lessons";
+  const courseTarget = ["course-description", "add-modules"].includes(operation) || bulk;
+  const lessons = modules.flatMap(({ lessons }) => lessons);
+  const ready = draft.modules.length >= 2 && lessonIds.length === draft.modules.length &&
+    lessonIds.every(Boolean) && new Set(lessonIds).size === lessonIds.length;
+  const targets = operation === "assignment" ? assignments : operation === "lesson" ? lessons : modules;
   const targetId = courseTarget ? courseId : targets.some(({ id }) => selected === id) ? selected : "";
 
   useEffect(() => {
@@ -36,7 +41,7 @@ export default function AcademyProposal({ courseId, draftId, draft, modules, pre
     try {
       const base = verb === "preview" ? "/academy/studio/drafts/" + draftId + "/proposal"
         : "/academy/studio/proposals/" + proposal.id + "/" + verb;
-      const body = verb === "preview" ? { operation, targetId, draft } : { confirm: true };
+      const body = verb === "preview" ? { operation, targetId, draft, ...(bulk && { lessonIds }) } : { confirm: true };
       setProposal(await academyRequest(base, { method: "POST", body }));
     } catch (failure) {
       setError(portalErrorMessage(failure, "course change"));
@@ -50,7 +55,7 @@ export default function AcademyProposal({ courseId, draftId, draft, modules, pre
     <div className="academy-studio-grid">
       <label className="form-field"><span className="form-label">Change</span>
         <select value={operation} className="form-input" disabled={busy} onChange={(event) => {
-          setOperation(event.target.value); setSelected(""); setProposal(null); setError("");
+          setOperation(event.target.value); setSelected(""); setLessonIds([]); setProposal(null); setError("");
         }}>
           {operations.map(([key,label]) => <option key={key} value={key}>{label}</option>)}
         </select>
@@ -63,12 +68,24 @@ export default function AcademyProposal({ courseId, draftId, draft, modules, pre
         </select>
       </label>}
     </div>
-    <div><button type="button" className="btn btn-outline" onClick={() => perform("preview")} disabled={busy || !targetId}>
+    {bulk && (draft.modules.length < 2 ? <p>Generate at least two modules to update several lessons together.</p> :
+      <div className="academy-studio-grid">{draft.modules.map(({ title },index) => <label className="form-field" key={index}>
+        <span className="form-label">{title}</span>
+        <select className="form-input" value={lessonIds[index] || ""} disabled={busy} onChange={(event) => {
+          const next = draft.modules.map((_,position) => position === index ? event.target.value : lessonIds[position] || "");
+          setLessonIds(next); setProposal(null); setError("");
+        }}><option value="">Choose a lesson</option>{lessons.map(({ id,title }) => <option key={id} value={id}>{title}</option>)}</select>
+      </label>)}</div>)}
+    <div><button type="button" className="btn btn-outline" onClick={() => perform("preview")} disabled={busy || !targetId || (bulk && !ready)}>
       Preview change
     </button></div>
     {proposal && <div className="stack" aria-live="polite">
       <h4>{proposal.label} · {proposal.previous.title}</h4>
-      {Array.isArray(proposal.proposed)
+      {proposal.proposed.lessons ? proposal.previous.lessons.map((lesson,index) => <details key={lesson.id}>
+        <summary>{lesson.title}</summary>
+        <div><strong>Current text</strong><AcademyFormatted html={lesson.html} text={lesson.text} /></div>
+        <div><strong>Proposed text</strong><AcademyFormatted text={proposal.proposed.lessons[index].text} /></div>
+      </details>) : Array.isArray(proposal.proposed)
         ? <ul>{proposal.proposed.map(({ title }, i) => <li key={i}>{title}</li>)}</ul>
         : <><details><summary>Current text</summary>
           <AcademyFormatted html={proposal.previous.html} text={proposal.previous.text || "No text yet."} />

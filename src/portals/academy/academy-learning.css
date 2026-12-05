@@ -1,0 +1,48 @@
+.academy-material-preview summary {
+  min-height: 44px;
+  color: var(--student-accent, inherit);
+}
+
+.academy-pdf-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.academy-pdf-page {
+  max-inline-size: 100%;
+  overflow: auto;
+  background: var(--student-panel, Canvas);
+  border: 1px solid var(--student-border, ButtonBorder);
+  border-radius: .65rem;
+  text-align: center;
+}
+
+.academy-pdf-page canvas {
+  display: block;
+  margin-inline: auto;
+  max-inline-size: 100%;
+}
+
+.academy-material-image { max-inline-size: 100%; height: auto; }
+
+.academy-lesson .academy-learning-steps,
+.academy-lesson .academy-learning-practice,
+.academy-lesson .academy-learning-homework {
+  padding: clamp(.75rem, 2vw, 1.25rem);
+  border: 1px solid var(--student-border, ButtonBorder);
+  border-radius: .8rem;
+}
+
+.academy-lesson .academy-learning-practice,
+.academy-lesson .academy-learning-homework { background: var(--student-tint, Canvas); }
+
+.academy-lesson-button[aria-disabled="true"] { opacity: .8; cursor: default; }
+.academy-lesson-button small { display: block; }
+
+@media (max-width: 650px) {
+  .academy-student-layout .academy-lesson-menu { order: 2; }
+  .academy-student-layout .academy-lesson { order: 1; }
+}

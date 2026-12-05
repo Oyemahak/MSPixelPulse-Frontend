@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Download, Sparkles } from "lucide-react";
 import { academyRequest, portalErrorMessage } from "@/lib/api.js";
 import { downloadAcademyFile } from "./academyFiles.js";
+import AcademyProposal from "./AcademyProposal.jsx";
 import "./academy.css";
 
 const materialLabels = {
@@ -15,7 +16,12 @@ const primaryFields = [
   ["language", "Language", 80], ["style", "Teaching style", 120],
 ];
 const details = [
-  ["description", "Course description", 1200], ["objectives", "Learning goals", 1000], ["tutorInstructions", "Tutor instructions", 1600],
+  ["description", "Course description", 1200], ["objectives", "Learning goals", 1000],
+];
+const quickActions = [
+  ["Generate course", ["outline","lesson","assignment"]], ["Add lessons", ["lesson"]], ["Simplify", ["lesson","revision"]],
+  ["Create slides", ["slides"]], ["Create PDF", ["handout"]], ["Create homework", ["assignment","criteria"]],
+  ["Create visual instructions", ["slides","handout"]], ["Translate content", ["lesson"]],
 ];
 const usd = (cents) => new Intl.NumberFormat("en-CA", { style: "currency", currency: "USD" }).format(cents / 100);
 
@@ -71,16 +77,19 @@ function DraftReview({ draft, setDraft }) {
 
 export default function AcademyStudio({ role }) {
   const home = role === "admin" ? "/admin/training" : "/tutor/dashboard";
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const preferredLesson = params.get("lesson") || "";
   const topic = params.get("topic")?.slice(0, 180) || "";
-  const initialMaterials = params.get("preset") === "materials" ? ["slides", "handout"] : ["outline", "lesson", "assignment"];
+  const [selectedMaterials, setMaterials] = useState(() => params.get("preset") === "materials" ? ["slides","handout"] : ["outline","lesson","assignment"]);
   const [status, setStatus] = useState(null);
   const [draft, setDraft] = useState(null);
   const [draftId, setDraftId] = useState("");
   const [minutes, setMinutes] = useState(60);
   const [saved, setSaved] = useState(null);
-  const [outline, setOutline] = useState([]);
+  const [modules, setModules] = useState([]);
+  const [courses, setCourses] = useState([]);
+  const [history, setHistory] = useState([]);
+  const [historyVersion, setHistoryVersion] = useState(0);
   const [target, setTarget] = useState(preferredLesson);
   const [artifactModule, setArtifactModule] = useState(0);
   const [busy, setBusy] = useState("");
@@ -93,13 +102,25 @@ export default function AcademyStudio({ role }) {
     return () => { current = false; };
   }, []);
   const courseId = params.get("course");
+  const outline = modules.flatMap((module) => module.lessons);
+  const activeLesson = outline.find((lesson) => lesson.id === target);
+  useEffect(() => {
+    let current = true;
+    academyRequest("/academy/courses").then(({ courses }) => { if (current) setCourses(courses); }).catch(() => {});
+    return () => { current = false; };
+  }, []);
+  useEffect(() => {
+    let current = true;
+    academyRequest("/academy/studio/history").then(({ drafts }) => { if (current) setHistory(drafts); }).catch(() => {});
+    return () => { current = false; };
+  }, [historyVersion]);
   useEffect(() => {
     const id = saved?.id || courseId;
     if (!id) return;
     let current = true;
     academyRequest("/academy/courses/" + id + "/outline").then(({ modules }) => {
-      if (current) setOutline(modules.flatMap((module) => module.lessons));
-    }).catch(() => { if (current) setOutline([]); });
+      if (current) setModules(modules);
+    }).catch(() => { if (current) setModules([]); });
     return () => { current = false; };
   }, [saved, courseId]);
 
@@ -114,6 +135,8 @@ export default function AcademyStudio({ role }) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const input = Object.fromEntries(data);
+    input.topic = input.topic?.trim() || activeLesson?.title || courses.find((course) => course.id === courseId)?.title ||
+      input.tutorInstructions?.trim().slice(0, 160);
     input.materials = data.getAll("materials");
     input.requestKey = crypto.randomUUID();
     if (courseId) input.courseId = courseId;
@@ -122,7 +145,8 @@ export default function AcademyStudio({ role }) {
     void run("Generating draft", async () => {
       const reply = await academyRequest("/academy/studio/generate", { method: "POST", body: input });
       setDraftId(reply.id); setDraft(reply.result); setMinutes(Math.round(Number(input.totalHours) * 60));
-      setSaved(null); setTarget(preferredLesson); setArtifactModule(0);
+      setSaved(null); setArtifactModule(0);
+      setHistoryVersion((version) => version + 1);
       setMessage(reply.cached ? "Saved generation reopened." : "Claude draft ready for review.");
     });
   }
@@ -132,6 +156,20 @@ export default function AcademyStudio({ role }) {
       const response = await academyRequest("/academy/studio/drafts/" + draftId + "/save", { method: "POST", body: { draft, estimatedMinutes: minutes } });
       setSaved(response.course);
       setMessage("Private course draft saved.");
+    });
+  }
+
+  function chooseCourse(id) {
+    setParams(id ? { course:id } : {});
+    setSaved(null); setDraft(null); setDraftId(""); setTarget(""); setModules([]);
+  }
+
+  function openHistory(id) {
+    void run("Opening draft", async () => {
+      const result = await academyRequest("/academy/studio/drafts/" + id);
+      chooseCourse(result.courseId);
+      setDraft(result.draft); setDraftId(result.id); setArtifactModule(0);
+      if (result.savedCourseId) setSaved({ id:result.savedCourseId });
     });
   }
 
@@ -155,9 +193,32 @@ export default function AcademyStudio({ role }) {
       <h2 className="academy-title">AI Course Studio</h2></header>
     {status && !status.enabled && <p role="status">Claude is unavailable. <Link to={home}>Create a course manually</Link>.</p>}
     <form onSubmit={generate} className="card card-pad-lg stack">
+      <label className="form-field"><span className="form-label">What would you like to make or change?</span>
+        <textarea className="form-input" name="tutorInstructions" rows={4} maxLength={1600}
+          placeholder="Outline a simple lesson with a short practice activity…" /></label>
+      <div className="flex flex-wrap gap-2" aria-label="Suggested actions">
+        {quickActions.map(([label,values]) => <button type="button" key={label} className="btn btn-outline"
+          onClick={() => setMaterials(values)}>{label}</button>)}
+      </div>
+      <div className="academy-studio-grid">
+        <label className="form-field"><span className="form-label">Course</span>
+          <select className="form-input" value={courseId || ""} onChange={(event) => {
+            if (!draft || window.confirm("Switch course and clear this preview?")) chooseCourse(event.target.value);
+          }}>
+            <option value="">New course or standalone materials</option>
+            {courses.filter((course) => course.status !== "archived").map(({ id,title }) => <option key={id} value={id}>{title}</option>)}
+          </select></label>
+        {outline.length > 0 && <label className="form-field"><span className="form-label">Lesson context</span>
+          <select className="form-input" value={target} onChange={(event) => setTarget(event.target.value)}>
+            <option value="">Whole course</option>
+            {modules.map(({ id,title,lessons }) => <optgroup key={id} label={title}>
+              {lessons.map((lesson) => <option key={lesson.id} value={lesson.id}>{lesson.title}</option>)}</optgroup>)}
+          </select></label>}
+      </div>
+      <details className="academy-disclosure"><summary>Course and teaching preferences</summary>
       <div className="academy-studio-grid">
         {primaryFields.map(([name, label, maxLength]) => <label key={name} className="form-field"><span className="form-label">{label}</span>
-          <input name={name} className="form-input" maxLength={maxLength} required={name === "topic"}
+          <input name={name} className="form-input" maxLength={maxLength}
             defaultValue={name === "language" ? "English (Canada)" : name === "topic" ? topic : ""} />
         </label>)}
         <label className="form-field"><span className="form-label">Experience</span><select name="level" className="form-input">
@@ -171,12 +232,12 @@ export default function AcademyStudio({ role }) {
         ].map(([name,label,defaultValue,min,max,step]) => <label className="form-field" key={name}><span className="form-label">{label}</span>
           <input type="number" className="form-input" name={name} defaultValue={defaultValue} min={min} max={max} step={step} required /></label>)}
       </div>
-      <details className="academy-disclosure"><summary>More course details</summary>
-        {details.map(([name,label,maxLength]) => <label className="form-field" key={name}><span className="form-label">{label}</span>
+      {details.map(([name,label,maxLength]) => <label className="form-field" key={name}><span className="form-label">{label}</span>
           <textarea className="form-input" name={name} maxLength={maxLength} rows={3} /></label>)}</details>
       <fieldset className="academy-studio-checks"><legend>Materials to draft</legend>
         {Object.entries(materialLabels).map(([value,label]) => <label key={value}><input type="checkbox" name="materials" value={value}
-          defaultChecked={initialMaterials.includes(value)} />{label}</label>)}
+          checked={selectedMaterials.includes(value)} onChange={(event) => setMaterials((current) =>
+            event.target.checked ? [...current,value] : current.filter((item) => item !== value))} />{label}</label>)}
       </fieldset>
       <small>Use general topics and fictional examples. Keep student details out of requests.</small>
       <div className="flex flex-wrap gap-2"><button className="btn btn-primary" type="submit" disabled={!status?.enabled || Boolean(busy)}>
@@ -202,6 +263,14 @@ export default function AcademyStudio({ role }) {
           onClick={() => exportFile(format, true)}>Attach {format.toUpperCase()}</button>)}</div>
       </div>}
     </section>}
+    {draft && courseId && <AcademyProposal key={draftId + courseId} courseId={courseId} draftId={draftId}
+      draft={draft} modules={modules} preferredLesson={target} />}
+    {history.length > 0 && <details className="academy-disclosure"><summary>Recent drafts</summary>
+      <ul className="stack">{history.map(({ id,title,createdAt }) => <li key={id}>
+        <button type="button" className="btn btn-outline" disabled={Boolean(busy)} onClick={() => openHistory(id)}>
+          {title} · {new Date(createdAt).toLocaleDateString("en-CA")}
+        </button>
+      </li>)}</ul></details>}
     {error && <p role="alert" className="text-error">{error}</p>}
     {(busy || message) && <p role="status">{busy || message}</p>}
   </div>;
@@ -222,6 +291,7 @@ export function AcademyAiSettings() {
       await academyRequest("/academy/studio/settings", { method: "PUT", body: {
         enabled: values.has("enabled"), model: values.get("model"),
         dailyCents: Math.round(Number(values.get("daily")) * 100), monthlyCents: Math.round(Number(values.get("monthly")) * 100),
+        hourlyLimit: Number(values.get("hourly")),
       } });
       await reload(); setNotice("AI settings saved.");
     } catch (failure) { setError(portalErrorMessage(failure, "AI settings")); }
@@ -251,6 +321,9 @@ export function AcademyAiSettings() {
         <div className="form-grid-2">{[["daily","Daily budget",data.settings.dailyCents],["monthly","Monthly budget",data.settings.monthlyCents]].map(([name,label,cents]) =>
           <label className="form-field" key={name}><span className="form-label">{label} (USD)</span>
             <input type="number" className="form-input" name={name} defaultValue={cents / 100} min=".01" step=".01" required /></label>)}</div>
+        <label className="form-field"><span className="form-label">Drafts per staff member per hour</span>
+          <input type="number" name="hourly" className="form-input" min="1" max="60" step="1"
+            defaultValue={data.settings.hourlyLimit || 8} required /></label>
         <div className="flex flex-wrap gap-2"><button className="btn btn-primary" type="submit" disabled={busy}>Save settings</button>
           <button className="btn btn-outline" type="button" disabled={busy} onClick={check}>Check connection</button></div>
       </form>

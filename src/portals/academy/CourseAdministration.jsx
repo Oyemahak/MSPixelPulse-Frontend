@@ -101,14 +101,14 @@ function CourseDetails({ course, onChange }) {
 
   async function save(event) {
     event.preventDefault();
-    const { title, descriptionHtml, coverUrl, requireAllLessons, requireAllAssignments, certificateEnabled } = Object.fromEntries(new FormData(event.currentTarget));
+    const { title, descriptionHtml, coverUrl, progressionMode, requireAllLessons, requireAllAssignments, certificateEnabled } = Object.fromEntries(new FormData(event.currentTarget));
     setSaving(true);
     setMessage("");
     setError("");
     try {
       const result = await academyRequest(`/academy/courses/${course.id}`, {
         method: "PUT",
-        body: { title, descriptionHtml, coverUrl, requireAllLessons: Boolean(requireAllLessons), requireAllAssignments: Boolean(requireAllAssignments), certificateEnabled: Boolean(certificateEnabled), slug: course.slug, visibility: course.visibility },
+        body: { title, descriptionHtml, coverUrl, progressionMode, requireAllLessons: Boolean(requireAllLessons), requireAllAssignments: Boolean(requireAllAssignments), certificateEnabled: Boolean(certificateEnabled), slug: course.slug, visibility: course.visibility },
       });
       onChange(result.course);
       setMessage("Course details saved.");
@@ -129,6 +129,14 @@ function CourseDetails({ course, onChange }) {
         draft={course.status !== "archived" ? { kind: "course", courseId: course.id, topic: course.title } : undefined} />
       <label className="form-field"><span className="form-label">Cover image HTTPS address</span>
         <input type="url" className="form-input" name="coverUrl" defaultValue={course.coverUrl || ""} /></label>
+      <label className="form-field"><span className="form-label">Open the next lesson</span>
+        <select className="form-input" name="progressionMode" defaultValue={course.progressionMode || "free"}>
+          <option value="free">Anytime</option>
+          <option value="lesson">After marking a lesson complete</option>
+          <option value="assignment">After submitting homework</option>
+          <option value="module">After completing the previous module</option>
+        </select>
+      </label>
       <fieldset className="academy-studio-checks"><legend>Certificate requirements</legend>
         {[["certificateEnabled","Enable certificates"],["requireAllLessons","Require all lessons"],["requireAllAssignments","Require all practical work"]]
           .map(([key,label]) => <label key={key}><input type="checkbox" name={key} defaultChecked={course[key] ?? true} />{label}</label>)}

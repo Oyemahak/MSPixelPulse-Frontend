@@ -1,0 +1,159 @@
+.portal-frame.portal-student {
+  --student-canvas: #f4f7f6;
+  --student-panel: #fff;
+  --student-ink: #172c25;
+  --student-muted: #50635b;
+  --student-border: #d9e3dd;
+  --student-tint: #e1f1e8;
+  --student-accent: #166044;
+  --portal-sidebar-width: 232px;
+  --portal-border: var(--student-border);
+  --portal-focus: var(--student-accent);
+  color: var(--student-ink);
+  background: var(--student-canvas);
+}
+
+[data-theme="dark"] .portal-frame.portal-student {
+  --student-canvas: #111715;
+  --student-panel: #1a211e;
+  --student-ink: #ebf3ee;
+  --student-muted: #b8c9c0;
+  --student-border: #394841;
+  --student-tint: #263e33;
+  --student-accent: #a2e4c4;
+}
+
+.portal-frame.portal-student :is(.portal-sidebar, .portal-topbar, .portal-drawer) {
+  background: var(--student-panel);
+  border-color: var(--student-border);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.portal-frame.portal-student .portal-main {
+  background: var(--student-canvas);
+  box-shadow: none;
+}
+
+.portal-frame.portal-student :is(.portal-sidebar, .portal-drawer) {
+  overflow-y: auto;
+}
+
+.portal-frame.portal-student .portal-sidebar .portal-brand {
+  margin-bottom: 18px;
+}
+
+.portal-frame.portal-student .portal-brand :is(.portal-brand-name, .portal-brand-sub) {
+  color: var(--student-ink);
+}
+
+.portal-frame.portal-student .portal-brand-sub {
+  color: var(--student-muted);
+}
+
+.portal-frame.portal-student :is(.portal-nav-item, .portal-brand, .portal-icon-button, .portal-user-chip) {
+  min-height: 44px;
+  border-radius: 10px;
+}
+
+.portal-frame.portal-student .portal-nav-item {
+  border: 1px solid transparent;
+  color: var(--student-muted);
+  font-weight: 500;
+}
+
+.portal-frame.portal-student .portal-nav-item:hover,
+.portal-frame.portal-student .portal-nav-item.is-active {
+  color: var(--student-accent);
+  background: var(--student-tint);
+  box-shadow: none;
+  transform: none;
+}
+
+.portal-frame.portal-student .portal-nav-item.is-active {
+  border-color: var(--student-border);
+  font-weight: 600;
+}
+
+.portal-frame.portal-student .portal-logo-mark {
+  box-shadow: none;
+}
+
+.portal-frame.portal-student .portal-page-heading {
+  display: block;
+  color: var(--student-ink);
+  font-size: clamp(1.1rem, 2vw, 1.4rem);
+  margin: 0;
+}
+
+.portal-frame.portal-student .portal-icon-button {
+  min-width: 44px;
+  color: var(--student-ink);
+  border-color: var(--student-border);
+  background: var(--student-panel);
+}
+
+.portal-frame.portal-student .portal-icon-button:hover {
+  background: var(--student-tint);
+}
+
+.portal-frame.portal-student .portal-user-chip {
+  min-width: 44px;
+  justify-content: center;
+}
+
+.portal-frame.portal-student .portal-drawer {
+  inline-size: min(88vw, 312px);
+  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  animation: student-drawer-in .18s ease-out both;
+}
+
+@media (min-width: 981px) {
+  .portal-frame.portal-student {
+    grid-template-columns: var(--portal-sidebar-width) minmax(0, 1fr);
+    transition: grid-template-columns .18s ease-in-out;
+  }
+
+  .portal-frame.portal-student.portal-sidebar-collapsed {
+    --portal-sidebar-width: 72px;
+  }
+
+  .portal-sidebar-collapsed > .portal-sidebar {
+    padding-inline: 10px;
+  }
+
+  .portal-sidebar-collapsed > .portal-sidebar :is(.portal-brand, .portal-nav-item) {
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  .portal-sidebar-collapsed > .portal-sidebar :is(.portal-nav-item, .portal-brand) > span {
+    display: none;
+  }
+}
+
+@media (max-width: 980px) {
+  .portal-frame.portal-student .student-sidebar-toggle {
+    display: none;
+  }
+
+  .portal-frame.portal-student .portal-topbar {
+    gap: 8px;
+  }
+
+  .portal-frame.portal-student :is(.portal-topbar-left, .portal-actions) {
+    gap: 6px;
+  }
+}
+
+@keyframes student-drawer-in {
+  from { transform: translateX(-100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portal-frame.portal-student,
+  .portal-frame.portal-student :is(.portal-drawer, .portal-nav-item) {
+    animation: none;
+    transition: none;
+  }
+}

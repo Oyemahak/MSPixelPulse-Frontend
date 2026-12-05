@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { useAuth } from "@/context/AuthContext.jsx";
 import { academyRequest, portalErrorMessage } from "@/lib/api.js";
 import { downloadAcademyFile } from "./academyFiles.js";
+import AcademySessionPayments from "./AcademySessionPayments.jsx";
+import AcademyRecurrence from "./AcademyRecurrence.jsx";
 import "./academy.css";
 
 const path = "/academy/operations";
@@ -13,11 +16,11 @@ const adminSections = {
   overview: "Overview", students: "Students", tutors: "Tutors", enrollments: "Enrollments",
   schedule: "Schedule", attendance: "Attendance", payments: "Payments", certificates: "Certificates", questions: "Tutor questions", settings: "Settings",
 };
-const studentSections = { overview: "My learning", schedule: "My classes", enrollments: "My progress", certificates: "My certificates", questions: "Ask my tutor" };
+const studentSections = { overview: "My Learning", schedule: "My Classes", enrollments: "My Progress", payments: "My Payments", certificates: "My Certificates", questions: "Ask My Tutor" };
 const tutorSections = { overview: "Overview", schedule: "My classes", attendance: "Attendance", enrollments: "My students", questions: "Tutor questions" };
 const sectionEndpoint = {
   overview: "/overview", students: "/directory/student", tutors: "/directory/tutor", enrollments: "/enrollments",
-  schedule: "/sessions", attendance: "/sessions", payments: "/payments", certificates: "/certificates", questions: "/questions",
+  schedule: "/sessions", attendance: "/sessions", payments: "/session-payments", certificates: "/certificates", questions: "/questions",
 };
 const names = {
   students: "Students", activeStudents: "Active students", tutors: "Tutors", courses: "Active courses",
@@ -74,6 +77,8 @@ function People({ items, section, request, busy }) {
       <h3>{user.name} · {human(user.role)}</h3><p className="break-words">{user.email} · {user.active ? "Active" : "Inactive"}</p>
       <div className="flex flex-wrap gap-2">
         <Link className="btn btn-outline" to={"/admin/users/" + user.id}>Edit account</Link>
+        {!staff && user.active && <Link className="btn btn-outline" to={"/admin/training/operations?" + new URLSearchParams({section:"enrollments",student:user.id})}>
+          Enroll or schedule</Link>}
         {user.active && user.role !== "admin" && <button type="button" className="btn btn-outline" disabled={busy} onClick={() =>
           request("/academy/accounts/" + encodeURIComponent(user.id) + "/setup-link", "POST", {}, true).then((result) => { if (result) setLink(result.url); })}>
           Create password setup link</button>}
@@ -87,11 +92,42 @@ function People({ items, section, request, busy }) {
   </>;
 }
 
-function Enrollments({ items, role, tutors, people, busy, request }) {
-  return <>{!items.length && <p>No enrollments yet.</p>}{items.map((item) => <article className="card card-pad-lg stack" key={item.course_id + item.user_id}>
+function Enrollments({ items, role, tutors, people, busy, request, reference, initialStudent }) {
+  const [created, setCreated] = useState(null);
+  const schedule = role === "admin" ? "/admin/training/operations" : "/tutor/operations";
+  return <>
+    {role === "admin" && <details className="academy-disclosure" open={initialStudent ? true : undefined}>
+      <summary>Enroll a student</summary>
+      <ActionForm busy={busy} button="Confirm enrollment" action={async (form) => {
+        const record = await request(path + "/enrollments","POST",{
+          studentId:form.get("student"),courseId:form.get("course"),tutorId:form.get("tutor") || null,
+          plannedMinutes:form.get("minutes") ? Number(form.get("minutes")) : null,
+          hourlyRateCents:form.get("hourly") ? Math.round(Number(form.get("hourly")) * 100) : null,
+          fixedPriceCents:form.get("fixed") ? Math.round(Number(form.get("fixed")) * 100) : null,
+        });
+        if (record) setCreated(record);
+      }}>
+        <Choice name="student" label="Existing student" value={initialStudent || ""} options={(reference.students || []).map((user) => [user.id,user.name])} />
+        <div><Link className="btn btn-outline" to="/admin/training/students/new">Create student and setup link</Link></div>
+        <Choice name="course" label="Course" options={reference.courses.filter((item) => item.status !== "archived").map((item) => [item.id,item.title])} />
+        <Choice name="tutor" label="Tutor (optional)" required={false} options={tutors} />
+        <details className="academy-disclosure"><summary>Price and planned time (optional)</summary>
+          <TextField name="hourly" label="Hourly rate (CAD)" type="number" min="0" step=".01" />
+          <TextField name="fixed" label="Or fixed price (CAD)" type="number" min="0" step=".01" />
+          <TextField name="minutes" label="Planned minutes" type="number" min="15" />
+        </details>
+      </ActionForm>
+      {created && <p role="status">Enrollment saved. <Link to={schedule + "?" + new URLSearchParams({
+        section:"schedule",enrollment:created.courseId + "|" + created.studentId,
+      })}>Set up a schedule</Link></p>}
+    </details>}
+    {!items.length && <p>No enrollments yet.</p>}{items.map((item) => <article className="card card-pad-lg stack" key={item.course_id + item.user_id}>
     <h3>{item.title}</h3>
     <p>{role !== "student" && (people[item.user_id] || item.user_id) + " · "}{human(item.status)}</p>
     <p>{item.completed_lessons} of {item.total_lessons} lessons · {Number((item.completed_minutes / 60).toFixed(2))} hours</p>
+    {role !== "student" && item.status === "active" && <div><Link className="btn btn-outline" to={schedule + "?" + new URLSearchParams({
+      section:"schedule",enrollment:item.course_id + "|" + item.user_id,
+    })}>Schedule classes</Link></div>}
     {role !== "tutor" && <p>Paid {money(item.paid_cents)} · Due {money(item.outstanding_cents)}</p>}
     {role === "admin" && <details className="academy-disclosure"><summary>Tutor and pricing</summary>
       <ActionForm busy={busy} action={(form) => request(path + "/enrollments/" + item.course_id + "/" + encodeURIComponent(item.user_id), "PUT", {
@@ -125,19 +161,29 @@ function ScheduleFields({ session }) {
   </>;
 }
 
-function Schedule({ items, role, section, reference, request, busy }) {
+function Schedule({ items, role, section, reference, request, busy, version, initialEnrollment }) {
   const [course, setCourse] = useState("");
+  const [calendar, setCalendar] = useState(null);
   const seats = reference.enrollments.filter((item) => item.course_id === course && item.status === "active");
+  useEffect(() => {
+    if (role === "student" || section !== "schedule") return;
+    let active = true;
+    academyRequest(path + "/calendar-status").then((result) => { if (active) setCalendar(result); }).catch(() => {});
+    return () => { active = false; };
+  }, [role,section]);
   return <>
-    {role === "admin" && section === "schedule" && <ActionForm heading="Schedule a class" busy={busy} action={(form) =>
+    {role !== "student" && section === "schedule" && <ActionForm heading="Schedule a class" busy={busy} action={(form) =>
       request(path + "/sessions", "POST", { ...scheduleBody(form), courseId: course, tutorId: form.get("tutorId"), studentIds: form.getAll("students") })}>
       <label className="form-field"><span className="form-label">Course</span><select className="form-input" required value={course} onChange={(event) => setCourse(event.target.value)}>
         <option value="">Choose a course</option>{reference.courses.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
       </select></label>
       {course && <Choice key={course} name="students" label="Enrolled students" multiple options={seats.map((item) => [item.user_id, reference.people[item.user_id] || item.user_id])} />}
-      <Choice name="tutorId" label="Tutor" options={reference.tutors} />
+      <Choice name="tutorId" label="Tutor" value={reference.tutors.length === 1 ? reference.tutors[0][0] : ""} options={reference.tutors} />
       <ScheduleFields />
     </ActionForm>}
+    {section === "schedule" && <AcademyRecurrence role={role} reference={reference} busy={busy} request={request}
+      version={version} initialEnrollment={initialEnrollment} />}
+    {calendar && <small>{calendar.configured ? "Academy Google Calendar connected" : "Academy Google Calendar setup pending"}</small>}
     <p>Times shown in Toronto time.</p>
     {!items.length && <p>No classes scheduled.</p>}
     {items.map((session) => <article className="card card-pad-lg stack" key={session.id}>
@@ -145,7 +191,11 @@ function Schedule({ items, role, section, reference, request, busy }) {
       <p>{time(session.starts_at)} · {session.scheduled_minutes} min · {human(session.delivery)} · {human(session.state)}</p>
       {session.location && (/^https:\/\//i.test(session.location) ?
         <a href={session.location} className="btn btn-outline" target="_blank" rel="noreferrer">Open meeting</a> : <p>{session.location}</p>)}
-      {role === "admin" && section === "schedule" && session.state !== "cancelled" && <details className="academy-disclosure"><summary>Change class</summary>
+      {calendar?.configured && <div><button type="button" className="btn btn-outline" disabled={busy}
+        onClick={() => request(path + "/sessions/" + session.id + "/calendar-sync","POST",{})}>
+        Sync to Google Calendar
+      </button></div>}
+      {role !== "student" && section === "schedule" && session.state !== "cancelled" && <details className="academy-disclosure"><summary>Change this class</summary>
         <ActionForm busy={busy} button="Reschedule" action={(form) => request(path + "/sessions/" + session.id, "PATCH", { action: "reschedule", ...scheduleBody(form) })}>
           <ScheduleFields session={session} />
         </ActionForm>
@@ -227,21 +277,27 @@ function Settings({ busy, request, report }) {
   </>;
 }
 
-export default function AcademyOperations({ role }) {
+export default function AcademyOperations({ role, studentSection }) {
   const [query] = useSearchParams();
   const sections = role === "admin" ? adminSections : role === "student" ? studentSections : tutorSections;
-  const section = Object.hasOwn(sections, query.get("section")) ? query.get("section") : "overview";
-  return <Operations key={role + section} role={role} section={section} sections={sections} />;
+  const requested = studentSection || query.get("section");
+  const section = Object.hasOwn(sections, requested) ? requested : "overview";
+  return <Operations key={role + section} role={role} section={section} sections={sections}
+    initialEnrollment={query.get("enrollment") || ""} initialStudent={query.get("student") || ""} />;
 }
 
-function Operations({ role, section, sections }) {
+function Operations({ role, section, sections, initialEnrollment, initialStudent }) {
   const [data, setData] = useState(null);
+  const [legacy, setLegacy] = useState([]);
   const [reference, setReference] = useState({ courses: [], enrollments: [], tutors: [], people: {} });
   const [version, setVersion] = useState(0);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const admin = role === "admin";
+  const { user } = useAuth();
+  const userId = user?._id || user?.id;
+  const userName = user?.name || "My tutor account";
   const home = admin ? "/admin/training" : "/" + role + "/dashboard";
   const location = admin ? "/admin/training/operations" : "/" + role + "/operations";
 
@@ -260,11 +316,24 @@ function Operations({ role, section, sections }) {
         academyRequest(path + "/directory/student"), academyRequest(path + "/directory/tutor"),
       ]).then(([{ courses }, memberships, students, tutors]) => {
         if (active) setReference({ courses, enrollments: memberships, tutors: tutors.filter((user) => user.active).map((user) => [user.id, user.name]),
+          students: students.filter((user) => user.active),
           people: Object.fromEntries([...students, ...tutors].map((user) => [user.id, user.name])) });
       }).catch((failure) => { if (active) setError(portalErrorMessage(failure, "course and account options")); });
     }
+    if (role === "tutor" && ["schedule","attendance","enrollments"].includes(section)) {
+      Promise.all([academyRequest("/academy/courses"), academyRequest(path + "/enrollments")])
+        .then(([{ courses }, enrollments]) => {
+          if (active) setReference({ courses, enrollments, tutors: userId ? [[userId,userName]] : [],
+            people: Object.fromEntries(enrollments.map((row) => [row.user_id,row.student_name || row.user_id])) });
+        }).catch((failure) => { if (active) setError(portalErrorMessage(failure,"teaching schedule")); });
+    }
+    if (section === "payments") {
+      academyRequest(path + "/payments").then((records) => {
+        if (active) setLegacy(records.filter((row) => !row.session_id));
+      }).catch((failure) => { if (active) setError(portalErrorMessage(failure,"previous payments")); });
+    }
     return () => { active = false; };
-  }, [section, version, admin, sections, role]);
+  }, [section, version, admin, sections, role, userId, userName]);
 
   async function request(endpoint, method, body, privateResult = false) {
     setBusy(true); setError(""); setStatus("");
@@ -276,15 +345,34 @@ function Operations({ role, section, sections }) {
     finally { setBusy(false); }
   }
 
-  const props = { items: data, section, role, request, busy, reference, report: setError };
+  const props = { items: data, section, role, request, busy, reference, report: setError, version, initialEnrollment, initialStudent };
+  const peopleSections = ["students","tutors","enrollments"];
+  const scheduleSections = ["schedule","attendance"];
   return <div className="page-shell academy-page stack">
-    <h2 className="academy-title">Academy · {sections[section]}</h2>
-    <nav className="academy-ops-nav" aria-label="Academy management">
-      <Link className="btn btn-outline" to={home}>{role === "student" ? "My courses" : "Courses"}</Link>
-      {Object.entries(sections).map(([key, label]) => <Link className="btn btn-outline" key={key} to={location + "?section=" + key}
-        aria-current={section === key ? "page" : undefined}>{label}</Link>)}
-      {role !== "student" && <Link className="btn btn-outline" to={home + "?view=assignments"}>Assignments</Link>}
-    </nav>
+    <h2 className="academy-title">{sections[section]}</h2>
+    {role !== "student" && <>
+      <nav className="academy-ops-nav" aria-label="Academy management">
+        <Link className="btn btn-outline" to={location} aria-current={section === "overview" ? "page" : undefined}>Overview</Link>
+        <Link className="btn btn-outline" to={home}>Courses</Link>
+        <Link className="btn btn-outline" to={admin ? "/admin/training/studio" : "/tutor/studio"}>AI Studio</Link>
+        <Link className="btn btn-outline" to={location + "?section=" + (admin ? "students" : "enrollments")}
+          aria-current={peopleSections.includes(section) ? "page" : undefined}>People</Link>
+        <Link className="btn btn-outline" to={location + "?section=schedule"}
+          aria-current={scheduleSections.includes(section) ? "page" : undefined}>Schedule</Link>
+        {admin && ["payments","certificates"].map((key) => <Link className="btn btn-outline" key={key} to={location + "?section=" + key}
+          aria-current={section === key ? "page" : undefined}>{sections[key]}</Link>)}
+      </nav>
+      {(peopleSections.includes(section) || scheduleSections.includes(section)) && <nav className="academy-ops-nav" aria-label="Workspace sections">
+        {(peopleSections.includes(section) ? [...peopleSections,"questions"] : scheduleSections).filter((key) => sections[key]).map((key) =>
+          <Link className="btn btn-outline" key={key} to={location + "?section=" + key}
+            aria-current={key === section ? "page" : undefined}>{sections[key]}</Link>)}
+      </nav>}
+      {section === "overview" && <div className="flex flex-wrap gap-2">
+        <Link className="btn btn-primary" to={location + "?section=schedule"}>Schedule class</Link>
+        <Link className="btn btn-outline" to={location + "?section=questions"}>Tutor questions</Link>
+        {admin && <Link className="btn btn-outline" to={location + "?section=settings"}>Settings</Link>}
+      </div>}
+    </>}
     {section === "settings" && <Settings {...props} />}
     {data === null && section !== "settings" && !error && <p role="status">Loading…</p>}
     {data && section === "overview" && <>
@@ -313,7 +401,13 @@ function Operations({ role, section, sections }) {
             <textarea className="form-input" name="answer" rows={3} maxLength={3000} required /></label>
         </ActionForm>}
     </article>) : <p>No questions yet.</p>)}
-    {data && ["payments", "certificates"].includes(section) && <Finance {...props} />}
+    {data && section === "payments" && <>
+      <AcademySessionPayments data={data} role={role} people={reference.people} busy={busy} request={request} />
+      {(admin || legacy.length > 0) && <details className="academy-disclosure"><summary>Other payments and fixed fees</summary>
+        <Finance {...props} items={legacy} />
+      </details>}
+    </>}
+    {data && section === "certificates" && <Finance {...props} />}
     {error && <p role="alert" className="text-error">{error}</p>}
     {status && <p role="status">{status}</p>}
   </div>;

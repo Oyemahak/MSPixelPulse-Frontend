@@ -138,11 +138,57 @@ function ReviewForm({ path, maxMarks, onSaved }) {
   );
 }
 
-function AssignmentDetail({ path, result, student, onSaved }) {
+function PracticeConfirmation({ path, students, onSaved }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  if (!students.length) return null;
+
+  async function submit(event) {
+    event.preventDefault();
+    const body = Object.fromEntries(new FormData(event.currentTarget));
+    setBusy(true);
+    setError("");
+    try {
+      await academyRequest(path + "/confirm-practice", { method: "POST", body });
+      onSaved("Practical work marked complete.");
+    } catch (failure) {
+      setError(portalErrorMessage(failure, "practical work"));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return <details className="academy-disclosure">
+    <summary>Confirm practical work</summary>
+    <form className="stack" onSubmit={submit}>
+      <label className="form-field"><span className="form-label">Student</span>
+        <select className="form-input" name="studentId" defaultValue="" required>
+          <option value="" disabled>Choose a student</option>
+          {students.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+        </select>
+      </label>
+      <AcademyRichText simple label="Feedback (optional)" name="feedbackHtml" />
+      <div><button className="btn btn-primary" type="submit" disabled={busy}>Mark complete</button></div>
+      {error && <p role="alert" className="text-error">{error}</p>}
+    </form>
+  </details>;
+}
+
+function AssignmentDetail({ path, result, student, roster, onSaved }) {
   const { assignment, attempts, draft, files = [] } = result;
   const latest = student ? attempts.reduce((current, item) =>
     !current || item.attempt > current.attempt ? item : current, null) : null;
   const canAnswer = student && (!latest || latest.status === "needs_revision");
+  const names = new Map(roster.map(({ id, name }) => [id, name]));
+  const currentByStudent = new Map();
+  for (const attempt of attempts) {
+    const current = currentByStudent.get(attempt.student_id);
+    if (!current || current.attempt < attempt.attempt) currentByStudent.set(attempt.student_id, attempt);
+  }
+  const eligible = roster.filter(({ id }) => {
+    const current = currentByStudent.get(id);
+    return !current || current.status === "needs_revision";
+  });
 
   return (
     <div className="stack">
@@ -150,12 +196,13 @@ function AssignmentDetail({ path, result, student, onSaved }) {
       <AcademyFormatted html={assignment.instructionsHtml} text={assignment.instructions} />
       {assignment.max_marks && <p>Maximum marks {assignment.max_marks}</p>}
       {canAnswer && <AnswerForm path={path} draft={draft} previousAttempt={latest} onSaved={onSaved} attachments={files.filter((file) => !file.attempt_id)} />}
+      {!student && <PracticeConfirmation path={path} students={eligible} onSaved={onSaved} />}
       {attempts.length > 0 && (
         <ul className="stack" aria-label="Submission history">
           {attempts.map((attempt) => (
             <li key={attempt.id} className="card card-pad-lg stack">
               <h5 className="font-semibold">Attempt {attempt.attempt} · {outcomes[attempt.status]}</h5>
-              {!student && <p className="break-words">Student ID {attempt.student_id}</p>}
+              {!student && <p className="break-words">{names.get(attempt.student_id) || "Student " + attempt.student_id}</p>}
               <AcademyFormatted images={false} html={attempt.answer_html} text={attempt.answer} />
               <AssignmentFiles path={path} attachments={files.filter((file) => file.attempt_id === attempt.id)} />
               {attempt.score !== null && <p>Grade {attempt.score} / {assignment.max_marks}</p>}
@@ -180,8 +227,28 @@ export default function CourseAssignments({ courseId, role }) {
   const [detailError, setDetailError] = useState("");
   const [detailVersion, setDetailVersion] = useState(0);
   const [message, setMessage] = useState("");
+  const [roster, setRoster] = useState([]);
   const path = "/academy/courses/" + courseId + "/assignments";
   const detailPath = selected ? path + "/" + selected : null;
+
+  useEffect(() => {
+    if (role === "student") return;
+    let active = true;
+    const operations = "/academy/operations";
+    Promise.all([
+      academyRequest(operations + "/enrollments"),
+      role === "admin" ? academyRequest(operations + "/directory/student") : Promise.resolve([]),
+    ]).then(([enrollments, directory]) => {
+      if (!active) return;
+      const names = new Map(directory.map((person) => [person.id, person.name]));
+      setRoster(enrollments.filter((row) => row.course_id === courseId && row.status === "active").map((row) => ({
+        id: row.user_id, name: names.get(row.user_id) || row.student_name || "Student " + row.user_id,
+      })));
+    }).catch(() => {
+      if (active) setRoster([]);
+    });
+    return () => { active = false; };
+  }, [courseId, role]);
 
   useEffect(() => {
     let active = true;
@@ -255,7 +322,7 @@ export default function CourseAssignments({ courseId, role }) {
         <button className="btn btn-outline" type="button" onClick={reloadDetail}>Retry assignment</button>
       </div>}
       {detailPath && !detail && !detailError && <p role="status">Loading assignment…</p>}
-      {detail && <AssignmentDetail path={detailPath} result={detail} student={role === "student"} onSaved={afterSave} />}
+      {detail && <AssignmentDetail path={detailPath} result={detail} student={role === "student"} roster={roster} onSaved={afterSave} />}
     </section>
   );
 }

@@ -231,7 +231,11 @@ export function AcademyAiSettings() {
     setBusy(true); setError(""); setNotice("");
     try {
       const result = await academyRequest("/academy/studio/settings/check", { method: "POST", body: {} });
-      setNotice(result.connected ? "The selected Claude model is reachable." : "Claude is not connected.");
+      if (result.connected && result.organization) {
+        setNotice("Claude is connected to " + result.organization + ".");
+      } else {
+        setNotice(result.connected ? "The model is reachable. The provider did not report an organization." : "Claude is not connected.");
+      }
     } catch (failure) { setError(portalErrorMessage(failure, "Claude connection")); }
     finally { setBusy(false); }
   }

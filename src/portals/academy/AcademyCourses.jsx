@@ -62,14 +62,14 @@ function NewCourse({ onCreated }) {
   );
 }
 
-function Courses({ role }) {
+function Courses({ role, studentMode }) {
   const student = role === "student";
   const workspace = role === "admin" ? "/admin/training" : "/" + role;
   const operations = workspace + "/operations";
   const studio = workspace + "/studio";
   const [query, setQuery] = useSearchParams();
   const openCourseId = query.get("course");
-  const section = query.get("view") || "lessons";
+  const section = studentMode === "homework" ? "assignments" : query.get("view") || "lessons";
   const [showNew, setShowNew] = useState(false);
   const [courses, setCourses] = useState(null);
   const [error, setError] = useState("");
@@ -95,7 +95,8 @@ function Courses({ role }) {
     setQuery({ course: course.id });
   }
 
-  const current = courses?.find((course) => course.id === openCourseId);
+  const current = courses?.find((course) => course.id === openCourseId) ||
+    (student && studentMode && !openCourseId && courses?.length === 1 ? courses[0] : null);
 
   if (current) {
     const sections = [
@@ -107,9 +108,9 @@ function Courses({ role }) {
     return (
       <div className="page-shell academy-page stack">
         <Meta title={current.title + " | MSPixelPulse Academy"} robots="noindex, nofollow, noarchive" />
-        <div><button type="button" className="btn btn-outline" onClick={() => setQuery({})}>
+        {!student && <div><button type="button" className="btn btn-outline" onClick={() => setQuery({})}>
           <ArrowLeft size={17} aria-hidden="true" /> Courses
-        </button></div>
+        </button></div>}
         <header className="academy-course-header">
           <span className="academy-small-icon"><BookOpen size={25} aria-hidden="true" /></span>
           <div><h2 className="academy-title">{current.title}</h2>
@@ -118,7 +119,7 @@ function Courses({ role }) {
         {!student && <div><Link className="btn btn-outline" to={studio + "?course=" + current.id}>
           <Sparkles size={17} aria-hidden="true" /> Draft materials with AI
         </Link></div>}
-        <nav className="academy-switcher" aria-label="Course sections">
+        {!student && <nav className="academy-switcher" aria-label="Course sections">
           {sections.map(({ id, label, icon }) => {
             const Icon = icon;
             return <button type="button" key={id} aria-current={id === active.id ? "page" : undefined}
@@ -126,9 +127,10 @@ function Courses({ role }) {
               <Icon size={18} aria-hidden="true" /> {label}
             </button>;
           })}
-        </nav>
+        </nav>}
         {active.id === "lessons" && <CourseOutline key={current.id} course={current} role={role} />}
-        {active.id === "assignments" && <CourseAssignments key={current.id} courseId={current.id} role={role} />}
+        {active.id === "assignments" && <CourseAssignments key={current.id + (query.get("assignment") || "")}
+          courseId={current.id} role={role} initialAssignment={query.get("assignment")} />}
         {active.id === "settings" && (
           <CourseAdministration key={current.id} course={current} role={role}
             onChange={(updated) => setCourses((items) => items.map((item) => item.id === updated.id ? updated : item))} onDuplicate={addCourse} />
@@ -140,13 +142,13 @@ function Courses({ role }) {
   return (
     <div className="page-shell academy-page stack">
       <Meta title="My courses | MSPixelPulse Academy" robots="noindex, nofollow, noarchive" />
-      <header className="academy-banner">
+      {!student && <header className="academy-banner">
         <div className="academy-banner-content">
           <div className="academy-brand"><span className="academy-brand-mark">
             <img src="/logo.svg" alt="" width="30" height="30" />
           </span> MSPixelPulse Academy</div>
-          <h2>{student ? "My learning" : "Academy workspace"}</h2>
-          {!student && <div className="academy-banner-actions">
+          <h2>Academy workspace</h2>
+          <div className="academy-banner-actions">
             <button type="button" className="academy-banner-primary" aria-expanded={showNew}
               onClick={() => setShowNew(!showNew)} disabled={!courses}>
               <Plus size={19} aria-hidden="true" /> Create manually
@@ -161,7 +163,7 @@ function Courses({ role }) {
                 <Users size={18} aria-hidden="true" /> Manage users
               </Link>
             </>}
-          </div>}
+          </div>
         </div>
         <div className="academy-banner-art" aria-hidden="true">
           <span className="academy-orbit academy-orbit-large" />
@@ -169,15 +171,11 @@ function Courses({ role }) {
           <span className="academy-banner-tile"><GraduationCap size={60} strokeWidth={1.35} /></span>
           <span className="academy-banner-mini"><BookOpen size={22} /></span>
         </div>
-      </header>
-      {student && <nav className="academy-ops-nav" aria-label="My learning">
-        {Object.entries({ overview: "My learning", schedule: "My classes", enrollments: "My progress", certificates: "My certificates", questions: "Ask my tutor" }).map(([key,label]) =>
-          <Link className="btn btn-outline" key={key} to={operations + "?section=" + key}>{label}</Link>)}
-      </nav>}
+      </header>}
       {showNew && courses && <NewCourse onCreated={addCourse} />}
       <section className="academy-library stack" aria-labelledby="academy-courses-heading">
         <h2 id="academy-courses-heading" className="text-xl font-semibold">
-          {student ? "Your enrolled courses" : "Course library"}
+          {student ? (studentMode ? "Choose a course" : "Your courses") : "Course library"}
         </h2>
         {error ? (
           <div>
@@ -190,20 +188,24 @@ function Courses({ role }) {
           <p role="status">Loading courses…</p>
         ) : courses.length ? (
           <ul className="academy-course-grid">
-            {courses.map((course, index) => (
-              <li key={course.id}>
-                <button type="button" className={`academy-course-card academy-course-tone-${index % 3}`}
-                  onClick={() => { setConfirmation(""); setQuery({ course: course.id }); }}>
+            {courses.map((course, index) => {
+              const className = `academy-course-card academy-course-tone-${index % 3}`;
+              const openLabel = studentMode === "homework" ? "View homework" : student ? "Continue learning" : "Open workspace";
+              const contents = <>
                   <span className="academy-cover">{course.coverUrl ? <img src={course.coverUrl} alt="" loading="lazy" referrerPolicy="no-referrer" /> :
                     <BookOpen size={37} strokeWidth={1.5} aria-hidden="true" />}</span>
                   <span className="academy-card-content">
                     <span className="academy-card-title">{course.title}</span>
                     {!student && <span className="academy-status">{course.status}</span>}
-                    <span className="academy-card-link">{student ? "Open course" : "Open workspace"} <ArrowUpRight size={16} aria-hidden="true" /></span>
+                    <span className="academy-card-link">{openLabel} <ArrowUpRight size={16} aria-hidden="true" /></span>
                   </span>
-                </button>
-              </li>
-            ))}
+              </>;
+              return <li key={course.id}>{student
+                ? <Link className={className}
+                  to={`/student/${studentMode === "homework" ? "homework" : "learning"}?course=${course.id}`}>{contents}</Link>
+                : <button type="button" className={className}
+                  onClick={() => { setConfirmation(""); setQuery({ course: course.id }); }}>{contents}</button>}</li>;
+            })}
           </ul>
         ) : <p>{student ? "Your courses will appear here when your tutor enrolls you." : "Your course library is empty."}</p>}
       </section>
@@ -212,7 +214,7 @@ function Courses({ role }) {
   );
 }
 
-export default function AcademyCourses() {
+export default function AcademyCourses({ studentMode }) {
   const { user, role } = useAuth();
-  return <Courses key={user._id} role={role} />;
+  return <Courses key={user._id} role={role} studentMode={studentMode} />;
 }

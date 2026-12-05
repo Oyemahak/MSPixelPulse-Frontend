@@ -3,7 +3,8 @@ import "@/portals/css/portal.css";
 import "@/portals/css/portal-upgrades.css";
 import "@/portals/css/portal-mobile.css";
 import "@/portals/css/portal-productivity.css";
-import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import "@/portals/academy/academy-shell.css";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@/context/AuthContext.jsx";
 import {
@@ -11,11 +12,16 @@ import {
 } from "@/lib/theme.js";
 import { queueAccountThemeSave } from "@/lib/accountTheme.js";
 import NotificationCenter from "@/components/portal/NotificationCenter.jsx";
+import { studentNavigationPath, studentPages } from "@/portals/academy/studentNavigation.js";
 import {
+  LuAward,
   LuBell,
   LuBookOpen,
   LuBriefcaseBusiness,
+  LuCalendarDays,
+  LuChartNoAxesColumn,
   LuChevronRight,
+  LuClipboardList,
   LuCreditCard,
   LuFolderKanban,
   LuHouse,
@@ -25,6 +31,9 @@ import {
   LuMenu,
   LuMessageSquare,
   LuMoon,
+  LuPanelLeftClose,
+  LuPanelLeftOpen,
+  LuPlay,
   LuPanelsTopLeft,
   LuSettings,
   LuShieldCheck,
@@ -46,9 +55,17 @@ function academyNavigation(role, label) {
   };
 }
 
+const studentIcons = {
+  dashboard: LuBookOpen, learning: LuPlay, classes: LuCalendarDays, homework: LuClipboardList,
+  progress: LuChartNoAxesColumn, payments: LuCreditCard, certificates: LuAward, ask: LuMessageSquare,
+};
+
 const roleMeta = {
   tutor: academyNavigation("tutor", "Tutor portal"),
-  student: academyNavigation("student", "Student portal"),
+  student: {
+    label: "Academy", home: "/student", academy: true,
+    nav: studentPages.map(({ path, label }) => ({ to: "/student/" + path, label, icon: studentIcons[path], end: true })),
+  },
   admin: {
     label: "Admin Portal",
     home: "/admin",
@@ -119,7 +136,7 @@ function isActivePath(pathname, item) {
   });
 }
 
-function PortalNav({ links, pathname, onNavigate, label = "Portal navigation" }) {
+function PortalNav({ links, pathname, onNavigate, label = "Portal navigation", collapsed = false }) {
   return (
     <nav className="portal-nav" aria-label={label}>
       {links.map((item) => {
@@ -127,16 +144,18 @@ function PortalNav({ links, pathname, onNavigate, label = "Portal navigation" })
         const active = isActivePath(pathname, item);
 
         return (
-          <NavLink
+          <Link
             key={item.to}
             to={item.to}
-            end={item.end}
             onClick={onNavigate}
+            aria-current={active ? "page" : undefined}
+            aria-label={collapsed ? item.label : undefined}
+            title={collapsed ? item.label : undefined}
             className={active ? "portal-nav-item is-active" : "portal-nav-item"}
           >
             <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{item.label}</span>
-          </NavLink>
+          </Link>
         );
       })}
     </nav>
@@ -146,9 +165,10 @@ function PortalNav({ links, pathname, onNavigate, label = "Portal navigation" })
 export default function PortalShell({ children }) {
   const { role, user, logout, updateUser } = useAuth();
   const { theme, setTheme } = useTheme();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const navigate = useNavigate();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [avatarFailed, setAvatarFailed] = useState(false);
   const [themeBusy, setThemeBusy] = useState(false);
   const [themeError, setThemeError] = useState("");
@@ -156,12 +176,14 @@ export default function PortalShell({ children }) {
   const drawerRef = useRef(null);
 
   const meta = roleMeta[role] || roleMeta.client;
+  const student = role === "student";
+  const navPathname = student ? studentNavigationPath(pathname, search) : pathname;
   const links = meta.nav;
   const primaryLinks = links.filter((item) => item.section !== "account");
   const accountLinks = links.filter((item) => item.section === "account");
   const activeItem = useMemo(
-    () => links.find((item) => isActivePath(pathname, item)) || links[0],
-    [links, pathname]
+    () => links.find((item) => isActivePath(navPathname, item)) || links[0],
+    [links, navPathname]
   );
 
   useEffect(() => {
@@ -170,7 +192,7 @@ export default function PortalShell({ children }) {
 
   useEffect(() => {
     setDrawerOpen(false);
-  }, [pathname]);
+  }, [pathname, search]);
 
   useEffect(() => {
     if (!drawerOpen) return undefined;
@@ -238,9 +260,9 @@ export default function PortalShell({ children }) {
   }
 
   return (
-    <div className="portal-frame">
-      <aside className="portal-sidebar">
-        <Link to={meta.home} className="portal-brand" aria-label="MSPixelPulse portal dashboard">
+    <div className={"portal-frame" + (student ? " portal-student" : "") + (student && sidebarCollapsed ? " portal-sidebar-collapsed" : "")}>
+      <aside id={student ? "student-sidebar" : undefined} className="portal-sidebar">
+        <Link to={student ? "/student/dashboard" : meta.home} className="portal-brand" aria-label={student ? "MSPixelPulse Academy courses" : "MSPixelPulse portal dashboard"}>
           <img
             src="/icon.svg?v=black-mark-v10"
             alt=""
@@ -255,23 +277,23 @@ export default function PortalShell({ children }) {
           </span>
         </Link>
 
-        <div className="portal-context-card">
+        {!student && <div className="portal-context-card">
           <LuBriefcaseBusiness className="h-4 w-4" aria-hidden="true" />
           <div>
             <div className="portal-context-kicker">{meta.tone}</div>
             <div className="portal-context-title">{meta.academy ? "Learning workspace" : "Agency workspace"}</div>
           </div>
-        </div>
+        </div>}
 
-        <PortalNav links={primaryLinks} pathname={pathname} />
+        <PortalNav links={primaryLinks} pathname={navPathname} collapsed={student && sidebarCollapsed} />
 
-        <div className="portal-sidebar-footer">
+        {!student && <div className="portal-sidebar-footer">
           <PortalNav links={accountLinks} pathname={pathname} label="Account navigation" />
           <Link to="/" className="portal-ghost-link">
             <LuHouse className="h-4 w-4" aria-hidden="true" />
             Public website
           </Link>
-        </div>
+        </div>}
       </aside>
 
       {drawerOpen && (
@@ -286,7 +308,7 @@ export default function PortalShell({ children }) {
             aria-label="Portal navigation"
           >
             <div className="portal-drawer-head">
-              <Link to={meta.home} className="portal-brand" onClick={() => setDrawerOpen(false)}>
+              <Link to={student ? "/student/dashboard" : meta.home} className="portal-brand" onClick={() => setDrawerOpen(false)}>
                 <img
                   src="/icon.svg?v=black-mark-v10"
                   alt=""
@@ -310,14 +332,14 @@ export default function PortalShell({ children }) {
                 <LuX className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
-            <PortalNav links={primaryLinks} pathname={pathname} onNavigate={() => setDrawerOpen(false)} />
-            <div className="portal-drawer-account">
+            <PortalNav links={primaryLinks} pathname={navPathname} onNavigate={() => setDrawerOpen(false)} />
+            {!student && <div className="portal-drawer-account">
               <PortalNav links={accountLinks} pathname={pathname} onNavigate={() => setDrawerOpen(false)} label="Account navigation" />
               <Link to="/" className="portal-ghost-link" onClick={() => setDrawerOpen(false)}>
                 <LuHouse className="h-4 w-4" aria-hidden="true" />
                 Public website
               </Link>
-            </div>
+            </div>}
           </aside>
         </div>
       )}
@@ -337,13 +359,20 @@ export default function PortalShell({ children }) {
             >
               <LuMenu className="h-5 w-5" aria-hidden="true" />
             </button>
+            {student && <button type="button" className="portal-icon-button student-sidebar-toggle"
+              onClick={() => setSidebarCollapsed((collapsed) => !collapsed)}
+              aria-controls="student-sidebar" aria-expanded={!sidebarCollapsed}
+              aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+              title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}>
+              {sidebarCollapsed ? <LuPanelLeftOpen size={20} aria-hidden="true" /> : <LuPanelLeftClose size={20} aria-hidden="true" />}
+            </button>}
             <div>
-              <div className="portal-breadcrumb">
+              {!student && <div className="portal-breadcrumb">
                 {meta.label}
                 <LuChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
                 {activeItem?.label || "Workspace"}
-              </div>
-              <h1 className="portal-page-heading">{activeItem?.label || "Workspace"}</h1>
+              </div>}
+              <h1 className="portal-page-heading">{student && pathname === "/student/profile" ? "Profile" : activeItem?.label || "Workspace"}</h1>
             </div>
           </div>
 
@@ -403,7 +432,7 @@ export default function PortalShell({ children }) {
 
         <main className="portal-content">{children}</main>
 
-        <footer className="portal-footer">
+        {!student && <footer className="portal-footer">
           <span>MSPixelPulse secure workspace</span>
           <span className="portal-footer-dot" />
           <span>{meta.academy ? "MSPixelPulse Academy" : "Toronto agency operations"}</span>
@@ -412,7 +441,7 @@ export default function PortalShell({ children }) {
           <Link to="/terms">Terms</Link>
           <Link to="/security">Security</Link>
           <LuSparkles className="h-4 w-4" aria-hidden="true" />
-        </footer>
+        </footer>}
       </section>
     </div>
   );

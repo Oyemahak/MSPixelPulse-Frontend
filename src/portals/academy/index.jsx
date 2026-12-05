@@ -4,6 +4,7 @@ import PortalShell from "@/components/portal/PortalShell.jsx";
 import PortalRouteFallback from "@/components/portal/PortalRouteFallback.jsx";
 import { useAuth } from "@/context/AuthContext.jsx";
 import AcademyCourses from "./AcademyCourses.jsx";
+import { studentPages } from "./studentNavigation.js";
 
 const AcademyOperations = lazy(() => import("./AcademyOperations.jsx"));
 const AcademyStudio = lazy(() => import("./AcademyStudio.jsx"));
@@ -18,6 +19,13 @@ export default function AcademyPortal() {
         <Routes>
           <Route path="dashboard" element={<AcademyCourses />} />
           <Route path="operations" element={<AcademyOperations role={role} />} />
+          {role === "student" && <>
+            <Route path="learning" element={<AcademyCourses studentMode="learning" />} />
+            <Route path="homework" element={<AcademyCourses studentMode="homework" />} />
+            {studentPages.filter(({ section }) => section && section !== "overview").map(({ path, section }) =>
+              <Route key={path} path={path} element={<AcademyOperations role={role} studentSection={section} />} />
+            )}
+          </>}
           {role === "tutor" && <Route path="studio" element={<AcademyStudio role={role} />} />}
           <Route path="profile" element={<Profile />} />
           <Route path="*" element={<Navigate to="dashboard" replace />} />

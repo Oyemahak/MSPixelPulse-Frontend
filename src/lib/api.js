@@ -410,11 +410,12 @@ export const academy = {
     return { token: session.token, driveId: result.id };
   },
   finishMaterial: (path, upload) => http(path + "/complete", { method: "POST", body: upload }),
-  async materialBlob(path, file) {
+  async materialBlob(path, file, { preview = false, signal } = {}) {
     const token = getToken();
-    const response = await fetch(API_BASE + path + "/" + file.id + "/download", {
+    const response = await fetch(API_BASE + path + "/" + file.id + (preview ? "/preview" : "/download"), {
       headers: token ? { Authorization: "Bearer " + token } : {},
       credentials: "include",
+      signal,
     });
     if (!response.ok) throw errorFromResponse(await readResponse(response), response.status);
     return response.blob();

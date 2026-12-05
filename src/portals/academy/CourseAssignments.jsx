@@ -9,7 +9,7 @@ const outcomes = {
   completed: "Completed",
 };
 
-function AssignmentForm({ path, courseId, onCreated }) {
+function AssignmentForm({ path, courseId, onCreated, item, lessons = [] }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [editorKey, setEditorKey] = useState(0);
@@ -17,15 +17,17 @@ function AssignmentForm({ path, courseId, onCreated }) {
   async function create(event) {
     event.preventDefault();
     const form = event.currentTarget;
-    const { title, instructionsHtml, maxMarks } = Object.fromEntries(new FormData(form));
+    const { title, instructionsHtml, maxMarks, lessonId } = Object.fromEntries(new FormData(form));
     setSaving(true);
     setError("");
     try {
       const created = await academyRequest(path, {
-        method: "POST", body: { title, instructionsHtml, maxMarks: maxMarks ? Number(maxMarks) : null },
+        method: item ? "PATCH" : "POST", body: { title, instructionsHtml, maxMarks: maxMarks ? Number(maxMarks) : null, lessonId: lessonId || null },
       });
-      form.reset();
-      setEditorKey((key) => key + 1);
+      if (!item) {
+        form.reset();
+        setEditorKey((key) => key + 1);
+      }
       onCreated(created);
     } catch (failure) {
       setError(portalErrorMessage(failure, "assignment"));
@@ -36,19 +38,25 @@ function AssignmentForm({ path, courseId, onCreated }) {
 
   return (
     <details>
-      <summary className="cursor-pointer py-3 font-semibold">Add an assignment</summary>
+      <summary className="cursor-pointer py-3 font-semibold">{item ? "Edit homework" : "Add homework"}</summary>
       <form className="stack" onSubmit={create}>
         <label className="form-field">
           <span className="form-label">Assignment title</span>
-          <input className="form-input" name="title" required maxLength={160} />
+          <input className="form-input" name="title" required maxLength={160} defaultValue={item?.title} />
         </label>
-        <AcademyRichText key={editorKey} label="Instructions" name="instructionsHtml" draft={{ kind: "assignment", courseId }} />
-        <label className="form-field"><span className="form-label">Maximum marks (optional)</span>
+        <AcademyRichText key={editorKey} label="Instructions" name="instructionsHtml" initialHtml={item?.instructionsHtml}
+          initialText={item?.instructions} draft={{ kind: "assignment", courseId }} />
+        {!item && lessons.length > 0 && <label className="form-field"><span className="form-label">Lesson (optional)</span>
+          <select className="form-input" name="lessonId" defaultValue="">
+            <option value="">Course homework</option>
+            {lessons.map(({id,title}) => <option key={id} value={id}>{title}</option>)}
+          </select></label>}
+        {!item && <label className="form-field"><span className="form-label">Maximum marks (optional)</span>
           <input className="form-input" name="maxMarks" type="number" min={1} max={10000} step={1} />
-        </label>
+        </label>}
         {error && <p role="alert" className="text-error">{error}</p>}
         <div><button className="btn btn-primary" type="submit" disabled={saving}>
-          {saving ? "Adding assignment…" : "Add assignment"}
+          {saving ? "Saving…" : item ? "Save homework" : "Add homework"}
         </button></div>
       </form>
     </details>
@@ -196,6 +204,7 @@ function AssignmentDetail({ path, result, student, roster, courseId, onSaved }) 
     <div className="stack">
       <h4 className="font-semibold break-words">{assignment.title}</h4>
       <AcademyFormatted html={assignment.instructionsHtml} text={assignment.instructions} />
+      {!student && <AssignmentForm item={assignment} path={path} courseId={courseId} onCreated={() => onSaved("Homework saved.")} />}
       {assignment.max_marks && <p>Maximum marks {assignment.max_marks}</p>}
       {canAnswer && <AnswerForm path={path} draft={draft} previousAttempt={latest} onSaved={onSaved} attachments={files.filter((file) => !file.attempt_id)} />}
       {!student && <PracticeConfirmation path={path} students={eligible} onSaved={onSaved} />}
@@ -221,18 +230,28 @@ function AssignmentDetail({ path, result, student, roster, courseId, onSaved }) 
   );
 }
 
-export default function CourseAssignments({ courseId, role }) {
+export default function CourseAssignments({ courseId, role, initialAssignment }) {
   const [list, setList] = useState(null);
   const [listError, setListError] = useState("");
   const [listVersion, setListVersion] = useState(0);
-  const [selected, setSelected] = useState(null);
+  const [selected, setSelected] = useState(initialAssignment || null);
   const [detail, setDetail] = useState(null);
   const [detailError, setDetailError] = useState("");
   const [detailVersion, setDetailVersion] = useState(0);
   const [message, setMessage] = useState("");
   const [roster, setRoster] = useState([]);
+  const [lessons, setLessons] = useState([]);
   const path = "/academy/courses/" + courseId + "/assignments";
   const detailPath = selected ? path + "/" + selected : null;
+
+  useEffect(() => {
+    if (role === "student") return;
+    let active = true;
+    academyRequest("/academy/courses/" + courseId + "/outline").then(({ modules }) => {
+      if (active) setLessons(modules.flatMap((module) => module.lessons));
+    }).catch(() => {});
+    return () => { active = false; };
+  }, [courseId, role]);
 
   useEffect(() => {
     if (role === "student") return;
@@ -288,12 +307,13 @@ export default function CourseAssignments({ courseId, role }) {
 
   function afterSave(confirmation) {
     setMessage(confirmation);
+    setListVersion((version) => version + 1);
     reloadDetail();
   }
 
   return (
     <section className="card card-pad-lg stack" aria-labelledby="academy-assignments-heading">
-      <h3 id="academy-assignments-heading" className="text-lg font-semibold">Assignments</h3>
+      <h3 id="academy-assignments-heading" className="text-lg font-semibold">{role === "student" ? "My Homework" : "Assignments"}</h3>
       {listError ? (
         <div>
           <p className="text-error" role="alert">{listError}</p>
@@ -308,11 +328,13 @@ export default function CourseAssignments({ courseId, role }) {
             <ul className="flex flex-wrap gap-2">
               {list.map((item) => <li key={item.id} className="min-w-0 max-w-full">
                 <button className="btn btn-outline whitespace-normal break-words" type="button"
-                  aria-pressed={selected === item.id} onClick={() => open(item.id)}>{item.title}</button>
+                  disabled={item.locked} aria-pressed={selected === item.id} onClick={() => open(item.id)}>
+                  {item.title}{role === "student" && <small>{item.locked ? "Locked" : item.status ? outcomes[item.status] : "Ready to do"}</small>}
+                </button>
               </li>)}
             </ul>
           ) : <p>No assignments yet.</p>}
-          {role !== "student" && <AssignmentForm path={path} courseId={courseId} onCreated={(item) => {
+          {role !== "student" && <AssignmentForm path={path} courseId={courseId} lessons={lessons} onCreated={(item) => {
             setList((items) => [...items, item]);
             open(item.id);
             setMessage("Assignment added.");

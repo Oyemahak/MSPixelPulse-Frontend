@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Settings2, Users } from "lucide-react";
 import { academyRequest, admin, portalErrorMessage } from "@/lib/api.js";
 
 function MembershipForm({ courseId }) {
@@ -53,7 +54,7 @@ function MembershipForm({ courseId }) {
 
   return (
     <section className="card card-pad-lg stack" aria-labelledby="academy-members-heading">
-      <h3 id="academy-members-heading" className="text-lg font-semibold">Course members</h3>
+      <h3 id="academy-members-heading" className="academy-icon-heading text-lg font-semibold"><Users size={19} aria-hidden="true" /> Course members</h3>
       <form className="stack" onSubmit={search}>
         <label className="form-field">
           <span className="form-label">Membership</span>
@@ -92,6 +93,47 @@ function MembershipForm({ courseId }) {
   );
 }
 
+function CourseDetails({ course, onChange }) {
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+
+  async function save(event) {
+    event.preventDefault();
+    const { title, description } = Object.fromEntries(new FormData(event.currentTarget));
+    setSaving(true);
+    setMessage("");
+    setError("");
+    try {
+      const result = await academyRequest(`/academy/courses/${course.id}`, {
+        method: "PUT",
+        body: { title, description, slug: course.slug, visibility: course.visibility },
+      });
+      onChange(result.course);
+      setMessage("Course details saved.");
+    } catch (failure) {
+      setError(portalErrorMessage(failure, "course details"));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return <details className="card card-pad-lg academy-disclosure">
+    <summary><span className="academy-icon-heading"><Settings2 size={18} aria-hidden="true" /> Edit course details</span></summary>
+    <form className="stack" onSubmit={save}>
+      <label className="form-field"><span className="form-label">Course title</span>
+        <input className="form-input" name="title" defaultValue={course.title} required maxLength={160} />
+      </label>
+      <label className="form-field"><span className="form-label">Description</span>
+        <textarea className="form-input" name="description" defaultValue={course.description} maxLength={12000} rows={3} />
+      </label>
+      <div><button className="btn btn-primary" type="submit" disabled={saving}>{saving ? "Saving…" : "Save details"}</button></div>
+      {error && <p role="alert" className="text-error">{error}</p>}
+      {message && <p role="status">{message}</p>}
+    </form>
+  </details>;
+}
+
 export default function CourseAdministration({ course, role, onChange }) {
   const [status, setStatus] = useState(course.status);
   const [busy, setBusy] = useState(false);
@@ -118,6 +160,7 @@ export default function CourseAdministration({ course, role, onChange }) {
 
   return (
     <>
+      <CourseDetails course={course} onChange={onChange} />
       <form className="card card-pad-lg stack" onSubmit={update}>
         <label className="form-field">
           <span className="form-label">Course status</span>

@@ -31,6 +31,7 @@ export default function AdminPortal() {
         <Route path="dashboard" element={<AdminDashboard />} />
         <Route path="approvals" element={<Navigate to="../users" replace />} />
         <Route path="training" element={<AcademyCourses />} />
+        <Route path="training/students/new" element={<CreateUser studentOnly />} />
         <Route path="leads" element={<Leads />} />
         <Route path="content" element={<SiteContent />} />
 

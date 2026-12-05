@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext.jsx";
 import { academy, portalErrorMessage } from "@/lib/api.js";
+import CourseAdministration from "./CourseAdministration.jsx";
+import CourseOutline from "./CourseOutline.jsx";
+import CourseAssignments from "./CourseAssignments.jsx";
 import Meta from "@/components/Meta.jsx";
 
 function NewCourse({ onCreated }) {
@@ -39,7 +42,7 @@ function NewCourse({ onCreated }) {
         </label>
         <label className="form-field">
           <span className="form-label">Course URL name</span>
-          <input className="form-input" required maxLength={100}
+          <input className="form-input" required maxLength={160}
             pattern="[a-z0-9]+(-[a-z0-9]+)*" aria-describedby="course-url-help"
             value={slug} onChange={(event) => setCustomSlug(event.target.value)} />
           <small id="course-url-help">Use lowercase letters, numbers and hyphens.</small>
@@ -53,7 +56,9 @@ function NewCourse({ onCreated }) {
   );
 }
 
-function Courses({ student }) {
+function Courses({ role }) {
+  const student = role === "student";
+  const [openCourseId, setOpenCourseId] = useState(null);
   const [courses, setCourses] = useState(null);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
@@ -76,6 +81,24 @@ function Courses({ student }) {
     setConfirmation(`Draft course created: ${course.title}.`);
   }
 
+  const current = courses?.find((course) => course.id === openCourseId);
+
+  if (current) {
+    return (
+      <div className="page-shell stack">
+        <Meta title={current.title + " | MSPixelPulse Academy"} robots="noindex, nofollow, noarchive" />
+        <div><button type="button" className="btn btn-outline" onClick={() => setOpenCourseId(null)}>Back to courses</button></div>
+        <h2 className="page-title break-words">{current.title}</h2>
+        <CourseOutline key={current.id} course={current} role={role} />
+        <CourseAssignments key={"work-" + current.id} courseId={current.id} role={role} />
+        {!student && (
+          <CourseAdministration key={current.id} course={current} role={role}
+            onChange={(updated) => setCourses((items) => items.map((item) => item.id === updated.id ? updated : item))} />
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="page-shell stack">
       <Meta title="My courses | MSPixelPulse Academy" robots="noindex, nofollow, noarchive" />
@@ -96,7 +119,8 @@ function Courses({ student }) {
           <ul className="divide-y divide-current/15">
             {courses.map((course) => (
               <li key={course.id} className="py-4 break-words">
-                <h3 className="text-lg font-semibold">{course.title}</h3>
+                <h3><button type="button" className="btn btn-outline whitespace-normal text-left"
+                  onClick={() => setOpenCourseId(course.id)}>{course.title}</button></h3>
                 {!student && <p className="capitalize">{course.status}</p>}
               </li>
             ))}
@@ -111,5 +135,5 @@ function Courses({ student }) {
 
 export default function AcademyCourses() {
   const { user, role } = useAuth();
-  return <Courses key={user._id} student={role === "student"} />;
+  return <Courses key={user._id} role={role} />;
 }

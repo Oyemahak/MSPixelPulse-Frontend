@@ -1561,3 +1561,5 @@ export function portalErrorMessage(
     "Something went wrong. Please try again."
   );
 }
+
+export { http as academyRequest };

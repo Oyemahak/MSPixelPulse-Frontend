@@ -39,7 +39,7 @@ export function QuizOptionIcon({ name }) {
   return Icon ? <Icon aria-hidden="true" size={23} focusable="false" /> : null;
 }
 
-export default function AcademyQuizChoices({ question, answer, onAnswer, editing = false, labelledBy }) {
+export default function AcademyQuizChoices({ question, answer, onAnswer, editing = false, labelledBy, feedback }) {
   const name = useId();
   const options = quizOptions(question);
   if (question.type === "short_answer") {
@@ -85,7 +85,8 @@ export default function AcademyQuizChoices({ question, answer, onAnswer, editing
     <legend className="sr-only">{multi ? "Choose all that apply" : "Choose one answer"}</legend>
     {options.map(({ id, label, icon }, index) => {
       const checked = multi ? (answer ?? []).includes(id) : answer === id;
-      return <label key={id} className="academy-quiz-choice">
+      const correct = feedback && (multi ? feedback.correctAnswer?.includes(id) : feedback.correctAnswer === id);
+      return <label key={id} className="academy-quiz-choice" data-check={correct ? "correct" : feedback && checked ? "incorrect" : undefined}>
         <input type={multi ? "checkbox" : "radio"} name={name} value={id} checked={checked}
           onChange={(event) => {
             if (!multi) onAnswer(id);
@@ -93,6 +94,7 @@ export default function AcademyQuizChoices({ question, answer, onAnswer, editing
           }} />
         {icon && <QuizOptionIcon name={icon} />}
         <span>{label || "Option " + (index + 1)}</span>
+        {correct && <small className="academy-quiz-choice-status">Correct</small>}
       </label>;
     })}
   </fieldset>;

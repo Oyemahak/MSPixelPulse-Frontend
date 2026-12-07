@@ -22,6 +22,10 @@ function CertificateSample({ courseTitle }) {
     <p className="academy-certificate-student">Student Name</p>
     <figcaption>{courseTitle}</figcaption>
     <CertificateDetails fields={[["Tutor", "Mahak Patel"], ["Completion date", "DD Month YYYY"], ["Certificate ID", "MSPA-XXXXXX"]]} />
+    <div className="academy-certificate-contact">
+      <a href="https://mspixelpulse.com">mspixelpulse.com</a>
+      <a href="mailto:ceo@mspixelpulse.com">ceo@mspixelpulse.com</a>
+    </div>
   </figure>;
 }
 

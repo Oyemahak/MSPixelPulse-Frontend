@@ -12,7 +12,7 @@
   --student-review-bg: #f0eaf8;
   --student-warm: #784b1b;
   --student-warm-bg: #fff3cf;
-  --portal-sidebar-width: 186px;
+  --portal-sidebar-width: 218px;
   --portal-border: var(--student-border);
   --portal-focus: var(--student-accent);
   color: var(--student-ink);
@@ -142,6 +142,10 @@
 
   .portal-frame.portal-student.portal-sidebar-collapsed {
     --portal-sidebar-width: 72px;
+  }
+
+  .portal-frame.portal-student > .portal-sidebar .portal-nav-item > span {
+    white-space: nowrap;
   }
 
   .portal-sidebar-collapsed > .portal-sidebar {

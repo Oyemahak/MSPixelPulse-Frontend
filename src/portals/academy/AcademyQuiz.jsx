@@ -1,8 +1,9 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, CircleCheck, CircleX, ClipboardList, RotateCcw } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ArrowRight, ChevronLeft, ChevronRight, CircleCheck, CircleX, ClipboardList, Lightbulb, RotateCcw } from "lucide-react";
 import { academyRequest, portalErrorMessage } from "@/lib/api.js";
 import { displayQuizAnswer, isAnswered, questionTypes } from "./academyQuiz.js";
-import AcademyQuizChoices from "./AcademyQuizChoices.jsx";
+import AcademyQuizChoices, { QuizOptionIcon } from "./AcademyQuizChoices.jsx";
 import AcademyQuizBuilder from "./AcademyQuizBuilder.jsx";
 import "./academyQuiz.css";
 
@@ -23,24 +24,41 @@ function mixChoices(questions) {
   });
 }
 
-function AttemptFeedback({ attempt, quiz }) {
-  return <ol className="academy-quiz-feedback">
+function AttemptFeedback({ attempt, quiz, staff = false }) {
+  const originals = new Map(quiz && attempt.versionId === quiz.id ? quiz.questions.map((question) => [question.id, question]) : []);
+  return <ol className="academy-quiz-feedback" aria-label="Question feedback">
     {(attempt.feedback ?? []).map((feedback, index) => {
-      const original = attempt.versionId === quiz?.id
-        ? quiz?.questions.find(({ id }) => id === feedback.questionId) : null;
+      const original = originals.get(feedback.questionId);
+      const enteredValue = attempt.answers?.[feedback.questionId];
       const answerLabel = feedback.correctAnswerLabel || (original && displayQuizAnswer(original, feedback.correctAnswer));
-      const entered = feedback.submittedAnswerLabel || (original && displayQuizAnswer(original, attempt.answers?.[feedback.questionId]));
-      return <li key={feedback.questionId}>
-        <p className="academy-quiz-feedback-title">
-          {feedback.correct
-            ? <CircleCheck size={17} aria-hidden="true" />
-            : <CircleX size={17} aria-hidden="true" />}
-          <strong>{feedback.correct ? "Correct" : "Review"} · {feedback.earnedPoints} / {feedback.points ?? original?.points ?? "?"} pts</strong>
-        </p>
-        <p>{feedback.prompt || original?.prompt || "Question " + (index + 1)}</p>
-        {entered && !feedback.correct && <p><strong>Your answer</strong> · {entered}</p>}
-        {answerLabel && !feedback.correct && <p><strong>Correct answer</strong> · {answerLabel}</p>}
-        {feedback.explanation && <p>{feedback.explanation}</p>}
+      const entered = feedback.submittedAnswerLabel || (original && displayQuizAnswer(original, enteredValue));
+      const enteredIcon = feedback.submittedIcon || original?.options?.find(({ id }) => id === enteredValue)?.icon;
+      const correctIcon = feedback.correctIcon || original?.options?.find(({ id }) => id === feedback.correctAnswer)?.icon;
+      const imageUrl = feedback.imageUrl || original?.imageUrl;
+      const imageAlt = feedback.imageAlt || original?.imageAlt;
+      const points = feedback.points ?? original?.points;
+      const status = feedback.correct ? "Correct" : "Incorrect";
+      return <li key={feedback.questionId} className="academy-quiz-feedback-card" data-correct={feedback.correct}>
+        <header className="academy-quiz-feedback-meta">
+          <span>Question {index + 1}</span>
+          <span className="academy-quiz-feedback-status">
+            {feedback.correct ? <CircleCheck size={17} aria-hidden="true" /> : <CircleX size={17} aria-hidden="true" />}
+            {status}
+          </span>
+          {points != null && <span>{feedback.earnedPoints} / {points} pts</span>}
+        </header>
+        {Boolean(feedback.prompt || original?.prompt) && <h6>{feedback.prompt || original.prompt}</h6>}
+        {imageUrl && imageAlt && <img className="academy-quiz-image" src={imageUrl} alt={imageAlt} loading="lazy" referrerPolicy="no-referrer" />}
+        {(entered || answerLabel) && <dl className="academy-quiz-feedback-answers">
+          {entered && <div><dt>{staff ? "Selected answer" : "Your answer"}</dt>
+            <dd>{enteredIcon && <QuizOptionIcon name={enteredIcon} />}{entered}</dd></div>}
+          {answerLabel && <div><dt>Correct answer</dt>
+            <dd>{correctIcon && <QuizOptionIcon name={correctIcon} />}{answerLabel}</dd></div>}
+        </dl>}
+        {feedback.explanation && <div className="academy-quiz-explanation">
+          <Lightbulb size={18} aria-hidden="true" />
+          <div><strong>Why this answer</strong><p>{feedback.explanation}</p></div>
+        </div>}
       </li>;
     })}
   </ol>;
@@ -59,30 +77,38 @@ function AttemptHistory({ attempts, quiz, names, hideAttempt }) {
             Attempt {attempt.attemptNumber} · {attempt.score} / {attempt.totalPoints}
             {attempt.submittedAt && " · " + new Date(attempt.submittedAt).toLocaleDateString()}
           </summary>
-          <AttemptFeedback attempt={attempt} quiz={quiz} />
+          <AttemptFeedback attempt={attempt} quiz={quiz} staff={Boolean(names)} />
         </details>
       </li>)}
     </ul>
   </details>;
 }
 
-function QuizResult({ attempt, quiz, onRetry, resultHeading }) {
+function QuizResult({ attempt, quiz, onRetry, resultHeading, continueTo }) {
+  const answered = attempt.feedback?.length ?? 0;
+  const correct = attempt.feedback?.filter((item) => item.correct).length ?? 0;
   return <div className="academy-quiz-fields">
     <div className="academy-quiz-result">
       <CircleCheck size={30} aria-hidden="true" />
       <div>
         <h5 tabIndex={-1} ref={resultHeading}>Quiz complete</h5>
         <strong className="academy-quiz-score">{attempt.score} / {attempt.totalPoints} points</strong>
+        {answered > 0 && <p className="academy-quiz-result-count">{correct} of {answered} correct</p>}
       </div>
-      <button type="button" className="btn btn-outline" onClick={onRetry}>
-        <RotateCcw size={16} aria-hidden="true" /> Try again
-      </button>
+      <nav className="academy-quiz-result-actions" aria-label="After the quiz">
+        {continueTo && <Link className="btn btn-primary" to={continueTo}>
+          Continue learning <ArrowRight size={17} aria-hidden="true" />
+        </Link>}
+        <button type="button" className="btn btn-outline" onClick={onRetry}>
+          <RotateCcw size={16} aria-hidden="true" /> Try again
+        </button>
+      </nav>
     </div>
     <AttemptFeedback attempt={attempt} quiz={quiz} />
   </div>;
 }
 
-function QuizPlayer({ quiz, attempts: savedAttempts, path, onCompleted, onReload }) {
+function QuizPlayer({ quiz, attempts: savedAttempts, path, onCompleted, onReload, continueTo }) {
   const [questions, setQuestions] = useState(() => mixChoices(quiz.questions));
   const [attempts, setAttempts] = useState(savedAttempts);
   const [result, setResult] = useState(savedAttempts[0] ?? null);
@@ -154,7 +180,7 @@ function QuizPlayer({ quiz, attempts: savedAttempts, path, onCompleted, onReload
   }
 
   if (result) return <>
-    <QuizResult attempt={result} quiz={quiz} onRetry={retry} resultHeading={resultHeading} />
+    <QuizResult attempt={result} quiz={quiz} onRetry={retry} resultHeading={resultHeading} continueTo={continueTo} />
     <AttemptHistory attempts={attempts} quiz={quiz} hideAttempt={result.id} />
   </>;
 
@@ -213,7 +239,7 @@ function QuizPlayer({ quiz, attempts: savedAttempts, path, onCompleted, onReload
   </div>;
 }
 
-export default function AcademyQuiz({ path, student, names, lessonId, topic, onCompleted, onSaved }) {
+export default function AcademyQuiz({ path, student, names, lessonId, courseId, topic, onCompleted, onSaved }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [loadVersion, setLoadVersion] = useState(0);
@@ -241,7 +267,11 @@ export default function AcademyQuiz({ path, student, names, lessonId, topic, onC
   if (!data) return <p role="status">Loading quiz…</p>;
   const { quiz, attempts = [] } = data;
   if (!quiz) return <p>No quiz available yet.</p>;
-  if (student) return <QuizPlayer key={quiz.id} quiz={quiz} attempts={attempts} path={path} onCompleted={onCompleted} onReload={reload} />;
+  if (student) {
+    const query = courseId && new URLSearchParams({ course: courseId, ...(lessonId && { after: lessonId }) });
+    return <QuizPlayer key={quiz.id} quiz={quiz} attempts={attempts} path={path} onCompleted={onCompleted} onReload={reload}
+      continueTo={query && "/student/learning?" + query} />;
+  }
   return <div className="academy-quiz-fields">
     <p>{quiz.questions.length} questions · 100 points</p>
     <AcademyQuizBuilder path={path} quiz={quiz} lessonId={lessonId} topic={topic} onSaved={onSaved} />

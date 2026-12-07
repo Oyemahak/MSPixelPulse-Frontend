@@ -5,6 +5,7 @@ import { useAuth } from "@/context/AuthContext.jsx";
 import { academy, portalErrorMessage } from "@/lib/api.js";
 import CourseAdministration from "./CourseAdministration.jsx";
 import CourseOutline from "./CourseOutline.jsx";
+import AcademyCourseArtwork from "./AcademyCourseArtwork.jsx";
 import CourseAssignments from "./CourseAssignments.jsx";
 import Meta from "@/components/Meta.jsx";
 import "./academy.css";
@@ -111,10 +112,11 @@ function Courses({ role, studentMode }) {
         {!student && <div><button type="button" className="btn btn-outline" onClick={() => setQuery({})}>
           <ArrowLeft size={17} aria-hidden="true" /> Courses
         </button></div>}
-        <header className="academy-course-header">
+        <header className={"academy-course-header" + (current.slug === "digital-life-mastery" ? " academy-course-hero" : "")}>
           <span className="academy-small-icon"><BookOpen size={25} aria-hidden="true" /></span>
           <div><h2 className="academy-title">{current.title}</h2>
             {!student && <span className="academy-status">{current.status}</span>}</div>
+          {current.slug === "digital-life-mastery" && <AcademyCourseArtwork />}
         </header>
         {!student && <div><Link className="btn btn-outline" to={studio + "?course=" + current.id}>
           <Sparkles size={17} aria-hidden="true" /> Draft materials with AI
@@ -128,7 +130,8 @@ function Courses({ role, studentMode }) {
             </button>;
           })}
         </nav>}
-        {active.id === "lessons" && <CourseOutline key={current.id} course={current} role={role} />}
+        {active.id === "lessons" && <CourseOutline key={current.id + (query.get("after") || "")}
+          course={current} role={role} after={query.get("after")} />}
         {active.id === "assignments" && <CourseAssignments key={current.id + (query.get("assignment") || "")}
           courseId={current.id} role={role} initialAssignment={query.get("assignment")} />}
         {active.id === "settings" && (
@@ -193,7 +196,7 @@ function Courses({ role, studentMode }) {
               const openLabel = studentMode === "homework" ? "View homework" : student ? "Continue learning" : "Open workspace";
               const contents = <>
                   <span className="academy-cover">{course.coverUrl ? <img src={course.coverUrl} alt="" loading="lazy" referrerPolicy="no-referrer" /> :
-                    <BookOpen size={37} strokeWidth={1.5} aria-hidden="true" />}</span>
+                    course.slug === "digital-life-mastery" ? <AcademyCourseArtwork /> : <BookOpen size={37} strokeWidth={1.5} aria-hidden="true" />}</span>
                   <span className="academy-card-content">
                     <span className="academy-card-title">{course.title}</span>
                     {!student && <span className="academy-status">{course.status}</span>}

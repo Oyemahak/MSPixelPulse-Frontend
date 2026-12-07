@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Copy, Lightbulb, Plus, Trash2, TriangleAlert } from "lucide-react";
+import { ArrowDown, ArrowUp, CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, ClipboardCheck, Clock3, Copy, Crop, FileText, FolderOpen, Lightbulb, ListChecks, Mail, MapPin, MessageSquare, Navigation2, Paperclip, Plus, Radio, ScanLine, Share2, ShieldCheck, Sparkles, Trash2, TriangleAlert } from "lucide-react";
 import { academyRequest, portalErrorMessage } from "@/lib/api.js";
 import "./academy-blocks.css";
 
@@ -19,14 +19,27 @@ function IconAction({ icon, label, disabled, onClick }) {
     title={label} disabled={disabled} onClick={onClick}><Icon size={16} aria-hidden="true" /></button>;
 }
 
+const stepIcons = [
+  [/\bairdrop\b/i, Radio], [/\bshare\b/i, Share2], [/\b(finder|downloads|folder|files)\b/i, FolderOpen],
+  [/\bcalendar\b/i, CalendarDays], [/\breminders?\b/i, ListChecks], [/\b(travel time|due)\b/i, Clock3],
+  [/\bpublic start\b/i, Navigation2], [/\b(destination|maps?)\b/i, MapPin],
+  [/\bscan\b/i, ScanLine], [/\bcrop\b/i, Crop], [/\battachment\b/i, Paperclip],
+  [/\b(subject|mail)\b/i, Mail], [/\b(message|response)\b/i, MessageSquare],
+  [/\b(prompt|ai)\b/i, Sparkles], [/\b(safety|trusted route|sender)\b/i, ShieldCheck],
+  [/\b(done|check|review)\b/i, CheckCircle2], [/\b(paper|pdf|draft)\b/i, FileText],
+];
+
 function Walkthrough({ items }) {
   const [step, setStep] = useState(0);
   const current = Math.min(step, items.length - 1);
   return <>
-    <ol className="academy-step-list" aria-label="Walkthrough steps">{items.map(({ label }, index) =>
-      <li key={index}><button type="button" aria-current={current === index ? "step" : undefined} onClick={() => setStep(index)}>
-        <span aria-hidden="true">{index + 1}</span>{label}
-      </button></li>)}</ol>
+    <ol className="academy-step-list" aria-label="Walkthrough steps">{items.map(({ label }, index) => {
+      const Icon = stepIcons.find(([pattern]) => pattern.test(label))?.[1];
+      return <li key={index}><button type="button" aria-current={current === index ? "step" : undefined} onClick={() => setStep(index)}>
+        <span className="academy-step-number" aria-hidden="true">{index + 1}</span>
+        {Icon && <Icon className="academy-step-icon" size={19} aria-hidden="true" />}<span className="academy-step-label">{label}</span>
+      </button></li>;
+    })}</ol>
     <div className="academy-block-detail" aria-live="polite">
       <p><strong>Step {current + 1} of {items.length}</strong> {items[current].detail}</p>
       <div className="academy-block-actions">
@@ -37,12 +50,13 @@ function Walkthrough({ items }) {
   </>;
 }
 
-function LearningBlock({ block }) {
+export function LearningBlock({ block }) {
   const { type,title,body,items,url,alt,markers } = block;
   return <section className="academy-learning-block" data-kind={type}>
     {type === "reveal" ? <details><summary>{title}</summary><p>{body}</p></details> : <>
       <h4>{type === "tip" && <Lightbulb size={19} aria-hidden="true" />}
-        {type === "warning" && <TriangleAlert size={19} aria-hidden="true" />}{title}</h4>
+        {type === "warning" && <TriangleAlert size={19} aria-hidden="true" />}
+        {type === "checklist" && <ClipboardCheck size={19} aria-hidden="true" />}{title}</h4>
       {type === "walkthrough" && <Walkthrough items={items} />}
       {type === "checklist" && <ul className="academy-block-checklist">{items.map(({ label,detail }, index) =>
         <li key={index}><label><input type="checkbox" /> <span>{label}{detail && <small>{detail}</small>}</span></label></li>)}</ul>}
@@ -66,7 +80,7 @@ function Input({ label, value, onChange, maxLength, multiline = false }) {
   </label>;
 }
 
-function EditBlock({ block, onChange }) {
+export function EditBlock({ block, onChange }) {
   const put = (field) => (value) => onChange({ ...block, [field]:value });
   function editEntry(field, index, key, value) {
     put(field)(block[field].map((item, position) => position === index ? { ...item, [key]: value } : item));

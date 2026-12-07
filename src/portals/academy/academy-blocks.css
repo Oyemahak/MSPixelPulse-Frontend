@@ -52,7 +52,7 @@
   box-shadow: inset 0 0 0 1px var(--student-accent, #6953b7);
   font-weight: 650;
 }
-.academy-step-list button span {
+.academy-step-number {
   display: grid;
   place-items: center;
   width: 1.6rem;
@@ -115,3 +115,11 @@
 .academy-block-editor .academy-block-actions { align-items: end; }
 .academy-block-editor .academy-learning-block .stack { margin-top: .5rem; }
 .academy-block-entry { display: grid; gap: .45rem; }
+
+.academy-step-list button { flex-wrap: wrap; align-content: center; }
+.academy-step-list .academy-step-label { flex: 1 1 6rem; }
+.academy-step-icon { color: var(--student-accent, var(--academy-accent)); flex: none; }
+.academy-learning-block[data-kind="tip"],
+.academy-learning-block[data-kind="checklist"] { background: color-mix(in srgb, var(--student-tint, var(--academy-active)) 50%, var(--academy-surface)); }
+.academy-learning-block[data-kind="warning"] { background: color-mix(in srgb, #9c6914 9%, var(--academy-surface)); }
+.academy-learning-block[data-kind="reveal"] > details > summary { padding-inline-start: .3rem; }

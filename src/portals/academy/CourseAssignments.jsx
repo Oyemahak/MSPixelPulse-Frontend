@@ -106,7 +106,7 @@ function AssignmentDetail({ path, result, student, roster, courseId, onSaved, on
       <AcademyFormatted html={assignment.instructionsHtml} text={assignment.instructions} />
       {assignment.hasQuiz ? <>
         {!student && <AssignmentDetailsForm item={assignment} path={path} courseId={courseId} onSaved={onSaved} />}
-        <AcademyQuiz path={path} student={student} names={names} onCompleted={onCompleted} lessonId={assignment.lesson_id} topic={assignment.title}
+        <AcademyQuiz path={path} student={student} names={names} onCompleted={onCompleted} courseId={courseId} lessonId={assignment.lesson_id} topic={assignment.title}
           onSaved={() => onSaved("Quiz updated.")} />
       </> : student ? (
         !attempts.length && <p>This assignment will open when your tutor adds a quiz.</p>

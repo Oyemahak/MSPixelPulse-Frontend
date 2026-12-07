@@ -5,6 +5,7 @@ import { academyRequest, portalErrorMessage } from "@/lib/api.js";
 import { downloadAcademyFile } from "./academyFiles.js";
 import AcademySessionPayments from "./AcademySessionPayments.jsx";
 import AcademyRecurrence from "./AcademyRecurrence.jsx";
+import AcademyFilePicker from "./AcademyFilePicker.jsx";
 import "./academy.css";
 
 const path = "/academy/operations";
@@ -272,7 +273,7 @@ function Settings({ busy, request, report }) {
     }}>
       <TextField name="name" label="Authorized signer" required maxLength={120} />
       <TextField name="title" label="Signer title" required maxLength={80} value="Authorized signatory" />
-      <label className="form-field"><span className="form-label">Signature PNG</span><input type="file" name="signature" required accept="image/png" /></label>
+      <AcademyFilePicker label="Choose a signature file" hint="PNG, up to 250 KB" name="signature" required accept="image/png" disabled={busy} />
     </ActionForm>
   </>;
 }

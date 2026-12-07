@@ -166,8 +166,10 @@ function QuizDraft({ path, getContext, onUse, existing }) {
   </details>;
 }
 
-export default function AcademyQuizBuilder({ path, quiz, lessons = [], onSaved, convert = false, lessonId, topic }) {
-  const [questions, setQuestions] = useState(() => quiz?.questions ?? Array.from({ length: QUESTION_COUNT }, newQuizQuestion));
+export default function AcademyQuizBuilder({
+  path, quiz, lessons = [], onSaved, convert = false, lessonId, topic, initialQuestions,
+}) {
+  const [questions, setQuestions] = useState(() => initialQuestions ?? quiz?.questions ?? Array.from({ length: QUESTION_COUNT }, newQuizQuestion));
   const [current, setCurrent] = useState(0);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -178,7 +180,7 @@ export default function AcademyQuizBuilder({ path, quiz, lessons = [], onSaved, 
   const total = questions.reduce((sum, item) => sum + item.points, 0);
   const ready = errors.filter((item) => !item).length;
   const creating = !quiz && !convert;
-  const title = creating ? "Add quiz" : convert ? "Turn into a quiz" : "Edit quiz";
+  const title = initialQuestions ? "Review and edit quiz" : creating ? "Add quiz" : convert ? "Turn into a quiz" : "Edit quiz";
   const savingLock = useRef(false);
 
   function selectQuestion(index) {
@@ -230,17 +232,17 @@ export default function AcademyQuizBuilder({ path, quiz, lessons = [], onSaved, 
     }
   }
 
-  return <details ref={disclosure} className="academy-disclosure academy-quiz-builder">
+  return <details ref={disclosure} className="academy-disclosure academy-quiz-builder" open={initialQuestions ? true : undefined}>
     <summary>{title}</summary>
     <form ref={form} className="academy-quiz-fields" onSubmit={save}>
       <fieldset className="academy-quiz-fields" disabled={saving}>
         {creating && <>
           <label className="form-field"><span className="form-label">Quiz title</span>
-            <input className="form-input" name="title" required maxLength={160} />
+            <input className="form-input" name="title" required maxLength={160} defaultValue={initialQuestions ? topic : ""} />
           </label>
           {lessons.length > 0 && <label className="form-field">
             <span className="form-label">Lesson</span>
-            <select className="form-input" name="lessonId" defaultValue="">
+            <select className="form-input" name="lessonId" defaultValue={initialQuestions ? lessonId || "" : ""}>
               <option value="">Course quiz</option>
               {lessons.map(({ id, title }) => <option key={id} value={id}>{title}</option>)}
             </select>
@@ -249,7 +251,7 @@ export default function AcademyQuizBuilder({ path, quiz, lessons = [], onSaved, 
             <textarea className="form-input" name="instructions" rows={2} maxLength={1200} />
           </label>
         </>}
-        <QuizDraft path={path} existing={questions.some((question) => question.prompt.trim())}
+        {!initialQuestions && <QuizDraft path={path} existing={questions.some((question) => question.prompt.trim())}
           getContext={() => {
             const values = new FormData(form.current);
             return { lessonId: values.get("lessonId") || lessonId, topic: (values.get("title") || topic || "").trim() };
@@ -257,7 +259,7 @@ export default function AcademyQuizBuilder({ path, quiz, lessons = [], onSaved, 
           onUse={(draft) => {
             setQuestions(draft);
             selectQuestion(0);
-          }} />
+          }} />}
         <div className="academy-quiz-summary" role="status">
           <span className="academy-quiz-inline"><ListChecks size={18} aria-hidden="true" /> {ready} / {QUESTION_COUNT} ready</span>
           <strong>{total} / {QUIZ_POINTS} points</strong>

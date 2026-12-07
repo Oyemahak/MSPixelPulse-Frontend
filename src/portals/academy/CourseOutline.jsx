@@ -327,7 +327,7 @@ export default function CourseOutline({ course, role, after }) {
         </div>
         <AcademyFormatted html={activeModule.descriptionHtml} text={activeModule.description} />
       </article> : selected ?
-      <article className={"card card-pad-lg academy-lesson stack" + (student ? " academy-guided-workspace" : "")}>
+      <article className={"academy-lesson stack " + (student ? "academy-guided-workspace" : "card card-pad-lg")}>
         <header className="academy-lesson-header">
           <div>
             <p className="academy-workspace-meta">{`Lesson ${index + 1} of ${lessons.length}`}</p>

@@ -196,6 +196,15 @@ html:root .portal-frame.portal-student .portal-main {
   box-shadow: none;
 }
 
+html:root .portal-frame.portal-student:has(.academy-learning-page),
+html:root .portal-frame.portal-student .portal-main:has(.academy-learning-page) {
+  background: transparent;
+}
+
+html:root .portal-frame.portal-student .portal-content:has(> .academy-learning-page) {
+  padding-block: .75rem;
+}
+
 html:root .portal-frame.portal-student :is(.portal-sidebar,.portal-topbar,.portal-drawer,.academy-page .card,.portal-user-chip) {
   background: var(--student-panel);
   color: var(--student-ink);

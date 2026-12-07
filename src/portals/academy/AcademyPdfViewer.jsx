@@ -25,7 +25,7 @@ async function pageLinks(document, view, viewport) {
   return items.filter(Boolean);
 }
 
-export default function AcademyPdfViewer({ source, label, presentation = false, onContinue }) {
+export default function AcademyPdfViewer({ source, label, presentation = false, fitToViewport = false, onContinue }) {
   const [document, setDocument] = useState(null);
   const [page, setPage] = useState(1);
   const [error, setError] = useState("");
@@ -35,6 +35,7 @@ export default function AcademyPdfViewer({ source, label, presentation = false, 
   const [expanded, setExpanded] = useState(false);
   const canvas = useRef(null);
   const container = useRef(null);
+  const footer = useRef(null);
   const positionLabel = useRef(null);
   const dialog = useRef(null);
   const expandButton = useRef(null);
@@ -54,6 +55,8 @@ export default function AcademyPdfViewer({ source, label, presentation = false, 
     let active = true;
     let job;
     let resize;
+    let draw;
+    let previousWidth;
     setLinks([]);
     setError("");
     document.getPage(page).then((view) => {
@@ -66,10 +69,20 @@ export default function AcademyPdfViewer({ source, label, presentation = false, 
         pageLinks(document, view, base).then((items) => { if (active) setLinks(items); }).catch(() => {});
       }
 
-      function draw() {
-        if (!active || !canvas.current || !container.current?.clientWidth) return;
+      const pageArea = container.current;
+      draw = () => {
+        if (!active || !canvas.current || !pageArea.clientWidth) return;
+        let width = pageArea.clientWidth;
+        if (fitToViewport && !expanded) {
+          const top = pageArea.getBoundingClientRect().top + window.scrollY;
+          const footerHeight = footer.current?.offsetHeight || 0;
+          const availableHeight = Math.max(140, window.innerHeight - top - footerHeight - 24);
+          width = Math.min(width, availableHeight * base.width / base.height);
+        }
+        width = Math.floor(width);
+        if (width === previousWidth) return;
+        previousWidth = width;
         if (job) job.cancel();
-        const width = container.current.clientWidth;
         const scale = Math.min(1.8, width / base.width);
         const resolution = Math.min(window.devicePixelRatio || 1, 2);
         const viewport = view.getViewport({ scale: scale * resolution });
@@ -89,13 +102,23 @@ export default function AcademyPdfViewer({ source, label, presentation = false, 
         }).catch((failure) => {
           if (active && failure.name !== "RenderingCancelledException") setError(`This ${unit} could not be shown.`);
         });
-      }
+      };
       resize = new ResizeObserver(draw);
-      resize.observe(container.current);
+      resize.observe(pageArea);
+      if (fitToViewport && !expanded) {
+        const workspace = pageArea.closest(".academy-workspace");
+        if (workspace) resize.observe(workspace);
+        window.addEventListener("resize", draw);
+      }
       draw();
     }).catch(() => { if (active) setError(`This ${unit} could not be shown.`); });
-    return () => { active = false; resize?.disconnect(); job?.cancel(); };
-  }, [document, expanded, page, presentation, unit]);
+    return () => {
+      active = false;
+      resize?.disconnect();
+      if (draw) window.removeEventListener("resize", draw);
+      job?.cancel();
+    };
+  }, [document, expanded, fitToViewport, page, presentation, unit]);
 
   function move(offset) {
     if (document) setPage((current) => Math.max(1, Math.min(document.numPages, current + offset)));
@@ -123,7 +146,8 @@ export default function AcademyPdfViewer({ source, label, presentation = false, 
         onClick={() => { dialog.current.showModal(); setExpanded(true); }}><Maximize aria-hidden="true" size={17} /></button>}
       </div>
     </div>}
-    <div ref={container} className="academy-pdf-page" hidden={!document || Boolean(error) || (textOpen && Boolean(text.trim()))} onTouchStart={(event) => {
+    <div ref={container} className="academy-pdf-page" data-fit={fitToViewport && !expanded || undefined}
+      hidden={!document || Boolean(error) || (textOpen && Boolean(text.trim()))} onTouchStart={(event) => {
       const finger = event.touches[0];
       touch.current = event.touches.length === 1 ? [finger.clientX, finger.clientY] : null;
     }} onTouchCancel={() => { touch.current = null; }} onTouchEnd={(event) => {
@@ -145,12 +169,14 @@ export default function AcademyPdfViewer({ source, label, presentation = false, 
       </div>
     </div>
     {textOpen && text.trim() && <p className="academy-slide-text whitespace-pre-wrap">{text}</p>}
-    {presentation && document && <progress className="academy-slide-progress" value={page} max={document.numPages} aria-hidden="true" />}
-    {onContinue && document && page === document.numPages && <div className="academy-guide-actions">
+    {document && (presentation || (onContinue && page === document.numPages)) && <div ref={footer} className="academy-pdf-footer">
+      {presentation && <progress className="academy-slide-progress" value={page} max={document.numPages} aria-hidden="true" />}
+      {onContinue && page === document.numPages && <div className="academy-guide-actions">
       <button className="btn btn-primary" type="button" onClick={() => {
         if (dialog.current?.open) dialog.current.close();
         onContinue();
       }}>Try it <ArrowRight size={17} aria-hidden="true" /></button>
+      </div>}
     </div>}
   </div>;
 

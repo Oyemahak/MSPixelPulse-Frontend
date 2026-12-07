@@ -8,6 +8,23 @@ import "./academy-learning.css";
 const PdfViewer = lazy(() => import("./AcademyPdfViewer.jsx"));
 const base = "/academy/operations";
 
+function CertificateDetails({ fields }) {
+  return <dl className="academy-certificate-details">{fields.map(([label, value]) => value && <div key={label}>
+    <dt>{label}</dt><dd>{value}</dd>
+  </div>)}</dl>;
+}
+
+function CertificateSample({ courseTitle }) {
+  return <figure className="academy-certificate-sample" aria-label="Sample certificate">
+    <div className="academy-certificate-brand"><img src="/logo.svg" alt="" width="24" height="24" /> MSPixelPulse Academy</div>
+    <small className="academy-certificate-review">Sample / Review mode</small>
+    <strong>Certificate of Completion</strong>
+    <p className="academy-certificate-student">Student Name</p>
+    <figcaption>{courseTitle}</figcaption>
+    <CertificateDetails fields={[["Tutor", "Mahak Patel"], ["Completion date", "DD Month YYYY"], ["Certificate ID", "MSPA-XXXXXX"]]} />
+  </figure>;
+}
+
 export function CertificatePreview({ certificateId, onClose }) {
   const [source, setSource] = useState("");
   const [error, setError] = useState("");
@@ -82,25 +99,21 @@ export default function AcademyCertificates({ courseId }) {
         </div>
       </div>
       {ready ? <div className="stack">
-        <p>{record?.recipient_name && record.recipient_name + " · "}{record?.number}</p>
+        <CertificateDetails fields={[["Learner", record?.recipient_name], ["Tutor", record?.tutor_name],
+          ["Certificate ID", record?.number]]} />
         {deliveryStatus === "sent" && <small>Your certificate was emailed to your student address.</small>}
         {deliveryStatus === "pending" && <small>Your certificate is ready here. Email delivery is pending.</small>}
         {deliveryStatus === "blocked" && <small>Your certificate is ready here. Ask your tutor for help with email delivery.</small>}
       </div> :
         <div className="academy-certificate-progress">
-          {state === "review" && <div className="academy-certificate-sample">
-            <img src="/logo.svg" alt="" width="28" height="28" />
-            <strong>Certificate of completion</strong>
-            <span>Sample learner</span>
-            <small>Review only</small>
-          </div>}
-          <span><Lock size={16} aria-hidden="true" />
-            {totalQuizzes ? `${completedQuizzes} of ${totalQuizzes} quizzes submitted` : "Complete the course requirements to earn your certificate"}
-          </span>
+          {state === "review" && <CertificateSample courseTitle={courseTitle} />}
+          <div className="academy-certificate-quizzes"><Lock size={16} aria-hidden="true" />
+            {totalQuizzes ? `${completedQuizzes} of ${totalQuizzes} quizzes submitted` : "Finish the course to earn your certificate"}
+          </div>
           {Boolean(totalQuizzes) && <progress aria-label="Quizzes submitted" max={totalQuizzes} value={completedQuizzes} />}
           <p>{state === "processing" ? "Check back shortly. We’ll email your certificate when it’s ready." :
             state === "delivery_review" ? "Ask your tutor for help with your certificate." :
-            "This sample uses placeholder details. Your certificate will show your name when you finish."}</p>
+            "Your name and completion date appear after you finish."}</p>
         </div>}
       <div className="academy-certificate-actions">
         <button type="button" className="btn btn-outline" aria-expanded={preview === id} onClick={() => setPreview(preview === id ? null : id)}>

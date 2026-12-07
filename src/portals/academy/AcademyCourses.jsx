@@ -5,7 +5,6 @@ import { useAuth } from "@/context/AuthContext.jsx";
 import { academy, portalErrorMessage } from "@/lib/api.js";
 import CourseAdministration from "./CourseAdministration.jsx";
 import CourseOutline from "./CourseOutline.jsx";
-import AcademyCourseArtwork from "./AcademyCourseArtwork.jsx";
 import CourseAssignments from "./CourseAssignments.jsx";
 import Meta from "@/components/Meta.jsx";
 import "./academy.css";
@@ -58,11 +57,9 @@ function Courses({ role, studentMode }) {
         {!student && <div><button type="button" className="btn btn-outline" onClick={() => setQuery({})}>
           <ArrowLeft size={17} aria-hidden="true" /> Courses
         </button></div>}
-        <header className={"academy-course-header" + (student ? " academy-course-compact" : current.slug === "digital-life-mastery" ? " academy-course-hero" : "")}>
-          <span className="academy-small-icon"><BookOpen size={student ? 18 : 25} aria-hidden="true" /></span>
+        <header className="academy-course-header academy-course-compact">
           <div><h2 className="academy-title">{current.title}</h2>
             {!student && <span className="academy-status">{current.status}</span>}</div>
-          {!student && current.slug === "digital-life-mastery" && <AcademyCourseArtwork />}
         </header>
         {!student && <nav className="academy-switcher" aria-label="Course sections">
           {sections.map(({ id, label, icon }) => {
@@ -122,10 +119,10 @@ function Courses({ role, studentMode }) {
           <ul className="academy-course-grid">
             {visible.map((course) => {
               const openLabel = studentMode === "homework" ? "View homework" : student ? "Continue learning" : "Edit course";
+              const cover = course.coverUrl || (course.slug === "digital-life-mastery" ? "/academy/digital-life-mastery.webp" : null);
               const content = <>
                 <span className="academy-cover">
-                  {course.coverUrl ? <img src={course.coverUrl} alt="" loading="lazy" referrerPolicy="no-referrer" /> :
-                    course.slug === "digital-life-mastery" ? <AcademyCourseArtwork /> : <BookOpen size={50} strokeWidth={1.35} aria-hidden="true" />}
+                  {cover ? <img src={cover} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <BookOpen size={36} strokeWidth={1.35} aria-hidden="true" />}
                 </span>
                 <span className="academy-card-content">
                   <span className="academy-card-title">{course.title}</span>

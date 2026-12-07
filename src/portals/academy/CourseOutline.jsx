@@ -4,7 +4,6 @@ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Award, BookOpen, CheckCircle
 import { academyRequest, portalErrorMessage } from "@/lib/api.js";
 import AcademyRichText, { AcademyFormatted } from "./AcademyRichText.jsx";
 import LessonMaterials from "./LessonMaterials.jsx";
-import { AcademyModuleMark } from "./AcademyCourseArtwork.jsx";
 import AcademyLessonGuide from "./AcademyLessonGuide.jsx";
 import AcademyLessonBlocks from "./AcademyLessonBlocks.jsx";
 import CourseWorkspace from "./CourseWorkspace.jsx";
@@ -322,7 +321,6 @@ export default function CourseOutline({ course, role, after }) {
       </article> : selected ?
       <article className={"card card-pad-lg academy-lesson stack" + (student ? " academy-guided-workspace" : "")}>
         <header className={"academy-lesson-header" + (digitalLife ? " academy-lesson-hero" : "")}>
-          {digitalLife && <AcademyModuleMark index={modules.indexOf(selectedModule)} />}
           <div>
             <p className="academy-workspace-meta">{`Lesson ${index + 1} of ${lessons.length}`}</p>
             <h3 className="academy-title" key={selected.id} tabIndex={student ? -1 : undefined} ref={student ? focusLessonHeading : undefined}>{selected.title}</h3>

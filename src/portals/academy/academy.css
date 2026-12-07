@@ -379,8 +379,6 @@ html:root .portal-frame .academy-page :is(.btn-primary, .btn-outline, .btn-dange
   .academy-picker-action { grid-column: 2; justify-self: start; }
 }
 
-.academy-lesson-intro { padding-block: .25rem .65rem; border-bottom: 1px solid var(--academy-line); }
-.academy-lesson-intro p:last-child { margin-bottom: 0; }
 
 .academy-library-heading {
   display: flex;

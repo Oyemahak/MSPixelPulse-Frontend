@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowDown, ArrowUp, CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, ClipboardCheck, Clock3, Copy, Crop, FileText, FolderOpen, Lightbulb, ListChecks, Mail, MapPin, MessageSquare, Navigation2, Paperclip, Plus, Radio, ScanLine, Share2, ShieldCheck, Sparkles, Trash2, TriangleAlert } from "lucide-react";
+import { ArrowDown, ArrowUp, CalendarDays, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, ClipboardCheck, Clock3, Copy, Crop, FileText, FolderOpen, Image, Lightbulb, ListChecks, Mail, MapPin, MessageSquare, Navigation2, Paperclip, Plus, ScanLine, Share, ShieldCheck, Sparkles, Table2, Trash2, TriangleAlert } from "lucide-react";
 import { academyRequest, portalErrorMessage } from "@/lib/api.js";
 import "./academy-blocks.css";
 
@@ -19,14 +19,22 @@ function IconAction({ icon, label, disabled, onClick }) {
     title={label} disabled={disabled} onClick={onClick}><Icon size={16} aria-hidden="true" /></button>;
 }
 
+function AirDropIcon({ size, className }) {
+  return <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M5 18a9 9 0 1 1 14 0M8 15.5a5.5 5.5 0 1 1 8 0M10.2 13a2.3 2.3 0 1 1 3.6 0M8 21l4-5 4 5z" />
+  </svg>;
+}
+
 const stepIcons = [
-  [/\bairdrop\b/i, Radio], [/\bshare\b/i, Share2], [/\b(finder|downloads|folder|files)\b/i, FolderOpen],
-  [/\bcalendar\b/i, CalendarDays], [/\breminders?\b/i, ListChecks], [/\b(travel time|due)\b/i, Clock3],
+  [/\bairdrop\b/i, AirDropIcon], [/\bshare\b/i, Share], [/\b(finder|downloads|folder)\b/i, FolderOpen],
+  [/\b(calendar|event)\b/i, CalendarDays], [/\b(reminder|reminders)\b/i, ListChecks], [/\b(travel time|due|routes?)\b/i, Clock3],
   [/\bpublic start\b/i, Navigation2], [/\b(destination|maps?)\b/i, MapPin],
   [/\bscan\b/i, ScanLine], [/\bcrop\b/i, Crop], [/\battachment\b/i, Paperclip],
   [/\b(subject|mail)\b/i, Mail], [/\b(message|response)\b/i, MessageSquare],
-  [/\b(prompt|ai)\b/i, Sparkles], [/\b(safety|trusted route|sender)\b/i, ShieldCheck],
-  [/\b(done|check|review)\b/i, CheckCircle2], [/\b(paper|pdf|draft)\b/i, FileText],
+  [/\b(prompt|ai)\b/i, Sparkles], [/\b(safety|trusted route|sender|spam)\b/i, ShieldCheck],
+  [/\b(spreadsheet|tracker|headings)\b/i, Table2], [/\b(done|check|review)\b/i, CheckCircle2],
+  [/\b(photo|photos)\b/i, Image], [/\b(paper|page|pdf|draft)\b/i, FileText],
 ];
 
 function Walkthrough({ items }) {
@@ -41,7 +49,7 @@ function Walkthrough({ items }) {
       </button></li>;
     })}</ol>
     <div className="academy-block-detail" aria-live="polite">
-      <p><strong>Step {current + 1} of {items.length}</strong> {items[current].detail}</p>
+      <p>{items[current].detail}</p>
       <div className="academy-block-actions">
         <IconAction icon={ChevronLeft} label="Previous step" disabled={current === 0} onClick={() => setStep(current - 1)} />
         <IconAction icon={ChevronRight} label="Next step" disabled={current === items.length - 1} onClick={() => setStep(current + 1)} />
@@ -53,7 +61,7 @@ function Walkthrough({ items }) {
 export function LearningBlock({ block }) {
   const { type,title,body,items,url,alt,markers } = block;
   return <section className="academy-learning-block" data-kind={type}>
-    {type === "reveal" ? <details><summary>{title}</summary><p>{body}</p></details> : <>
+    {type === "reveal" ? <details><summary>{title}<ChevronDown size={17} aria-hidden="true" /></summary><p>{body}</p></details> : <>
       <h4>{type === "tip" && <Lightbulb size={19} aria-hidden="true" />}
         {type === "warning" && <TriangleAlert size={19} aria-hidden="true" />}
         {type === "checklist" && <ClipboardCheck size={19} aria-hidden="true" />}{title}</h4>
@@ -185,7 +193,7 @@ export default function AcademyLessonBlocks({ path, canEdit }) {
         }}><Plus size={16} aria-hidden="true" /> Add block</button>
       </div>
       <div className="academy-block-actions">
-        <button className="btn" type="button" onClick={save}>{pending ? "Saving…" : "Save blocks"}</button>
+        <button className="btn btn-primary academy-action-success" type="button" onClick={save}>{pending ? "Saving…" : "Save blocks"}</button>
         <button className="btn btn-outline" type="button" onClick={() => { setError(""); setDraft(null); }}>Cancel</button>
       </div>
     </fieldset> : saved.blocks.map((block) => <LearningBlock key={block.id} block={block} />)}

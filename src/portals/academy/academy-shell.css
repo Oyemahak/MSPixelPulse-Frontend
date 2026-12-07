@@ -7,8 +7,11 @@
   --student-tint: #e8f1fc;
   --student-accent: #225490;
   --student-info: #22635c;
+  --student-info-bg: #e4f3ee;
   --student-review: #594683;
+  --student-review-bg: #f0eaf8;
   --student-warm: #784b1b;
+  --student-warm-bg: #fff3cf;
   --portal-sidebar-width: 218px;
   --portal-border: var(--student-border);
   --portal-focus: var(--student-accent);
@@ -17,16 +20,19 @@
 }
 
 [data-theme="dark"] .portal-frame.portal-student {
-  --student-canvas: #101821;
-  --student-panel: #17202d;
+  --student-canvas: #111416;
+  --student-panel: #1b2023;
   --student-ink: #eef3fb;
   --student-muted: #acbdd1;
   --student-border: #36455b;
   --student-tint: #22364f;
   --student-accent: #a8cdf8;
   --student-info: #a2d8c8;
+  --student-info-bg: #203a39;
   --student-review: #d6c3f0;
-  --student-warm: #f3d19f;
+  --student-review-bg: #302840;
+  --student-warm: #f5d679;
+  --student-warm-bg: #382f1e;
 }
 
 .portal-frame.portal-student :is(.portal-sidebar, .portal-topbar, .portal-drawer) {
@@ -70,16 +76,25 @@
 
 .portal-frame.portal-student .portal-nav-item:hover,
 .portal-frame.portal-student .portal-nav-item.is-active {
-  color: var(--student-accent);
-  background: var(--student-tint);
+  color: var(--student-nav-icon, var(--student-accent));
+  background: var(--student-nav-bg, var(--student-tint));
   box-shadow: none;
   transform: none;
 }
 
 .portal-frame.portal-student .portal-nav-item:not(.is-active) svg { color: var(--student-nav-icon, var(--student-accent)); }
-.portal-frame.portal-student .portal-nav-item:is([href$="/learning"], [href$="/classes"], [href$="/progress"]) { --student-nav-icon: var(--student-info); }
-.portal-frame.portal-student .portal-nav-item:is([href$="/homework"], [href$="/ask"]) { --student-nav-icon: var(--student-review); }
-.portal-frame.portal-student .portal-nav-item:is([href$="/payments"], [href$="/certificates"]) { --student-nav-icon: var(--student-warm); }
+.portal-frame.portal-student .portal-nav-item:is([href$="/learning"], [href$="/classes"], [href$="/progress"]) {
+  --student-nav-icon: var(--student-info);
+  --student-nav-bg: var(--student-info-bg);
+}
+.portal-frame.portal-student .portal-nav-item:is([href$="/homework"], [href$="/ask"]) {
+  --student-nav-icon: var(--student-review);
+  --student-nav-bg: var(--student-review-bg);
+}
+.portal-frame.portal-student .portal-nav-item:is([href$="/payments"], [href$="/certificates"]) {
+  --student-nav-icon: var(--student-warm);
+  --student-nav-bg: var(--student-warm-bg);
+}
 
 .portal-frame.portal-student .portal-nav-item.is-active {
   border-color: var(--student-border);

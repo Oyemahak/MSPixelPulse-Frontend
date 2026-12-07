@@ -47,6 +47,7 @@ export default function AcademyLessonGuide({ course, lesson, path, next, onNext,
   ];
   const selected = steps.find((item) => item.id === active) || steps[0];
   const following = steps[steps.indexOf(selected) + 1];
+  const canComplete = !following && !lesson.completedAt && lesson.canComplete !== false;
   const certificate = "/student/certificates?" + new URLSearchParams({ course: course.id });
 
   function goTo(step) {
@@ -99,11 +100,11 @@ export default function AcademyLessonGuide({ course, lesson, path, next, onNext,
         {following && selected.id !== "materials" && <button className="btn btn-primary" type="button" onClick={() => goTo(following)}>
           Go to quiz <ArrowRight size={17} aria-hidden="true" />
         </button>}
-        {!following && !lesson.completedAt && lesson.canComplete !== false &&
+        {canComplete &&
           <button className="btn btn-primary academy-action-success" type="button" disabled={saving} onClick={onComplete}>
             <CheckCircle2 size={17} aria-hidden="true" />{saving ? "Saving…" : "Mark complete"}
           </button>}
-        {!following && next && !next.locked && <button className="btn btn-outline" type="button" onClick={onNext}>
+        {!following && next && !next.locked && <button className={"btn " + (canComplete ? "btn-outline" : "btn-primary")} type="button" onClick={onNext}>
           Next lesson <ArrowRight size={17} aria-hidden="true" />
         </button>}
         {!following && next?.locked && <small className="academy-guide-locked"><Lock size={15} aria-hidden="true" />

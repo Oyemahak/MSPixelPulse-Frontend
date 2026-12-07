@@ -218,6 +218,7 @@ section.academy-material-preview { padding: clamp(.75rem, 2vw, 1.25rem); }
   font-weight: 600;
   font-size: .875rem;
 }
+.academy-pdf-navigation .academy-slide-next { min-height: 44px; padding-inline: .65rem; white-space: nowrap; }
 .academy-pdf-tools button[aria-pressed="true"] { color: var(--academy-review); background: var(--academy-review-bg); }
 .academy-pdf-sheet { position: relative; max-width: 100%; margin-inline: auto; }
 .academy-pdf-sheet canvas { width: 100%; height: auto; }
@@ -253,4 +254,26 @@ section.academy-material-preview { padding: clamp(.75rem, 2vw, 1.25rem); }
   .academy-lesson-steps button { flex-wrap: wrap; gap: .25rem; font-size: .82rem; }
   .academy-guide-quiz { font-size: .87rem; }
   .academy-guide-quiz .btn { padding-inline: .5rem; }
+}
+
+@media (max-width: 640px) {
+  .academy-slide-counter-prefix { display: none; }
+  .academy-pdf-controls[data-learner],
+  .academy-pdf-controls[data-learner] :is(.academy-pdf-navigation, .academy-pdf-tools) { gap: .25rem; }
+  .academy-pdf-controls[data-learner] [role="status"] { padding-inline: 0; font-size: .8125rem; white-space: nowrap; }
+  .academy-pdf-controls[data-learner] .academy-slide-next { padding-inline: .4rem; gap: .25rem; }
+  .academy-guided-lesson .academy-lesson-steps button {
+    flex-direction: column;
+    gap: .3rem;
+    min-height: 54px;
+    text-align: center;
+  }
+  .academy-guided-lesson :is(.academy-guide-actions, .academy-guide-quiz) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: stretch;
+  }
+  .academy-guided-lesson .academy-guide-actions:empty { display: none; }
+  .academy-guided-lesson :is(.academy-guide-actions, .academy-guide-quiz) .btn { min-height: 44px; justify-content: center; }
+  .academy-guided-lesson .academy-guide-quiz small { grid-row: 2; }
 }

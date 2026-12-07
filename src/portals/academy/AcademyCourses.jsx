@@ -52,30 +52,39 @@ function Courses({ role, studentMode }) {
     ];
     const active = sections.find((item) => item.id === section) || sections[0];
     const learnerWorkspace = student && active.id === "lessons";
-    return (
-      <div className={"page-shell academy-page stack" + (learnerWorkspace ? " academy-learning-page" : "")}>
-        <Meta title={current.title + " | MSPixelPulse Academy"} robots="noindex, nofollow, noarchive" />
-        {!student && <div><button type="button" className="btn btn-outline" onClick={() => setQuery({})}>
+    const staffHeader = (outline) => <div className="academy-staff-course-heading">
+      <header className="academy-staff-course-header">
+        <button type="button" className="btn btn-outline academy-course-back" onClick={() => setQuery({})}>
           <ArrowLeft size={17} aria-hidden="true" /> Courses
-        </button></div>}
-        {!learnerWorkspace && <header className="academy-course-header academy-course-compact">
-          <div><h2 className="academy-title">{current.title}</h2>
-            {!student && <span className="academy-status">{current.status}</span>}</div>
+        </button>
+        <div className="academy-staff-course-name">
+          <h2 className="academy-title">{current.title}</h2>
+          <span className="academy-course-status" data-status={current.status}>{current.status}</span>
+        </div>
+        {outline}
+      </header>
+      <nav className="academy-switcher" aria-label="Course sections">
+        {sections.map(({ id, label, icon }) => {
+          const Icon = icon;
+          return <button type="button" key={id} aria-current={id === active.id ? "page" : undefined}
+            onClick={() => setQuery({ course: current.id, ...(id === "lessons" ? {} : { view: id }) })}>
+            <Icon size={18} aria-hidden="true" /> {label}
+          </button>;
+        })}
+        <Link className="academy-studio-link" to={studio + "?course=" + current.id}>
+          <Sparkles size={17} aria-hidden="true" /> AI Studio
+        </Link>
+      </nav>
+    </div>;
+    return (
+      <div className={"page-shell academy-page stack" + (learnerWorkspace ? " academy-learning-page" : student ? "" : " academy-staff-course")}>
+        <Meta title={current.title + " | MSPixelPulse Academy"} robots="noindex, nofollow, noarchive" />
+        {student && !learnerWorkspace && <header className="academy-course-header academy-course-compact">
+          <h2 className="academy-title">{current.title}</h2>
         </header>}
-        {!student && <nav className="academy-switcher" aria-label="Course sections">
-          {sections.map(({ id, label, icon }) => {
-            const Icon = icon;
-            return <button type="button" key={id} aria-current={id === active.id ? "page" : undefined}
-              onClick={() => setQuery({ course: current.id, ...(id === "lessons" ? {} : { view: id }) })}>
-              <Icon size={18} aria-hidden="true" /> {label}
-            </button>;
-          })}
-          <Link className="academy-studio-link" to={studio + "?course=" + current.id}>
-            <Sparkles size={17} aria-hidden="true" /> AI Studio
-          </Link>
-        </nav>}
+        {!student && active.id !== "lessons" && staffHeader()}
         {active.id === "lessons" && <CourseOutline key={current.id + (query.get("after") || "")}
-          course={current} role={role} after={query.get("after")} />}
+          course={current} role={role} after={query.get("after")} renderHeader={student ? undefined : staffHeader} />}
         {active.id === "assignments" && <CourseAssignments key={current.id + (query.get("assignment") || "")}
           courseId={current.id} role={role} initialAssignment={query.get("assignment")} />}
         {active.id === "settings" && (

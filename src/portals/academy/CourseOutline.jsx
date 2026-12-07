@@ -4,6 +4,7 @@ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BookOpen, CheckCircle2, Chev
 import { academyRequest, portalErrorMessage } from "@/lib/api.js";
 import AcademyRichText, { AcademyFormatted } from "./AcademyRichText.jsx";
 import LessonMaterials from "./LessonMaterials.jsx";
+import { AcademyModuleMark } from "./AcademyCourseArtwork.jsx";
 import AcademyStudentMaterials from "./AcademyStudentMaterials.jsx";
 import AcademyLessonBlocks from "./AcademyLessonBlocks.jsx";
 import CourseWorkspace from "./CourseWorkspace.jsx";
@@ -70,7 +71,7 @@ function OrderButtons({ index, count, title, disabled, move }) {
   </div>;
 }
 
-export default function CourseOutline({ course, role }) {
+export default function CourseOutline({ course, role, after }) {
   const [modules, setModules] = useState(null);
   const [selectedId, setSelectedId] = useState(null);
   const [moduleId, setModuleId] = useState(null);
@@ -117,7 +118,10 @@ export default function CourseOutline({ course, role }) {
     <button type="button" className="btn btn-outline" onClick={() => setAttempt(a => a + 1)}>Retry course outline</button></div>;
   if (!modules) return <p role="status">Loading your course outline…</p>;
   const lessons = modules.flatMap(module => module.lessons);
-  const selected = lessons.find(item => item.id === selectedId && !item.locked) ||
+  const previousIndex = student && after ? lessons.findIndex(item => item.id === after && !item.locked) : -1;
+  const next = previousIndex >= 0 ? lessons[previousIndex + 1] : null;
+  const continueFrom = next && !next.locked ? next : lessons[previousIndex];
+  const selected = lessons.find(item => item.id === selectedId && !item.locked) || continueFrom ||
     lessons.find(item => !item.completedAt && !item.locked) || lessons.find(item => !item.locked);
   const index = lessons.indexOf(selected);
   const completed = lessons.filter(item => item.completedAt).length;
@@ -213,6 +217,7 @@ export default function CourseOutline({ course, role }) {
   });
   const nextLesson = lessons[index + 1];
   const quizzes = selected?.homework || [];
+  const digitalLife = course.slug === "digital-life-mastery";
 
   function startEditing(next) {
     if (draftGuard.current && !draftGuard.current()) return false;
@@ -303,9 +308,12 @@ export default function CourseOutline({ course, role }) {
         <AcademyFormatted html={activeModule.descriptionHtml} text={activeModule.description} />
       </article> : selected ?
       <article className="card card-pad-lg academy-lesson stack">
-        <header className="academy-lesson-header">
-          <p className="academy-workspace-meta">Lesson {index + 1} of {lessons.length}</p>
-          <h3 className="academy-title">{selected.title}</h3>
+        <header className={"academy-lesson-header" + (digitalLife ? " academy-lesson-hero" : "")}>
+          {digitalLife && <AcademyModuleMark index={modules.indexOf(selectedModule)} />}
+          <div>
+            <p className="academy-workspace-meta">{digitalLife && selectedModule ? selectedModule.title : `Lesson ${index + 1} of ${lessons.length}`}</p>
+            <h3 className="academy-title">{selected.title}</h3>
+          </div>
         </header>
         {canBuild && <div className="academy-workspace-actions">
           <button type="button" className="btn btn-outline" onClick={() => startEditing("edit-lesson")}>
@@ -316,7 +324,7 @@ export default function CourseOutline({ course, role }) {
             count={selectedModule.lessons.length} title={selected.title} disabled={ordering}
             move={offset => move(selected, offset, selectedModule)} />}
         </div>}
-        <AcademyFormatted html={selected.instructionsHtml} text={selected.instructions} />
+        <div className={digitalLife ? "academy-lesson-intro" : undefined}><AcademyFormatted html={selected.instructionsHtml} text={selected.instructions} /></div>
         <AcademyLessonBlocks key={"blocks-" + selected.id} path={path + "/lessons/" + selected.id + "/blocks"} canEdit={canBuild} />
         {student ? <AcademyStudentMaterials key={"materials-" + selected.id} path={path + "/lessons/" + selected.id + "/materials"} /> :
           <LessonMaterials key={"materials-" + selected.id} path={path + "/lessons/" + selected.id + "/materials"} canUpload={canBuild} />}
@@ -328,8 +336,8 @@ export default function CourseOutline({ course, role }) {
           {quizzes.map((quiz) => <div className="academy-quiz-link" key={quiz.id}>
             <div><p>{quiz.title}</p><small>{quizState[quiz.status] || "Ready"}</small></div>
             <Link className="btn btn-primary" to={"/student/homework?" + new URLSearchParams({ course: course.id, assignment: quiz.id })}
-              aria-label={(quiz.status ? "Open quiz: " : "Start quiz: ") + quiz.title}>
-              {quiz.status ? "Open quiz" : "Start quiz"}
+              aria-label={(quiz.status === "graded" ? "Review quiz: " : quiz.status ? "Open quiz: " : "Start quiz: ") + quiz.title}>
+              {quiz.status === "graded" ? "Review quiz" : quiz.status ? "Open quiz" : "Start quiz"}
             </Link>
           </div>)}
         </section>}

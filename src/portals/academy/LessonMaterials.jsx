@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ArrowDown, ArrowUp, Download, Eye, FileText, Paperclip, RotateCcw, UploadCloud } from "lucide-react";
 import { academy, academyRequest, portalErrorMessage } from "@/lib/api.js";
+import AcademyFilePicker from "./AcademyFilePicker.jsx";
 
 export default function LessonMaterials({ path, canUpload }) {
   const [materials, setMaterials] = useState(null);
@@ -128,7 +129,7 @@ export default function LessonMaterials({ path, canUpload }) {
                 <div className="flex flex-wrap gap-2">
                   <button type="button" className="btn btn-outline" disabled={Boolean(stage) || index === 0} onClick={() => move(index,-1)}><ArrowUp size={17} aria-hidden="true" /> Move up</button>
                   <button type="button" className="btn btn-outline" disabled={Boolean(stage) || index === materials.length - 1} onClick={() => move(index,1)}><ArrowDown size={17} aria-hidden="true" /> Move down</button>
-                  {!item.url && <button type="button" className="btn btn-outline" disabled={Boolean(stage)} onClick={() => { setReplaceId(item.id); setPending(null); }}>Replace</button>}
+                  {!item.url && <button type="button" className="btn btn-outline" disabled={Boolean(stage)} onClick={() => { setReplaceId(item.id); setPending(null); document.getElementById("academy-material-upload")?.scrollIntoView({ block:"nearest" }); }}>Replace</button>}
                   <button type="button" className="btn btn-outline" disabled={Boolean(stage)} onClick={() => {
                     if (!window.confirm("Move this material to the archive?")) return;
                     void change("Removing material…", async () => {
@@ -181,19 +182,21 @@ export default function LessonMaterials({ path, canUpload }) {
           preview.item.mimeType.startsWith("audio/") ? <audio src={preview.url} controls aria-label={preview.item.name} /> :
           <a className="btn btn-outline" href={preview.url} target="_blank" rel="noreferrer">Open PDF preview</a>}
       </div>}
-      {canUpload && materials !== null && <form className="academy-upload stack" onSubmit={upload}>
-        <label className="form-field">
-          <span className="form-label">Choose a file</span>
-          <input className="academy-file-picker" type="file" disabled={Boolean(stage)}
-            accept=".pdf,.pptx,.docx,.jpg,.jpeg,.png,.webp,.gif,.heic,.heif,.mp4,.mp3,.m4a,.wav"
-            onChange={(event) => {
-              setFile(event.target.files?.[0] ?? null);
-              setPending(null);
-              setError("");
-              setMessage("");
-            }} />
-        </label>
-        <small className="text-muted">PDF, PPTX, DOCX, photos, audio or MP4 · 50 MB max</small>
+      {canUpload && materials !== null && <form id="academy-material-upload" className="academy-upload stack" onSubmit={upload}>
+        <AcademyFilePicker label={replaceId ? "Choose a replacement file" : "Choose a lesson file"}
+          hint="PDF, PowerPoint, Word, image, audio or MP4 up to 50 MB" disabled={Boolean(stage)}
+          accept=".pdf,.pptx,.docx,.jpg,.jpeg,.png,.webp,.gif,.heic,.heif,.mp4,.mp3,.m4a,.wav"
+          onFileChange={(next) => {
+            setPending(null);
+            setMessage("");
+            if (next && (!next.size || next.size > 50 * 1024 * 1024)) {
+              setFile(null);
+              setError("Choose a file with content, up to 50 MB.");
+              return;
+            }
+            setFile(next);
+            setError("");
+          }} />
         <div><button className="btn btn-primary" type="submit" disabled={Boolean(stage) || (!file && !pending)}>
           <UploadCloud size={18} aria-hidden="true" /> {pending ? "Finish upload" : replaceId ? "Upload replacement" : "Upload file"}
         </button></div>

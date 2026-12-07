@@ -8,9 +8,9 @@ const operations = [
   ["add-lessons", "Add lessons to a module"], ["add-modules", "Add modules"],
 ];
 
-export default function AcademyProposal({ courseId, draftId, draft, modules, preferredLesson }) {
-  const [operation, setOperation] = useState(preferredLesson ? "lesson" : "add-lessons");
-  const [selected, setSelected] = useState(preferredLesson);
+export default function AcademyProposal({ courseId, draftId, draft, modules, preferredLesson, preferredOperation, preferredTarget }) {
+  const [operation, setOperation] = useState(preferredOperation || (preferredLesson ? "lesson" : "add-lessons"));
+  const [selected, setSelected] = useState(preferredOperation ? preferredTarget : preferredLesson);
   const [lessonIds, setLessonIds] = useState([]);
   const [assignments, setAssignments] = useState([]);
   const [proposal, setProposal] = useState(null);
@@ -81,13 +81,13 @@ export default function AcademyProposal({ courseId, draftId, draft, modules, pre
     </button></div>
     {proposal && <div className="stack" aria-live="polite">
       <h4>{proposal.label} · {proposal.previous.title}</h4>
-      {proposal.proposed.lessons ? proposal.previous.lessons.map((lesson,index) => <details key={lesson.id}>
+      {proposal.proposed.lessons ? proposal.previous.lessons.map((lesson,index) => <details className="academy-disclosure" key={lesson.id}>
         <summary>{lesson.title}</summary>
         <div><strong>Current text</strong><AcademyFormatted html={lesson.html} text={lesson.text} /></div>
         <div><strong>Proposed text</strong><AcademyFormatted text={proposal.proposed.lessons[index].text} /></div>
       </details>) : Array.isArray(proposal.proposed)
         ? <ul>{proposal.proposed.map(({ title }, i) => <li key={i}>{title}</li>)}</ul>
-        : <><details><summary>Current text</summary>
+        : <><details className="academy-disclosure"><summary>Current text</summary>
           <AcademyFormatted html={proposal.previous.html} text={proposal.previous.text || "No text yet."} />
         </details>
         <div><strong>Proposed text</strong><AcademyFormatted text={proposal.proposed.text} /></div></>}

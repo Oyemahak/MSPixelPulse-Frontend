@@ -221,6 +221,9 @@ section.academy-material-preview { padding: clamp(.75rem, 2vw, 1.25rem); }
 .academy-pdf-tools button[aria-pressed="true"] { color: var(--academy-review); background: var(--academy-review-bg); }
 .academy-pdf-sheet { position: relative; max-width: 100%; margin-inline: auto; }
 .academy-pdf-sheet canvas { width: 100%; height: auto; }
+.academy-pdf-page[data-fit] { overflow: clip; background: transparent; border: 0; border-radius: 0; }
+.academy-pdf-page[data-fit] .academy-pdf-sheet { border-radius: .65rem; overflow: clip; }
+.academy-pdf-footer { display: grid; gap: .55rem; }
 .academy-slide-link {
   position: absolute;
   padding: 0;

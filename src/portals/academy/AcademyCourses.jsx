@@ -51,16 +51,17 @@ function Courses({ role, studentMode }) {
       ...(!student ? [{ id: "settings", label: "Manage", icon: Settings2 }] : []),
     ];
     const active = sections.find((item) => item.id === section) || sections[0];
+    const learnerWorkspace = student && active.id === "lessons";
     return (
-      <div className="page-shell academy-page stack">
+      <div className={"page-shell academy-page stack" + (learnerWorkspace ? " academy-learning-page" : "")}>
         <Meta title={current.title + " | MSPixelPulse Academy"} robots="noindex, nofollow, noarchive" />
         {!student && <div><button type="button" className="btn btn-outline" onClick={() => setQuery({})}>
           <ArrowLeft size={17} aria-hidden="true" /> Courses
         </button></div>}
-        <header className="academy-course-header academy-course-compact">
+        {!learnerWorkspace && <header className="academy-course-header academy-course-compact">
           <div><h2 className="academy-title">{current.title}</h2>
             {!student && <span className="academy-status">{current.status}</span>}</div>
-        </header>
+        </header>}
         {!student && <nav className="academy-switcher" aria-label="Course sections">
           {sections.map(({ id, label, icon }) => {
             const Icon = icon;

@@ -61,7 +61,7 @@ export function VerifyAcademyCertificate() {
         <dt>Status</dt><dd>{result.revoked_at ? "Revoked" : "Valid"}</dd>
         <dt>Certificate number</dt><dd>{result.number}</dd>
         <dt>Course</dt><dd>{result.course_title}</dd>
-        <dt>Training hours</dt><dd>{Number((result.completed_minutes / 60).toFixed(2))}</dd>
+        {result.completed_minutes > 0 && <><dt>Training hours</dt><dd>{Number((result.completed_minutes / 60).toFixed(2))}</dd></>}
         <dt>Completion date</dt><dd>{result.completed_at.slice(0, 10)}</dd>
       </dl> : <p role="status">Checking certificate…</p>}
     <p>MSPixelPulse Academy issues private certificates of completion.</p>

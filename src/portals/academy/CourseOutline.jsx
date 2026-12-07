@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BookOpen, CheckCircle2, ChevronDown, ChevronRight, ClipboardCheck, Ellipsis, Lock, Pencil, Plus, Sparkles } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Award, BookOpen, CheckCircle2, ChevronDown, ChevronRight, ClipboardCheck, Ellipsis, Lock, Pencil, Plus, Sparkles } from "lucide-react";
 import { academyRequest, portalErrorMessage } from "@/lib/api.js";
 import AcademyRichText, { AcademyFormatted } from "./AcademyRichText.jsx";
 import LessonMaterials from "./LessonMaterials.jsx";
@@ -247,15 +247,18 @@ export default function CourseOutline({ course, role, after }) {
     </div>}
     {modules.length === 0 && <p className="text-muted">No modules yet.</p>}
     <ol className="academy-modules">{modules.map((module, moduleIndex) => {
-      const open = openModules[module.id] ?? (module.id === (activeModule || selectedModule)?.id);
+      const locked = student && module.lessons.length > 0 && module.lessons.every((lesson) => lesson.locked);
+      const open = !locked && (openModules[module.id] ?? (module.id === (activeModule || selectedModule)?.id));
       const lessonsId = outlineId + "-module-" + moduleIndex;
-      return <li key={module.id}>
+      return <li key={module.id} className="academy-module-box" data-locked={locked}>
         <div className="academy-module-row">
           <button className="academy-module-toggle" type="button" aria-expanded={open} aria-controls={lessonsId}
+            aria-disabled={locked || undefined} title={locked ? module.lessons[0].lockReason : undefined}
             aria-current={activeModule?.id === module.id ? "true" : undefined}
-            onClick={() => setOpenModules(current => ({ ...current, [module.id]: !open }))}>
-            {open ? <ChevronDown size={15} aria-hidden="true" /> : <ChevronRight size={15} aria-hidden="true" />}
-            <span className="academy-module-index" aria-hidden="true">{moduleIndex + 1}</span><span>{module.title}</span>
+            onClick={() => { if (!locked) setOpenModules(current => ({ ...current, [module.id]: !open })); }}>
+            <span className="academy-module-index" aria-hidden="true">{moduleIndex + 1}</span>
+            <span className="academy-module-title">{module.title}{locked && <small>Locked</small>}</span>
+            <span className="academy-module-caret" aria-hidden="true">{locked ? <Lock size={15} /> : open ? <ChevronDown size={15} /> : <ChevronRight size={15} />}</span>
           </button>
           {canBuild && <button type="button" className="academy-workspace-icon" aria-label={"Manage " + module.title}
             title={"Manage " + module.title} onClick={() => {
@@ -279,6 +282,10 @@ export default function CourseOutline({ course, role, after }) {
         </div>
       </li>;
     })}</ol>
+    {student && course.certificateEnabled && <Link className="academy-course-certificate"
+      to={"/student/certificates?" + new URLSearchParams({ course: course.id })}>
+      <Award size={19} aria-hidden="true" /> Course certificate
+    </Link>}
     {canBuild && modules.length > 0 && <div><button type="button" className="btn btn-outline" onClick={() => {
       if (startEditing("add-module")) focusMain();
     }}><Plus size={17} aria-hidden="true" /> Add module</button></div>}

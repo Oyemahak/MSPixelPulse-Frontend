@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext.jsx";
 import { academyRequest, portalErrorMessage } from "@/lib/api.js";
-import { downloadAcademyFile } from "./academyFiles.js";
+import { Award, BookOpen, CalendarDays, ChevronRight, CreditCard, LayoutDashboard, MessageSquare, Settings2, Sparkles, Users } from "lucide-react";
+import AcademyCertificates, { CertificatePreview } from "./AcademyCertificates.jsx";
 import AcademySessionPayments from "./AcademySessionPayments.jsx";
 import AcademyRecurrence from "./AcademyRecurrence.jsx";
 import AcademyFilePicker from "./AcademyFilePicker.jsx";
@@ -216,7 +217,8 @@ function Schedule({ items, role, section, reference, request, busy, version, ini
   </>;
 }
 
-function Finance({ section, role, items, reference, busy, request, report }) {
+function Finance({ section, role, items, reference, busy, request }) {
+  const [preview, setPreview] = useState(null);
   const options = reference.enrollments.filter((item) => item.status !== "withdrawn").map((item) => [
     item.course_id + "|" + item.user_id, item.title + " · " + (reference.people[item.user_id] || item.user_id),
   ]);
@@ -236,19 +238,23 @@ function Finance({ section, role, items, reference, busy, request, report }) {
         <TextField name="paidAt" label="Payment date" type="date" required />
         <Choice name="method" label="Payment method" options={[["cash","Cash"],["e_transfer","E-transfer"],["card","Card"],["other","Other"]]} />
         <TextField name="notes" label="Notes" maxLength={500} />
-      </> : <p>Issue only after the required hours, lessons and practice are complete.</p>}
+      </> : <p>Quiz-based courses issue certificates automatically. Manual issuance checks the course requirements.</p>}
     </ActionForm>}
-    {role === "admin" && !payment && <button type="button" className="btn btn-outline"
-      onClick={() => downloadAcademyFile(path + "/certificate-sample", "Academy-sample-certificate.pdf").catch((error) => report(error.message))}>
-      Download sample certificate</button>}
+    {role === "admin" && !payment && <div><button type="button" className="btn btn-outline"
+      onClick={() => setPreview(preview === "sample" ? null : "sample")}>Preview sample certificate</button>
+      {preview === "sample" && <CertificatePreview key="sample" onClose={() => setPreview(null)} />}
+    </div>}
     {!items.length && <p>{payment ? "No payments recorded." : "No certificates issued."}</p>}
     {items.map((item) => <article className="card card-pad-lg stack" key={item.id}>
       <h3>{payment ? money(item.amount_cents) + " · " + item.title : item.course_title}</h3>
       <p>{payment ? [item.paid_at.slice(0, 10), human(item.method), reference.people[item.student_id]].filter(Boolean).join(" · ") :
         item.recipient_name + " · " + item.number}</p>
       {payment && item.notes && <p>{item.notes}</p>}
-      {!payment && !item.revoked_at && <button type="button" className="btn btn-outline"
-        onClick={() => downloadAcademyFile(path + "/certificates/" + item.id + "/download", item.number + ".pdf").catch((error) => report(error.message))}>Download certificate</button>}
+      {!payment && item.email_delivery_status && <p>{item.email_delivery_status === "sent" ? "Certificate emailed" : item.email_delivery_status === "blocked" ? "Email needs review" : "Email pending"}</p>}
+      {!payment && !item.revoked_at && <div>
+        <button type="button" className="btn btn-outline" onClick={() => setPreview(preview === item.id ? null : item.id)}>View certificate</button>
+        {preview === item.id && <CertificatePreview key={item.id} certificateId={item.id} onClose={() => setPreview(null)} />}
+      </div>}
       {(item.voided_at || item.revoked_at) ? <p>{payment ? "Voided" : "Revoked"}</p> : role === "admin" &&
         <details className="academy-disclosure"><summary>{payment ? "Void payment" : "Revoke certificate"}</summary>
           <ActionForm busy={busy} button={payment ? "Void payment" : "Revoke certificate"} action={(form) =>
@@ -283,6 +289,9 @@ export default function AcademyOperations({ role, studentSection }) {
   const sections = role === "admin" ? adminSections : role === "student" ? studentSections : tutorSections;
   const requested = studentSection || query.get("section");
   const section = Object.hasOwn(sections, requested) ? requested : "overview";
+  if (role === "student" && section === "certificates") return <div className="page-shell academy-page stack">
+    <h2 className="academy-title">My Certificates</h2><AcademyCertificates courseId={query.get("course")} />
+  </div>;
   return <Operations key={role + section} role={role} section={section} sections={sections}
     initialEnrollment={query.get("enrollment") || ""} initialStudent={query.get("student") || ""} />;
 }
@@ -352,37 +361,40 @@ function Operations({ role, section, sections, initialEnrollment, initialStudent
   return <div className="page-shell academy-page stack">
     <h2 className="academy-title">{sections[section]}</h2>
     {role !== "student" && <>
-      <nav className="academy-ops-nav" aria-label="Academy management">
-        <Link className="btn btn-outline" to={location} aria-current={section === "overview" ? "page" : undefined}>Overview</Link>
-        <Link className="btn btn-outline" to={home}>Courses</Link>
-        <Link className="btn btn-outline" to={admin ? "/admin/training/studio" : "/tutor/studio"}>AI Studio</Link>
-        <Link className="btn btn-outline" to={location + "?section=" + (admin ? "students" : "enrollments")}
-          aria-current={peopleSections.includes(section) ? "page" : undefined}>People</Link>
-        <Link className="btn btn-outline" to={location + "?section=schedule"}
-          aria-current={scheduleSections.includes(section) ? "page" : undefined}>Schedule</Link>
-        {admin && ["payments","certificates"].map((key) => <Link className="btn btn-outline" key={key} to={location + "?section=" + key}
-          aria-current={section === key ? "page" : undefined}>{sections[key]}</Link>)}
+      <nav className="academy-ops-nav academy-ops-primary" aria-label="Academy management">
+        <Link to={location} aria-current={section === "overview" ? "page" : undefined}><LayoutDashboard size={17} aria-hidden="true" /> Overview</Link>
+        <Link to={home}><BookOpen size={17} aria-hidden="true" /> Courses</Link>
+        <Link to={admin ? "/admin/training/studio" : "/tutor/studio"}><Sparkles size={17} aria-hidden="true" /> AI Studio</Link>
+        <Link to={location + "?section=" + (admin ? "students" : "enrollments")}
+          aria-current={peopleSections.includes(section) ? "page" : undefined}><Users size={17} aria-hidden="true" /> People</Link>
+        <Link to={location + "?section=schedule"} aria-current={scheduleSections.includes(section) ? "page" : undefined}>
+          <CalendarDays size={17} aria-hidden="true" /> Schedule</Link>
+        {admin && <>
+          <Link to={location + "?section=payments"} aria-current={section === "payments" ? "page" : undefined}><CreditCard size={17} aria-hidden="true" /> Payments</Link>
+          <Link to={location + "?section=certificates"} aria-current={section === "certificates" ? "page" : undefined}><Award size={17} aria-hidden="true" /> Certificates</Link>
+        </>}
       </nav>
       {(peopleSections.includes(section) || scheduleSections.includes(section)) && <nav className="academy-ops-nav" aria-label="Workspace sections">
         {(peopleSections.includes(section) ? [...peopleSections,"questions"] : scheduleSections).filter((key) => sections[key]).map((key) =>
           <Link className="btn btn-outline" key={key} to={location + "?section=" + key}
             aria-current={key === section ? "page" : undefined}>{sections[key]}</Link>)}
       </nav>}
-      {section === "overview" && <div className="flex flex-wrap gap-2">
-        <Link className="btn btn-primary" to={location + "?section=schedule"}>Schedule class</Link>
-        <Link className="btn btn-outline" to={location + "?section=questions"}>Tutor questions</Link>
-        {admin && <Link className="btn btn-outline" to={location + "?section=settings"}>Settings</Link>}
+      {section === "overview" && <div className="academy-ops-tools">
+        <Link to={location + "?section=questions"}><MessageSquare size={17} aria-hidden="true" /> Tutor questions</Link>
+        {admin && <Link to={location + "?section=settings"}><Settings2 size={17} aria-hidden="true" /> Settings</Link>}
       </div>}
     </>}
     {section === "settings" && <Settings {...props} />}
     {data === null && section !== "settings" && !error && <p role="status">Loading…</p>}
     {data && section === "overview" && <>
-      {data.totals && <div className="academy-studio-grid">{Object.entries(names).map(([key,label]) =>
-        <Link className="card card-pad-lg stack" key={key} to={destinations[key] ? location + "?section=" + destinations[key] : home}>
-          <span>{label}</span><strong>{["received","outstanding"].includes(key) ? money(data.totals[key]) : data.totals[key]}</strong>
+      {data.totals && <div className="academy-metric-grid">{Object.entries(names).map(([key,label]) =>
+        <Link className="academy-metric" key={key} to={destinations[key] ? location + "?section=" + destinations[key] : home}>
+          <span>{label}</span><strong>{["received","outstanding"].includes(key) ? money(data.totals[key]) : data.totals[key]}</strong><ChevronRight size={17} aria-hidden="true" />
         </Link>)}</div>}
-      <h3>Upcoming classes</h3>
-      {data.upcoming.length ? data.upcoming.map((item) => <p key={item.id}>{item.title} · {time(item.starts_at)}</p>) : <p>No upcoming classes.</p>}
+      <section className="academy-ops-upcoming stack">
+        <h3><CalendarDays size={19} aria-hidden="true" /> Upcoming classes</h3>
+        {data.upcoming.length ? data.upcoming.map((item) => <p key={item.id}>{item.title} · {time(item.starts_at)}</p>) : <p>No upcoming classes.</p>}
+      </section>
       {role === "student" && <Link className="btn btn-primary" to={home}>Continue learning</Link>}
     </>}
     {data && ["students","tutors"].includes(section) && <People {...props} />}

@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, UserRoundPlus } from "lucide-react";
 import { admin, academyRequest } from "@/lib/api.js";
 
-export default function CreateUser({ studentOnly = false, tutorOnly = false }) {
+export default function CreateUser({ studentOnly = false, tutorOnly = false, onChooseAccount }) {
   const academyRole = studentOnly ? "student" : tutorOnly ? "tutor" : null;
   const nav = useNavigate();
   const [form, setForm] = useState({
@@ -40,13 +40,13 @@ export default function CreateUser({ studentOnly = false, tutorOnly = false }) {
   }
 
   return (
-    <div className="page-shell stack">
-      {academyRole && <div><Link className="btn btn-outline" to="/admin/training">
+    <div className={onChooseAccount ? "stack academy-inline-account" : "page-shell stack"}>
+      {academyRole && !onChooseAccount && <div><Link className="btn btn-outline" to="/admin/training">
         <ArrowLeft size={17} aria-hidden="true" /> Academy
       </Link></div>}
-      <div className="page-header">
+      {!onChooseAccount && <div className="page-header">
         <h2 className="page-title">{academyRole ? "Add " + academyRole : "Create user"}</h2>
-      </div>
+      </div>}
 
       {student ? <section className="card card-pad-lg stack form-narrow">
         <p role="status">{student.name}’s account was created.</p>
@@ -56,10 +56,11 @@ export default function CreateUser({ studentOnly = false, tutorOnly = false }) {
         </> : <p>Open the account directory to retry creating a password setup link.</p>}
         {err && <p role="alert">{err}</p>}
         <div className="flex flex-wrap gap-2">
-          <Link className="btn btn-primary" to="/admin/training">Go to courses</Link>
+          {onChooseAccount ? <button className="btn btn-primary" type="button" onClick={() => onChooseAccount(student)}>Use this student</button> :
+            <Link className="btn btn-primary" to="/admin/training">Go to courses</Link>}
           <Link className="btn btn-outline" to={`/admin/users/${student._id}`}>Open profile</Link>
         </div>
-      </section> : <form onSubmit={submit} className="card card-pad-lg form-narrow">
+      </section> : <form onSubmit={submit} className="card card-pad-lg form-narrow stack">
         {err && <div className="text-error" role="alert">{err}</div>}
 
         <label className="form-field">

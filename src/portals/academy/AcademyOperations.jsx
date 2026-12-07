@@ -388,7 +388,7 @@ function Operations({ role, section, sections, initialEnrollment, initialStudent
     {data === null && section !== "settings" && !error && <p role="status">Loading…</p>}
     {data && section === "overview" && <>
       {data.totals && <div className="academy-metric-grid">{Object.entries(names).map(([key,label]) =>
-        <Link className="academy-metric" key={key} to={destinations[key] ? location + "?section=" + destinations[key] : home}>
+        <Link className="academy-metric" key={key} data-metric={key} to={destinations[key] ? location + "?section=" + destinations[key] : home}>
           <span>{label}</span><strong>{["received","outstanding"].includes(key) ? money(data.totals[key]) : data.totals[key]}</strong><ChevronRight size={17} aria-hidden="true" />
         </Link>)}</div>}
       <section className="academy-ops-upcoming stack">

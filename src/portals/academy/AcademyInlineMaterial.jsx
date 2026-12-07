@@ -4,7 +4,7 @@ import "./academy-learning.css";
 
 const PdfViewer = lazy(() => import("./AcademyPdfViewer.jsx"));
 
-export default function AcademyInlineMaterial({ path, file, presentation = false }) {
+export default function AcademyInlineMaterial({ path, file, presentation = false, onContinue }) {
   const id = file.id;
   const [source, setSource] = useState("");
   const [error, setError] = useState("");
@@ -30,7 +30,7 @@ export default function AcademyInlineMaterial({ path, file, presentation = false
   if (!source) return <p role="status">Opening material…</p>;
   const type = file.mimeType;
   if (type === "application/pdf") return <Suspense fallback={<p role="status">Opening preview…</p>}>
-    <PdfViewer source={source} label={presentation ? "Presentation" : file.name} presentation={presentation} />
+    <PdfViewer source={source} label={presentation ? "Presentation" : file.name} presentation={presentation} onContinue={onContinue} />
   </Suspense>;
   if (type.startsWith("image/")) return <img className="academy-material-image" src={source} alt={file.name} />;
   if (type.startsWith("video/")) return <video className="academy-material-image" src={source} controls controlsList="nodownload" aria-label={file.name} />;

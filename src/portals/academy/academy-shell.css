@@ -1,12 +1,15 @@
 .portal-frame.portal-student {
-  --student-canvas: #f2f6fc;
+  --student-canvas: #f3f6f9;
   --student-panel: #fff;
-  --student-ink: #192b49;
-  --student-muted: #52627a;
-  --student-border: #d9e4f3;
-  --student-tint: #e9f1ff;
-  --student-accent: #1d54ae;
-  --portal-sidebar-width: 232px;
+  --student-ink: #1d3048;
+  --student-muted: #4e6178;
+  --student-border: #d3deea;
+  --student-tint: #e8f1fc;
+  --student-accent: #225490;
+  --student-info: #22635c;
+  --student-review: #594683;
+  --student-warm: #784b1b;
+  --portal-sidebar-width: 218px;
   --portal-border: var(--student-border);
   --portal-focus: var(--student-accent);
   color: var(--student-ink);
@@ -14,13 +17,16 @@
 }
 
 [data-theme="dark"] .portal-frame.portal-student {
-  --student-canvas: #0c1423;
-  --student-panel: #142035;
-  --student-ink: #eff5ff;
-  --student-muted: #b1c1da;
-  --student-border: #2b3c59;
-  --student-tint: #1d3455;
-  --student-accent: #acd0ff;
+  --student-canvas: #101821;
+  --student-panel: #17202d;
+  --student-ink: #eef3fb;
+  --student-muted: #acbdd1;
+  --student-border: #36455b;
+  --student-tint: #22364f;
+  --student-accent: #a8cdf8;
+  --student-info: #a2d8c8;
+  --student-review: #d6c3f0;
+  --student-warm: #f3d19f;
 }
 
 .portal-frame.portal-student :is(.portal-sidebar, .portal-topbar, .portal-drawer) {
@@ -40,7 +46,7 @@
 }
 
 .portal-frame.portal-student .portal-sidebar .portal-brand {
-  margin-bottom: 18px;
+  margin-bottom: 12px;
 }
 
 .portal-frame.portal-student .portal-brand :is(.portal-brand-name, .portal-brand-sub) {
@@ -69,6 +75,11 @@
   box-shadow: none;
   transform: none;
 }
+
+.portal-frame.portal-student .portal-nav-item:not(.is-active) svg { color: var(--student-nav-icon, var(--student-accent)); }
+.portal-frame.portal-student .portal-nav-item:is([href$="/learning"], [href$="/classes"], [href$="/progress"]) { --student-nav-icon: var(--student-info); }
+.portal-frame.portal-student .portal-nav-item:is([href$="/homework"], [href$="/ask"]) { --student-nav-icon: var(--student-review); }
+.portal-frame.portal-student .portal-nav-item:is([href$="/payments"], [href$="/certificates"]) { --student-nav-icon: var(--student-warm); }
 
 .portal-frame.portal-student .portal-nav-item.is-active {
   border-color: var(--student-border);
@@ -181,20 +192,6 @@ html:root .portal-frame.portal-student :is(.portal-sidebar,.portal-topbar,.porta
 html:root .portal-frame.portal-student :is(.portal-nav-item.is-active,.portal-nav-item:hover) {
   background: var(--student-tint);
   color: var(--student-accent);
-  border-color: var(--student-border);
-  box-shadow: none;
-}
-
-html:root .portal-frame.portal-student .academy-page .btn-primary {
-  background: var(--student-accent);
-  color: var(--student-panel);
-  border-color: var(--student-accent);
-  box-shadow: none;
-}
-
-html:root .portal-frame.portal-student .academy-page .btn-outline {
-  background: var(--student-panel);
-  color: var(--student-ink);
   border-color: var(--student-border);
   box-shadow: none;
 }

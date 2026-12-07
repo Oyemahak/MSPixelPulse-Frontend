@@ -1,18 +1,41 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Maximize, X } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight, Maximize, Text, X } from "lucide-react";
 import { getDocument, GlobalWorkerOptions } from "pdfjs-dist";
 import pdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 
 GlobalWorkerOptions.workerSrc = pdfWorker;
 
-export default function AcademyPdfViewer({ source, label, presentation = false }) {
+const percent = (value, total) => `${(value / total) * 100}%`;
+
+async function pageLinks(document, view, viewport) {
+  const links = (await view.getAnnotations({ intent: "display" })).filter((item) => item.subtype === "Link" && item.dest && item.rect);
+  const items = await Promise.all(links.map(async (item) => {
+    const destination = typeof item.dest === "string" ? await document.getDestination(item.dest) : item.dest;
+    const target = destination?.[0];
+    if (target == null) return null;
+    const page = (Number.isInteger(target) ? target : await document.getPageIndex(target)) + 1;
+    if (page < 1 || page > document.numPages) return null;
+    const [left, bottom, right, top] = item.rect;
+    const [x1, y1] = viewport.convertToViewportPoint(left, bottom);
+    const [x2, y2] = viewport.convertToViewportPoint(right, top);
+    return { id: item.id, page, label: item.contentsObj?.str?.trim() || `Go to slide ${page}`,
+      position: { left: percent(Math.min(x1, x2), viewport.width), top: percent(Math.min(y1, y2), viewport.height),
+        width: percent(Math.abs(x2 - x1), viewport.width), height: percent(Math.abs(y2 - y1), viewport.height) } };
+  }));
+  return items.filter(Boolean);
+}
+
+export default function AcademyPdfViewer({ source, label, presentation = false, onContinue }) {
   const [document, setDocument] = useState(null);
   const [page, setPage] = useState(1);
   const [error, setError] = useState("");
   const [text, setText] = useState("");
+  const [textOpen, setTextOpen] = useState(false);
+  const [links, setLinks] = useState([]);
   const [expanded, setExpanded] = useState(false);
   const canvas = useRef(null);
   const container = useRef(null);
+  const positionLabel = useRef(null);
   const dialog = useRef(null);
   const expandButton = useRef(null);
   const touch = useRef(null);
@@ -31,27 +54,39 @@ export default function AcademyPdfViewer({ source, label, presentation = false }
     let active = true;
     let job;
     let resize;
-    setText("");
+    setLinks([]);
     setError("");
-    document.getPage(page).then(async (view) => {
+    document.getPage(page).then((view) => {
       if (!active) return;
       const base = view.getViewport({ scale: 1 });
-      const markup = await view.getTextContent();
-      if (!active) return;
-      setText(markup.items.map((item) => item.str ? item.str + (item.hasEOL ? "\n" : " ") : "").join(""));
+      view.getTextContent().then((markup) => {
+        if (active) setText(markup.items.map((item) => item.str ? item.str + (item.hasEOL ? "\n" : " ") : "").join(""));
+      }).catch(() => { if (active) setText(""); });
+      if (presentation) {
+        pageLinks(document, view, base).then((items) => { if (active) setLinks(items); }).catch(() => {});
+      }
 
       function draw() {
-        if (!active || !canvas.current || !container.current) return;
+        if (!active || !canvas.current || !container.current?.clientWidth) return;
         if (job) job.cancel();
-        const width = Math.max(180, container.current.clientWidth);
+        const width = container.current.clientWidth;
         const scale = Math.min(1.8, width / base.width);
         const resolution = Math.min(window.devicePixelRatio || 1, 2);
         const viewport = view.getViewport({ scale: scale * resolution });
-        canvas.current.width = Math.floor(viewport.width);
-        canvas.current.height = Math.floor(viewport.height);
-        canvas.current.style.width = Math.floor(viewport.width / resolution) + "px";
-        job = view.render({ canvas: canvas.current, viewport });
-        job.promise.catch((failure) => {
+        const frame = canvas.current.ownerDocument.createElement("canvas");
+        frame.width = Math.floor(viewport.width);
+        frame.height = Math.floor(viewport.height);
+        const drawing = view.render({ canvas: frame, viewport });
+        job = drawing;
+        drawing.promise.then(() => {
+          const target = canvas.current;
+          if (!active || !target || job !== drawing) return;
+          target.width = frame.width;
+          target.height = frame.height;
+          target.parentElement.style.width = Math.floor(viewport.width / resolution) + "px";
+          target.getContext("2d").drawImage(frame, 0, 0);
+          target.dataset.renderedPage = String(page);
+        }).catch((failure) => {
           if (active && failure.name !== "RenderingCancelledException") setError(`This ${unit} could not be shown.`);
         });
       }
@@ -60,29 +95,35 @@ export default function AcademyPdfViewer({ source, label, presentation = false }
       draw();
     }).catch(() => { if (active) setError(`This ${unit} could not be shown.`); });
     return () => { active = false; resize?.disconnect(); job?.cancel(); };
-  }, [document, expanded, page, unit]);
+  }, [document, expanded, page, presentation, unit]);
 
   function move(offset) {
     if (document) setPage((current) => Math.max(1, Math.min(document.numPages, current + offset)));
   }
 
   const viewer = <div className="academy-pdf stack" onKeyDown={(event) => {
-    if (event.altKey || event.ctrlKey || event.metaKey || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+    if (event.altKey || event.ctrlKey || event.metaKey || event.target.tagName === "SELECT" || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
     event.preventDefault();
     move(event.key === "ArrowLeft" ? -1 : 1);
   }}>
     {error && <p role="alert">{error}</p>}
     {!document && !error && <p role="status">Loading {label}…</p>}
     {document && <div className="academy-pdf-controls" role="group" aria-label={presentation ? "Slide controls" : "Page controls"}>
+      <div className="academy-pdf-navigation">
       <button className="btn btn-outline" type="button" aria-label={`Previous ${unit}`} disabled={page <= 1}
         onClick={() => move(-1)}><ChevronLeft aria-hidden="true" size={18} /></button>
-      <span role="status">{presentation ? "Slide" : "Page"} {page} of {document.numPages}</span>
+      <span role="status" ref={positionLabel} tabIndex={-1}>{presentation ? "Slide" : "Page"} {page} of {document.numPages}</span>
       <button className="btn btn-outline" type="button" aria-label={`Next ${unit}`} disabled={page >= document.numPages}
         onClick={() => move(1)}><ChevronRight aria-hidden="true" size={18} /></button>
+      </div>
+      <div className="academy-pdf-tools">
+      {text.trim() && <button className="btn btn-outline" type="button" aria-label={`Read ${unit} as text`} title={`Read ${unit} as text`}
+        aria-pressed={textOpen} onClick={() => setTextOpen(!textOpen)}><Text size={17} aria-hidden="true" /></button>}
       {presentation && !expanded && <button ref={expandButton} className="btn btn-outline" type="button" aria-label="Expand presentation"
         onClick={() => { dialog.current.showModal(); setExpanded(true); }}><Maximize aria-hidden="true" size={17} /></button>}
+      </div>
     </div>}
-    <div ref={container} className="academy-pdf-page" hidden={!document || Boolean(error)} onTouchStart={(event) => {
+    <div ref={container} className="academy-pdf-page" hidden={!document || Boolean(error) || (textOpen && Boolean(text.trim()))} onTouchStart={(event) => {
       const finger = event.touches[0];
       touch.current = event.touches.length === 1 ? [finger.clientX, finger.clientY] : null;
     }} onTouchCancel={() => { touch.current = null; }} onTouchEnd={(event) => {
@@ -94,11 +135,23 @@ export default function AcademyPdfViewer({ source, label, presentation = false }
       const dy = finger.clientY - start[1];
       if (Math.abs(dx) > 55 && Math.abs(dx) > 1.5 * Math.abs(dy)) move(dx < 0 ? 1 : -1);
     }}>
-      <canvas ref={canvas} aria-label={`${label}, ${unit} ${page}`} role="img" />
+      <div className="academy-pdf-sheet">
+        <canvas ref={canvas} aria-label={`${label}, ${unit} ${page}`} role="img" />
+        {links.map(({ id, page: target, label: title, position }) => <button key={id} type="button" style={position}
+          className="academy-slide-link" aria-label={title} title={title} onClick={() => {
+            positionLabel.current?.focus({ preventScroll: true });
+            setPage(target);
+          }} />)}
+      </div>
     </div>
-    {text.trim() && <details className="academy-disclosure"><summary>Read {unit} as text</summary>
-      <p className="whitespace-pre-wrap">{text}</p>
-    </details>}
+    {textOpen && text.trim() && <p className="academy-slide-text whitespace-pre-wrap">{text}</p>}
+    {presentation && document && <progress className="academy-slide-progress" value={page} max={document.numPages} aria-hidden="true" />}
+    {onContinue && document && page === document.numPages && <div className="academy-guide-actions">
+      <button className="btn btn-primary" type="button" onClick={() => {
+        if (dialog.current?.open) dialog.current.close();
+        onContinue();
+      }}>Try it <ArrowRight size={17} aria-hidden="true" /></button>
+    </div>}
   </div>;
 
   return <>

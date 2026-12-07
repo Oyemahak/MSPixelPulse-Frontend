@@ -58,11 +58,11 @@ function Courses({ role, studentMode }) {
         {!student && <div><button type="button" className="btn btn-outline" onClick={() => setQuery({})}>
           <ArrowLeft size={17} aria-hidden="true" /> Courses
         </button></div>}
-        <header className={"academy-course-header" + (current.slug === "digital-life-mastery" ? " academy-course-hero" : "")}>
-          <span className="academy-small-icon"><BookOpen size={25} aria-hidden="true" /></span>
+        <header className={"academy-course-header" + (student ? " academy-course-compact" : current.slug === "digital-life-mastery" ? " academy-course-hero" : "")}>
+          <span className="academy-small-icon"><BookOpen size={student ? 18 : 25} aria-hidden="true" /></span>
           <div><h2 className="academy-title">{current.title}</h2>
             {!student && <span className="academy-status">{current.status}</span>}</div>
-          {current.slug === "digital-life-mastery" && <AcademyCourseArtwork />}
+          {!student && current.slug === "digital-life-mastery" && <AcademyCourseArtwork />}
         </header>
         {!student && <nav className="academy-switcher" aria-label="Course sections">
           {sections.map(({ id, label, icon }) => {

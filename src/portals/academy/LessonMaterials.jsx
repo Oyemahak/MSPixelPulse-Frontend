@@ -16,7 +16,7 @@ function visibleFiles(materials) {
   return materials.filter((file) => !file.presentationFor).map((file) => ({ file, slidePdf: previews.get(file.id) }));
 }
 
-export default function LessonMaterials({ path, canUpload }) {
+export default function LessonMaterials({ path, canUpload, presentationFirst }) {
   const [materials, setMaterials] = useState(null);
   const [loadError, setLoadError] = useState("");
   const [attempt, setAttempt] = useState(0);
@@ -157,9 +157,95 @@ export default function LessonMaterials({ path, canUpload }) {
   }
 
   const rows = materials ? visibleFiles(materials) : [];
+  const presentations = rows.filter(({ file }) => file.mimeType === powerpointType);
+  const primaryPresentation = presentationFirst && presentations.length > 0;
+  const mainFiles = primaryPresentation ? presentations : rows;
+  const extraFiles = primaryPresentation ? rows.filter(({ file }) => file.mimeType !== powerpointType) : [];
+
+  function renderMaterial({ file: item, slidePdf }) {
+    const index = rows.findIndex(({ file }) => file.id === item.id);
+    const isPowerPoint = item.mimeType === powerpointType;
+    const previewFile = isPowerPoint ? slidePdf : previewType.test(item.mimeType) ? item : null;
+    const expanded = previewId === item.id;
+    const managing = manageId === item.id;
+    const rowId = rowsId + "-" + item.id;
+    const Icon = isPowerPoint || item.presentation ? Presentation : item.url ? Link2 : FileText;
+    return <li key={item.id} className="academy-material-item">
+      <div className="academy-material-row">
+        <span className="academy-material-icon"><Icon size={19} aria-hidden="true" /></span>
+        <span className="academy-material-label">
+          <strong>{item.name}</strong>
+          {isPowerPoint && <small>{slidePdf ? "PowerPoint" : "PowerPoint · Slide preview needed"}</small>}
+          {!item.url && !isPowerPoint && !previewFile && <small>Use a PDF for an in-page preview</small>}
+        </span>
+        <div className="academy-material-row-actions">
+          {item.url ? <a className="academy-material-action" href={item.url} target="_blank" rel="noreferrer"
+            aria-label={"Open link: " + item.name} title="Open learning link"><ExternalLink size={19} aria-hidden="true" /></a>
+            : (previewFile || isPowerPoint) &&
+              <button type="button" className="academy-material-action" aria-expanded={expanded} aria-controls={rowId + "-preview"}
+                aria-label={(expanded ? "Close preview: " : "Preview: ") + item.name}
+                title={expanded ? "Close preview" : "Preview"} onClick={() => setPreviewId(expanded ? null : item.id)}>
+                {expanded ? <EyeOff size={19} aria-hidden="true" /> : <Eye size={19} aria-hidden="true" />}
+              </button>}
+          {canUpload && <button type="button" className="academy-material-action"
+            aria-expanded={managing} aria-controls={rowId + "-manage"} aria-label={"Manage: " + item.name}
+            title="Manage file" onClick={() => setManageId(managing ? null : item.id)}>
+            <Ellipsis size={20} aria-hidden="true" />
+          </button>}
+        </div>
+      </div>
+      {(previewFile || isPowerPoint) && <div id={rowId + "-preview"} hidden={!expanded} className="academy-material-panel">
+        {expanded && (previewFile
+          ? <AcademyInlineMaterial path={path} key={previewFile.id} file={previewFile} presentation={isPowerPoint || item.presentation} />
+          : <div className="academy-material-empty stack">
+            <p>To preview this PowerPoint here, export it as a PDF from PowerPoint and add the PDF.</p>
+            {canUpload && <div><button type="button" className="btn btn-outline" disabled={Boolean(stage)} onClick={() =>
+              chooseUpload({ presentationFor: item.id })}>
+              <UploadCloud size={16} aria-hidden="true" /> Add slide preview
+            </button></div>}
+          </div>)}
+      </div>}
+      {canUpload && <div id={rowId + "-manage"} hidden={!managing} className="academy-material-panel">
+        {managing && <div className="stack">
+          <div className="academy-material-row-actions academy-material-manage">
+            <button type="button" className="btn btn-outline" disabled={Boolean(stage) || index === 0} onClick={() => move(item.id, rows[index - 1].file.id)}>
+              <ArrowUp size={16} aria-hidden="true" /> Move up
+            </button>
+            <button type="button" className="btn btn-outline" disabled={Boolean(stage) || index === rows.length - 1} onClick={() => move(item.id, rows[index + 1].file.id)}>
+              <ArrowDown size={16} aria-hidden="true" /> Move down
+            </button>
+            {!item.url && <button type="button" className="btn btn-outline" disabled={Boolean(stage)}
+              onClick={() => chooseUpload({ replaceId: item.id })}>Replace file</button>}
+            {isPowerPoint && <button type="button" className="btn btn-outline" disabled={Boolean(stage)} onClick={() =>
+              chooseUpload({ replaceId: slidePdf?.id, presentationFor: item.id })}>
+              {slidePdf ? "Replace slide preview" : "Add slide preview"}
+            </button>}
+            {slidePdf && <button type="button" className="btn btn-outline academy-action-danger" disabled={Boolean(stage)} onClick={() => archive(slidePdf)}>Archive slide preview</button>}
+            <button type="button" className="btn btn-outline academy-action-danger" disabled={Boolean(stage)} onClick={() => archive(item)}>
+              <Archive size={16} aria-hidden="true" /> Archive file
+            </button>
+          </div>
+          <form className="academy-material-rename" onSubmit={(event) => {
+            event.preventDefault();
+            const name = new FormData(event.currentTarget).get("name").trim();
+            void change("Renaming…", async () => {
+              await academyRequest(path + "/" + item.id, { method: "PATCH", body: { name } });
+              setMaterials((current) => current.map((record) => record.id === item.id ? { ...record, name } : record));
+            });
+          }}>
+            <label className="form-field"><span className="form-label">File display name</span>
+              <input className="form-input" name="name" defaultValue={item.name} required maxLength={180} />
+            </label>
+            <button className="btn btn-outline" disabled={Boolean(stage)}>Rename</button>
+          </form>
+        </div>}
+      </div>}
+    </li>;
+  }
+
   return (
     <section className="academy-lesson-files stack" aria-label="Lesson files">
-      <h4 className="academy-icon-heading"><Paperclip size={18} aria-hidden="true" /> Lesson files</h4>
+      <h4 className="academy-icon-heading"><Paperclip size={18} aria-hidden="true" /> {primaryPresentation ? "Presentations" : "Lesson files"}</h4>
       {loadError ? <div>
         <p role="alert" className="text-error">{loadError}</p>
         <button type="button" className="btn btn-outline" onClick={() => {
@@ -168,87 +254,13 @@ export default function LessonMaterials({ path, canUpload }) {
         }}>Retry files</button>
       </div> : materials === null ? <p role="status">Loading files…</p> : rows.length ? (
         <ul className="academy-material-list">
-          {rows.map(({ file: item, slidePdf }, index) => {
-            const isPowerPoint = item.mimeType === powerpointType;
-            const previewFile = isPowerPoint ? slidePdf : previewType.test(item.mimeType) ? item : null;
-            const expanded = previewId === item.id;
-            const managing = manageId === item.id;
-            const rowId = rowsId + "-" + item.id;
-            const Icon = isPowerPoint || item.presentation ? Presentation : item.url ? Link2 : FileText;
-            return <li key={item.id} className="academy-material-item">
-              <div className="academy-material-row">
-                <span className="academy-material-icon"><Icon size={19} aria-hidden="true" /></span>
-                <span className="academy-material-label">
-                  <strong>{item.name}</strong>
-                  {isPowerPoint && <small>{slidePdf ? "PowerPoint" : "PowerPoint · Slide preview needed"}</small>}
-                  {!item.url && !isPowerPoint && !previewFile && <small>Use a PDF for an in-page preview</small>}
-                </span>
-                <div className="academy-material-row-actions">
-                  {item.url ? <a className="academy-material-action" href={item.url} target="_blank" rel="noreferrer"
-                    aria-label={"Open link: " + item.name} title="Open learning link"><ExternalLink size={19} aria-hidden="true" /></a>
-                    : (previewFile || isPowerPoint) &&
-                      <button type="button" className="academy-material-action" aria-expanded={expanded} aria-controls={rowId + "-preview"}
-                        aria-label={(expanded ? "Close preview: " : "Preview: ") + item.name}
-                        title={expanded ? "Close preview" : "Preview"} onClick={() => setPreviewId(expanded ? null : item.id)}>
-                        {expanded ? <EyeOff size={19} aria-hidden="true" /> : <Eye size={19} aria-hidden="true" />}
-                      </button>}
-                  {canUpload && <button type="button" className="academy-material-action"
-                    aria-expanded={managing} aria-controls={rowId + "-manage"} aria-label={"Manage: " + item.name}
-                    title="Manage file" onClick={() => setManageId(managing ? null : item.id)}>
-                    <Ellipsis size={20} aria-hidden="true" />
-                  </button>}
-                </div>
-              </div>
-              {(previewFile || isPowerPoint) && <div id={rowId + "-preview"} hidden={!expanded} className="academy-material-panel">
-                {expanded && (previewFile
-                  ? <AcademyInlineMaterial path={path} key={previewFile.id} file={previewFile} presentation={isPowerPoint || item.presentation} />
-                  : <div className="academy-material-empty stack">
-                    <p>To preview this PowerPoint here, export it as a PDF from PowerPoint and add the PDF.</p>
-                    {canUpload && <div><button type="button" className="btn btn-outline" disabled={Boolean(stage)} onClick={() =>
-                      chooseUpload({ presentationFor: item.id })}>
-                      <UploadCloud size={16} aria-hidden="true" /> Add slide preview
-                    </button></div>}
-                  </div>)}
-              </div>}
-              {canUpload && <div id={rowId + "-manage"} hidden={!managing} className="academy-material-panel">
-                {managing && <div className="stack">
-                  <div className="academy-material-row-actions academy-material-manage">
-                    <button type="button" className="btn btn-outline" disabled={Boolean(stage) || index === 0} onClick={() => move(item.id, rows[index - 1].file.id)}>
-                      <ArrowUp size={16} aria-hidden="true" /> Move up
-                    </button>
-                    <button type="button" className="btn btn-outline" disabled={Boolean(stage) || index === rows.length - 1} onClick={() => move(item.id, rows[index + 1].file.id)}>
-                      <ArrowDown size={16} aria-hidden="true" /> Move down
-                    </button>
-                    {!item.url && <button type="button" className="btn btn-outline" disabled={Boolean(stage)}
-                      onClick={() => chooseUpload({ replaceId: item.id })}>Replace file</button>}
-                    {isPowerPoint && <button type="button" className="btn btn-outline" disabled={Boolean(stage)} onClick={() =>
-                      chooseUpload({ replaceId: slidePdf?.id, presentationFor: item.id })}>
-                      {slidePdf ? "Replace slide preview" : "Add slide preview"}
-                    </button>}
-                    {slidePdf && <button type="button" className="btn btn-outline" disabled={Boolean(stage)} onClick={() => archive(slidePdf)}>Archive slide preview</button>}
-                    <button type="button" className="btn btn-outline" disabled={Boolean(stage)} onClick={() => archive(item)}>
-                      <Archive size={16} aria-hidden="true" /> Archive file
-                    </button>
-                  </div>
-                  <form className="academy-material-rename" onSubmit={(event) => {
-                    event.preventDefault();
-                    const name = new FormData(event.currentTarget).get("name").trim();
-                    void change("Renaming…", async () => {
-                      await academyRequest(path + "/" + item.id, { method: "PATCH", body: { name } });
-                      setMaterials((current) => current.map((record) => record.id === item.id ? { ...record, name } : record));
-                    });
-                  }}>
-                    <label className="form-field"><span className="form-label">File display name</span>
-                      <input className="form-input" name="name" defaultValue={item.name} required maxLength={180} />
-                    </label>
-                    <button className="btn btn-outline" disabled={Boolean(stage)}>Rename</button>
-                  </form>
-                </div>}
-              </div>}
-            </li>;
-          })}
+          {mainFiles.map(renderMaterial)}
         </ul>
       ) : <p className="text-muted">No files yet.</p>}
+      {extraFiles.length > 0 && <details className="academy-disclosure">
+        <summary><FileText size={17} aria-hidden="true" /> Other files</summary>
+        <ul className="academy-material-list">{extraFiles.map(renderMaterial)}</ul>
+      </details>}
       {canUpload && materials !== null && <div className="academy-material-extra">
         <details className="academy-disclosure" ref={uploadBox}>
           <summary><UploadCloud size={17} aria-hidden="true" /> {uploadTarget?.presentationFor ? "Upload slide preview" : uploadTarget ? "Replace file" : "Upload a file"}</summary>
@@ -269,7 +281,7 @@ export default function LessonMaterials({ path, canUpload }) {
                 setError("");
               }} />
             <div className="academy-material-row-actions academy-material-manage">
-              <button className="btn btn-primary" type="submit" disabled={Boolean(stage) || (!file && !pending)}>
+              <button className="btn btn-primary academy-action-success" type="submit" disabled={Boolean(stage) || (!file && !pending)}>
                 <UploadCloud size={18} aria-hidden="true" /> {pending ? "Finish upload" : uploadTarget?.presentationFor ? "Upload slide preview" : uploadTarget ? "Upload replacement" : "Upload file"}
               </button>
               {uploadTarget && <button className="btn btn-outline" type="button" disabled={Boolean(stage)} onClick={resetUpload}>Cancel</button>}

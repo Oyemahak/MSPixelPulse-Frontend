@@ -15,7 +15,7 @@ const blankMarker = { x: 20, y: 20, label: "" };
 
 function IconAction({ icon, label, disabled, onClick }) {
   const Icon = icon;
-  return <button className="btn btn-outline academy-block-icon" type="button" aria-label={label}
+  return <button className={"btn btn-outline academy-block-icon" + (icon === Trash2 ? " academy-action-danger" : "")} type="button" aria-label={label}
     title={label} disabled={disabled} onClick={onClick}><Icon size={16} aria-hidden="true" /></button>;
 }
 

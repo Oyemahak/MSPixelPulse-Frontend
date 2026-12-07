@@ -122,19 +122,20 @@ function QuizPlayer({ quiz, attempts: savedAttempts, path, onCompleted, onReload
   const newAttemptHeading = useRef(null);
   const reviewHeading = useRef(null);
   const resultHeading = useRef(null);
-  const moving = useRef(null);
+  const moving = useRef(result ? "result" : "question");
   const submitting = useRef(false);
   const promptId = useId();
   const question = questions[current];
   const completed = questions.filter((item) => isAnswered(item, answers[item.id])).length;
-  const focus = moving.current;
-
   useEffect(() => {
-    if (focus === "question") newAttemptHeading.current?.focus();
-    if (focus === "review") reviewHeading.current?.focus();
-    if (focus === "result") resultHeading.current?.focus();
+    const focus = moving.current;
+    const target = { question: newAttemptHeading, review: reviewHeading, result: resultHeading }[focus]?.current;
+    if (target) {
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: "start" });
+    }
     moving.current = null;
-  }, [current, reviewing, result, focus]);
+  }, [current, reviewing, result]);
 
   function go(index) {
     if (current !== index || reviewing) moving.current = "question";
@@ -191,7 +192,7 @@ function QuizPlayer({ quiz, attempts: savedAttempts, path, onCompleted, onReload
       <progress aria-label="Questions answered" value={completed} max={questions.length} />
     </div>
     {reviewing ? <div className="academy-quiz-fields">
-      <h5 tabIndex={-1} ref={reviewHeading}>Review your answers</h5>
+      <h5 className="academy-quiz-review-heading" tabIndex={-1} ref={reviewHeading}>Review your answers</h5>
       <ol className="academy-quiz-review">
         {questions.map((item, index) => {
           const answer = isAnswered(item, answers[item.id]) ? displayQuizAnswer(item, answers[item.id]) : "";
@@ -210,7 +211,7 @@ function QuizPlayer({ quiz, attempts: savedAttempts, path, onCompleted, onReload
           <button type="button" className="btn btn-outline" disabled={Boolean(pending)} onClick={() => go(current)}>
             <ChevronLeft size={17} aria-hidden="true" /> Back to questions
           </button>
-          <button type="button" className="btn btn-primary" disabled={busy || completed !== questions.length} onClick={submit}>
+          <button type="button" className="btn btn-primary academy-action-success" disabled={busy || completed !== questions.length} onClick={submit}>
             {busy ? "Submitting…" : pending ? "Retry submission" : "Submit quiz"}
           </button>
         </div>}
@@ -229,7 +230,7 @@ function QuizPlayer({ quiz, attempts: savedAttempts, path, onCompleted, onReload
         </button>
         {current < questions.length - 1
           ? <button type="button" className="btn btn-primary" onClick={() => go(current + 1)}>Next <ChevronRight size={17} aria-hidden="true" /></button>
-          : <button type="button" className="btn btn-primary" onClick={() => {
+          : <button type="button" className="btn btn-outline academy-tone-review" onClick={() => {
             moving.current = "review";
             setReviewing(true);
           }}>Review answers</button>}

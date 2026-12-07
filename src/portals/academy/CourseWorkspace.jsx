@@ -20,7 +20,7 @@ function readLayout(key) {
   return defaultLayout;
 }
 
-export default function CourseWorkspace({ title, navigation, children }) {
+export default function CourseWorkspace({ title, navigation, children, student }) {
   const { user } = useAuth();
   const preferenceKey = "academy:course-layout:" + user._id;
   const [layout, setLayout] = useState(() => readLayout(preferenceKey));
@@ -65,13 +65,14 @@ export default function CourseWorkspace({ title, navigation, children }) {
     remember({ ...layout, width: clampWidth(steps[event.key]) });
   }
 
-  function focusMain() {
+  function focusMain(headingWillFocus = false) {
     setMobileOpen(false);
+    if (headingWillFocus) return;
     main.current?.focus({ preventScroll: true });
     main.current?.scrollIntoView({ block: "nearest" });
   }
 
-  return <section className="academy-workspace-container" aria-label={title + " outline"}>
+  return <section className="academy-workspace-container" data-learner={student || undefined} aria-label={title + " outline"}>
     <div className="academy-workspace" data-focus={layout.collapsed} data-mobile-open={mobileOpen}
       data-resizing={dragWidth !== null} style={{ "--academy-outline-width": width + "px" }}>
       <div className="academy-workspace-tools">
@@ -83,7 +84,7 @@ export default function CourseWorkspace({ title, navigation, children }) {
         </button>
         <button type="button" className="btn btn-outline academy-workspace-mobile"
           aria-expanded={mobileOpen} aria-controls={navigationId} onClick={() => setMobileOpen(!mobileOpen)}>
-          <PanelLeft size={17} aria-hidden="true" /> {mobileOpen ? "Hide outline" : "Course outline"}
+          <PanelLeft size={17} aria-hidden="true" /> {mobileOpen ? "Hide outline" : student ? "Outline" : "Course outline"}
         </button>
         <button type="button" className="academy-workspace-icon academy-workspace-desktop" aria-label="Reset course layout"
           title="Reset course layout" disabled={layout.width === defaultLayout.width && !layout.collapsed}

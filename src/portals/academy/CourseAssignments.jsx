@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ClipboardCheck, LockKeyhole } from "lucide-react";
+import { ChevronDown, ClipboardCheck, LockKeyhole } from "lucide-react";
 import AcademyQuiz from "./AcademyQuiz.jsx";
 import AcademyQuizBuilder from "./AcademyQuizBuilder.jsx";
 import AcademyRichText, { AcademyFormatted } from "./AcademyRichText.jsx";
@@ -103,7 +103,11 @@ function AssignmentDetail({ path, result, student, roster, courseId, onSaved, on
   return (
     <div className="stack">
       <h4 className="font-semibold break-words">{assignment.title}</h4>
-      <AcademyFormatted html={assignment.instructionsHtml} text={assignment.instructions} />
+      {(!student || !assignment.hasQuiz) && <AcademyFormatted html={assignment.instructionsHtml} text={assignment.instructions} />}
+      {student && assignment.hasQuiz && (assignment.instructionsHtml || assignment.instructions) && <details className="academy-disclosure academy-quiz-instructions">
+        <summary>Quiz instructions</summary>
+        <AcademyFormatted html={assignment.instructionsHtml} text={assignment.instructions} />
+      </details>}
       {assignment.hasQuiz ? <>
         {!student && <AssignmentDetailsForm item={assignment} path={path} courseId={courseId} onSaved={onSaved} />}
         <AcademyQuiz path={path} student={student} names={names} onCompleted={onCompleted} courseId={courseId} lessonId={assignment.lesson_id} topic={assignment.title}
@@ -143,6 +147,7 @@ export default function CourseAssignments({ courseId, role, initialAssignment })
   const [listError, setListError] = useState("");
   const [listVersion, setListVersion] = useState(0);
   const [selected, setSelected] = useState(initialAssignment || null);
+  const [listOpen, setListOpen] = useState(!initialAssignment);
   const [detail, setDetail] = useState(null);
   const [detailError, setDetailError] = useState("");
   const [detailVersion, setDetailVersion] = useState(0);
@@ -209,6 +214,7 @@ export default function CourseAssignments({ courseId, role, initialAssignment })
 
   function open(id) {
     setSelected(id);
+    if (role === "student") setListOpen(false);
     setMessage("");
     reloadDetail();
   }
@@ -236,8 +242,12 @@ export default function CourseAssignments({ courseId, role, initialAssignment })
         </div>
       ) : list === null ? <p role="status">Loading assignments…</p> : (
         <>
+          {role === "student" && selected && list.length > 0 && <button type="button" className="btn btn-outline academy-quiz-list-toggle"
+            aria-expanded={listOpen} aria-controls="academy-quiz-list" onClick={() => setListOpen(!listOpen)}>
+            <ChevronDown size={16} aria-hidden="true" /> {listOpen ? "Hide quiz list" : "Quiz list"}
+          </button>}
           {list.length ? (
-            <ul className="flex flex-wrap gap-2">
+            <ul id="academy-quiz-list" hidden={role === "student" && !listOpen} className="academy-assignment-list">
               {list.map((item) => <li key={item.id} className="min-w-0 max-w-full">
                 <button className="btn btn-outline whitespace-normal break-words" type="button"
                   disabled={item.locked} aria-pressed={selected === item.id} onClick={() => open(item.id)}>

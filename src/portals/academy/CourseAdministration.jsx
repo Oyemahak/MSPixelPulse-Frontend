@@ -1,6 +1,7 @@
 import AcademyRichText from "./AcademyRichText.jsx";
 import { useState } from "react";
-import { Settings2, Users } from "lucide-react";
+import { Settings2, UserRoundPlus, Users } from "lucide-react";
+import CreateUser from "../admin/CreateUser.jsx";
 import { academyRequest, admin, portalErrorMessage } from "@/lib/api.js";
 
 function MembershipForm({ courseId }) {
@@ -73,6 +74,14 @@ function MembershipForm({ courseId }) {
         </label>
         <div><button className="btn btn-outline" disabled={busy}>Find account</button></div>
       </form>
+      {kind === "enrollments" && <details className="academy-disclosure">
+        <summary><UserRoundPlus size={17} aria-hidden="true" /> New student profile</summary>
+        <CreateUser studentOnly onChooseAccount={(account) => {
+          setMatches([account]);
+          setSelected(account._id);
+          setFeedback("Student selected. Confirm enrollment below.");
+        }} />
+      </details>}
       {Boolean(matches?.length) && (
         <form className="stack" onSubmit={assign}>
           <label className="form-field">
@@ -101,14 +110,14 @@ function CourseDetails({ course, onChange }) {
 
   async function save(event) {
     event.preventDefault();
-    const { title, descriptionHtml, coverUrl, progressionMode, requireAllLessons, requireAllAssignments, certificateEnabled } = Object.fromEntries(new FormData(event.currentTarget));
+    const { title, descriptionHtml, coverUrl, progressionMode, requireAllLessons, requireAllAssignments, certificateEnabled, suggestInEmail } = Object.fromEntries(new FormData(event.currentTarget));
     setSaving(true);
     setMessage("");
     setError("");
     try {
       const result = await academyRequest(`/academy/courses/${course.id}`, {
         method: "PUT",
-        body: { title, descriptionHtml, coverUrl, progressionMode, requireAllLessons: Boolean(requireAllLessons), requireAllAssignments: Boolean(requireAllAssignments), certificateEnabled: Boolean(certificateEnabled), slug: course.slug, visibility: course.visibility },
+        body: { title, descriptionHtml, coverUrl, progressionMode, requireAllLessons: Boolean(requireAllLessons), requireAllAssignments: Boolean(requireAllAssignments), certificateEnabled: Boolean(certificateEnabled), slug: course.slug, visibility: suggestInEmail ? "public" : "private" },
       });
       onChange(result.course);
       setMessage("Course details saved.");
@@ -133,13 +142,16 @@ function CourseDetails({ course, onChange }) {
         <select className="form-input" name="progressionMode" defaultValue={course.progressionMode || "free"}>
           <option value="free">Anytime</option>
           <option value="lesson">After marking a lesson complete</option>
-          <option value="assignment">After submitting homework</option>
+          <option value="assignment">After submitting the lesson quiz</option>
           <option value="module">After completing the previous module</option>
         </select>
       </label>
       <fieldset className="academy-studio-checks"><legend>Certificate requirements</legend>
         {[["certificateEnabled","Enable certificates"],["requireAllLessons","Require all lessons"],["requireAllAssignments","Require all practical work"]]
           .map(([key,label]) => <label key={key}><input type="checkbox" name={key} defaultChecked={course[key] ?? true} />{label}</label>)}
+      </fieldset>
+      <fieldset className="academy-studio-checks"><legend>Recommendations</legend>
+        <label><input type="checkbox" name="suggestInEmail" defaultChecked={course.visibility === "public"} /> Suggest this course in certificate emails to enrolled students</label>
       </fieldset>
       <div><button className="btn btn-primary" type="submit" disabled={saving}>{saving ? "Saving…" : "Save details"}</button></div>
       {error && <p role="alert" className="text-error">{error}</p>}

@@ -1,11 +1,11 @@
 .portal-frame.portal-student {
-  --student-canvas: #f4f7f6;
+  --student-canvas: #f2f6fc;
   --student-panel: #fff;
-  --student-ink: #172c25;
-  --student-muted: #50635b;
-  --student-border: #d9e3dd;
-  --student-tint: #e1f1e8;
-  --student-accent: #166044;
+  --student-ink: #192b49;
+  --student-muted: #52627a;
+  --student-border: #d9e4f3;
+  --student-tint: #e9f1ff;
+  --student-accent: #1d54ae;
   --portal-sidebar-width: 232px;
   --portal-border: var(--student-border);
   --portal-focus: var(--student-accent);
@@ -14,13 +14,13 @@
 }
 
 [data-theme="dark"] .portal-frame.portal-student {
-  --student-canvas: #111715;
-  --student-panel: #1a211e;
-  --student-ink: #ebf3ee;
-  --student-muted: #b8c9c0;
-  --student-border: #394841;
-  --student-tint: #263e33;
-  --student-accent: #a2e4c4;
+  --student-canvas: #0c1423;
+  --student-panel: #142035;
+  --student-ink: #eff5ff;
+  --student-muted: #b1c1da;
+  --student-border: #2b3c59;
+  --student-tint: #1d3455;
+  --student-accent: #acd0ff;
 }
 
 .portal-frame.portal-student :is(.portal-sidebar, .portal-topbar, .portal-drawer) {

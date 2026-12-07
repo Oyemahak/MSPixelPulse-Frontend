@@ -73,17 +73,6 @@
 .academy-material-panel audio { max-width: 100%; }
 .academy-material-empty p { margin: 0; }
 
-.academy-material-extra {
-  display: grid;
-  gap: .55rem;
-}
-
-.academy-material-extra > details > summary {
-  display: flex;
-  align-items: center;
-  gap: .55rem;
-}
-
 .academy-material-manage { flex-wrap: wrap; gap: .45rem; }
 .academy-material-rename {
   display: grid;
@@ -109,3 +98,31 @@
   .academy-material-rename { grid-template-columns: minmax(0, 1fr); }
   .academy-material-rename button { justify-self: start; }
 }
+
+.academy-file-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .3rem;
+}
+.academy-file-tools button {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  min-height: 44px;
+  padding: .3rem .55rem;
+  border: 0;
+  border-radius: .45rem;
+  background: transparent;
+  color: var(--academy-muted);
+  font: inherit;
+  font-size: .88rem;
+  font-weight: 550;
+}
+.academy-file-tools button:hover,
+.academy-file-tools button[aria-current] {
+  color: var(--academy-accent);
+  background: var(--academy-active);
+}
+.academy-file-tools button[aria-current] { box-shadow: inset 0 -2px currentColor; }
+.academy-file-view[hidden] { display: none; }

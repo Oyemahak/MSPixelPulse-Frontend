@@ -32,7 +32,7 @@ export default function LessonMaterials({ path, canUpload, presentationFirst }) 
   const [archiveError, setArchiveError] = useState("");
   const uploadBox = useRef(null);
   const uploadForm = useRef(null);
-  const archiveBox = useRef(null);
+  const [fileTool, setFileTool] = useState("files");
   const rowsId = useId();
 
   useEffect(() => {
@@ -46,7 +46,6 @@ export default function LessonMaterials({ path, canUpload, presentationFirst }) 
   }, [attempt, path]);
 
   async function reloadArchive() {
-    if (!archiveBox.current?.open) return;
     setArchiveError("");
     try {
       setArchived((await academyRequest(path + "/archive")).materials);
@@ -67,11 +66,8 @@ export default function LessonMaterials({ path, canUpload, presentationFirst }) 
     setUploadTarget(target);
     setError("");
     setMessage("");
-    if (uploadBox.current) {
-      uploadBox.current.open = true;
-      uploadBox.current.scrollIntoView({ block: "nearest" });
-      uploadBox.current.querySelector("input[type=file]")?.focus();
-    }
+    setFileTool("upload");
+    requestAnimationFrame(() => uploadBox.current?.querySelector("input[type=file]")?.focus());
   }
 
   async function upload(event) {
@@ -99,9 +95,10 @@ export default function LessonMaterials({ path, canUpload, presentationFirst }) 
       });
       if (replaceId) {
         setPreviewId(null);
-        await reloadArchive();
+        if (archived) setArchived(null);
       }
       resetUpload();
+      setFileTool("files");
       setMessage(uploadTarget?.presentationFor ? "Slide preview added." : "File added.");
     } catch (failure) {
       setError(portalErrorMessage(failure, "upload"));
@@ -141,7 +138,7 @@ export default function LessonMaterials({ path, canUpload, presentationFirst }) 
       await academyRequest(path + "/" + fileToArchive.id, { method: "DELETE", body: {} });
       setMaterials((current) => current.filter(({ id }) => id !== fileToArchive.id));
       setPreviewId(null);
-      await reloadArchive();
+      if (archived) setArchived(null);
     });
   }
 
@@ -246,6 +243,27 @@ export default function LessonMaterials({ path, canUpload, presentationFirst }) 
   return (
     <section className="academy-lesson-files stack" aria-label="Lesson files">
       <h4 className="academy-icon-heading"><Paperclip size={18} aria-hidden="true" /> {primaryPresentation ? "Presentations" : "Lesson files"}</h4>
+      {(canUpload || extraFiles.length > 0) && materials !== null && <nav className="academy-file-tools" aria-label="File tools">
+        <button type="button" aria-current={fileTool === "files" ? "true" : undefined} onClick={() => setFileTool("files")}>
+          <Presentation size={16} aria-hidden="true" /> {primaryPresentation ? "Slides" : "Files"}
+        </button>
+        {extraFiles.length > 0 && <button type="button" aria-current={fileTool === "other" ? "true" : undefined} onClick={() => setFileTool("other")}>
+          <FileText size={16} aria-hidden="true" /> Other files
+        </button>}
+        {canUpload && <>
+          <button type="button" disabled={Boolean(stage)} aria-current={fileTool === "upload" ? "true" : undefined} onClick={() => setFileTool("upload")}>
+            <UploadCloud size={16} aria-hidden="true" /> Upload
+          </button>
+          <button type="button" aria-current={fileTool === "link" ? "true" : undefined} onClick={() => setFileTool("link")}>
+            <Link2 size={16} aria-hidden="true" /> Add link
+          </button>
+          <button type="button" aria-current={fileTool === "archive" ? "true" : undefined} onClick={() => {
+            setFileTool("archive");
+            if (!archived) void reloadArchive();
+          }}><Archive size={16} aria-hidden="true" /> Archive</button>
+        </>}
+      </nav>}
+      <div hidden={fileTool !== "files"} className="academy-file-view">
       {loadError ? <div>
         <p role="alert" className="text-error">{loadError}</p>
         <button type="button" className="btn btn-outline" onClick={() => {
@@ -257,13 +275,12 @@ export default function LessonMaterials({ path, canUpload, presentationFirst }) 
           {mainFiles.map(renderMaterial)}
         </ul>
       ) : <p className="text-muted">No files yet.</p>}
-      {extraFiles.length > 0 && <details className="academy-disclosure">
-        <summary><FileText size={17} aria-hidden="true" /> Other files</summary>
+      </div>
+      {extraFiles.length > 0 && <div className="academy-file-view" hidden={fileTool !== "other"}>
         <ul className="academy-material-list">{extraFiles.map(renderMaterial)}</ul>
-      </details>}
-      {canUpload && materials !== null && <div className="academy-material-extra">
-        <details className="academy-disclosure" ref={uploadBox}>
-          <summary><UploadCloud size={17} aria-hidden="true" /> {uploadTarget?.presentationFor ? "Upload slide preview" : uploadTarget ? "Replace file" : "Upload a file"}</summary>
+      </div>}
+      {canUpload && materials !== null && <>
+        <section className="academy-file-view" hidden={fileTool !== "upload"} ref={uploadBox} aria-label="Upload file">
           <form ref={uploadForm} className="academy-upload stack" onSubmit={upload}>
             <AcademyFilePicker label={uploadTarget?.presentationFor ? "Choose the slide PDF" : uploadTarget ? "Choose a replacement file" : "Choose a lesson file"}
               hint={uploadTarget?.presentationFor ? "PDF exported from PowerPoint, up to 50 MB" : "PDF, PowerPoint, Word, image, audio or MP4 up to 50 MB"}
@@ -284,22 +301,18 @@ export default function LessonMaterials({ path, canUpload, presentationFirst }) 
               <button className="btn btn-primary academy-action-success" type="submit" disabled={Boolean(stage) || (!file && !pending)}>
                 <UploadCloud size={18} aria-hidden="true" /> {pending ? "Finish upload" : uploadTarget?.presentationFor ? "Upload slide preview" : uploadTarget ? "Upload replacement" : "Upload file"}
               </button>
-              {uploadTarget && <button className="btn btn-outline" type="button" disabled={Boolean(stage)} onClick={resetUpload}>Cancel</button>}
+              {uploadTarget && <button className="btn btn-outline" type="button" disabled={Boolean(stage)} onClick={() => { resetUpload(); setFileTool("files"); }}>Cancel</button>}
             </div>
           </form>
-        </details>
-        <details className="academy-disclosure">
-          <summary><Link2 size={17} aria-hidden="true" /> Add a learning link</summary>
+        </section>
+        <section className="academy-file-view" hidden={fileTool !== "link"} aria-label="Add a learning link">
           <form className="stack" onSubmit={addLink}>
             <label className="form-field"><span className="form-label">Link name</span><input className="form-input" name="name" required maxLength={180} /></label>
             <label className="form-field"><span className="form-label">HTTPS address</span><input className="form-input" name="url" type="url" required /></label>
             <div><button className="btn btn-primary" disabled={Boolean(stage)}>Add link</button></div>
           </form>
-        </details>
-        <details className="academy-disclosure" ref={archiveBox} onToggle={(event) => {
-          if (event.currentTarget.open) void reloadArchive();
-        }}>
-          <summary><Archive size={17} aria-hidden="true" /> File archive</summary>
+        </section>
+        <section className="academy-file-view" hidden={fileTool !== "archive"} aria-label="File archive">
           {archiveError && <div className="stack"><p role="alert">{archiveError}</p>
             <div><button type="button" className="btn btn-outline" onClick={reloadArchive}>Retry archive</button></div></div>}
           {!archiveError && !archived && <p role="status">Loading archive…</p>}
@@ -316,8 +329,8 @@ export default function LessonMaterials({ path, canUpload, presentationFirst }) 
               });
             }}><RotateCcw size={16} aria-hidden="true" /> Restore</button>
           </li>)}</ul> : archived && <p>No archived files.</p>}
-        </details>
-      </div>}
+        </section>
+      </>}
       {error && <p role="alert" className="text-error">{error}</p>}
       {(stage || message) && <p role="status">{stage || message}</p>}
     </section>

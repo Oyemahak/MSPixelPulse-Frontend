@@ -108,12 +108,15 @@ function QuizResult({ attempt, quiz, onRetry, resultHeading, continueTo }) {
   </div>;
 }
 
+const immediateTypes = new Set(["single_choice", "true_false", "image_choice"]);
+
 function QuizPlayer({ quiz, attempts: savedAttempts, path, onCompleted, onReload, continueTo }) {
   const [questions, setQuestions] = useState(() => mixChoices(quiz.questions));
   const [attempts, setAttempts] = useState(savedAttempts);
   const [result, setResult] = useState(savedAttempts[0] ?? null);
   const [current, setCurrent] = useState(0);
   const [answers, setAnswers] = useState({});
+  const [checks, setChecks] = useState({});
   const [reviewing, setReviewing] = useState(false);
   const [pending, setPending] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -124,8 +127,12 @@ function QuizPlayer({ quiz, attempts: savedAttempts, path, onCompleted, onReload
   const resultHeading = useRef(null);
   const moving = useRef(result ? "result" : "question");
   const submitting = useRef(false);
+  const checkRequests = useRef(new Map());
   const promptId = useId();
   const question = questions[current];
+  const selectedAnswer = answers[question.id];
+  const check = checks[question.id];
+  const immediate = immediateTypes.has(question.type);
   const completed = questions.filter((item) => isAnswered(item, answers[item.id])).length;
   useEffect(() => {
     const focus = moving.current;
@@ -148,12 +155,43 @@ function QuizPlayer({ quiz, attempts: savedAttempts, path, onCompleted, onReload
     moving.current = "question";
     setQuestions(mixChoices(quiz.questions));
     setAnswers({});
+    checkRequests.current.clear();
+    setChecks({});
     setPending(null);
     setResult(null);
     setStale(false);
     setError("");
     setReviewing(false);
     setCurrent(0);
+  }
+
+  async function checkAnswer(answer) {
+    if (!isAnswered(question, answer)) return;
+    const id = question.id;
+    const request = Symbol();
+    checkRequests.current.set(id, request);
+    setChecks((previous) => ({ ...previous, [id]: { pending: true } }));
+    try {
+      const { feedback } = await academyRequest(path + "/quiz/check", {
+        method: "POST", body: { versionId: quiz.id, questionId: id, answer },
+      });
+      if (checkRequests.current.get(id) === request) setChecks((previous) => ({ ...previous, [id]: { feedback } }));
+    } catch (failure) {
+      if (checkRequests.current.get(id) === request) setChecks((previous) => ({ ...previous, [id]: {
+        error: portalErrorMessage(failure, "answer feedback"), stale: failure.status === 409,
+      } }));
+    } finally {
+      if (checkRequests.current.get(id) === request) checkRequests.current.delete(id);
+    }
+  }
+
+  function answerQuestion(answer) {
+    setAnswers((previous) => ({ ...previous, [question.id]: answer }));
+    if (immediate) void checkAnswer(answer);
+    else {
+      checkRequests.current.delete(question.id);
+      setChecks((previous) => ({ ...previous, [question.id]: undefined }));
+    }
   }
 
   async function submit() {
@@ -221,8 +259,27 @@ function QuizPlayer({ quiz, attempts: savedAttempts, path, onCompleted, onReload
         <p className="academy-quiz-type">Question {current + 1} of {questions.length} · {questionTypes[question.type]}</p>
         <h5 id={promptId} ref={newAttemptHeading} tabIndex={-1}>{question.prompt}</h5>
         {question.imageUrl && <img className="academy-quiz-image" src={question.imageUrl} alt={question.imageAlt} referrerPolicy="no-referrer" />}
-        <AcademyQuizChoices key={question.id} question={question} answer={answers[question.id]} labelledBy={promptId}
-          onAnswer={(answer) => setAnswers((items) => ({ ...items, [question.id]: answer }))} />
+        <AcademyQuizChoices key={question.id} question={question} answer={selectedAnswer} labelledBy={promptId}
+          feedback={check?.feedback} onAnswer={answerQuestion} />
+        {!immediate && !check && isAnswered(question, selectedAnswer) && <div>
+          <button type="button" className="btn btn-outline academy-tone-review" onClick={() => checkAnswer(selectedAnswer)}>Check answer</button>
+        </div>}
+        <div className="academy-quiz-live" aria-live="polite" aria-atomic="true">
+          {check?.pending && <p className="academy-quiz-type">Checking answer…</p>}
+          {check?.feedback && <div className="academy-quiz-instant" data-correct={check.feedback.correct}>
+            {check.feedback.correct ? <CircleCheck size={20} aria-hidden="true" /> : <CircleX size={20} aria-hidden="true" />}
+            <div>
+              <strong>{check.feedback.correct ? "Correct" : "Incorrect"}</strong>
+              {!check.feedback.correct && <p>Correct answer: {check.feedback.correctAnswerLabel}</p>}
+              {check.feedback.explanation && <p>{check.feedback.explanation}</p>}
+            </div>
+          </div>}
+          {check?.error && <div className="stack">
+            <p className="text-error">{check.error}</p>
+            <button type="button" className="btn btn-outline"
+              onClick={check.stale ? onReload : () => checkAnswer(selectedAnswer)}>{check.stale ? "Reload quiz" : "Try checking again"}</button>
+          </div>}
+        </div>
       </div>
       <div className="academy-quiz-actions">
         <button type="button" className="btn btn-outline" disabled={!current} onClick={() => go(current - 1)}>

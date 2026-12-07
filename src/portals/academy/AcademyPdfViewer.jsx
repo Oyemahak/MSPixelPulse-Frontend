@@ -73,7 +73,7 @@ export default function AcademyPdfViewer({ source, label, presentation = false, 
       draw = () => {
         if (!active || !canvas.current || !pageArea.clientWidth) return;
         let width = pageArea.clientWidth;
-        if (fitToViewport && !expanded) {
+        if (fitToViewport && !expanded && !window.matchMedia("(max-width: 640px)").matches) {
           const top = pageArea.getBoundingClientRect().top + window.scrollY;
           const footerHeight = footer.current?.offsetHeight || 0;
           const availableHeight = Math.max(140, window.innerHeight - top - footerHeight - 24);
@@ -131,13 +131,19 @@ export default function AcademyPdfViewer({ source, label, presentation = false, 
   }}>
     {error && <p role="alert">{error}</p>}
     {!document && !error && <p role="status">Loading {label}…</p>}
-    {document && <div className="academy-pdf-controls" role="group" aria-label={presentation ? "Slide controls" : "Page controls"}>
+    {document && <div className="academy-pdf-controls" data-learner={fitToViewport || undefined}
+      role="group" aria-label={presentation ? "Slide controls" : "Page controls"}>
       <div className="academy-pdf-navigation">
       <button className="btn btn-outline" type="button" aria-label={`Previous ${unit}`} disabled={page <= 1}
         onClick={() => move(-1)}><ChevronLeft aria-hidden="true" size={18} /></button>
-      <span role="status" ref={positionLabel} tabIndex={-1}>{presentation ? "Slide" : "Page"} {page} of {document.numPages}</span>
-      <button className="btn btn-outline" type="button" aria-label={`Next ${unit}`} disabled={page >= document.numPages}
-        onClick={() => move(1)}><ChevronRight aria-hidden="true" size={18} /></button>
+      <span role="status" ref={positionLabel} tabIndex={-1} aria-label={`${presentation ? "Slide" : "Page"} ${page} of ${document.numPages}`}>
+        <span className={fitToViewport ? "academy-slide-counter-prefix" : undefined}>{presentation ? "Slide " : "Page "}</span>{page} of {document.numPages}
+      </span>
+      <button className={"btn " + (fitToViewport && page < document.numPages ? "btn-primary academy-slide-next" : "btn-outline")}
+        type="button" aria-label={`Next ${unit}`} disabled={page >= document.numPages} onClick={() => move(1)}>
+        {fitToViewport && page < document.numPages && <span>Next</span>}
+        <ChevronRight aria-hidden="true" size={18} />
+      </button>
       </div>
       <div className="academy-pdf-tools">
       {text.trim() && <button className="btn btn-outline" type="button" aria-label={`Read ${unit} as text`} title={`Read ${unit} as text`}
@@ -172,10 +178,10 @@ export default function AcademyPdfViewer({ source, label, presentation = false, 
     {document && (presentation || (onContinue && page === document.numPages)) && <div ref={footer} className="academy-pdf-footer">
       {presentation && <progress className="academy-slide-progress" value={page} max={document.numPages} aria-hidden="true" />}
       {onContinue && page === document.numPages && <div className="academy-guide-actions">
-      <button className="btn btn-primary" type="button" onClick={() => {
-        if (dialog.current?.open) dialog.current.close();
-        onContinue();
-      }}>Try it <ArrowRight size={17} aria-hidden="true" /></button>
+        <button className="btn btn-primary academy-action-success" type="button" onClick={() => {
+          if (dialog.current?.open) dialog.current.close();
+          onContinue();
+        }}>Try it <ArrowRight size={17} aria-hidden="true" /></button>
       </div>}
     </div>}
   </div>;

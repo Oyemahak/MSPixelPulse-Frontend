@@ -205,6 +205,21 @@ html:root .portal-frame.portal-student .portal-content:has(> .academy-learning-p
   padding-block: .75rem;
 }
 
+@media (max-width: 640px) {
+  .portal-frame.portal-student:has(.academy-learning-page) .portal-topbar {
+    position: relative;
+    padding-inline: clamp(.5rem, 2.5vw, .875rem);
+  }
+  .portal-frame.portal-student:has(.academy-learning-page) .portal-actions {
+    flex: none;
+    gap: .25rem;
+  }
+  .portal-frame.portal-student:has(.academy-learning-page) .portal-page-heading {
+    overflow: visible;
+    white-space: normal;
+  }
+}
+
 html:root .portal-frame.portal-student :is(.portal-sidebar,.portal-topbar,.portal-drawer,.academy-page .card,.portal-user-chip) {
   background: var(--student-panel);
   color: var(--student-ink);

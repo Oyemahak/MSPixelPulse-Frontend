@@ -56,6 +56,34 @@
 .academy-outline-header { display: flex; align-items: center; justify-content: space-between; gap: .65rem; margin-block-end: .65rem; }
 .academy-outline-header h3 { margin: 0; font-size: 1.15rem; }
 .academy-outline-course-name { margin: 0 0 .65rem; color: var(--academy-muted); overflow-wrap: anywhere; }
+
+@media (max-width: 980px) {
+  .academy-learning-header .academy-title {
+    overflow: visible;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+}
+
+@media (max-width: 640px) {
+  .academy-learning-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: .5rem;
+  }
+  .academy-learning-header .academy-title {
+    order: -1;
+    padding: 0;
+    border: 0;
+    font-size: 1rem;
+  }
+  [data-learner] .academy-outline-dialog {
+    inline-size: min(32rem, calc(100% - 1rem));
+    max-block-size: calc(100dvh - 1.5rem - env(safe-area-inset-bottom));
+    margin: auto auto max(.5rem, env(safe-area-inset-bottom));
+  }
+}
+
 .academy-outline-close.btn { min-width: 44px; min-height: 44px; padding: .5rem; }
 .academy-workspace-nav { display: grid; gap: .6rem; }
 .academy-workspace-nav > * { min-width: 0; }

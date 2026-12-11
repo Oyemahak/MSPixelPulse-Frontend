@@ -43,9 +43,11 @@ export default function AcademyDayOne({ course, lesson, resources, path, next, o
   const { introduction, topics } = sections(lesson.instructionsHtml);
   const files = resources.materials || [];
   const slides = files.find((file) => file.presentation);
+  const powerpoint = files.find(({ name }) => name === "Day 1 — Getting Comfortable with Your MacBook.pptx");
   const notes = files.find(({ name }) => /visual revision notes\.pdf$/i.test(name));
   const shortcuts = files.find(({ name }) => /macbook shortcut guide\.pdf$/i.test(name));
   const accounts = files.find(({ name }) => /online accounts.*common questions\.pdf$/i.test(name));
+  const videoSource = files.find(({ name }) => name === "Day 1 — NotebookLM source and video instructions.docx");
   const quiz = lesson.homework?.find((item) => item.hasQuiz);
   const practice = lesson.homework?.find((item) => item.hasQuiz === false);
   const homeworkLink = (item) => "/student/homework?" + new URLSearchParams({ course: course.id, assignment: item.id });
@@ -78,8 +80,9 @@ export default function AcademyDayOne({ course, lesson, resources, path, next, o
       <summary><Presentation size={18} aria-hidden="true" /> Watch and learn <small>Interactive slides</small></summary>
       {openPresentation && <AcademyInlineMaterial path={path} file={slides} presentation fitToViewport={false} />}
     </details>}
-    {(slides || notes || shortcuts) && <div className="academy-day-downloads" aria-label="Downloads" role="group">
+    {(slides || powerpoint || notes || shortcuts) && <div className="academy-day-downloads" aria-label="Downloads" role="group">
       {slides && <DownloadButton path={path} file={slides} label="Download slides (PDF)" />}
+      {powerpoint && <DownloadButton path={path} file={powerpoint} label="Download PowerPoint" />}
       {notes && <DownloadButton path={path} file={notes} label="Download notes" />}
       {shortcuts && <DownloadButton path={path} file={shortcuts} label="Keyboard shortcut guide" />}
     </div>}
@@ -100,6 +103,14 @@ export default function AcademyDayOne({ course, lesson, resources, path, next, o
       <div className="academy-day-supplement">
         <p>Understand websites, accounts, Chrome profiles and passwords before your next lesson.</p>
         <DownloadButton path={path} file={accounts} label="Understanding Online Accounts" />
+      </div>
+    </details>}
+
+    {videoSource && <details className="academy-disclosure">
+      <summary><FileText size={18} aria-hidden="true" /> Revision video source <small>Optional</small></summary>
+      <div className="academy-day-supplement">
+        <p>Read the notes prepared for the revision video.</p>
+        <DownloadButton path={path} file={videoSource} label="Download video source notes" />
       </div>
     </details>}
 

@@ -1,0 +1,15 @@
+.academy-student-profile :is(h3, h4) {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  color: var(--academy-ink);
+}
+.academy-student-profile :is(h3, h4) svg { color: var(--academy-accent); flex: none; }
+.academy-profile-course { padding-block: .15rem; }
+.academy-profile-list { list-style: none; margin: 0; padding: 0; }
+.academy-profile-list > li { padding-block: .5rem; overflow-wrap: anywhere; }
+.academy-profile-list > li + li { border-top: 1px solid var(--academy-line); }
+.academy-profile-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .4rem .85rem; }
+.academy-profile-muted { color: var(--academy-muted); font-size: .875rem; }
+.academy-profile-row .btn { min-height: 44px; }
+.academy-profile-question { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }

@@ -1,4 +1,5 @@
 export const QUESTION_COUNT = 10;
+export const MAX_QUESTIONS = 15;
 export const QUIZ_POINTS = 100;
 export const MAX_OPTIONS = 8;
 

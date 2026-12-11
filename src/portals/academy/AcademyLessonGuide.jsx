@@ -1,10 +1,11 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Award, CheckCircle2, ClipboardCheck, Hand, Lock, Presentation } from "lucide-react";
+import { ArrowRight, Award, CheckCircle2, ClipboardCheck, Hand, Lock, MessageSquare, Presentation } from "lucide-react";
 import { academyRequest, portalErrorMessage } from "@/lib/api.js";
 import AcademyStudentMaterials from "./AcademyStudentMaterials.jsx";
 import AcademyLessonBlocks from "./AcademyLessonBlocks.jsx";
 import { AcademyFormatted } from "./AcademyRichText.jsx";
+import AcademyDayOne from "./AcademyDayOne.jsx";
 
 const quizState = { submitted: "Submitted", needs_revision: "Try again", graded: "Completed", completed: "Completed" };
 
@@ -37,7 +38,7 @@ export default function AcademyLessonGuide({ course, lesson, path, next, onNext,
   const materialList = course.slug === "digital-life-mastery" && presentation
     ? resources.materials.filter((item) => item.presentation || item.url)
     : resources.materials;
-  const quizzes = lesson.homework || [];
+  const quizzes = (lesson.homework || []).filter((work) => work.hasQuiz !== false);
   const hasMaterials = !materialList || materialList.length > 0;
   const materialLabel = presentation || !materialList ? "View slides" : "Open materials";
   const steps = [
@@ -61,6 +62,11 @@ export default function AcademyLessonGuide({ course, lesson, path, next, onNext,
     focusRequested.current = false;
     element.focus({ preventScroll: true });
     element.scrollIntoView({ block: "start" });
+  }
+
+  if (course.slug === "digital-life-mastery" && /^Day 1\s*[—–:-]/i.test(lesson.title)) {
+    return <AcademyDayOne course={course} lesson={lesson} resources={resources} path={path + "/materials"}
+      next={next} onNext={onNext} onComplete={onComplete} saving={saving} />;
   }
 
   return <div className="academy-guided-lesson">
@@ -118,5 +124,8 @@ export default function AcademyLessonGuide({ course, lesson, path, next, onNext,
         </button>}
       </div>
     </section>
+    <div><Link className="btn btn-outline" to={"/student/ask?" + new URLSearchParams({ course: course.id, lesson: lesson.id })}>
+      <MessageSquare size={17} aria-hidden="true" /> I have a question
+    </Link></div>
   </div>;
 }

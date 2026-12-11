@@ -7,6 +7,7 @@ import AcademyCourses from "./AcademyCourses.jsx";
 import { studentPages } from "./studentNavigation.js";
 
 const AcademyOperations = lazy(() => import("./AcademyOperations.jsx"));
+const AcademyStudentProfile = lazy(() => import("./AcademyStudentProfile.jsx"));
 const AcademyStudio = lazy(() => import("./AcademyStudio.jsx"));
 
 const Profile = lazy(() => import("@/components/portal/ProfilePage.jsx"));
@@ -27,6 +28,7 @@ export default function AcademyPortal() {
             )}
           </>}
           {role === "tutor" && <Route path="studio" element={<AcademyStudio role={role} />} />}
+          {role === "tutor" && <Route path="students/:studentId" element={<AcademyStudentProfile role={role} />} />}
           <Route path="profile" element={<Profile />} />
           <Route path="*" element={<Navigate to="dashboard" replace />} />
         </Routes>

@@ -7,6 +7,7 @@ import PortalRouteFallback from "@/components/portal/PortalRouteFallback.jsx";
 import AdminDashboard from "./AdminDashboard.jsx";
 const AcademyCourses = lazy(() => import("../academy/AcademyCourses.jsx"));
 const AcademyOperations = lazy(() => import("../academy/AcademyOperations.jsx"));
+const AcademyStudentProfile = lazy(() => import("../academy/AcademyStudentProfile.jsx"));
 const AcademyStudio = lazy(() => import("../academy/AcademyStudio.jsx"));
 const AcademyAiSettings = lazy(() => import("../academy/AcademyStudio.jsx").then((module) => ({ default: module.AcademyAiSettings })));
 const Users = lazy(() => import("./Users.jsx"));
@@ -35,6 +36,7 @@ export default function AdminPortal() {
         <Route path="approvals" element={<Navigate to="../users" replace />} />
         <Route path="training" element={<AcademyCourses />} />
         <Route path="training/students/new" element={<CreateUser studentOnly />} />
+        <Route path="training/students/:studentId" element={<AcademyStudentProfile role="admin" />} />
         <Route path="training/tutors/new" element={<CreateUser tutorOnly />} />
         <Route path="training/operations" element={<AcademyOperations role="admin" />} />
         <Route path="training/studio" element={<AcademyStudio role="admin" />} />

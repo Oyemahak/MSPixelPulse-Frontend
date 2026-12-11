@@ -83,8 +83,9 @@ function Courses({ role, studentMode }) {
           <h2 className="academy-title">{current.title}</h2>
         </header>}
         {!student && active.id !== "lessons" && staffHeader()}
-        {active.id === "lessons" && <CourseOutline key={current.id + (query.get("after") || "")}
-          course={current} role={role} after={query.get("after")} renderHeader={student ? undefined : staffHeader} />}
+        {active.id === "lessons" && <CourseOutline key={[current.id, query.get("after"), query.get("lesson")].join(":")}
+          course={current} role={role} after={query.get("after")} initialLesson={query.get("lesson")}
+          renderHeader={student ? undefined : staffHeader} />}
         {active.id === "assignments" && <CourseAssignments key={current.id + (query.get("assignment") || "")}
           courseId={current.id} role={role} initialAssignment={query.get("assignment")} />}
         {active.id === "settings" && (

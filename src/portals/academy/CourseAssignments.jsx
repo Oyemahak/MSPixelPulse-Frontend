@@ -1,8 +1,10 @@
-import { useEffect, useState } from "react";
-import { ChevronDown, ClipboardCheck, LockKeyhole } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { ChevronDown, ClipboardCheck, LockKeyhole, Paperclip } from "lucide-react";
 import AcademyQuiz from "./AcademyQuiz.jsx";
 import AcademyQuizBuilder from "./AcademyQuizBuilder.jsx";
 import AcademyRichText, { AcademyFormatted } from "./AcademyRichText.jsx";
+import AcademyFilePicker from "./AcademyFilePicker.jsx";
 import { academy, academyRequest, portalErrorMessage } from "@/lib/api.js";
 
 const outcomes = {
@@ -23,7 +25,7 @@ function AssignmentDetailsForm({ path, courseId, onSaved, item }) {
     setError("");
     try {
       await academyRequest(path, { method: "PATCH", body: { title, instructionsHtml } });
-      onSaved("Quiz details saved.");
+      onSaved("Details saved.");
     } catch (failure) {
       setError(portalErrorMessage(failure, "quiz details"));
     } finally {
@@ -36,10 +38,10 @@ function AssignmentDetailsForm({ path, courseId, onSaved, item }) {
       <summary>Edit title and intro</summary>
       <form className="stack" onSubmit={save}>
         <label className="form-field">
-          <span className="form-label">Quiz title</span>
+          <span className="form-label">{item.hasQuiz ? "Quiz title" : "Assignment title"}</span>
           <input className="form-input" name="title" required maxLength={160} defaultValue={item.title} />
         </label>
-        <AcademyRichText label="Quiz intro" name="instructionsHtml" initialHtml={item.instructionsHtml}
+        <AcademyRichText label={item.hasQuiz ? "Quiz intro" : "Assignment instructions"} name="instructionsHtml" initialHtml={item.instructionsHtml}
           initialText={item.instructions} draft={{ kind: "assignment", courseId }} />
         {error && <p role="alert" className="text-error">{error}</p>}
         <div><button className="btn btn-primary" type="submit" disabled={saving}>
@@ -96,9 +98,152 @@ function ReviewForm({ path, maxMarks, courseId, topic, onSaved }) {
   );
 }
 
-function AssignmentDetail({ path, result, student, roster, courseId, onSaved, onCompleted }) {
+function AddPracticalAssignment({ path, lessons, onSaved }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const disclosure = useRef(null);
+
+  async function save(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const { title, instructions, lessonId, maxMarks } = Object.fromEntries(new FormData(form));
+    setBusy(true);
+    setError("");
+    try {
+      const assignment = await academyRequest(path, {
+        method: "POST", body: { title, instructions, lessonId: lessonId || null, maxMarks: Number(maxMarks) },
+      });
+      form.reset();
+      if (disclosure.current) disclosure.current.open = false;
+      onSaved(assignment);
+    } catch (failure) {
+      setError(portalErrorMessage(failure, "practice assignment"));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return <details className="academy-disclosure" ref={disclosure}>
+    <summary>Add practice assignment</summary>
+    <form className="stack" onSubmit={save}>
+      <label className="form-field">
+        <span className="form-label">Assignment title</span>
+        <input className="form-input" name="title" required maxLength={160} disabled={busy} />
+      </label>
+      {lessons.length > 0 && <label className="form-field">
+        <span className="form-label">Lesson</span>
+        <select className="form-input" name="lessonId" disabled={busy}>
+          <option value="">Course assignment</option>
+          {lessons.map((lesson) => <option key={lesson.id} value={lesson.id}>{lesson.title}</option>)}
+        </select>
+      </label>}
+      <label className="form-field">
+        <span className="form-label">Instructions</span>
+        <textarea className="form-input" name="instructions" rows={5} required maxLength={12000} disabled={busy} />
+      </label>
+      <label className="form-field">
+        <span className="form-label">Maximum marks</span>
+        <input className="form-input" name="maxMarks" type="number" min={1} max={10000} defaultValue={20} required disabled={busy} />
+      </label>
+      {error && <p role="alert" className="text-error">{error}</p>}
+      <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? "Publishing…" : "Publish assignment"}</button>
+    </form>
+  </details>;
+}
+
+const assignmentFileTypes = ".pdf,.png,.jpg,.jpeg,.gif,.webp,.heic,.heif,.mp4,.mov";
+
+function SubmissionForm({ path, draft, lastAttempt, files, onSaved }) {
+  const [answer, setAnswer] = useState(draft?.draft_text ?? (lastAttempt?.answer_html ? lastAttempt.answer : ""));
+  const [revision, setRevision] = useState(draft?.revision ?? null);
+  const [attachments, setAttachments] = useState(files);
+  const [selected, setSelected] = useState(null);
+  const [pending, setPending] = useState(null);
+  const [busy, setBusy] = useState("");
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const requestLock = useRef(false);
+  const revising = lastAttempt?.status === "needs_revision";
+
+  async function save(submit) {
+    if (requestLock.current || pending || selected) return;
+    requestLock.current = true;
+    setError("");
+    setMessage("");
+    setBusy(submit ? "Submitting…" : "Saving draft…");
+    try {
+      const result = await academyRequest(path + (submit ? "/submit" : "/draft"), {
+        method: "PUT", body: { answer, previousAttempt: lastAttempt?.id ?? null, revision },
+      });
+      if (submit) onSaved("Your work was sent to your tutor.");
+      else {
+        setRevision(result.revision);
+        setMessage("Draft saved. Come back any time.");
+      }
+    } catch (failure) {
+      setError(portalErrorMessage(failure, "your work"));
+    } finally {
+      setBusy("");
+      requestLock.current = false;
+    }
+  }
+
+  async function attach() {
+    if (requestLock.current || !selected || attachments.length >= 6) return;
+    requestLock.current = true;
+    setError("");
+    setMessage("");
+    setBusy("Attaching file…");
+    try {
+      const upload = pending ?? await academy.sendMaterial(path + "/files", selected);
+      setPending(upload);
+      const file = await academy.finishMaterial(path + "/files", upload);
+      setAttachments((items) => items.some(({ id }) => id === file.id) ? items : [...items, file]);
+      setPending(null);
+      setSelected(null);
+      setMessage("File attached.");
+    } catch (failure) {
+      setError(portalErrorMessage(failure, "attachment"));
+    } finally {
+      setBusy("");
+      requestLock.current = false;
+    }
+  }
+
+  return <form className="academy-quiz-fields" onSubmit={(event) => { event.preventDefault(); void save(true); }}>
+    <h5>{revising ? "Update your work" : "Your work"}</h5>
+    <label className="form-field">
+      <span className="form-label">Write your answers and reflection</span>
+      <textarea className="form-input" rows={5} maxLength={30000} value={answer} disabled={Boolean(busy)}
+        onChange={(event) => setAnswer(event.target.value)} />
+    </label>
+    {attachments.length < 6 && <>
+      <AcademyFilePicker key={attachments.length} label="Choose a file" accept={assignmentFileTypes}
+        hint="Choose a screenshot, image, PDF or short video. Up to 50 MB per file." disabled={Boolean(busy)}
+        onFileChange={(file) => { setSelected(file); setPending(null); setError(""); }} />
+      <button type="button" className="btn btn-outline" disabled={!selected || Boolean(busy)} onClick={attach}>
+        <Paperclip size={16} aria-hidden="true" /> {pending ? "Retry attachment" : "Attach file"}
+      </button>
+    </>}
+    <AssignmentFiles path={path} attachments={attachments} />
+    {selected && !busy && <small>Attach the selected file before saving or submitting.</small>}
+    {error && <p role="alert" className="text-error">{error}</p>}
+    {(busy || message) && <p role="status">{busy || message}</p>}
+    <div className="academy-quiz-actions">
+      <button className="btn btn-outline" type="button" disabled={Boolean(busy || selected)}
+        onClick={() => save(false)}>Save draft</button>
+      <button className="btn btn-primary academy-action-success" type="submit"
+        disabled={Boolean(busy || selected || (!answer.trim() && !attachments.length))}>
+        {revising ? "Resubmit my work" : "Submit my work"}
+      </button>
+    </div>
+  </form>;
+}
+
+function AssignmentDetail({ path, result, student, roster, courseId, onSaved, onCompleted, filterStudent }) {
   const { assignment, attempts, files = [] } = result;
   const names = new Map(roster.map(({ id, name }) => [id, name]));
+  const canSubmit = student && !assignment.hasQuiz && (!attempts.length || attempts[0].status === "needs_revision");
 
   return (
     <div className="stack">
@@ -111,15 +256,16 @@ function AssignmentDetail({ path, result, student, roster, courseId, onSaved, on
       {assignment.hasQuiz ? <>
         {!student && <AssignmentDetailsForm item={assignment} path={path} courseId={courseId} onSaved={onSaved} />}
         <AcademyQuiz path={path} student={student} names={names} onCompleted={onCompleted} courseId={courseId} lessonId={assignment.lesson_id} topic={assignment.title}
-          onSaved={() => onSaved("Quiz updated.")} />
-      </> : student ? (
-        !attempts.length && <p>This assignment will open when your tutor adds a quiz.</p>
-      ) : <AcademyQuizBuilder path={path} convert lessonId={assignment.lesson_id} topic={assignment.title} onSaved={() => onSaved("Quiz published.")} />}
-      {student && (result.draft || files.some((file) => !file.attempt_id)) && <details className="academy-disclosure">
-        <summary>Previous draft</summary>
-        <AcademyFormatted images={false} html={result.draft?.draft_html} text={result.draft?.draft_text} />
-        <AssignmentFiles path={path} attachments={files.filter((file) => !file.attempt_id)} />
-      </details>}
+          onSaved={() => onSaved("Quiz updated.")} filterStudent={filterStudent} />
+      </> : <>
+        {assignment.max_marks && <p>{assignment.max_marks} marks</p>}
+        {!student && <AssignmentDetailsForm item={assignment} path={path} courseId={courseId} onSaved={onSaved} />}
+        {!student && !assignment.max_marks && <AcademyQuizBuilder path={path} convert lessonId={assignment.lesson_id}
+          topic={assignment.title} onSaved={() => onSaved("Quiz published.")} />}
+        {!student && !attempts.length && <p>No work submitted yet.</p>}
+      </>}
+      {canSubmit && <SubmissionForm key={assignment.id} path={path} draft={result.draft} lastAttempt={attempts[0]}
+        files={files.filter((file) => !file.attempt_id)} onSaved={onSaved} />}
       {attempts.length > 0 && (
         <ul className="stack" aria-label="Submission history">
           {attempts.map((attempt) => (
@@ -143,6 +289,8 @@ function AssignmentDetail({ path, result, student, roster, courseId, onSaved, on
 }
 
 export default function CourseAssignments({ courseId, role, initialAssignment }) {
+  const [query] = useSearchParams();
+  const filterStudent = role !== "student" ? query.get("student") : null;
   const [list, setList] = useState(null);
   const [listError, setListError] = useState("");
   const [listVersion, setListVersion] = useState(0);
@@ -198,13 +346,14 @@ export default function CourseAssignments({ courseId, role, initialAssignment })
   useEffect(() => {
     if (!detailPath) return;
     let active = true;
-    academyRequest(detailPath).then((result) => {
+    const scope = filterStudent ? "?" + new URLSearchParams({ student: filterStudent }) : "";
+    academyRequest(detailPath + scope).then((result) => {
       if (active) setDetail(result);
     }).catch((failure) => {
       if (active) setDetailError(portalErrorMessage(failure, "assignment"));
     });
     return () => { active = false; };
-  }, [detailPath, detailVersion]);
+  }, [detailPath, detailVersion, filterStudent]);
 
   function reloadDetail() {
     setDetail(null);
@@ -231,7 +380,7 @@ export default function CourseAssignments({ courseId, role, initialAssignment })
 
   return (
     <section className="card card-pad-lg stack" aria-labelledby="academy-assignments-heading">
-      <h3 id="academy-assignments-heading" className="text-lg font-semibold">{role === "student" ? "My Homework" : "Quizzes"}</h3>
+      <h3 id="academy-assignments-heading" className="text-lg font-semibold">{role === "student" ? "My Homework" : "Quizzes and assignments"}</h3>
       {listError ? (
         <div>
           <p className="text-error" role="alert">{listError}</p>
@@ -244,7 +393,7 @@ export default function CourseAssignments({ courseId, role, initialAssignment })
         <>
           {role === "student" && selected && list.length > 0 && <button type="button" className="btn btn-outline academy-quiz-list-toggle"
             aria-expanded={listOpen} aria-controls="academy-quiz-list" onClick={() => setListOpen(!listOpen)}>
-            <ChevronDown size={16} aria-hidden="true" /> {listOpen ? "Hide quiz list" : "Quiz list"}
+            <ChevronDown size={16} aria-hidden="true" /> {listOpen ? "Hide homework list" : "Homework list"}
           </button>}
           {list.length ? (
             <ul id="academy-quiz-list" hidden={role === "student" && !listOpen} className="academy-assignment-list">
@@ -252,16 +401,23 @@ export default function CourseAssignments({ courseId, role, initialAssignment })
                 <button className="btn btn-outline whitespace-normal break-words" type="button"
                   disabled={item.locked} aria-pressed={selected === item.id} onClick={() => open(item.id)}>
                   {item.locked ? <LockKeyhole size={16} aria-hidden="true" /> : <ClipboardCheck size={16} aria-hidden="true" />}
-                  {item.title}{role === "student" && <small>{item.locked ? "Locked" : outcomes[item.status] || (item.hasQuiz ? "Ready" : "History")}</small>}
+                  {item.title}{role === "student" && <small>{item.locked ? "Locked" : outcomes[item.status] || "Ready"}</small>}
                 </button>
               </li>)}
             </ul>
-          ) : <p>No quizzes yet.</p>}
-          {role !== "student" && <AcademyQuizBuilder path={path} lessons={lessons} onSaved={(item) => {
-            setListVersion((version) => version + 1);
-            open(item.id);
-            setMessage("Quiz published.");
-          }} />}
+          ) : <p>No homework yet.</p>}
+          {role !== "student" && <>
+            <AcademyQuizBuilder path={path} lessons={lessons} onSaved={(item) => {
+              setListVersion((version) => version + 1);
+              open(item.id);
+              setMessage("Quiz published.");
+            }} />
+            <AddPracticalAssignment path={path} lessons={lessons} onSaved={(item) => {
+              setListVersion((version) => version + 1);
+              open(item.id);
+              setMessage("Assignment published.");
+            }} />
+          </>}
         </>
       )}
       <span role="status">{message}</span>
@@ -270,8 +426,9 @@ export default function CourseAssignments({ courseId, role, initialAssignment })
         <button className="btn btn-outline" type="button" onClick={reloadDetail}>Retry assignment</button>
       </div>}
       {detailPath && !detail && !detailError && <p role="status">Loading assignment…</p>}
-      {detail && <AssignmentDetail path={detailPath} result={detail} student={role === "student"} roster={roster}
-        courseId={courseId} onSaved={afterSave} onCompleted={afterQuizCompleted} />}
+      {detail && <AssignmentDetail key={detailPath + (filterStudent || "")} path={detailPath} result={detail}
+        student={role === "student"} roster={roster} courseId={courseId} filterStudent={filterStudent}
+        onSaved={afterSave} onCompleted={afterQuizCompleted} />}
     </section>
   );
 }

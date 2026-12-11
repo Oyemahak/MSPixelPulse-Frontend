@@ -75,6 +75,7 @@ function AttemptHistory({ attempts, quiz, names, hideAttempt }) {
           <summary>
             {names && (names.get(attempt.studentId) || "Student") + " · "}
             Attempt {attempt.attemptNumber} · {attempt.score} / {attempt.totalPoints}
+            {names && " · " + Math.round((attempt.score / attempt.totalPoints) * 100) + "%"}
             {attempt.submittedAt && " · " + new Date(attempt.submittedAt).toLocaleDateString()}
           </summary>
           <AttemptFeedback attempt={attempt} quiz={quiz} staff={Boolean(names)} />
@@ -297,20 +298,21 @@ function QuizPlayer({ quiz, attempts: savedAttempts, path, onCompleted, onReload
   </div>;
 }
 
-export default function AcademyQuiz({ path, student, names, lessonId, courseId, topic, onCompleted, onSaved }) {
+export default function AcademyQuiz({ path, student, names, lessonId, courseId, topic, onCompleted, onSaved, filterStudent }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [loadVersion, setLoadVersion] = useState(0);
 
   useEffect(() => {
     let active = true;
-    academyRequest(path + "/quiz").then((response) => {
+    const query = !student && filterStudent ? "?" + new URLSearchParams({ student: filterStudent }) : "";
+    academyRequest(path + "/quiz" + query).then((response) => {
       if (active) setData(response);
     }).catch((failure) => {
       if (active) setError(portalErrorMessage(failure, "quiz"));
     });
     return () => { active = false; };
-  }, [path, loadVersion]);
+  }, [path, loadVersion, student, filterStudent]);
 
   function reload() {
     setData(null);
@@ -333,6 +335,7 @@ export default function AcademyQuiz({ path, student, names, lessonId, courseId, 
   return <div className="academy-quiz-fields">
     <p>{quiz.questions.length} questions · 100 points</p>
     <AcademyQuizBuilder path={path} quiz={quiz} lessonId={lessonId} topic={topic} onSaved={onSaved} />
+    {!attempts.length && <p>No quiz attempts yet.</p>}
     <AttemptHistory attempts={attempts} quiz={quiz} names={names} />
   </div>;
 }

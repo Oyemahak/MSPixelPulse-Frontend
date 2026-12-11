@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight, CircleCheck, ListChecks, Plus, Sparkles, Tra
 import { academyRequest, portalErrorMessage } from "@/lib/api.js";
 import AcademyQuizChoices, { QuizOptionIcon } from "./AcademyQuizChoices.jsx";
 import {
-  iconNames, MAX_OPTIONS, newOption, newQuizQuestion, QUESTION_COUNT, questionIssue,
+  iconNames, MAX_OPTIONS, MAX_QUESTIONS, newOption, newQuizQuestion, QUESTION_COUNT, questionIssue,
   questionTypes, questionWithType, QUIZ_POINTS, quizQuestionPayload,
 } from "./academyQuiz.js";
 import "./academyQuiz.css";
@@ -189,6 +189,13 @@ export default function AcademyQuizBuilder({
     panel.current?.focus();
   }
 
+  function balancePoints() {
+    const points = Math.floor(QUIZ_POINTS / questions.length);
+    const remainder = QUIZ_POINTS % questions.length;
+    setQuestions((items) => items.map((item, index) => ({ ...item, points: points + (index < remainder ? 1 : 0) })));
+    setError("");
+  }
+
   async function save(event) {
     event.preventDefault();
     if (savingLock.current) return;
@@ -211,7 +218,7 @@ export default function AcademyQuizBuilder({
       const result = creating
         ? await academyRequest(path, { method: "POST", body: {
           title: details.title,
-          instructions: details.instructions?.trim() || "Answer all 10 questions to complete this quiz.",
+          instructions: details.instructions?.trim() || "Answer each question. Take your time and use your notes if you need them.",
           lessonId: details.lessonId || null,
           maxMarks: QUIZ_POINTS,
           quiz: quizBody,
@@ -261,8 +268,20 @@ export default function AcademyQuizBuilder({
             selectQuestion(0);
           }} />}
         <div className="academy-quiz-summary" role="status">
-          <span className="academy-quiz-inline"><ListChecks size={18} aria-hidden="true" /> {ready} / {QUESTION_COUNT} ready</span>
+          <span className="academy-quiz-inline"><ListChecks size={18} aria-hidden="true" /> {ready} / {questions.length} ready</span>
           <strong>{total} / {QUIZ_POINTS} points</strong>
+        </div>
+        <div className="academy-quiz-inline">
+          {questions.length < MAX_QUESTIONS && <button type="button" className="btn btn-outline" onClick={() => {
+            setQuestions((items) => [...items, newQuizQuestion()]);
+            selectQuestion(questions.length);
+          }}><Plus size={17} aria-hidden="true" /> Add question</button>}
+          {total !== QUIZ_POINTS && <button type="button" className="btn btn-outline" onClick={balancePoints}>Balance points</button>}
+          {questions.length > QUESTION_COUNT && <button type="button" className="btn btn-outline academy-action-danger"
+            onClick={() => {
+              setQuestions((items) => items.filter((_, index) => index !== current));
+              selectQuestion(Math.min(current, questions.length - 2));
+            }}><Trash2 size={16} aria-hidden="true" /> Remove this question</button>}
         </div>
         <nav className="academy-quiz-steps" aria-label="Edit quiz question">
           {questions.map(({ id }, index) => <button key={id} type="button" aria-current={index === current ? "step" : undefined}
@@ -278,7 +297,7 @@ export default function AcademyQuizBuilder({
           <button className="btn btn-outline" type="button" disabled={current === 0} onClick={() => selectQuestion(current - 1)}>
             <ChevronLeft size={17} aria-hidden="true" /> Previous
           </button>
-          {current < QUESTION_COUNT - 1 && <button className="btn btn-outline" type="button" onClick={() => selectQuestion(current + 1)}>
+          {current < questions.length - 1 && <button className="btn btn-outline" type="button" onClick={() => selectQuestion(current + 1)}>
             Next question <ChevronRight size={17} aria-hidden="true" />
           </button>}
         </div>

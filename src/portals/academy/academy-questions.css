@@ -1,0 +1,92 @@
+.academy-question,
+.academy-question-context,
+.academy-question-summary,
+.academy-question-message { min-width: 0; overflow-wrap: anywhere; }
+
+.academy-question-context,
+.academy-question-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: .45rem .65rem;
+}
+
+.academy-question-summary h3,
+.academy-question-context h3 { margin: 0; font-size: 1rem; font-weight: 650; }
+
+.academy-question-context a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: .35rem;
+  color: var(--academy-accent);
+}
+
+.academy-question-state {
+  border-radius: .4rem;
+  padding: .2rem .5rem;
+  font-size: .78rem;
+  font-weight: 600;
+  color: var(--academy-success);
+  background: var(--academy-success-bg);
+}
+
+.academy-question-state[data-state="waiting"] {
+  color: var(--academy-warm);
+  background: var(--academy-warm-bg);
+}
+
+.academy-question-state[data-state="resolved"] {
+  color: var(--academy-review);
+  background: var(--academy-review-bg);
+}
+
+.academy-question-message {
+  border: 1px solid var(--academy-line);
+  border-radius: .6rem;
+  background: var(--academy-subtle);
+  padding: .7rem;
+}
+
+.academy-question-message[data-role="tutor"] {
+  border-inline-start: 3px solid var(--academy-info);
+  background: var(--academy-info-bg);
+}
+
+.academy-question-message time,
+.academy-question-summary small {
+  color: var(--academy-muted);
+  font-size: .8rem;
+}
+
+.academy-question-message time { margin-inline-start: .5rem; }
+.academy-question-message p { margin: .35rem 0 0; white-space: pre-wrap; }
+
+.academy-question-image > summary {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+}
+
+.academy-question-form label { max-width: 100%; }
+.academy-question-form select { width: 100%; }
+.academy-question-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin: .5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.academy-question-files li { min-width: 0; max-width: 100%; }
+.academy-question-files .btn { min-height: 44px; max-width: 100%; white-space: normal; }
+.academy-question-files .btn svg { flex: none; }
+.academy-question-reply .academy-question-form { margin-block: .65rem; }
+
+html:root .portal-frame .academy-page .academy-ops-nav [aria-pressed="true"] {
+  --academy-control-bg: var(--academy-active);
+  --academy-control-line: var(--academy-accent);
+  --academy-control-ink: var(--academy-accent);
+}

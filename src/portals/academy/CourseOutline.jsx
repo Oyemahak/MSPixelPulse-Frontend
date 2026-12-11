@@ -68,9 +68,9 @@ function OrderButtons({ index, count, title, disabled, move }) {
   </div>;
 }
 
-export default function CourseOutline({ course, role, after, renderHeader }) {
+export default function CourseOutline({ course, role, after, initialLesson, renderHeader }) {
   const [modules, setModules] = useState(null);
-  const [selectedId, setSelectedId] = useState(null);
+  const [selectedId, setSelectedId] = useState(initialLesson);
   const [moduleId, setModuleId] = useState(null);
   const [openModules, setOpenModules] = useState({});
   const [editing, setEditing] = useState(null);

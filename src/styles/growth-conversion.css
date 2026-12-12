@@ -1,0 +1,119 @@
+/*
+ * Conversion layer (December 2026 growth release).
+ * Loaded last so it can be reviewed or reverted on its own.
+ */
+
+/* Mobile header: a direct quote action next to the menu button. */
+html[data-theme] body .public-site-header .site-mobile-quote {
+  display: inline-flex;
+  height: 2.5rem;
+  margin-left: auto;
+  align-items: center;
+  padding: 0 0.95rem;
+  border-radius: 999px;
+  border: 1px solid rgba(29, 78, 216, 0.9);
+  background: linear-gradient(180deg, #3b82f6 0%, #2563eb 55%, #1d4ed8 100%);
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 6px 16px -8px rgba(37, 99, 235, 0.7);
+}
+
+html[data-theme] body .public-site-header .site-mobile-quote:focus-visible {
+  outline: 3px solid rgba(59, 130, 246, 0.55);
+  outline-offset: 2px;
+}
+
+@media (min-width: 1280px) {
+  html[data-theme] body .public-site-header .site-mobile-quote {
+    display: none;
+  }
+}
+
+/* Phones: the centred wordmark would collide with the quote button, so it sits
+   beside the logo instead. Wider screens keep the centred wordmark. */
+@media (max-width: 639px) {
+  html[data-theme] body .public-site-header:has(.site-mobile-quote) .site-brand-centered {
+    left: 3.55rem;
+    transform: none;
+  }
+}
+
+@media (max-width: 359px) {
+  html[data-theme] body .public-site-header .site-mobile-quote {
+    height: 2.25rem;
+    padding: 0 0.65rem;
+    font-size: 0.74rem;
+  }
+
+  /* Too narrow for wordmark + quote + menu: the logo mark (labelled
+     "MSPixelPulse home") carries the brand. */
+  html[data-theme] body .public-site-header:has(.site-mobile-quote) .site-brand-centered {
+    display: none;
+  }
+}
+
+/* Desktop: login is secondary to the quote action and stays compact. */
+html[data-theme] body .public-site-header .site-header-login {
+  padding: 0 0.95rem;
+}
+
+/*
+ * Small screens: the analytics consent banner used to cover about half of the
+ * first screen, including the primary call to action. Keep the same three
+ * choices, in one compact row, with the explanation shortened visually.
+ */
+@media (max-width: 640px) {
+  html[data-theme] body .cookie-banner {
+    grid-template-columns: minmax(0, 1fr) auto;
+    width: calc(100vw - 1rem);
+    gap: 0.4rem 0.5rem;
+    padding: 0.6rem 0.7rem;
+  }
+
+  html[data-theme] body .cookie-banner .cookie-icon {
+    display: none;
+  }
+
+  html[data-theme] body .cookie-banner .cookie-title {
+    font-size: 0.82rem;
+  }
+
+  html[data-theme] body .cookie-banner .cookie-copy {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    font-size: 0.72rem;
+    line-height: 1.4;
+  }
+
+  html[data-theme] body .cookie-banner .cookie-actions {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  html[data-theme] body .cookie-banner .cookie-actions > * {
+    min-height: 2.25rem;
+    width: auto;
+    padding: 0 0.6rem;
+    font-size: 0.76rem;
+    white-space: nowrap;
+  }
+
+  html[data-theme] body .cookie-banner .cookie-actions .cookie-accept {
+    flex: 1 1 auto;
+  }
+
+  html[data-theme] body .cookie-banner .cookie-close {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+  }
+}

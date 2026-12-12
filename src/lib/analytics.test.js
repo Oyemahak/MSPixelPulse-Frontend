@@ -78,3 +78,27 @@ test("tracks public pages but excludes auth and portal paths", () => {
   assert.equal(isTrackablePublicPath("/client/projects"), false);
   assert.equal(isTrackablePublicPath("/dev/requirements"), false);
 });
+
+test("lead attribution keeps source, landing path and campaign without personal data", async () => {
+  const { buildLeadAttribution, formatLeadAttribution } = await import("./analytics.js");
+  const attribution = buildLeadAttribution({
+    landingUrl: "https://mspixelpulse.com/services/website-design?utm_source=linkedin&utm_medium=social&utm_campaign=dec&email=a@b.co&gclid=abc123",
+    referrer: "https://www.linkedin.com/feed/",
+    siteOrigin: "https://mspixelpulse.com",
+  });
+  assert.equal(attribution.trafficSource, "campaign");
+  assert.equal(attribution.referringDomain, "linkedin.com");
+  assert.equal(attribution.landingPage, "/services/website-design?utm_source=linkedin&utm_medium=social&utm_campaign=dec&gclid=abc123");
+  assert.equal(attribution.paidClick, true);
+  const lines = formatLeadAttribution(attribution).join("\n");
+  assert.match(lines, /Campaign: linkedin \/ social \/ dec/);
+  assert.doesNotMatch(lines, /a@b\.co/);
+
+  const organic = buildLeadAttribution({
+    landingUrl: "https://mspixelpulse.com/blog/how-much-does-a-website-cost",
+    referrer: "https://www.google.com/",
+    siteOrigin: "https://mspixelpulse.com",
+  });
+  assert.equal(organic.trafficSource, "google");
+  assert.equal(organic.landingPage, "/blog/how-much-does-a-website-cost");
+});

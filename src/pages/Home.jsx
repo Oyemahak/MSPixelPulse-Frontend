@@ -28,6 +28,7 @@ import DemoOffer from "@/components/DemoOffer.jsx";
 import { ButtonLink } from "@/components/ui/Button.jsx";
 import { seoPages } from "@/data/seoPages.js";
 import { applyProjectImageFallback } from "@/lib/projectImageFallback.js";
+import { publishedProjects } from "@/data/projects.js";
 import { projectCardSummary } from "@/lib/projectCardSummary.js";
 
 const services = [
@@ -119,18 +120,26 @@ export default function Home() {
   const surface = isDark
     ? "dark-neutral-surface border-white/10 text-white"
     : "liquid-glass-surface border-white/70 text-slate-950";
+  // Derived from the published project catalogue so the figures stay accurate:
+  // client work, demos and concepts are counted separately, never blended.
+  const liveClientCount = publishedProjects.filter(
+    (project) => project.classification === "live" && project.relationship !== "founder-in-house",
+  ).length;
+  const demoCount = publishedProjects.filter((project) =>
+    ["demo", "concept"].includes(project.classification),
+  ).length;
   const proofStats = [
     {
-      value: "15+",
-      label: "Website examples",
+      value: String(publishedProjects.length),
+      label: "Published case studies",
     },
     {
-      value: "20+",
-      label: "Live websites",
+      value: String(liveClientCount),
+      label: "Live client websites",
     },
     {
-      value: "11+",
-      label: "Industry concepts",
+      value: String(demoCount),
+      label: "Industry demos & concepts",
     },
     {
       value: "2+",

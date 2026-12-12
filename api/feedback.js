@@ -1,5 +1,5 @@
 /* global process */
-// Vercel Serverless Function: /api/contact
+// Vercel Serverless Function: /api/feedback
 import { Resend } from "resend";
 const resend = new Resend(process.env.RESEND_API_KEY);
 
@@ -49,6 +49,11 @@ export default async function handler(req, res) {
     }
 
     const to = process.env.FORMS_TO_EMAIL;
+    if (!process.env.RESEND_API_KEY || !to) {
+      console.error("[feedback] email delivery is not configured (RESEND_API_KEY or FORMS_TO_EMAIL missing)");
+      res.writeHead(503, headers);
+      return res.end(JSON.stringify({ error: "Feedback could not be sent right now. Please email info@mspixelpulse.com." }));
+    }
     const from = process.env.FORMS_FROM_EMAIL || "MSPixelPulse <info@mspixelpulse.com>";
 
     const pretty = `
@@ -73,7 +78,8 @@ IP: ${ip}
       </div>
     `;
 
-    await resend.emails.send({
+    // Resend v6 resolves with { error } instead of throwing on delivery failure.
+    const result = await resend.emails.send({
       from,
       to,
       subject: `New contact: ${name}`,
@@ -81,6 +87,11 @@ IP: ${ip}
       html,
       reply_to: email,
     });
+    if (result?.error) {
+      console.error("[feedback] Resend rejected the message:", result.error?.name || result.error?.message || "unknown error");
+      res.writeHead(502, headers);
+      return res.end(JSON.stringify({ error: "Feedback could not be sent right now. Please email info@mspixelpulse.com." }));
+    }
 
     res.writeHead(201, headers);
     return res.end(JSON.stringify({ ok: true, message: "Sent" }));

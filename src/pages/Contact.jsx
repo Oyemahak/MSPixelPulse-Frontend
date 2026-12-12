@@ -369,7 +369,7 @@ export default function Contact() {
             <FloatingField
               id="contact-offerings"
               as="textarea"
-              label="Services or products offered"
+              label="Services or products"
               optional
               rows={3}
               value={form.offerings}
@@ -384,7 +384,7 @@ export default function Contact() {
               <div className="form-details-content">
                 <FloatingField
                   id="contact-url"
-                  label="Existing website URL"
+                  label="Current website"
                   optional
                   type="url"
                   inputMode="url"
@@ -395,7 +395,7 @@ export default function Contact() {
                 <FloatingField
                   id="contact-style"
                   as="textarea"
-                  label="Preferred style or example websites"
+                  label="Style examples"
                   optional
                   rows={3}
                   value={form.styleReferences}

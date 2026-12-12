@@ -6,10 +6,15 @@ import {
 import { academy, academyRequest, portalErrorMessage } from "@/lib/api.js";
 import AcademyFilePicker from "./AcademyFilePicker.jsx";
 import AcademyInlineMaterial from "./AcademyInlineMaterial.jsx";
+import AcademyLessonVideo from "./AcademyLessonVideo.jsx";
 import "./academy-materials.css";
 
 const powerpointType = "application/vnd.openxmlformats-officedocument.presentationml.presentation";
 const previewType = /^(application\/pdf|image\/(jpeg|png|webp|gif)|video\/mp4|audio\/(mpeg|mp4|wav))$/;
+
+// The student lesson page picks these files up by the ending of their name.
+const mediaRoleNames = { video: "Lesson video", "video-tall": "Lesson video for phones", captions: "Video captions",
+  poster: "Video cover picture", "poster-tall": "Video cover picture for phones" };
 
 function visibleFiles(materials) {
   const previews = new Map(materials.filter((file) => file.presentationFor).map((file) => [file.presentationFor, file]));
@@ -163,6 +168,7 @@ export default function LessonMaterials({ path, canUpload, presentationFirst }) 
     const index = rows.findIndex(({ file }) => file.id === item.id);
     const isPowerPoint = item.mimeType === powerpointType;
     const previewFile = isPowerPoint ? slidePdf : previewType.test(item.mimeType) ? item : null;
+    const lessonVideo = item.role === "video" || item.role === "video-tall";
     const expanded = previewId === item.id;
     const managing = manageId === item.id;
     const rowId = rowsId + "-" + item.id;
@@ -173,7 +179,8 @@ export default function LessonMaterials({ path, canUpload, presentationFirst }) 
         <span className="academy-material-label">
           <strong>{item.name}</strong>
           {isPowerPoint && <small>{slidePdf ? "PowerPoint" : "PowerPoint · Slide preview needed"}</small>}
-          {!item.url && !isPowerPoint && !previewFile && <small>Use a PDF for an in-page preview</small>}
+          {item.role && <small>{mediaRoleNames[item.role]}</small>}
+          {!item.url && !isPowerPoint && !previewFile && !item.role && <small>Use a PDF for an in-page preview</small>}
         </span>
         <div className="academy-material-row-actions">
           {item.url ? <a className="academy-material-action" href={item.url} target="_blank" rel="noreferrer"
@@ -192,7 +199,10 @@ export default function LessonMaterials({ path, canUpload, presentationFirst }) 
         </div>
       </div>
       {(previewFile || isPowerPoint) && <div id={rowId + "-preview"} hidden={!expanded} className="academy-material-panel">
-        {expanded && (previewFile
+        {expanded && (lessonVideo
+          ? <AcademyLessonVideo path={path} key={item.id} title={item.name} hint="This is the video students see in this lesson."
+            files={item.role === "video-tall" ? { tall: item } : { video: item }} />
+          : previewFile
           ? <AcademyInlineMaterial path={path} key={previewFile.id} file={previewFile} presentation={isPowerPoint || item.presentation} />
           : <div className="academy-material-empty stack">
             <p>To preview this PowerPoint here, export it as a PDF from PowerPoint and add the PDF.</p>
@@ -283,20 +293,24 @@ export default function LessonMaterials({ path, canUpload, presentationFirst }) 
         <section className="academy-file-view" hidden={fileTool !== "upload"} ref={uploadBox} aria-label="Upload file">
           <form ref={uploadForm} className="academy-upload stack" onSubmit={upload}>
             <AcademyFilePicker label={uploadTarget?.presentationFor ? "Choose the slide PDF" : uploadTarget ? "Choose a replacement file" : "Choose a lesson file"}
-              hint={uploadTarget?.presentationFor ? "PDF exported from PowerPoint, up to 50 MB" : "PDF, PowerPoint, Word, image, audio or MP4 up to 50 MB"}
+              hint={uploadTarget?.presentationFor ? "PDF exported from PowerPoint, up to 50 MB" : "PDF, PowerPoint, Word, image, audio or captions up to 50 MB. MP4 video up to 300 MB."}
               disabled={Boolean(stage)}
-              accept={uploadTarget?.presentationFor ? ".pdf" : ".pdf,.pptx,.docx,.jpg,.jpeg,.png,.webp,.gif,.heic,.heif,.mp4,.mp3,.m4a,.wav"}
+              accept={uploadTarget?.presentationFor ? ".pdf" : ".pdf,.pptx,.docx,.jpg,.jpeg,.png,.webp,.gif,.heic,.heif,.mp4,.mp3,.m4a,.wav,.vtt"}
               onFileChange={(next) => {
                 setPending(null);
                 setMessage("");
-                if (next && (!next.size || next.size > 50 * 1024 * 1024 || (uploadTarget?.presentationFor && !/\.pdf$/i.test(next.name)))) {
+                const limit = (/\.mp4$/i.test(next?.name || "") ? 300 : 50) * 1024 * 1024;
+                if (next && (!next.size || next.size > limit || (uploadTarget?.presentationFor && !/\.pdf$/i.test(next.name)))) {
                   setFile(null);
-                  setError(uploadTarget?.presentationFor ? "Choose a PDF with content, up to 50 MB." : "Choose a file with content, up to 50 MB.");
+                  setError(uploadTarget?.presentationFor ? "Choose a PDF with content, up to 50 MB."
+                    : "Choose a file with content: video up to 300 MB, other files up to 50 MB.");
                   return;
                 }
                 setFile(next);
                 setError("");
               }} />
+            {!uploadTarget && <p className="text-muted academy-upload-tip">A lesson video is recognised by the ending of its file name:
+              <code>-video.mp4</code>, <code>-video-tall.mp4</code> (phones), <code>-captions.vtt</code>, <code>-poster.jpg</code> and <code>-poster-tall.jpg</code>.</p>}
             <div className="academy-material-row-actions academy-material-manage">
               <button className="btn btn-primary academy-action-success" type="submit" disabled={Boolean(stage) || (!file && !pending)}>
                 <UploadCloud size={18} aria-hidden="true" /> {pending ? "Finish upload" : uploadTarget?.presentationFor ? "Upload slide preview" : uploadTarget ? "Upload replacement" : "Upload file"}

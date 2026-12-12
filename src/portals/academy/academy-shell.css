@@ -243,3 +243,59 @@ html:root .portal-frame.portal-student :is(.portal-nav-item,.portal-icon-button,
   outline: 2px solid var(--student-accent);
   outline-offset: 2px;
 }
+
+/* Student phones: a compact top bar with the menu, the page name and the avatar only.
+   Theme and sign out live in the menu, so nothing competes with the lesson. */
+.portal-frame.portal-student .portal-drawer-student {
+  border-block-start: 1px solid var(--student-border);
+}
+.portal-frame.portal-student .portal-drawer-student .portal-ghost-link {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  width: 100%;
+  min-height: 48px;
+  padding: .5rem .75rem;
+  border: 0;
+  border-radius: .75rem;
+  background: none;
+  color: var(--student-ink);
+  font: inherit;
+  font-weight: 500;
+  text-align: start;
+  cursor: pointer;
+}
+.portal-frame.portal-student .portal-drawer-student .portal-ghost-link:hover { background: var(--student-tint); }
+.portal-frame.portal-student .portal-drawer-student .portal-ghost-link:focus-visible { outline: 2px solid var(--student-accent); outline-offset: 2px; }
+
+@media (max-width: 640px) {
+  .portal-frame.portal-student .portal-topbar-extra { display: none; }
+  html:root .portal-frame.portal-student .portal-topbar {
+    min-height: 3.5rem;
+    padding-block: .4rem;
+    padding-inline: max(.75rem, env(safe-area-inset-left)) max(.75rem, env(safe-area-inset-right));
+  }
+  .portal-frame.portal-student .portal-page-heading { font-size: 1.125rem; font-weight: 650; line-height: 1.2; }
+  .portal-frame.portal-student .portal-topbar .portal-user-chip { min-width: 44px; min-height: 44px; padding: 0; border: 0; background: none; }
+  .portal-frame.portal-student .portal-topbar .portal-avatar { width: 2.25rem; height: 2.25rem; font-size: .875rem; }
+  html:root .portal-frame.portal-student .portal-content:has(> .academy-learning-page) {
+    padding-inline: max(.75rem, env(safe-area-inset-left)) max(.75rem, env(safe-area-inset-right));
+    padding-block: 1.1rem max(1rem, env(safe-area-inset-bottom));
+  }
+}
+
+/* Dark learner theme: a soft deep-blue backdrop with solid, layered panels. The shared portal theme forces
+   near-black glass with !important, so the learner workspace answers in kind, for students only. */
+html:root[data-theme="dark"] .portal-frame.portal-student {
+  background:
+    radial-gradient(58rem 30rem at 50% -8%, #1d2a40, transparent 66%),
+    linear-gradient(180deg, #10151c 0%, #131921 55%, #0f141a 100%) !important;
+}
+html:root[data-theme="dark"] .portal-frame.portal-student :is(.portal-sidebar, .portal-topbar, .portal-drawer, .academy-page .card, .academy-page .card-surface) {
+  border-color: var(--student-border) !important;
+  background: var(--student-panel) !important;
+  box-shadow: none !important;
+}
+/* The phone menu is solid in both themes, so the lesson never shows through it. */
+html:root .portal-frame.portal-student .portal-drawer { background: var(--student-panel) !important; backdrop-filter: none; }
+html:root[data-theme="dark"] .portal-frame.portal-student .portal-main { background: transparent; }

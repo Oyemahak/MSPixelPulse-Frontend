@@ -333,6 +333,16 @@ export default function PortalShell({ children }) {
               </button>
             </div>
             <PortalNav links={primaryLinks} pathname={navPathname} onNavigate={() => setDrawerOpen(false)} />
+            {student && <div className="portal-drawer-account portal-drawer-student">
+              <button type="button" className="portal-ghost-link" onClick={changeTheme} disabled={themeBusy}>
+                {theme === "dark" ? <LuSun className="h-4 w-4" aria-hidden="true" /> : <LuMoon className="h-4 w-4" aria-hidden="true" />}
+                {theme === "dark" ? "Use the light theme" : "Use the dark theme"}
+              </button>
+              <button type="button" className="portal-ghost-link" onClick={onLogout}>
+                <LuLogOut className="h-4 w-4" aria-hidden="true" />
+                Sign out
+              </button>
+            </div>}
             {!student && <div className="portal-drawer-account">
               <PortalNav links={accountLinks} pathname={pathname} onNavigate={() => setDrawerOpen(false)} label="Account navigation" />
               <Link to="/" className="portal-ghost-link" onClick={() => setDrawerOpen(false)}>
@@ -380,7 +390,7 @@ export default function PortalShell({ children }) {
             {!meta.academy && <NotificationCenter notificationsPath={`${meta.home}/notifications`} />}
             <button
               type="button"
-              className="portal-icon-button"
+              className="portal-icon-button portal-topbar-extra"
               onClick={changeTheme}
               disabled={themeBusy}
               title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
@@ -420,7 +430,7 @@ export default function PortalShell({ children }) {
 
             <button
               type="button"
-              className="portal-icon-button"
+              className="portal-icon-button portal-topbar-extra"
               onClick={onLogout}
               aria-label="Sign out of the portal"
               title="Sign out of the portal"

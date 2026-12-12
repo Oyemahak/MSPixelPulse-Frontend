@@ -174,8 +174,8 @@ function CourseDetails({ course, onChange }) {
   </details>;
 }
 
-const feelingLabels = { loved: "I loved it", helpful: "It was helpful", practice: "I need a little more practice" };
-const sessionLabels = { excited: "Absolutely!", looking_forward: "Looking forward to it", question: "I have a question" };
+const feelingLabels = { loved: "I really enjoyed it", helpful: "It was very helpful", practice: "I’d like a little more practice" };
+const sessionLabels = { excited: "Yes, I’m ready", looking_forward: "Looking forward to it", question: "I have a question first" };
 
 // What students chose to share after finishing a lesson. It is optional, private and never sent to an AI service.
 function StudentFeedback({ courseId }) {

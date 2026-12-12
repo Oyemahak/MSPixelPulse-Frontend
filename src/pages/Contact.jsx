@@ -11,7 +11,7 @@ import { servicePages } from "@/data/servicePages.js";
 import ContactActions from "@/components/ContactActions.jsx";
 import SocialContactLinks from "@/components/SocialContactLinks.jsx";
 import { PageHero } from "@/components/public/PublicPageHeader.jsx";
-import { trackEvent } from "@/lib/analytics.js";
+import { formatLeadAttribution, trackEvent } from "@/lib/analytics.js";
 import {
   buildPlanSummary,
   clearPlanDraft,
@@ -143,6 +143,8 @@ export default function Contact() {
       `Existing website: ${form.currentUrl || "Not provided"}`,
       `Preferred style or examples: ${form.styleReferences || "Not provided"}`,
       `Consent to contact: Confirmed`,
+      "",
+      ...formatLeadAttribution(),
     ].join("\n");
 
     try {
@@ -198,9 +200,13 @@ export default function Contact() {
             : "contact_page",
       });
     } catch (error) {
+      const networkFailure =
+        error instanceof TypeError || /failed to fetch|load failed|networkerror/i.test(error?.message || "");
       setStatus({
         type: "error",
-        message: error.message || "Something went wrong. Please try again.",
+        message: networkFailure
+          ? "We could not reach our server, so your request was not sent. Please try again in a moment, or email info@mspixelpulse.com and we will reply directly."
+          : error.message || "Something went wrong. Please try again, or email info@mspixelpulse.com.",
       });
     } finally {
       setSubmitting(false);

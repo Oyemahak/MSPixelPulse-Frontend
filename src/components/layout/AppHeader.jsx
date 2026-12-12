@@ -23,6 +23,7 @@ import {
   LuSun,
   LuMoon,
   LuHandshake,
+  LuSend,
 } from "react-icons/lu";
 import SocialContactLinks from "@/components/SocialContactLinks.jsx";
 import { useScrollThreshold } from "@/hooks/useScrollThreshold.js";
@@ -238,9 +239,24 @@ export default function AppHeader() {
           </div>
 
           {!isAuthed ? (
-            <NavLink to="/login" className={loginBtnClass} reloadDocument>
-              <LuLogIn aria-hidden="true" /> Portal login
-            </NavLink>
+            <>
+              <NavLink
+                to="/login"
+                className="site-header-button site-header-button--glass site-header-login"
+                reloadDocument
+                title="Client, student and team portal login"
+              >
+                <LuLogIn aria-hidden="true" /> Login
+              </NavLink>
+              <Link
+                to="/contact"
+                className={loginBtnClass}
+                data-analytics-cta="quote_header"
+                data-analytics-placement="header_desktop"
+              >
+                <LuSend aria-hidden="true" /> Get a quote
+              </Link>
+            </>
           ) : (
             <>
               {/* Portal */}
@@ -358,6 +374,17 @@ export default function AppHeader() {
           )}
         </div>
 
+        {!isAuthed && (
+          <Link
+            to="/contact"
+            className="site-mobile-quote xl:hidden"
+            data-analytics-cta="quote_header"
+            data-analytics-placement="header_mobile"
+          >
+            Get a quote
+          </Link>
+        )}
+
         {/* Mobile hamburger */}
         <button
           ref={mobileButtonRef}
@@ -451,9 +478,19 @@ export default function AppHeader() {
               {!isAuthed ? (
                 <>
                   <MobileCTA
-                    to="/login"
+                    to="/contact"
                     onClick={closeMobile}
                     variant="primary"
+                    dark={isDark}
+                    analyticsCta="quote_header"
+                    analyticsPlacement="header_mobile_menu"
+                  >
+                    <LuSend className="h-4 w-4 mr-2" /> Get a quote
+                  </MobileCTA>
+                  <MobileCTA
+                    to="/login"
+                    onClick={closeMobile}
+                    variant="secondary"
                     dark={isDark}
                   >
                     <LuLogIn className="h-4 w-4 mr-2" /> Portal login
@@ -564,7 +601,7 @@ function MobileLink({ to, end, onClick, children, dark, ...props }) {
   );
 }
 
-function MobileCTA({ to, variant = "primary", onClick, children, dark }) {
+function MobileCTA({ to, variant = "primary", onClick, children, dark, analyticsCta, analyticsPlacement }) {
   const base =
     "public-mobile-cta w-full mt-1.5 h-11 rounded-xl font-bold inline-flex items-center justify-center gap-2 transition-colors";
   let styles;
@@ -582,6 +619,8 @@ function MobileCTA({ to, variant = "primary", onClick, children, dark }) {
       to={to}
       reloadDocument={to === "/login" || isPortalPath(to)}
       onClick={onClick}
+      data-analytics-cta={analyticsCta}
+      data-analytics-placement={analyticsPlacement}
       className={[base, styles].join(" ")}
     >
       {children}

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { LuArchive, LuEye, LuMail, LuRefreshCw, LuX } from "react-icons/lu";
 
 import SearchField from "@/components/ui/SearchField.jsx";
@@ -33,9 +34,13 @@ function LeadDetails({ lead, onClose }) {
         </header>
         <dl className="lead-detail-list">
           <div><dt>Email</dt><dd><a className="subtle-link" href={`mailto:${lead.email}`}>{lead.email || "Not provided"}</a></dd></div>
+          <div><dt>Phone</dt><dd>{lead.phone ? <a className="subtle-link" href={`tel:${lead.phone}`}>{lead.phone}</a> : "Not provided"}</dd></div>
           <div><dt>Business</dt><dd>{lead.businessName || "Not provided"}</dd></div>
           <div><dt>Inquiry</dt><dd>{inquiryLabel(lead)}</dd></div>
           <div><dt>Status</dt><dd><span className={`badge lead-status is-${lead.status || "new"}`}>{lead.status || "new"}</span></dd></div>
+          <div><dt>Form</dt><dd>{lead.source || "Not recorded"}{lead.sourceTitle ? ` · ${lead.sourceTitle}` : ""}</dd></div>
+          <div><dt>Submitted from</dt><dd>{lead.sourceUrl ? <a className="subtle-link" href={lead.sourceUrl} target="_blank" rel="noreferrer">{lead.sourceUrl.replace(/^https?:\/\/[^/]+/, "") || "/"}</a> : "Not recorded"}</dd></div>
+          <div><dt>Team email</dt><dd>{lead.emailDeliveryStatus || "unknown"}{lead.confirmationEmailStatus ? ` · confirmation ${lead.confirmationEmailStatus}` : ""}</dd></div>
           <div><dt>Received</dt><dd>{formatLocalDateTime(lead.createdAt || lead.submittedAt, "Timestamp pending")}</dd></div>
         </dl>
         <div className="lead-message-panel">
@@ -73,6 +78,15 @@ export default function Leads() {
   }, []);
 
   useEffect(() => { void load(); }, [load]);
+
+  // Notification emails link to /admin/leads?lead=<id>; open that lead once loaded.
+  const [searchParams] = useSearchParams();
+  const requestedLeadId = searchParams.get("lead") || "";
+  useEffect(() => {
+    if (!requestedLeadId || !leads.length) return;
+    const match = leads.find((lead) => String(lead._id) === requestedLeadId);
+    if (match) setSelected((current) => current || match);
+  }, [leads, requestedLeadId]);
 
   const inquiryOptions = useMemo(
     () => Array.from(new Set(leads.map(inquiryLabel).filter(Boolean))).sort(),

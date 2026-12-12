@@ -3,6 +3,7 @@ import { useLocation } from "react-router-dom";
 import {
   ANALYTICS_CONSENT_EVENT,
   hasAnalyticsConsent,
+  getLeadAttribution,
   initializeAnalytics,
   isTrackablePublicPath,
   trackEvent,
@@ -10,6 +11,12 @@ import {
 
 export default function AnalyticsManager() {
   const { pathname } = useLocation();
+
+  // Remember the first page of the visit for lead attribution (first-party
+  // sessionStorage only; nothing is sent anywhere until a form is submitted).
+  useEffect(() => {
+    getLeadAttribution();
+  }, []);
 
   useEffect(() => {
     if (isTrackablePublicPath(pathname) && hasAnalyticsConsent()) {

@@ -160,6 +160,63 @@ export function getAttributionContext(context = initialContext) {
 const initialAttribution = getAttributionContext(initialContext);
 const initialReferrer = sanitizePageReferrer(initialContext.referrer, initialContext.siteOrigin);
 
+const LEAD_ATTRIBUTION_KEY = "mspixelpulse-lead-attribution-v1";
+
+/**
+ * Build first-touch attribution for a lead from the first page of the visit.
+ * Contains no personal data: a traffic-source group, the referring domain, the
+ * landing path and sanitized campaign parameters only.
+ */
+export function buildLeadAttribution(context = initialContext) {
+  const attribution = getAttributionContext(context);
+  const landing = parseUrl(sanitizePageLocation(context.landingUrl));
+  const param = (key) => landing?.searchParams.get(key) || "";
+  return {
+    trafficSource: attribution.traffic_source_group,
+    referringDomain: attribution.referring_domain,
+    landingPage: landing ? `${landing.pathname}${landing.search}` : "",
+    utmSource: param("utm_source"),
+    utmMedium: param("utm_medium"),
+    utmCampaign: param("utm_campaign"),
+    paidClick: ["gclid", "gbraid", "wbraid", "msclkid"].some((key) => param(key)),
+  };
+}
+
+/**
+ * First-touch attribution for this browser session. Stored in sessionStorage so
+ * full-page navigations (for example to /login and back) keep the original
+ * landing page. Only sent to MSPixelPulse when the visitor submits a form.
+ */
+export function getLeadAttribution() {
+  const fresh = buildLeadAttribution(initialContext);
+  if (typeof window === "undefined") return fresh;
+  try {
+    const stored = JSON.parse(window.sessionStorage.getItem(LEAD_ATTRIBUTION_KEY) || "null");
+    if (stored && typeof stored === "object" && stored.trafficSource) return stored;
+    // A visit that starts on an internal page (for example after a reload) has
+    // no first touch of its own; do not record "internal" as the source.
+    if (fresh.trafficSource !== "internal") {
+      window.sessionStorage.setItem(LEAD_ATTRIBUTION_KEY, JSON.stringify(fresh));
+    }
+  } catch {
+    // Storage can be unavailable (private mode); fall back to this page load.
+  }
+  return fresh;
+}
+
+export function formatLeadAttribution(attribution = getLeadAttribution()) {
+  const campaign = [attribution.utmSource, attribution.utmMedium, attribution.utmCampaign]
+    .filter(Boolean)
+    .join(" / ");
+  return [
+    "Lead attribution (first page of this visit):",
+    `Traffic source: ${attribution.trafficSource || "unknown"}${attribution.paidClick ? " (paid click)" : ""}`,
+    `Referring domain: ${attribution.referringDomain || "direct"}`,
+    `Landing page: ${attribution.landingPage || "unknown"}`,
+    `Campaign: ${campaign || "none"}`,
+  ];
+}
+
 export function getAnalyticsConsent() {
   if (typeof window === "undefined") return "unset";
   const choice = window.localStorage.getItem(ANALYTICS_CONSENT_KEY);

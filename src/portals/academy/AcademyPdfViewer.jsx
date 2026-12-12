@@ -25,6 +25,9 @@ async function pageLinks(document, view, viewport) {
   return items.filter(Boolean);
 }
 
+const upright = () => window.matchMedia("(max-width: 700px) and (orientation: portrait)").matches;
+const sideways = () => upright() || window.matchMedia("(max-height: 520px) and (orientation: landscape)").matches;
+
 // guided: the simple student layout. The slide comes first with Back, the slide count and Next directly beneath it.
 export default function AcademyPdfViewer({ source, label, presentation = false, fitToViewport = false, onContinue,
   guided = false, initialPage = 1, onPage, continueLabel = "Try it", hint }) {
@@ -51,12 +54,13 @@ export default function AcademyPdfViewer({ source, label, presentation = false, 
     const task = getDocument({ url: source, isEvalSupported: false, useSystemFonts: true });
     task.promise.then((loaded) => {
       if (!active) return;
-      setPage((current) => Math.max(1, Math.min(loaded.numPages, current)));
+      // A guided student who had already reached the last slide starts again from the first one.
+      setPage((current) => guided && loaded.numPages > 1 && current >= loaded.numPages ? 1 : Math.max(1, Math.min(loaded.numPages, current)));
       setDocument(loaded);
     })
       .catch(() => { if (active) setError("This preview could not be opened."); });
     return () => { active = false; task.destroy().catch(() => {}); };
-  }, [source]);
+  }, [guided, source]);
 
   const pages = document?.numPages;
   useEffect(() => {
@@ -104,6 +108,11 @@ export default function AcademyPdfViewer({ source, label, presentation = false, 
           const availableHeight = Math.max(guided ? 300 : 140, window.innerHeight - top - footerHeight - (guided ? 30 : 24));
           width = Math.min(width, availableHeight * base.width / base.height);
         }
+        if (guided && expanded && dialog.current) {
+          // The bigger view keeps the whole slide on screen, also when a phone shows it sideways.
+          const room = dialog.current.clientHeight - (sideways() ? 20 : (footer.current?.offsetHeight || 0) + 84);
+          width = Math.min(width, Math.max(150, room) * base.width / base.height);
+        }
         width = Math.floor(width);
         if (width === previousWidth) return;
         previousWidth = width;
@@ -130,7 +139,7 @@ export default function AcademyPdfViewer({ source, label, presentation = false, 
       };
       resize = new ResizeObserver(draw);
       resize.observe(pageArea);
-      if (fitToViewport && !expanded) {
+      if (fitToViewport && (!expanded || guided)) {
         const workspace = pageArea.closest(".academy-workspace");
         if (workspace) resize.observe(workspace);
         window.addEventListener("resize", draw);
@@ -165,8 +174,8 @@ export default function AcademyPdfViewer({ source, label, presentation = false, 
         type="button" onClick={finish}>{continueLabel} <ArrowRight size={19} aria-hidden="true" /></button>
         : <button key="next" className={"btn btn-primary academy-guided-next" + (page === 1 ? " academy-pulse" : "")} type="button"
           disabled={lastPage} onClick={() => move(1)}>Next <ChevronRight aria-hidden="true" size={19} /></button>}
-      {!expanded && <button ref={expandButton} className="btn btn-outline academy-guided-expand" type="button" aria-label="Show the slides full screen"
-        title="Full screen" onClick={() => { dialog.current.showModal(); setExpanded(true); }}><Maximize aria-hidden="true" size={18} /></button>}
+      {!expanded && <button ref={expandButton} className="btn btn-outline academy-guided-expand" type="button" aria-label="Show the slides bigger"
+        title="Bigger slides" onClick={() => { dialog.current.showModal(); setExpanded(true); }}><Maximize aria-hidden="true" size={18} /><span>Bigger</span></button>}
     </div>
     <progress className="academy-slide-progress" value={page} max={document.numPages} aria-hidden="true" />
     <p className="academy-guided-hint">{hint}</p>
@@ -209,8 +218,10 @@ export default function AcademyPdfViewer({ source, label, presentation = false, 
       touch.current = null;
       if (!start || !presentation) return;
       const finger = event.changedTouches[0];
-      const dx = finger.clientX - start[0];
-      const dy = finger.clientY - start[1];
+      // In the sideways view on an upright phone the slide is turned, so a swipe along the slide runs down the screen.
+      const turned = guided && expanded && upright();
+      const dx = turned ? finger.clientY - start[1] : finger.clientX - start[0];
+      const dy = turned ? finger.clientX - start[0] : finger.clientY - start[1];
       if (Math.abs(dx) > 55 && Math.abs(dx) > 1.5 * Math.abs(dy)) move(dx < 0 ? 1 : -1);
     }}>
       <div className="academy-pdf-sheet">
@@ -241,6 +252,7 @@ export default function AcademyPdfViewer({ source, label, presentation = false, 
     }}>
       <button className="btn btn-outline academy-presentation-close" type="button" aria-label="Close expanded presentation"
         onClick={() => dialog.current.close()}><X aria-hidden="true" size={20} /></button>
+      {expanded && guided && <p className="academy-guided-turn" aria-hidden="true">Turn your phone sideways</p>}
       {expanded && viewer}
     </dialog>}
   </>;

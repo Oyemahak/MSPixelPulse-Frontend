@@ -88,7 +88,9 @@ function Questions({ quiz, path, preview, onFinished, onBack, onReload }) {
     }
   }
 
-  const hint = feedback ? (last ? "Just one more step!" : "You're doing great!") : answered ? "You've got this!" : "Take your time. There is no rush.";
+  const hint = feedback ? (last ? "That was the last question. Well done." : "You’re doing well.")
+    : answered ? "When you’re ready, check your answer."
+      : last ? "Just one more question." : current === 0 ? "Let’s see what you remember. Take your time." : "Take your time. There is no rush.";
 
   return <section className="academy-guided-quiz" aria-label="Quick quiz">
     <header className="academy-guided-quiz-head">
@@ -113,10 +115,10 @@ function Questions({ quiz, path, preview, onFinished, onBack, onReload }) {
         </span>
         <div>
           <strong>{feedback.correct ? "That’s right!" : "Good try!"}</strong>
-          {!feedback.correct && <p className="academy-guided-answer-key">The answer is{" "}
-            {feedback.correctIcon && <QuizOptionIcon name={feedback.correctIcon} />}<b>{feedback.correctAnswerLabel}</b>.</p>}
+          {!feedback.correct && <p className="academy-guided-answer-key">The answer is <b>{feedback.correctAnswerLabel}</b>.</p>}
           {feedback.explanation && <p>{feedback.explanation}</p>}
         </div>
+        {feedback.correctIcon && <span className="academy-guided-answer-picture" aria-hidden="true"><QuizOptionIcon name={feedback.correctIcon} /></span>}
       </div>}
       {check?.error && <p className="text-error">{check.error}</p>}
       {error && <p className="text-error">{error}</p>}
@@ -124,7 +126,7 @@ function Questions({ quiz, path, preview, onFinished, onBack, onReload }) {
     <div className="academy-guided-quiz-actions">
       {stale ? <button type="button" className="btn btn-primary" onClick={onReload}>Open the latest quiz</button> : <>
         {current === 0 && !feedback && onBack && <button type="button" className="btn btn-outline" onClick={onBack}>
-          <ChevronLeft size={18} aria-hidden="true" /> Back to my slides
+          <ChevronLeft size={18} aria-hidden="true" /> Back to my lesson
         </button>}
         {feedback ? <button key="continue" type="button" className="btn btn-primary academy-action-success academy-guided-main academy-pulse"
           disabled={busy} onClick={proceed}>
@@ -166,7 +168,7 @@ export default function AcademyGuidedQuiz({ path, preview = false, onFinished, o
   if (!data) return <p role="status">Opening your quiz…</p>;
   if (!data.quiz?.questions?.length) return <div className="academy-guided-quiz">
     <p>Your quiz is being prepared. Please check again soon.</p>
-    {onBack && <div><button type="button" className="btn btn-outline" onClick={onBack}><ChevronLeft size={18} aria-hidden="true" /> Back to my slides</button></div>}
+    {onBack && <div><button type="button" className="btn btn-outline" onClick={onBack}><ChevronLeft size={18} aria-hidden="true" /> Back to my lesson</button></div>}
   </div>;
   return <Questions key={data.quiz.id + ":" + version} quiz={data.quiz} path={path} preview={preview}
     onFinished={onFinished} onBack={onBack} onReload={reload} />;

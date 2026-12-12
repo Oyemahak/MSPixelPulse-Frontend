@@ -1,7 +1,7 @@
 // src/App.jsx
 // src/App.jsx
 import React, { Suspense, lazy, useEffect, useRef, useState } from "react";
-import { Routes, Route, Navigate, useLocation, Outlet } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation, Outlet, useSearchParams } from "react-router-dom";
 import AppHeader from "./components/layout/AppHeader.jsx";
 import AppFooter from "./components/layout/AppFooter.jsx";
 import BackToTop from "./components/layout/BackToTop.jsx";
@@ -25,6 +25,7 @@ const Services = lazy(() => import("./pages/Services.jsx"));
 const ServiceDetail = lazy(() => import("./pages/ServiceDetail.jsx"));
 const Pricing = lazy(() => import("./pages/Pricing.jsx"));
 const Contact = lazy(() => import("./pages/Contact.jsx"));
+const FreeWebsiteDemo = lazy(() => import("./pages/FreeWebsiteDemo.jsx"));
 const Blog = lazy(() => import("./pages/Blog.jsx"));
 const BlogPost = lazy(() => import("./pages/BlogPost.jsx"));
 const About = lazy(() => import("./pages/About.jsx"));
@@ -47,6 +48,21 @@ const AcademyPortal = lazy(() => import("@/portals/academy/index.jsx"));
 const DebugConnection = import.meta.env.DEV
   ? lazy(() => import("./pages/DebugConnection.jsx"))
   : null;
+
+
+// Older links used /contact?request=free-demo. The offer now has its own page;
+// keep those links working and carry over where the visitor came from.
+function ContactRoute() {
+  const [params] = useSearchParams();
+  if (params.get("request") !== "free-demo") return <Contact />;
+  const next = new URLSearchParams();
+  const article = params.get("article");
+  const location = params.get("location");
+  if (article) next.set("ref", `blog:${article}`);
+  else if (location) next.set("ref", `location:${location}`);
+  const query = next.toString();
+  return <Navigate to={`/free-website-demo${query ? `?${query}` : ""}`} replace />;
+}
 
 function prefersReducedMotion() {
   return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -209,8 +225,9 @@ export default function App() {
               <Route path="/services" element={<Services />} />
               <Route path="/services/:slug" element={<ServiceDetail />} />
               <Route path="/pricing" element={<Pricing />} />
-              <Route path="/contact" element={<Contact />} />
-              <Route path="/free-demo" element={<Navigate to="/contact?request=free-demo" replace />} />
+              <Route path="/contact" element={<ContactRoute />} />
+              <Route path="/free-website-demo" element={<FreeWebsiteDemo />} />
+              <Route path="/free-demo" element={<Navigate to="/free-website-demo" replace />} />
               <Route path="/blog" element={<Blog />} />
               <Route path="/blog/:slug" element={<BlogPost />} />
               <Route path="/about" element={<About />} />

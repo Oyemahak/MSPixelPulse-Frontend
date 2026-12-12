@@ -19,6 +19,7 @@ MSPixelPulse plans, designs, develops, improves, and supports responsive website
 - [Services](https://mspixelpulse.com/services): Directory of permanent service pages.
 - [Projects](https://mspixelpulse.com/projects): Live work and clearly labeled demo or technical projects.
 - [Pricing](https://mspixelpulse.com/pricing): Published starting prices and scope boundaries.
+- [Free website demo](https://mspixelpulse.com/free-website-demo): Request a free personalized home-page concept; explains what is and is not included.
 - [Blog](https://mspixelpulse.com/blog): Practical website and digital-growth guides.
 - [FAQ](https://mspixelpulse.com/faq): Factual answers about services, platforms, pricing, and process.
 - [Contact](https://mspixelpulse.com/contact): Project inquiry and public contact options.

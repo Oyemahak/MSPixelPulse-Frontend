@@ -12,6 +12,7 @@ import "./styles/public-system.css";
 import "./styles/public-actions.css";
 import "./styles/premium-refinement.css";
 import "./styles/growth-conversion.css";
+import "./styles/home-experience.css";
 
 import { AuthProvider } from "@/context/AuthContext.jsx";
 import { installApiReliability } from "./lib/apiReliability.js";

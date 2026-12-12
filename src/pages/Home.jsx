@@ -1,449 +1,697 @@
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   LuArrowRight,
-  LuBadgeCheck,
-  LuBookOpen,
+  LuArrowUpRight,
   LuBriefcaseBusiness,
-  LuHandshake,
+  LuCheck,
+  LuChevronDown,
+  LuGraduationCap,
+  LuLayoutDashboard,
   LuLifeBuoy,
-  LuMessagesSquare,
-  LuMonitorSmartphone,
-  LuRocket,
-  LuSearch,
+  LuPlay,
   LuSearchCheck,
-  LuShieldCheck,
-  LuShoppingCart,
-  LuSmartphone,
   LuSparkles,
+  LuX,
 } from "react-icons/lu";
 import Container from "../components/layout/Container.jsx";
-import SectionTitle from "../components/SectionTitle.jsx";
 import Feedback from "@/components/Feedback.jsx";
-import { useTheme } from "@/lib/theme.js";
 import { usePublicPortfolio } from "@/hooks/usePublicPortfolio.js";
 import Meta from "@/components/Meta.jsx";
 import ContactActions from "@/components/ContactActions.jsx";
-import AgencyInterfacePreview from "@/components/AgencyInterfacePreview.jsx";
-import DemoOffer from "@/components/DemoOffer.jsx";
+import HeroVideo from "@/components/public/HeroVideo.jsx";
+import VideoPlayer from "@/components/public/VideoPlayer.jsx";
 import { ButtonLink } from "@/components/ui/Button.jsx";
 import { seoPages } from "@/data/seoPages.js";
 import { applyProjectImageFallback } from "@/lib/projectImageFallback.js";
 import { publishedProjects } from "@/data/projects.js";
+import { servicePages } from "@/data/servicePages.js";
+import { pricingPlans } from "@/data/plans.js";
+import { allFaqs } from "@/data/faqs.js";
+import { agencyPromoVideo, heroMedia } from "@/data/media.js";
+import { freeDemoIncluded, freeDemoPath } from "@/data/freeDemo.js";
 import { projectCardSummary } from "@/lib/projectCardSummary.js";
+import { useScrollReveal } from "@/hooks/useScrollReveal.js";
 
-const services = [
-  {
-    icon: LuSparkles,
-    title: "Website planning and design",
-    body: "Clear pages and responsive layouts shaped around your customers’ questions.",
-    action: "View design service",
-    path: "/services/website-design",
-  },
-  {
-    icon: LuMonitorSmartphone,
-    title: "Custom websites and online tools",
-    body: "Useful websites, forms, and online tools built around your workflow.",
-    action: "See development",
-    path: "/services/web-development",
-  },
+const serviceSlugs = new Set(servicePages.map((service) => service.slug));
+// Link to a dedicated service page when it exists, otherwise to its closest parent.
+const servicePath = (slug, fallback) => `/services/${serviceSlugs.has(slug) ? slug : fallback}`;
+
+const pillars = [
   {
     icon: LuBriefcaseBusiness,
-    title: "WordPress development",
-    body: "Flexible websites with content your team can keep up to date.",
-    action: "View WordPress",
-    path: "/services/wordpress-development",
+    eyebrow: "Websites",
+    title: "Websites that win trust for small businesses",
+    body: "Clear, fast, mobile-first websites that explain what you do and make it easy for customers to contact, book or buy.",
+    links: [
+      ["Small business website design", servicePath("small-business-websites", "website-design")],
+      ["WordPress and Elementor development", servicePath("wordpress-development", "web-development")],
+      ["Website redesign", servicePath("website-redesign", "website-design")],
+      ["UX and UI design", servicePath("ui-ux-design", "website-design")],
+    ],
   },
   {
-    icon: LuShieldCheck,
-    title: "Private client workspaces",
-    body: "A secure place to keep project updates, files, and approvals together.",
-    action: "See portal approach",
-    path: "/services/web-development",
+    icon: LuGraduationCap,
+    eyebrow: "Education technology",
+    title: "School websites and learning platforms",
+    body: "Websites, Moodle learning environments and student-facing systems for private schools, tutoring centres and training providers.",
+    links: [
+      ["School website development", servicePath("school-websites", "web-development")],
+      ["Moodle LMS development and customization", servicePath("moodle-lms-development", "web-development")],
+      ["Education technology solutions", servicePath("education-technology", "moodle-lms-development")],
+    ],
+    featured: true,
   },
   {
-    icon: LuSmartphone,
-    title: "Responsive redesigns",
-    body: "Better mobile journeys for websites that feel hard to use.",
-    action: "See redesigns",
-    path: "/services/website-redesign",
-  },
-  {
-    icon: LuLifeBuoy,
-    title: "Website maintenance",
-    body: "Content updates, launch fixes, and practical ongoing care.",
-    action: "View support",
-    path: "/services/website-maintenance",
-  },
-  {
-    icon: LuShoppingCart,
-    title: "E-commerce websites",
-    body: "Online stores planned for product discovery and mobile shopping.",
-    action: "Explore stores",
-    path: "/services/ecommerce-development",
-  },
-  {
-    icon: LuSearchCheck,
-    title: "Website SEO and search readiness",
-    body: "Search-ready structure, useful content, and local discovery basics.",
-    action: "Explore SEO",
-    path: "/services/website-seo",
+    icon: LuLayoutDashboard,
+    eyebrow: "Custom business systems",
+    title: "Portals, web apps and automation",
+    body: "When a brochure website is not enough: private client portals, custom web applications and automated workflows built around how you work.",
+    links: [
+      ["Client portals and web applications", servicePath("client-portal-development", "web-development")],
+      ["Business process automation", servicePath("business-automation", "web-development")],
+      ["Accessibility and performance", servicePath("website-accessibility", "website-seo")],
+      ["Maintenance and support", servicePath("website-maintenance", "web-development")],
+    ],
   },
 ];
 
-const process = [
-  "Clarify audience, services, content, and contact path",
-  "Design a responsive page system before adding polish",
-  "Build with reusable components and SEO-ready structure",
-  "Test forms, links, mobile layouts, and launch details",
+const industries = [
+  { name: "Restaurants and cafés", slug: "savora-kitchen-table" },
+  { name: "Salons and wellness", slug: "aimze-salon" },
+  { name: "Schools and education", slug: "nexus-education-private-school" },
+  { name: "Weddings and events", slug: "wedding-and-events" },
+  { name: "Real estate", slug: "ms-pixelpulse-realty-group" },
+  { name: "Home services", slug: "northstar-home-services" },
+  { name: "Home care and clinics", slug: "unity-and-hope-home-care" },
+  { name: "Professional services", slug: "aurel-immigration-legal" },
 ];
 
-const featuredGuides = [
+const redesignBefore = [
+  "Visitors cannot tell what you offer within a few seconds",
+  "Layouts that break or feel cramped on a phone",
+  "Contact details and forms that are hard to find",
+  "Slow pages and outdated design that undermine trust",
+  "Content only a developer can update",
+];
+
+const redesignAfter = [
+  "A clear message and one obvious next step on every page",
+  "Layouts designed for phones first, then larger screens",
+  "Quote, call and booking paths placed where people look",
+  "Lightweight pages, modern design and accessible contrast",
+  "A handoff you understand, with support if you want it",
+];
+
+const processSteps = [
   {
-    slug: "free-website-demo-before-you-pay",
-    title: "See Your Website Before You Pay: How Our Free Website Demo Works",
-    excerpt: "See how a personalized website demo can make pages, content, features, and the next decision easier to understand.",
+    title: "Start with a free website demo",
+    body: "Tell us about your business. We prepare a personalized home-page concept so you can see a direction before choosing a plan.",
   },
   {
-    slug: "small-business-website-cost-canada",
-    title: "How Much Does a Small Business Website Cost in Canada?",
-    excerpt: "Compare the scope, platform, content, integrations, third-party costs, and ongoing ownership behind a useful website quote.",
+    title: "Agree the plan in plain language",
+    body: "You receive a written scope with pages, features, timeline and price. Nothing is built until you approve it.",
+  },
+  {
+    title: "Design, build and review together",
+    body: "We design responsively, build with maintainable code or WordPress, and share progress so you can give feedback early.",
+  },
+  {
+    title: "Launch, hand over and support",
+    body: "Forms, links, mobile layouts and search basics are checked before launch. Ongoing care is available when you need it.",
   },
 ];
+
+const homeFaqQuestions = [
+  "What does MSPixelPulse do?",
+  "Where does MSPixelPulse provide services?",
+  "How much does website development cost?",
+  "How long does a website project take?",
+  "Does MSPixelPulse provide website maintenance and support?",
+  "Does MSPixelPulse develop Moodle LMS websites?",
+];
+
+const isClientWork = (project) =>
+  project.classification === "live" && project.relationship !== "founder-in-house";
+const isConceptWork = (project) => ["demo", "concept"].includes(project.classification);
 
 export default function Home() {
-  const { theme } = useTheme();
-  const isDark = theme === "dark";
+  const rootRef = useRef(null);
+  useScrollReveal(rootRef);
   const { projects: portfolioProjects } = usePublicPortfolio();
-  const liveProjects = portfolioProjects.filter((project) => project.classification === "live" && project.live).slice(0, 3);
-  const conceptProjects = portfolioProjects.filter((project) => project.classification !== "live").slice(0, 3);
-  const muted = isDark ? "text-textSub" : "text-slate-600";
-  const surface = isDark
-    ? "dark-neutral-surface border-white/10 text-white"
-    : "liquid-glass-surface border-white/70 text-slate-950";
-  // Derived from the published project catalogue so the figures stay accurate:
-  // client work, demos and concepts are counted separately, never blended.
-  const liveClientCount = publishedProjects.filter(
-    (project) => project.classification === "live" && project.relationship !== "founder-in-house",
-  ).length;
-  const demoCount = publishedProjects.filter((project) =>
-    ["demo", "concept"].includes(project.classification),
-  ).length;
+  const bySlug = (slug) =>
+    portfolioProjects.find((project) => (project.slug || project.id) === slug) ||
+    publishedProjects.find((project) => (project.slug || project.id) === slug);
+
+  const featured = [
+    "nexus-education-private-school",
+    "unity-and-hope-home-care",
+    "aimze-salon",
+    "wedding-and-events",
+  ]
+    .map(bySlug)
+    .filter(Boolean);
+  const [activeSlug, setActiveSlug] = useState(featured[0]?.slug || featured[0]?.id || "");
+  const active = featured.find((project) => (project.slug || project.id) === activeSlug) || featured[0];
+
+  // Derived from the published catalogue so the figures stay accurate: client
+  // work, demos and concepts are counted separately and never blended.
   const proofStats = [
-    {
-      value: String(publishedProjects.length),
-      label: "Published case studies",
-    },
-    {
-      value: String(liveClientCount),
-      label: "Live client websites",
-    },
-    {
-      value: String(demoCount),
-      label: "Industry demos & concepts",
-    },
-    {
-      value: "2+",
-      label: "Private client portals",
-    },
+    { value: publishedProjects.filter(isClientWork).length, label: "Live client websites" },
+    { value: publishedProjects.filter(isConceptWork).length, label: "Industry demos and concepts" },
+    { value: publishedProjects.length, label: "Published case studies" },
+    { value: servicePages.length, label: "Specialist service areas" },
   ];
-  const differenceCards = [
-    {
-      icon: LuHandshake,
-      title: "Friendly, practical planning",
-      body: "Let’s shake hands, understand your business, and make the website feel useful from the first screen.",
-    },
-    {
-      icon: LuBadgeCheck,
-      title: "Affordable scope first",
-      body: "We start with the pages and contact paths your customers need most, then grow the site with clear priorities.",
-    },
-    {
-      icon: LuMessagesSquare,
-      title: "Portal-backed updates",
-      body: "Clients can use a private workspace for files, notes, approvals, and website update conversations.",
-    },
-    {
-      icon: LuMonitorSmartphone,
-      title: "Built for real phones",
-      body: "Navigation, spacing, buttons, forms, and content are reviewed on mobile because that is where trust often starts.",
-    },
-  ];
+
+  const corePlans = pricingPlans.filter((plan) => plan.group === "core");
+  const maintenancePlan = pricingPlans.find((plan) => plan.price === 25);
+  const lmsProject = bySlug("nexus-education-private-school-lms");
+  const faqs = homeFaqQuestions
+    .map((question) => allFaqs.find((item) => item.question === question))
+    .filter(Boolean);
 
   return (
-    <div className="relative">
+    <div ref={rootRef} className="hx-home relative">
       <Meta {...seoPages.home} />
 
-      <section className="relative pt-2 md:pt-4">
-        <Container className="pb-10 md:pb-14">
-          <div className="grid min-w-0 gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
-            <div className="min-w-0">
-              <p className="mb-4 inline-flex rounded-full bg-blue-600/10 px-3 py-1 text-xs font-black uppercase tracking-wide text-blue-500">
-                Toronto web design and development agency
-              </p>
-              <h1 className={isDark ? "max-w-3xl break-words text-[2.35rem] font-extrabold leading-[1.08] md:text-[3.5rem]" : "max-w-3xl break-words text-[2.35rem] font-extrabold leading-[1.08] text-slate-950 md:text-[3.5rem]"}>
-                Web design and development for Toronto businesses and organizations.
-              </h1>
-              <p className={`mt-5 max-w-2xl text-lg leading-8 ${muted}`}>
-                MSPixelPulse helps small businesses, organizations, and education teams plan, build, redesign, and maintain responsive websites across Toronto, the GTA, and Canada.
-              </p>
-              <p className={`mt-3 text-sm leading-6 ${muted}`}>
-                Need a focused starting point? <Link className="font-black text-blue-500 hover:underline" to="/services/small-business-websites">Explore small-business web design</Link> or <Link className="font-black text-blue-500 hover:underline" to="/web-design-brampton">web design for Brampton businesses</Link>.
-              </p>
-              <div className="home-hero-actions mt-8 flex flex-wrap gap-3">
-                <Link
-                  className="btn btn-primary"
-                  to="/contact"
-                  data-analytics-cta="start_project"
-                  data-analytics-placement="home_hero"
-                >
-                  <LuRocket className="h-5 w-5" aria-hidden="true" />
-                  Start a project
-                </Link>
-                <Link
-                  className={isDark ? "btn btn-outline" : "liquid-glass-button inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 font-bold text-slate-900"}
-                  to="/projects"
-                  data-analytics-cta="view_work"
-                  data-analytics-placement="home_hero"
-                >
-                  View work
-                  <LuArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              </div>
+      {/* ── Hero ─────────────────────────────────────────────── */}
+      <section className="hx-hero" aria-labelledby="home-hero-title">
+        <HeroVideo media={heroMedia} />
+        <Container className="hx-hero-inner">
+          <div className="hx-hero-copy">
+            <p className="hx-hero-eyebrow">Toronto web design and development agency</p>
+            <h1 id="home-hero-title">
+              Web design and development that helps your business get seen, trusted and chosen.
+            </h1>
+            <p className="hx-hero-lead">
+              MSPixelPulse designs, builds and looks after websites, school platforms and custom business systems for
+              small businesses and organizations across Toronto, Brampton, the GTA and Canada.
+            </p>
+            <div className="hx-hero-actions">
+              <Link
+                className="btn btn-primary btn-lg hx-hero-primary"
+                to={freeDemoPath}
+                data-analytics-cta="request_free_demo"
+                data-analytics-placement="home_hero"
+              >
+                <LuSparkles aria-hidden="true" />
+                Get your free website demo
+              </Link>
+              <Link
+                className="btn btn-lg hx-hero-secondary"
+                to="/projects"
+                data-analytics-cta="view_work"
+                data-analytics-placement="home_hero"
+              >
+                See our work
+                <LuArrowRight aria-hidden="true" />
+              </Link>
             </div>
-
-            <AgencyInterfacePreview />
+            <p className="hx-hero-note">
+              <LuCheck aria-hidden="true" /> Free to review. No card, no obligation.
+              {agencyPromoVideo && (
+                <a className="hx-hero-watch" href="#agency-video" data-analytics-cta="watch_intro" data-analytics-placement="home_hero">
+                  <LuPlay aria-hidden="true" /> Watch the intro
+                </a>
+              )}
+            </p>
           </div>
         </Container>
       </section>
 
-      <section className="section home-proof-section py-8 md:py-10" aria-label="MSPixelPulse work at a glance">
+      {/* ── Proof strip ──────────────────────────────────────── */}
+      <section className="hx-proof" aria-label="MSPixelPulse work at a glance">
         <Container>
-          <div className="home-proof-grid grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <dl className="hx-proof-grid">
             {proofStats.map((stat) => (
-              <article key={stat.label} className="home-proof-stat">
-                <strong>{stat.value}</strong>
-                <span>{stat.label}</span>
-              </article>
+              <div key={stat.label} className="hx-proof-stat">
+                <dt>{stat.label}</dt>
+                <dd>{stat.value}</dd>
+              </div>
             ))}
-          </div>
+          </dl>
+          <p className="hx-proof-note">
+            Counted from our published portfolio. Client work, demos and concepts are always labelled separately.{" "}
+            <Link to="/projects">See every project</Link>
+          </p>
         </Container>
       </section>
 
-      <section className="section section-band py-8 md:py-12">
+      {/* ── What we do ───────────────────────────────────────── */}
+      <section data-reveal className="hx-section" aria-labelledby="home-pillars-title">
         <Container>
-          <SectionTitle eyebrow="Services" title="A clearer way to build and improve your website." centered />
-          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {services.map((service) => {
-              const Icon = service.icon;
+          <header className="hx-heading hx-heading--center">
+            <p className="hx-eyebrow">What we do</p>
+            <h2 id="home-pillars-title">One founder-led studio for your website, your school platform and your business systems.</h2>
+            <p>
+              Most agencies stop at the website. We also build the learning platforms, portals and automation that sit
+              behind it.
+            </p>
+          </header>
+          <div className="hx-pillars">
+            {pillars.map((pillar) => {
+              const Icon = pillar.icon;
               return (
-                <article key={service.title} className={`home-service-card rounded-2xl border p-5 ${surface}`}>
-                  <span className="home-service-icon" aria-hidden="true">
-                    <Icon className="h-6 w-6" />
-                  </span>
-                  <h3 className="mt-4 text-lg font-black">{service.title}</h3>
-                  <p className={`home-service-description mt-3 ${muted}`}>{service.body}</p>
-                  <ButtonLink className="home-service-link" variant="card" size="compact" to={service.path} aria-label={`${service.action}: ${service.title}`}>
-                    {service.action} <LuArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </ButtonLink>
+                <article key={pillar.title} className={`hx-pillar${pillar.featured ? " hx-pillar--featured" : ""}`}>
+                  <span className="hx-pillar-icon" aria-hidden="true"><Icon /></span>
+                  <p className="hx-pillar-eyebrow">{pillar.eyebrow}</p>
+                  <h3>{pillar.title}</h3>
+                  <p>{pillar.body}</p>
+                  <ul>
+                    {pillar.links.map(([label, to]) => (
+                      <li key={label}>
+                        <Link to={to}>
+                          <span>{label}</span>
+                          <LuArrowRight aria-hidden="true" />
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
                 </article>
               );
             })}
           </div>
+          <p className="hx-center-link">
+            <Link to="/services">Browse all {servicePages.length} services <LuArrowRight aria-hidden="true" /></Link>
+          </p>
         </Container>
       </section>
 
-      <DemoOffer />
-
-      <section className="section py-10 md:py-14">
+      {/* ── Free demo offer ──────────────────────────────────── */}
+      <section data-reveal className="hx-section hx-section--tight" aria-labelledby="home-demo-title">
         <Container>
-          <div className="grid gap-8 lg:grid-cols-[0.88fr_1.12fr] lg:items-center">
-            <div>
-              <p className="mb-4 inline-flex rounded-full bg-amber-400/15 px-3 py-1 text-xs font-black uppercase tracking-wide text-amber-500">
-                Why we are different
+          <div className="hx-demo">
+            <div className="hx-demo-copy">
+              <p className="hx-eyebrow hx-eyebrow--light">Free website demo</p>
+              <h2 id="home-demo-title">See your website idea before you pay for anything.</h2>
+              <p>
+                Tell us about your business and we will design a personalized home-page concept you can open on your
+                phone and computer. It is a planning concept, not a finished website, and there is no obligation to
+                continue.
               </p>
-              <h2 className={isDark ? "text-3xl font-black leading-tight md:text-4xl" : "text-3xl font-black leading-tight text-slate-950 md:text-4xl"}>
-                Practical website support built around your business.
-              </h2>
-              <p className={`mt-4 max-w-xl leading-7 ${muted}`}>
-                Clear planning, useful updates, mobile-first checks, and honest launch notes — support that continues beyond a page handoff.
-              </p>
-              <Link className="mt-6 inline-flex items-center gap-2 font-black text-blue-500 hover:underline" to="/about">
-                Meet the agency
-                <LuArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
+              <div className="hx-demo-actions">
+                <ButtonLink
+                  size="lg"
+                  to={freeDemoPath}
+                  data-analytics-cta="request_free_demo"
+                  data-analytics-placement="home_demo_offer"
+                >
+                  Request my free demo
+                  <LuArrowRight aria-hidden="true" />
+                </ButtonLink>
+                <Link className="hx-demo-link" to={`${freeDemoPath}#how-it-works`}>How it works</Link>
+              </div>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              {differenceCards.map((card) => {
-                const Icon = card.icon;
-                return (
-                  <article key={card.title} className={isDark ? "difference-card difference-card-dark" : "difference-card"}>
-                    <span className="difference-icon" aria-hidden="true">
-                      <Icon className="h-5 w-5" />
-                    </span>
-                    <h3>{card.title}</h3>
-                    <p>{card.body}</p>
-                  </article>
-                );
-              })}
-            </div>
-          </div>
-        </Container>
-      </section>
-
-      <ProjectSection
-        title="Live website work"
-        eyebrow="Portfolio"
-        projects={liveProjects}
-        dark={isDark}
-        band
-      />
-
-      <ProjectSection
-        title="Industry concept websites"
-        eyebrow="Sales assets"
-        projects={conceptProjects}
-        dark={isDark}
-      />
-
-      <section className="section section-band py-10 md:py-14">
-        <Container>
-          <div className="grid gap-6 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
-            <div>
-              <SectionTitle eyebrow="Process" title="A simple delivery flow" align="left" />
-              <p className={`max-w-xl leading-7 ${muted}`}>
-                Start with the most useful version, then improve it with evidence from real use.
-              </p>
-              <Link to="/projects/canstem-education" className="home-process-preview" aria-label="From plan to published website, founder's in-house work: CanSTEM Education case study">
-                <img src="/projects/mockups/canstem-education.webp" alt="CanSTEM Education website in desktop and mobile preview frames" loading="lazy" decoding="async" width="1200" height="750" />
-                <span>From plan to published website, founder's in-house work <LuArrowRight aria-hidden="true" /></span>
-              </Link>
-            </div>
-            <div className="grid gap-3">
-              {process.map((item, index) => (
-                <div key={item} className={`flex gap-4 rounded-2xl border p-4 ${surface}`}>
-                  <span className="inline-grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-blue-600 text-sm font-black text-white">
-                    {index + 1}
-                  </span>
-                  <div className="flex items-center font-bold">{item}</div>
-                </div>
+            <ul className="hx-demo-list" aria-label="What the free demo includes">
+              {freeDemoIncluded.map((item) => (
+                <li key={item}><LuCheck aria-hidden="true" /> <span>{item}</span></li>
               ))}
+            </ul>
+          </div>
+        </Container>
+      </section>
+
+      {/* ── Featured work ────────────────────────────────────── */}
+      {active && (
+        <section data-reveal className="hx-section hx-section--band" aria-labelledby="home-work-title">
+          <Container>
+            <header className="hx-heading">
+              <p className="hx-eyebrow">Featured work</p>
+              <h2 id="home-work-title">Real websites, shown honestly.</h2>
+              <p>Every project is labelled as client work, in-house work, a demo or a concept, so you always know what you are looking at.</p>
+            </header>
+            <div className="hx-showcase">
+              <div className="hx-showcase-tabs" role="tablist" aria-label="Featured projects">
+                {featured.map((project) => {
+                  const slug = project.slug || project.id;
+                  const selected = slug === (active.slug || active.id);
+                  return (
+                    <button
+                      key={slug}
+                      type="button"
+                      role="tab"
+                      id={`home-work-tab-${slug}`}
+                      aria-selected={selected}
+                      aria-controls="home-work-panel"
+                      tabIndex={selected ? 0 : -1}
+                      className={`hx-showcase-tab${selected ? " is-active" : ""}`}
+                      onClick={() => setActiveSlug(slug)}
+                      onKeyDown={(event) => {
+                        if (!["ArrowDown", "ArrowUp", "ArrowRight", "ArrowLeft"].includes(event.key)) return;
+                        event.preventDefault();
+                        const index = featured.findIndex((item) => (item.slug || item.id) === slug);
+                        const step = ["ArrowDown", "ArrowRight"].includes(event.key) ? 1 : -1;
+                        const next = featured[(index + step + featured.length) % featured.length];
+                        const nextSlug = next.slug || next.id;
+                        setActiveSlug(nextSlug);
+                        document.getElementById(`home-work-tab-${nextSlug}`)?.focus();
+                      }}
+                    >
+                      <span className="hx-showcase-tab-label">{project.label}</span>
+                      <strong>{project.title}</strong>
+                      <small>{project.industry}</small>
+                    </button>
+                  );
+                })}
+              </div>
+              <div
+                className="hx-showcase-panel"
+                role="tabpanel"
+                id="home-work-panel"
+                aria-labelledby={`home-work-tab-${active.slug || active.id}`}
+              >
+                <Link to={`/projects/${active.slug || active.id}`} className="hx-showcase-frame">
+                  <span className="hx-browser-bar" aria-hidden="true"><i /><i /><i /><small>{active.platform} preview</small></span>
+                  <img
+                    key={active.thumb}
+                    src={active.thumb}
+                    alt={active.imageAlt || `${active.title} website preview`}
+                    loading="lazy"
+                    decoding="async"
+                    width="1200"
+                    height="750"
+                    onError={(event) => applyProjectImageFallback(event, active.title)}
+                  />
+                </Link>
+                <div className="hx-showcase-copy" key={active.slug || active.id}>
+                  <span className="hx-badge">{active.label}</span>
+                  <h3>{active.title}</h3>
+                  <p>{projectCardSummary(active)}</p>
+                  <div className="hx-showcase-links">
+                    <ButtonLink variant="card" size="compact" to={`/projects/${active.slug || active.id}`} aria-label={`Read the case study: ${active.title}`}>
+                      Read the case study <LuArrowRight aria-hidden="true" />
+                    </ButtonLink>
+                    {active.live && (
+                      <a className="hx-text-link" href={active.live} target="_blank" rel="noreferrer">
+                        Visit the website <LuArrowUpRight aria-hidden="true" />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </Container>
+        </section>
+      )}
+
+      {/* ── Agency video ─────────────────────────────────────── */}
+      {agencyPromoVideo && (
+        <section data-reveal className="hx-section" id="agency-video" aria-labelledby="home-video-title">
+          <Container>
+            <div className="hx-split hx-split--video">
+              <header className="hx-heading">
+                <p className="hx-eyebrow">Meet MSPixelPulse</p>
+                <h2 id="home-video-title">How we help a business show up online.</h2>
+                <p>
+                  A short introduction to what we build and how the free website demo works. Sound stays off until you
+                  press play, and captions are included.
+                </p>
+              </header>
+              <VideoPlayer {...agencyPromoVideo} />
+            </div>
+          </Container>
+        </section>
+      )}
+
+      {/* ── Education technology ─────────────────────────────── */}
+      <section data-reveal className="hx-section" aria-labelledby="home-edtech-title">
+        <Container>
+          <div className="hx-split">
+            <div className="hx-heading">
+              <p className="hx-eyebrow">Our specialization</p>
+              <h2 id="home-edtech-title">Education technology is where we go deeper.</h2>
+              <p>
+                Schools and training providers need more than pages. They need course catalogues, admissions paths,
+                learning platforms and student accounts that work together.
+              </p>
+              <ul className="hx-checks">
+                <li><LuCheck aria-hidden="true" /> <span>School and private-school websites with program and admissions journeys</span></li>
+                <li><LuCheck aria-hidden="true" /> <span>Moodle LMS setup, theming, course structure and customization</span></li>
+                <li><LuCheck aria-hidden="true" /> <span>Student, tutor and administrator portals built as custom web applications</span></li>
+                <li><LuCheck aria-hidden="true" /> <span>Founder-led delivery, informed by the founder&rsquo;s in-house work for a private school</span></li>
+              </ul>
+              <div className="hx-inline-actions">
+                <ButtonLink to={servicePath("education-technology", "moodle-lms-development")}>
+                  Explore education technology
+                  <LuArrowRight aria-hidden="true" />
+                </ButtonLink>
+                <Link className="hx-text-link" to="/projects/canstem-education">
+                  Founder&rsquo;s in-house school work <LuArrowRight aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+            {lmsProject && (
+              <Link to={`/projects/${lmsProject.slug || lmsProject.id}`} className="hx-media-card">
+                <img
+                  src={lmsProject.thumb}
+                  alt={lmsProject.imageAlt || `${lmsProject.title} preview`}
+                  loading="lazy"
+                  decoding="async"
+                  width="1200"
+                  height="750"
+                  onError={(event) => applyProjectImageFallback(event, lmsProject.title)}
+                />
+                <span className="hx-media-caption">
+                  <span className="hx-badge">{lmsProject.label}</span>
+                  <strong>{lmsProject.title}</strong>
+                  <LuArrowRight aria-hidden="true" />
+                </span>
+              </Link>
+            )}
+          </div>
+        </Container>
+      </section>
+
+      {/* ── Industries ───────────────────────────────────────── */}
+      <section data-reveal className="hx-section hx-section--band" aria-labelledby="home-industries-title">
+        <Container>
+          <header className="hx-heading hx-heading--center">
+            <p className="hx-eyebrow">Industries</p>
+            <h2 id="home-industries-title">See what a website could look like in your industry.</h2>
+            <p>Explore client work and clearly labelled concept websites, then request a free demo shaped around your own business.</p>
+          </header>
+          <div className="hx-industries">
+            {industries.map((industry) => {
+              const project = bySlug(industry.slug);
+              if (!project) return null;
+              return (
+                <Link key={industry.name} to={`/projects/${industry.slug}`} className="hx-industry">
+                  <img
+                    src={project.thumb}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    width="1200"
+                    height="750"
+                    onError={(event) => applyProjectImageFallback(event, project.title)}
+                  />
+                  <span className="hx-industry-copy">
+                    <strong>{industry.name}</strong>
+                    <small><span className="hx-industry-project">{project.title} · </span>{project.label}</small>
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+          <p className="hx-center-link">
+            <Link to={freeDemoPath} data-analytics-cta="request_free_demo" data-analytics-placement="home_industries">
+              Request a free demo for your industry <LuArrowRight aria-hidden="true" />
+            </Link>
+          </p>
+        </Container>
+      </section>
+
+      {/* ── Redesign comparison ──────────────────────────────── */}
+      <section data-reveal className="hx-section" aria-labelledby="home-redesign-title">
+        <Container>
+          <header className="hx-heading hx-heading--center">
+            <p className="hx-eyebrow">Website redesign</p>
+            <h2 id="home-redesign-title">What changes when an older website is rebuilt properly.</h2>
+            <p>These are the problems we are most often asked to fix, and what we design toward instead.</p>
+          </header>
+          <div className="hx-compare">
+            <article className="hx-compare-col hx-compare-col--before">
+              <h3>Where many websites start</h3>
+              <ul>
+                {redesignBefore.map((item) => (
+                  <li key={item}><LuX aria-hidden="true" /> <span>{item}</span></li>
+                ))}
+              </ul>
+            </article>
+            <article className="hx-compare-col hx-compare-col--after">
+              <h3>What we build toward</h3>
+              <ul>
+                {redesignAfter.map((item) => (
+                  <li key={item}><LuCheck aria-hidden="true" /> <span>{item}</span></li>
+                ))}
+              </ul>
+            </article>
+          </div>
+          <p className="hx-center-link">
+            <Link to={servicePath("website-redesign", "website-design")}>How a redesign project works <LuArrowRight aria-hidden="true" /></Link>
+          </p>
+        </Container>
+      </section>
+
+      {/* ── Process ──────────────────────────────────────────── */}
+      <section data-reveal className="hx-section hx-section--band" aria-labelledby="home-process-title">
+        <Container>
+          <header className="hx-heading hx-heading--center">
+            <p className="hx-eyebrow">How it works</p>
+            <h2 id="home-process-title">A simple path from idea to launch.</h2>
+          </header>
+          <ol className="hx-steps">
+            {processSteps.map((step, index) => (
+              <li key={step.title}>
+                <span className="hx-step-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+                <h3>{step.title}</h3>
+                <p>{step.body}</p>
+              </li>
+            ))}
+          </ol>
+        </Container>
+      </section>
+
+      {/* ── Pricing guidance and care ────────────────────────── */}
+      <section data-reveal className="hx-section" aria-labelledby="home-pricing-title">
+        <Container>
+          <header className="hx-heading hx-heading--center">
+            <p className="hx-eyebrow">Pricing guidance</p>
+            <h2 id="home-pricing-title">Published starting prices, in Canadian dollars.</h2>
+            <p>Every project receives a written quote before work begins. These starting points help you plan.</p>
+          </header>
+          <div className="hx-prices">
+            {corePlans.map((plan) => (
+              <article key={plan.key} className={`hx-price${plan.featured ? " hx-price--featured" : ""}`}>
+                <h3>{plan.name}</h3>
+                <p className="hx-price-value">
+                  <small>{plan.pricePrefix}</small> ${plan.price.toLocaleString("en-CA")} <small>{plan.priceSuffix}</small>
+                </p>
+                <p>{plan.bestFor}</p>
+              </article>
+            ))}
+            {maintenancePlan && (
+              <article className="hx-price hx-price--care">
+                <LuLifeBuoy aria-hidden="true" />
+                <h3>Maintenance after launch</h3>
+                <p className="hx-price-value">
+                  $25 <small>CAD per hour</small>
+                </p>
+                <p>Content updates, fixes and small improvements, billed only for approved time.</p>
+              </article>
+            )}
+          </div>
+          <div className="hx-inline-actions hx-inline-actions--center">
+            <ButtonLink variant="glass" to="/pricing" data-analytics-cta="view_pricing" data-analytics-placement="home_pricing">
+              Compare plans and build an estimate
+              <LuArrowRight aria-hidden="true" />
+            </ButtonLink>
+          </div>
+        </Container>
+      </section>
+
+      {/* ── Founder ──────────────────────────────────────────── */}
+      <section data-reveal className="hx-section hx-section--band" aria-labelledby="home-founder-title">
+        <Container>
+          <div className="hx-founder">
+            <img
+              src="/about/mahak-patel.webp"
+              alt="Mahak Patel, founder of MSPixelPulse"
+              loading="lazy"
+              decoding="async"
+              width="1100"
+              height="1100"
+            />
+            <div>
+              <p className="hx-eyebrow">Founder-led</p>
+              <h2 id="home-founder-title">You work directly with the person who designs and builds your website.</h2>
+              <p>
+                MSPixelPulse is led by Mahak Patel, founder, web developer and UX designer. The studio focuses on
+                honest project scoping, clean UX, accessible interfaces and websites owners can understand after
+                launch.
+              </p>
+              <div className="hx-inline-actions">
+                <ButtonLink variant="glass" to="/about">
+                  Meet the studio
+                  <LuArrowRight aria-hidden="true" />
+                </ButtonLink>
+                <Link className="hx-text-link" to="/web-design-brampton">
+                  Web design for Brampton businesses <LuArrowRight aria-hidden="true" />
+                </Link>
+              </div>
             </div>
           </div>
         </Container>
       </section>
 
-      <section className="section py-10 md:py-14">
-        <Container>
-          <div className="grid gap-6 lg:grid-cols-2">
-            <div className={`rounded-2xl border p-6 ${surface}`}>
-              <LuLifeBuoy className="h-7 w-7 text-blue-500" aria-hidden="true" />
-              <h2 className="mt-4 text-2xl font-black">Maintenance after launch</h2>
-              <p className={`mt-3 leading-7 ${muted}`}>
-                Website work usually continues after the first launch. MSPixelPulse can help with page updates, practical SEO cleanup, form checks, mobile fixes, and content changes.
-              </p>
-              <ButtonLink className="mt-5" variant="card" size="compact" to="/services">
-                Review services
-                <LuArrowRight className="h-4 w-4" aria-hidden="true" />
-              </ButtonLink>
-            </div>
-
-            <div className={`rounded-2xl border p-6 ${surface}`}>
-              <LuBookOpen className="h-7 w-7 text-blue-500" aria-hidden="true" />
-              <h2 className="mt-4 text-2xl font-black">Recent website guides</h2>
-              <div className="mt-4 grid gap-3">
-                {featuredGuides.map((post) => (
-                  <Link key={post.slug} to={`/blog/${post.slug}`} className={isDark ? "rounded-xl border border-white/10 p-4 hover:bg-white/[0.045]" : "rounded-xl border border-slate-200 p-4 hover:bg-slate-50"}>
-                    <div className="flex items-start gap-3">
-                      <LuSearch className="mt-1 h-5 w-5 shrink-0 text-blue-500" aria-hidden="true" />
-                      <div>
-                        <h3 className="font-black">{post.title}</h3>
-                        <p className={`mt-1 text-sm leading-6 ${muted}`}>{post.excerpt}</p>
-                      </div>
-                    </div>
-                  </Link>
+      {/* ── FAQ ──────────────────────────────────────────────── */}
+      {faqs.length > 0 && (
+        <section data-reveal className="hx-section" aria-labelledby="home-faq-title">
+          <Container>
+            <div className="hx-faq">
+              <header className="hx-heading">
+                <p className="hx-eyebrow">Questions</p>
+                <h2 id="home-faq-title">Answers before you get in touch.</h2>
+                <p>Straightforward answers about services, pricing, timelines and support.</p>
+                <Link className="hx-text-link" to="/faq">Read all questions <LuArrowRight aria-hidden="true" /></Link>
+                <Link className="hx-text-link" to="/blog">
+                  <LuSearchCheck aria-hidden="true" /> Website guides for Canadian businesses
+                </Link>
+              </header>
+              <div className="hx-faq-list">
+                {faqs.map((item) => (
+                  <details key={item.question}>
+                    <summary>
+                      <span>{item.question}</span>
+                      <LuChevronDown aria-hidden="true" />
+                    </summary>
+                    <p>{item.answer}</p>
+                  </details>
                 ))}
               </div>
             </div>
-          </div>
-        </Container>
-      </section>
+          </Container>
+        </section>
+      )}
 
-      <section className="section py-10 md:py-14">
+      {/* ── Final call to action ─────────────────────────────── */}
+      <section data-reveal className="hx-section hx-section--tight" aria-labelledby="home-final-title">
         <Container>
-          <div className={`rounded-2xl border p-6 md:p-8 ${surface}`}>
-            <div className="grid gap-5 md:grid-cols-[1fr_auto] md:items-center">
-              <div>
-                <h2 className="text-2xl font-black md:text-3xl">Ready to plan a cleaner website?</h2>
-                <p className={`mt-2 max-w-2xl leading-7 ${muted}`}>
-                  Send the basics: what your business does, what your current site is missing, and what customers should do next.
-                </p>
-              </div>
-              <ContactActions
-                className="cta-panel-actions"
-                dark={isDark}
-                whatsappLabel="Chat on WhatsApp"
-                message="Hi MSPixelPulse, I would like to discuss a website project."
-              />
+          <div className="hx-final">
+            <p className="hx-eyebrow hx-eyebrow--light">Build your brand. Strengthen your digital presence.</p>
+            <h2 id="home-final-title">Ready to see what your website could be?</h2>
+            <p>Start with a free website demo, or tell us about your project and we will recommend a clear next step.</p>
+            <div className="hx-final-actions">
+              <ButtonLink
+                size="lg"
+                to={freeDemoPath}
+                data-analytics-cta="request_free_demo"
+                data-analytics-placement="home_final"
+              >
+                <LuSparkles aria-hidden="true" />
+                Get your free website demo
+              </ButtonLink>
+              <ButtonLink
+                size="lg"
+                variant="glass"
+                to="/contact"
+                data-analytics-cta="start_project"
+                data-analytics-placement="home_final"
+              >
+                Request a quote
+              </ButtonLink>
             </div>
+            <ContactActions
+              className="hx-final-contact"
+              analyticsPlacement="home_final"
+              whatsappLabel="Chat on WhatsApp"
+              message="Hi MSPixelPulse, I would like to discuss a website project."
+            />
           </div>
         </Container>
       </section>
 
       <Feedback />
     </div>
-  );
-}
-
-function ProjectSection({ eyebrow, title, projects: items, dark, band = false }) {
-  const muted = dark ? "text-textSub" : "text-slate-600";
-  return (
-    <section className={`section py-10 md:py-14${band ? " section-band" : ""}`}>
-      <Container>
-        <SectionTitle eyebrow={eyebrow} title={title} centered />
-        <div className="grid gap-5 md:grid-cols-3">
-          {items.map((project) => (
-            <article key={project.id} className="project-showcase-card">
-              <Link to={`/projects/${project.id}`} className="project-browser-frame group">
-                <span className="project-browser-toolbar" aria-hidden="true">
-                  <i /><i /><i />
-                  <small>{project.platform} preview</small>
-                </span>
-                <span className="project-preview-media">
-                  <img
-                    className="aspect-[16/10] w-full object-cover object-top transition duration-300 group-hover:scale-[1.03]"
-                    src={project.thumb}
-                    alt={project.imageAlt || project.title}
-                    loading="lazy"
-                    decoding="async"
-                    sizes="(min-width: 768px) 33vw, 100vw"
-                    width="1200"
-                    height="750"
-                    onError={(event) => applyProjectImageFallback(event, project.title)}
-                  />
-                </span>
-              </Link>
-                <div className="project-showcase-copy p-5">
-                  <div className="mb-3 flex flex-wrap gap-2">
-                    {project.stack.slice(0, 3).map((stack) => (
-                      <span key={stack} className={dark ? "badge" : "rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700"}>
-                        {stack}
-                      </span>
-                    ))}
-                  </div>
-                  <h3 className={dark ? "text-lg font-black text-white" : "text-lg font-black text-slate-950"}>
-                    {project.title}
-                  </h3>
-                  <p className={`mt-2 text-sm leading-6 ${muted}`}>
-                    {projectCardSummary(project)}
-                  </p>
-                  <ButtonLink className="project-showcase-link" variant="card" size="compact" to={`/projects/${project.id}`} aria-label={`Case study: ${project.title}`}>
-                    Case Study <LuArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </ButtonLink>
-                </div>
-            </article>
-          ))}
-        </div>
-      </Container>
-    </section>
   );
 }

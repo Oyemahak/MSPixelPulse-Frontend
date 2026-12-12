@@ -19,6 +19,7 @@ import {
   projectSeo,
   seoPages,
 } from "../src/data/seoPages.js";
+import { freeDemoFaqs, freeDemoIncluded, freeDemoNotIncluded, freeDemoSteps } from "../src/data/freeDemo.js";
 import { site } from "../src/data/site.js";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -63,10 +64,23 @@ function staticShell(kind, content) {
 
 function renderHomeSnapshot() {
   return staticShell("home", `
-    <header><p>Toronto web design and development agency</p><h1>Web design and development for Toronto businesses and organizations.</h1><p>MSPixelPulse helps small businesses, organizations, and education teams plan, build, redesign, and maintain responsive websites across Toronto, the GTA, and Canada.</p><p><a href="/contact">Start a project</a> · <a href="/projects">View website projects</a> · <a href="/services/small-business-websites">Small-business web design</a> · <a href="/web-design-brampton">Web design for Brampton businesses</a></p></header>
+    <header><p>Toronto web design and development agency</p><h1>Web design and development that helps your business get seen, trusted and chosen.</h1><p>MSPixelPulse designs, builds and looks after websites, school platforms and custom business systems for small businesses and organizations across Toronto, Brampton, the GTA and Canada.</p><p><a href="/free-website-demo">Get your free website demo</a> · <a href="/projects">See our work</a> · <a href="/contact">Request a quote</a> · <a href="/services/small-business-websites">Small-business web design</a> · <a href="/web-design-brampton">Web design for Brampton businesses</a></p></header>
     <section><h2>Website services</h2><ul>${servicePages.map((service) => `<li><a href="${servicePath(service.slug)}">${escapeHtml(service.name)}</a> — ${escapeHtml(service.summary)}</li>`).join("")}</ul></section>
+    <section><h2>See your website idea before you pay for anything</h2><p>Tell us about your business and we will design a personalized home-page concept you can open on your phone and computer. It is a planning concept, not a finished website, and there is no obligation to continue.</p><ul>${freeDemoIncluded.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul><p><a href="/free-website-demo">Request a free website demo</a></p></section>
+    <section><h2>Education technology is where we go deeper</h2><p>School and private-school websites, Moodle LMS setup and customization, and student, tutor and administrator portals built as custom web applications.</p></section>
     <section><h2>How MSPixelPulse works</h2><p>Projects begin with the audience, service, content, required actions, and technical boundaries. The agreed solution is designed responsively, built with reusable components or templates, and checked before launch.</p></section>
     <p><a href="/about">About MSPixelPulse</a> · <a href="/faq">Website development FAQs</a> · <a href="/pricing">Website pricing</a></p>
+  `);
+}
+
+function renderFreeDemoSnapshot() {
+  return staticShell("free-website-demo", `
+    <nav aria-label="Breadcrumb"><a href="/">Home</a> / <span>Free website demo</span></nav>
+    <article><header><p>Free website demo</p><h1>See your new website before you pay for it.</h1><p>Tell us about your business and we will design a personalized home-page concept for you to review. It is free, there is no obligation, and you do not need an account.</p></header>
+    <section><h2>What the free demo includes, and what it does not</h2><h3>Included, free</h3><ul>${freeDemoIncluded.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul><h3>Not included</h3><ul>${freeDemoNotIncluded.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul><p>These are part of a paid website project. <a href="/pricing">See published starting prices</a>.</p></section>
+    <section><h2>How it works</h2><ol>${freeDemoSteps.map((step) => `<li><strong>${escapeHtml(step.title)}</strong><p>${escapeHtml(step.body)}</p></li>`).join("")}</ol></section>
+    <section><h2>Free website demo questions</h2>${freeDemoFaqs.map((item) => `<h3>${escapeHtml(item.question)}</h3><p>${escapeHtml(item.answer)}</p>`).join("")}</section>
+    <p><a href="/projects">See concept and client websites</a> · <a href="/services">Explore services</a> · <a href="/contact">Contact MSPixelPulse</a></p></article>
   `);
 }
 
@@ -276,6 +290,7 @@ async function writeLlmsFiles() {
     ["Services", "/services", "Directory of permanent service pages."],
     ["Projects", "/projects", "Live work and clearly labeled demo or technical projects."],
     ["Pricing", "/pricing", "Published starting prices and scope boundaries."],
+    ["Free website demo", "/free-website-demo", "Request a free personalized home-page concept; explains what is and is not included."],
     ["Blog", "/blog", "Practical website and digital-growth guides."],
     ["FAQ", "/faq", "Factual answers about services, platforms, pricing, and process."],
     ["Contact", "/contact", "Project inquiry and public contact options."],
@@ -291,7 +306,7 @@ async function writeLlmsFiles() {
 
 async function prerenderDiscoverableContent() {
   const topLevelSnapshots = new Map([
-    ["/", renderHomeSnapshot()], ["/about", renderAboutSnapshot()], ["/services", renderServicesSnapshot()], ["/pricing", renderPricingSnapshot()], ["/contact", renderContactSnapshot()], ["/faq", renderFaqSnapshot()], ["/blog", renderBlogIndexSnapshot()], ["/projects", renderProjectsSnapshot()],
+    ["/", renderHomeSnapshot()], ["/free-website-demo", renderFreeDemoSnapshot()], ["/about", renderAboutSnapshot()], ["/services", renderServicesSnapshot()], ["/pricing", renderPricingSnapshot()], ["/contact", renderContactSnapshot()], ["/faq", renderFaqSnapshot()], ["/blog", renderBlogIndexSnapshot()], ["/projects", renderProjectsSnapshot()],
   ]);
   for (const [route, snapshot] of topLevelSnapshots) await injectSnapshot(route, snapshot);
   for (const service of servicePages) await injectSnapshot(servicePath(service.slug), renderServiceSnapshot(service));

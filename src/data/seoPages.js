@@ -1,5 +1,6 @@
 import { site } from "./site.js";
 import { pricingFaqs } from "./plans.js";
+import { freeDemoFaqs } from "./freeDemo.js";
 
 const absolute = (path = "/") => (path.startsWith("http") ? path : `${site.url}${path}`);
 export const organizationId = `${site.url}/#organization`;
@@ -174,6 +175,35 @@ export const seoPages = {
       ]),
     ],
     lastModified: seoReleaseDate,
+  },
+  freeWebsiteDemo: {
+    path: "/free-website-demo",
+    title: "Free Website Demo for Your Business | MSPixelPulse",
+    description:
+      "Request a free personalized website demo from MSPixelPulse. See a home-page concept for your business on desktop and mobile before choosing a website plan.",
+    canonical: "/free-website-demo",
+    image: "/hero/mspixelpulse-web-design-collaboration.webp",
+    component: "src/pages/FreeWebsiteDemo.jsx",
+    jsonLd: [
+      webPageJsonLd("/free-website-demo", "Free website demo from MSPixelPulse"),
+      breadcrumbJsonLd([
+        { name: "Home", path: "/" },
+        { name: "Free website demo", path: "/free-website-demo" },
+      ]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "@id": `${absolute("/free-website-demo")}#faq`,
+        url: absolute("/free-website-demo"),
+        isPartOf: { "@id": websiteId },
+        mainEntity: freeDemoFaqs.map((item) => ({
+          "@type": "Question",
+          name: item.question,
+          acceptedAnswer: { "@type": "Answer", text: item.answer },
+        })),
+      },
+    ],
+    lastModified: "2026-12-12",
   },
   blog: {
     path: "/blog",

@@ -217,3 +217,23 @@ test("CanSTEM stays labeled as the founder's in-house work even when the API rec
   assert.equal(entry.servicesHeading, "Related MSPixelPulse services");
   assert.equal(entry.repo, "");
 });
+
+test("private GitHub repositories are never linked from public project pages", async () => {
+  const { normalizePublicProject, fallbackPublicProjects } = await import("./publicPortfolio.js");
+  const fromApi = normalizePublicProject({
+    slug: "aurel-immigration-legal",
+    title: "Northstead",
+    repositoryUrl: "https://github.com/MSPixelPulseAgency/mspixelpulse-demo-immigration",
+  });
+  assert.equal(fromApi.repo, "");
+  const publicOne = normalizePublicProject({
+    slug: "nexus-education-private-school",
+    title: "Nexus",
+    repositoryUrl: "https://github.com/MSPixelPulseAgency/nexus-website",
+  });
+  assert.equal(publicOne.repo, "https://github.com/MSPixelPulseAgency/nexus-website");
+  for (const project of fallbackPublicProjects) {
+    assert.ok(!/mspixelpulse-demo-immigration|mspixelpulse-demo-restaurant$|restaurant-orders|canstem-webpage-elements/.test(project.repo || ""), project.slug);
+    assert.ok(!/restaurant-orders/.test(project.operationsRepo || ""), project.slug);
+  }
+});

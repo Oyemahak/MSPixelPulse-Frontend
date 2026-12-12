@@ -102,6 +102,16 @@ function renderLocationSnapshot(location) {
   `);
 }
 
+// Specific case-study links in the crawlable HTML, each with its honest label
+// (live client work, founder's in-house work, demo or concept).
+function renderRelatedWork(slugs = []) {
+  const items = slugs
+    .map((slug) => publishedProjects.find((project) => project.slug === slug))
+    .filter(Boolean);
+  if (!items.length) return "";
+  return `<section><h2>Related work</h2><ul>${items.map((project) => `<li><a href="/projects/${escapeHtml(project.slug)}">${escapeHtml(project.title)}</a> — ${escapeHtml(project.label)}: ${escapeHtml(project.shortDescription || project.summary || "")}</li>`).join("")}</ul></section>`;
+}
+
 function renderServiceSnapshot(service) {
   return staticShell("service", `
     <nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/services">Services</a> / <span>${escapeHtml(service.name)}</span></nav>
@@ -110,6 +120,7 @@ function renderServiceSnapshot(service) {
     <section><h2>Problems this work can address</h2><ul>${service.problems.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul></section>
     <section><h2>What an agreed project can include</h2><ul>${service.deliverables.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul></section>
     <section><h2>A practical project process</h2><ol>${service.process.map((step) => `<li><strong>${escapeHtml(step.title)}</strong><p>${escapeHtml(step.body)}</p></li>`).join("")}</ol></section>
+    ${renderRelatedWork(service.relatedProjects)}
     <section><h2>Frequently asked questions</h2>${service.faq.map((item) => `<h3>${escapeHtml(item.question)}</h3><p>${escapeHtml(item.answer)}</p>`).join("")}</section>
     <p><a href="/blog/${escapeHtml(service.guideSlug)}">Read the related guide</a> · <a href="/projects">View related projects</a> · <a href="/contact?service=${encodeURIComponent(service.name)}">Discuss ${escapeHtml(service.shortName.toLowerCase())}</a></p></article>
   `);

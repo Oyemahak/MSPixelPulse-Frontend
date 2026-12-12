@@ -174,6 +174,26 @@ function renderFaqSnapshot() {
   `);
 }
 
+function renderWebsiteAuditSnapshot() {
+  const groups = [
+    ["Found by search engines", "Page status, title, meta description, main heading, canonical address, noindex, robots.txt, XML sitemap, structured data, and a small sample of internal links."],
+    ["Mobile and accessibility basics", "Viewport tag, page language, heading order, image alt text, form labels, and link text. These are markup checks, not a test on a real phone."],
+    ["Security", "HTTPS, the redirect from http, mixed content, and common security headers."],
+    ["Content and sharing", "Link preview tags for social and chat apps, the favicon, and any platform hint in the markup."],
+    ["Speed signals", "Server response time measured from the MSPixelPulse server, HTML size, and compression. Google PageSpeed lab scores appear only when they were measured and are never estimated."],
+  ];
+  return staticShell("website-audit", `
+    <nav aria-label="Breadcrumb"><a href="/">Home</a> / <span>Free website audit</span></nav>
+    <header><p>Free website audit</p><h1>A free, honest first look at your website</h1><p>Enter a website address and get a plain-language report on what the page gets right and what is worth fixing, usually in under 30 seconds. No account and no email are needed to see the results.</p></header>
+    <section><h2>What gets checked</h2>${groups.map(([title, body]) => `<h3>${escapeHtml(title)}</h3><p>${escapeHtml(body)}</p>`).join("")}</section>
+    <section><h2>How the results are reported</h2><p>Each check is marked as passed, could be better, needs fixing, for information, or not measured, with a short explanation of why it matters and how to fix it. The summary is a count of checks passed and the fixes most worth doing first. It is not a grade.</p></section>
+    <section><h2>What this audit cannot tell you</h2><ul><li>It reads one page, once, from our server. It is not a crawl of the whole site.</li><li>It reads the HTML before JavaScript runs, so content added by scripts is not seen.</li><li>It does not render the page on a phone or measure how fast it feels to real visitors.</li><li>It is not a full accessibility review, a security test, or a ranking prediction.</li></ul></section>
+    <section><h2>Optional detailed consultation</h2><p>After the results, you can ask MSPixelPulse to review the page with you. Viewing the results never requires contact details.</p></section>
+    <section><h2>Thinking about a new website instead?</h2><p>Request a free personalized home-page concept you can review before deciding anything.</p><p><a href="/free-website-demo?ref=audit">Get your free website demo</a></p></section>
+    <p><a href="/services/website-seo">Website SEO service</a> · <a href="/services/website-redesign">Website redesign</a> · <a href="/pricing">Review pricing</a> · <a href="/contact">Contact MSPixelPulse</a></p>
+  `);
+}
+
 function renderBlogPostSnapshot(post) {
   const related = publishedBlogPosts.filter((item) => item.slug !== post.slug && item.pillar === post.pillar).sort((a, b) => (a.popularRank || 99) - (b.popularRank || 99)).slice(0, 4);
   const relatedService = servicePathForEditorialTopic(post);
@@ -293,6 +313,7 @@ async function writeLlmsFiles() {
     ["Free website demo", "/free-website-demo", "Request a free personalized home-page concept; explains what is and is not included."],
     ["Blog", "/blog", "Practical website and digital-growth guides."],
     ["FAQ", "/faq", "Factual answers about services, platforms, pricing, and process."],
+    ["Free Website Audit", "/free-website-audit", "Free first-pass audit of one web page; no account required."],
     ["Contact", "/contact", "Project inquiry and public contact options."],
   ];
   const serviceLinks = servicePages.map((service) => markdownLink(service.name, absolute(servicePath(service.slug)), service.summary));
@@ -306,7 +327,7 @@ async function writeLlmsFiles() {
 
 async function prerenderDiscoverableContent() {
   const topLevelSnapshots = new Map([
-    ["/", renderHomeSnapshot()], ["/free-website-demo", renderFreeDemoSnapshot()], ["/about", renderAboutSnapshot()], ["/services", renderServicesSnapshot()], ["/pricing", renderPricingSnapshot()], ["/contact", renderContactSnapshot()], ["/faq", renderFaqSnapshot()], ["/blog", renderBlogIndexSnapshot()], ["/projects", renderProjectsSnapshot()],
+    ["/", renderHomeSnapshot()], ["/free-website-demo", renderFreeDemoSnapshot()], ["/about", renderAboutSnapshot()], ["/services", renderServicesSnapshot()], ["/pricing", renderPricingSnapshot()], ["/contact", renderContactSnapshot()], ["/faq", renderFaqSnapshot()], ["/free-website-audit", renderWebsiteAuditSnapshot()], ["/blog", renderBlogIndexSnapshot()], ["/projects", renderProjectsSnapshot()],
   ]);
   for (const [route, snapshot] of topLevelSnapshots) await injectSnapshot(route, snapshot);
   for (const service of servicePages) await injectSnapshot(servicePath(service.slug), renderServiceSnapshot(service));

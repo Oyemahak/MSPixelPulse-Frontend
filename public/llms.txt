@@ -16,6 +16,7 @@ Public organization data: https://mspixelpulse.com/api/public/organization
 - [Free website demo](https://mspixelpulse.com/free-website-demo): Request a free personalized home-page concept; explains what is and is not included.
 - [Blog](https://mspixelpulse.com/blog): Practical website and digital-growth guides.
 - [FAQ](https://mspixelpulse.com/faq): Factual answers about services, platforms, pricing, and process.
+- [Free Website Audit](https://mspixelpulse.com/free-website-audit): Free first-pass audit of one web page; no account required.
 - [Contact](https://mspixelpulse.com/contact): Project inquiry and public contact options.
 
 ## Services

@@ -246,6 +246,37 @@ export const seoPages = {
     ],
     lastModified: seoReleaseDate,
   },
+  websiteAudit: {
+    path: "/free-website-audit",
+    title: "Free Website Audit | No Account Needed | MSPixelPulse",
+    description:
+      "Run a free website audit without an account. Enter a page address for a plain-language report on search basics, mobile and accessibility markup, security, and speed signals.",
+    canonical: "/free-website-audit",
+    component: "src/pages/WebsiteAudit.jsx",
+    jsonLd: [
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "@id": `${absolute("/free-website-audit")}#tool`,
+        name: "MSPixelPulse Free Website Audit",
+        url: absolute("/free-website-audit"),
+        applicationCategory: "BusinessApplication",
+        operatingSystem: "Any",
+        browserRequirements: "Requires JavaScript",
+        description:
+          "A first-pass audit of one web page covering search visibility basics, mobile and accessibility markup, security, link previews, and speed signals.",
+        isAccessibleForFree: true,
+        offers: { "@type": "Offer", price: "0", priceCurrency: "CAD" },
+        provider: { "@id": organizationId },
+      },
+      webPageJsonLd("/free-website-audit", "Free website audit"),
+      breadcrumbJsonLd([
+        { name: "Home", path: "/" },
+        { name: "Free website audit", path: "/free-website-audit" },
+      ]),
+    ],
+    lastModified: "2026-12-12",
+  },
   login: {
     path: "/login",
     title: "Portal Login — MSPixelPulse",

@@ -4,6 +4,7 @@ import { ArrowRight, BookOpen, ClipboardCheck, Download, FileText, Keyboard, Mes
 import { academy, portalErrorMessage } from "@/lib/api.js";
 import { AcademyFormatted } from "./AcademyRichText.jsx";
 import AcademyInlineMaterial from "./AcademyInlineMaterial.jsx";
+import AcademyLessonBlocks from "./AcademyLessonBlocks.jsx";
 import "./academy-day-one.css";
 
 function sections(markup) {
@@ -43,7 +44,6 @@ export default function AcademyDayOne({ course, lesson, resources, path, next, o
   const { introduction, topics } = sections(lesson.instructionsHtml);
   const files = resources.materials || [];
   const slides = files.find((file) => file.presentation);
-  const powerpoint = files.find(({ name }) => name === "Day 1 — Getting Comfortable with Your MacBook.pptx");
   const notes = files.find(({ name }) => /visual revision notes\.pdf$/i.test(name));
   const shortcuts = files.find(({ name }) => /macbook shortcut guide\.pdf$/i.test(name));
   const accounts = files.find(({ name }) => /online accounts.*common questions\.pdf$/i.test(name));
@@ -59,6 +59,8 @@ export default function AcademyDayOne({ course, lesson, resources, path, next, o
     <div className="academy-day-welcome">
       <AcademyFormatted html={introduction} text={lesson.instructionsHtml ? undefined : lesson.instructions} />
     </div>
+
+    <AcademyLessonBlocks path={path.replace(/\/materials$/, "/blocks")} canEdit={false} />
 
     {topics.length > 0 && <details className="academy-disclosure">
       <summary><BookOpen size={18} aria-hidden="true" /> Read my lesson</summary>
@@ -80,22 +82,22 @@ export default function AcademyDayOne({ course, lesson, resources, path, next, o
       <summary><Presentation size={18} aria-hidden="true" /> Watch and learn <small>Interactive slides</small></summary>
       {openPresentation && <AcademyInlineMaterial path={path} file={slides} presentation fitToViewport={false} />}
     </details>}
-    {(slides || powerpoint || notes || shortcuts) && <div className="academy-day-downloads" aria-label="Downloads" role="group">
-      {slides && <DownloadButton path={path} file={slides} label="Download slides (PDF)" />}
-      {powerpoint && <DownloadButton path={path} file={powerpoint} label="Download PowerPoint" />}
+    {(notes || shortcuts) && <div className="academy-day-downloads" aria-label="Downloads" role="group">
       {notes && <DownloadButton path={path} file={notes} label="Download notes" />}
       {shortcuts && <DownloadButton path={path} file={shortcuts} label="Keyboard shortcut guide" />}
     </div>}
 
     {quiz && <div className="academy-day-action" data-tone="quiz">
       <ClipboardCheck size={21} aria-hidden="true" />
-      <div><strong>Quick quiz</strong><small>Use your notes. Take your time.</small></div>
+      <div><strong>Quick quiz</strong><small>A friendly check. Use your notes and take your time.</small></div>
       <Link className="btn btn-primary" to={homeworkLink(quiz)}>{quiz.status ? "Open my quiz" : "Start my quiz"} <ArrowRight size={17} aria-hidden="true" /></Link>
     </div>}
     {practice && <div className="academy-day-action" data-tone="practice">
       <FileText size={21} aria-hidden="true" />
-      <div><strong>Practise what I learned</strong><small>My First MacBook Practice · 20 marks</small></div>
-      <Link className="btn btn-primary academy-action-success" to={homeworkLink(practice)}>{practice.status ? "Open my work" : "Submit my work"} <ArrowRight size={17} aria-hidden="true" /></Link>
+      <div><strong>{practice.optional ? "Optional practice" : "Practise what I learned"}</strong>
+        <small>{practice.optional ? "Try it if you would like to. It is not needed to continue." : practice.title}</small></div>
+      <Link className={practice.optional ? "btn btn-outline" : "btn btn-primary academy-action-success"} to={homeworkLink(practice)}>
+        {practice.status ? "Open my work" : practice.optional ? "Open practice" : "Submit my work"} <ArrowRight size={17} aria-hidden="true" /></Link>
     </div>}
 
     {accounts && <details className="academy-disclosure">
@@ -120,11 +122,11 @@ export default function AcademyDayOne({ course, lesson, resources, path, next, o
       <Link className="btn btn-outline" to={askLink}>I have a question</Link>
     </div>
     <div className="academy-day-results">
-      <h4>My results and feedback</h4>
+      <h4>My quiz and feedback</h4>
       {hasResults ? <div className="academy-day-downloads">
         {quiz?.status && <Link className="btn btn-outline" to={homeworkLink(quiz)}>View quiz results</Link>}
         {practice?.status && <Link className="btn btn-outline" to={homeworkLink(practice)}>View my work and feedback</Link>}
-      </div> : <p>Your results appear here after you submit.</p>}
+      </div> : <p>Complete the quiz to unlock the next lesson.</p>}
     </div>
     {!lesson.completedAt && lesson.canComplete && <div>
       <button type="button" className="btn btn-primary academy-action-success" disabled={saving} onClick={onComplete}>

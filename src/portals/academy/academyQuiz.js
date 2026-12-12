@@ -174,3 +174,21 @@ export function setOrderedValue(answer, position, optionId) {
   next[position] = optionId;
   return next;
 }
+
+function shuffle(items) {
+  const next = [...items];
+  for (let index = next.length - 1; index > 0; index -= 1) {
+    const swap = Math.floor(Math.random() * (index + 1));
+    [next[index], next[swap]] = [next[swap], next[index]];
+  }
+  return next;
+}
+
+// Shows the choices in a fresh order each time a student starts the quiz.
+export function mixChoices(questions) {
+  return questions.map((question) => {
+    if (question.type === "matching") return { ...question, matches: shuffle(question.matches) };
+    if (!question.options || question.type === "true_false") return question;
+    return { ...question, options: shuffle(question.options) };
+  });
+}

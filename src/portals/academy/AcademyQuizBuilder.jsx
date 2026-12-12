@@ -6,6 +6,7 @@ import {
   iconNames, MAX_OPTIONS, MAX_QUESTIONS, newOption, newQuizQuestion, QUESTION_COUNT, questionIssue,
   questionTypes, questionWithType, QUIZ_POINTS, quizQuestionPayload,
 } from "./academyQuiz.js";
+import { academyIconKeys, academyIconName } from "./AcademyIcon.jsx";
 import "./academyQuiz.css";
 
 function QuizOptionFields({ label, options, withIcons, onChange, pairOptions, onPairChange }) {
@@ -32,6 +33,9 @@ function QuizOptionFields({ label, options, withIcons, onChange, pairOptions, on
             ? { ...item, icon: event.target.value } : item))}>
             <option value="">No icon</option>
             {Object.entries(iconNames).map(([id, name]) => <option value={id} key={id}>{name}</option>)}
+            <optgroup label="Apps and devices">
+              {academyIconKeys.filter((id) => !iconNames[id]).map((id) => <option value={id} key={id}>{academyIconName(id)}</option>)}
+            </optgroup>
           </select>
         </label>}
         <button className="btn btn-outline academy-quiz-remove" type="button" disabled={options.length <= 2}

@@ -1,5 +1,5 @@
 import {
-  Archive, ArrowRightLeft, BookPlus, FilePlus2, FolderPlus, Images, ListChecks, PencilLine, Presentation, Text, WandSparkles,
+  Archive, ArrowRightLeft, BookPlus, FilePlus2, FolderPlus, GraduationCap, Images, ListChecks, PencilLine, Presentation, Text, WandSparkles,
 } from "lucide-react";
 
 export const studioModes = [
@@ -11,7 +11,7 @@ export const studioModes = [
 export const studioExamples = [
   "Make this lesson more visual and easier for beginners.",
   "Create ten practical quiz questions with app icons.",
-  "Build a short presentation for this lesson.",
+  "Today my student learned how to send an email and attach a photo. Create the next guided lesson with slides and a quick quiz.",
   "Create a beginner course about using AI assistants.",
 ];
 
@@ -27,6 +27,7 @@ export const actionKinds = {
   describe: { icon: Text, label: "Description" },
   move_lesson: { icon: ArrowRightLeft, label: "Move lesson" },
   archive_materials: { icon: Archive, label: "Archive files" },
+  guided_lesson: { icon: GraduationCap, label: "Guided lesson" },
 };
 
 export const stateLabels = {
@@ -59,6 +60,7 @@ export function actionSummary({ kind, payload, previous, target }) {
       return chosen ? count(chosen, "file") + " selected to archive" : "Choose which of " + count(payload.materials.length, "file") + " to archive";
     }
     case "create_course": return count(payload.modules.length, "module") + " · saved as a private draft course";
+    case "guided_lesson": return count(payload.deck.slides.length, "slide") + " · " + count(payload.questions.length, "quiz question") + " · stays a private draft until you release it";
     default: return "";
   }
 }
@@ -72,6 +74,7 @@ export function confirmationText(action) {
     case "move_lesson": return "This moves " + name + " to “" + action.payload?.moduleTitle + "”. Lesson order can change which lessons are unlocked for students.";
     case "archive_materials": return "The selected files will be hidden from this lesson. You can restore them later.";
     case "create_course": return "This creates a new private draft course. Students cannot see it until you publish it.";
+    case "guided_lesson": return "This creates the lesson " + name + " with its presentation, slide preview and quick quiz as a private draft. Students cannot see it until you release the lesson.";
     default: return "Apply this change to the course?";
   }
 }

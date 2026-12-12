@@ -78,6 +78,8 @@ function ChangeCard({ action, working, problem, home, onPrepare, onReview, onApp
           <RotateCcw size={16} aria-hidden="true" /> Restore previous</button>}
         {state === "applied" && action.kind === "create_course" && action.outcome?.courseId &&
           <Link className="btn btn-outline" to={home + "?course=" + action.outcome.courseId}>Open course</Link>}
+        {state === "applied" && action.kind === "guided_lesson" && action.outcome?.lessonId && action.courseId &&
+          <Link className="btn btn-outline" to={home + "?" + new URLSearchParams({ course: action.courseId, lesson: action.outcome.lessonId })}>Open the draft lesson</Link>}
       </div>
     </div>
   </article>;

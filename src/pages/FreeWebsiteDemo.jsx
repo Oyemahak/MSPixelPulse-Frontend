@@ -414,7 +414,7 @@ export default function FreeWebsiteDemo() {
               </div>
               <FloatingField
                 id="demo-currentUrl"
-                label="Existing website address"
+                label="Current website"
                 optional
                 type="url"
                 inputMode="url"
@@ -425,9 +425,9 @@ export default function FreeWebsiteDemo() {
               <FloatingField
                 id="demo-objectives"
                 as="textarea"
-                label="What should your website help you achieve?"
+                label="Your website goals"
                 rows={4}
-                hint="For example: get more inquiries, take bookings, explain services, or replace an outdated website."
+                hint="What should the website help you achieve? For example: more inquiries, online bookings, clearer services, or replacing an outdated site."
                 value={form.objectives}
                 onChange={(event) => setField("objectives", event.target.value)}
                 error={errors.objectives}
@@ -436,7 +436,7 @@ export default function FreeWebsiteDemo() {
               <FloatingField
                 id="demo-notes"
                 as="textarea"
-                label="Anything else we should know"
+                label="Other details"
                 optional
                 rows={3}
                 value={form.notes}

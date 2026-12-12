@@ -30,6 +30,7 @@ const Blog = lazy(() => import("./pages/Blog.jsx"));
 const BlogPost = lazy(() => import("./pages/BlogPost.jsx"));
 const About = lazy(() => import("./pages/About.jsx"));
 const Faq = lazy(() => import("./pages/Faq.jsx"));
+const WebsiteAudit = lazy(() => import("./pages/WebsiteAudit.jsx"));
 const LocationPage = lazy(() => import("./pages/LocationPage.jsx"));
 const LegalPage = lazy(() => import("./pages/LegalPage.jsx"));
 const Login = lazy(() => import("./pages/auth/Login.jsx"));
@@ -232,6 +233,7 @@ export default function App() {
               <Route path="/blog/:slug" element={<BlogPost />} />
               <Route path="/about" element={<About />} />
               <Route path="/faq" element={<Faq />} />
+              <Route path="/free-website-audit" element={<WebsiteAudit />} />
               <Route path="/web-design-brampton" element={<LocationPage />} />
               <Route path="/privacy" element={<LegalPage page="privacy" />} />
               <Route path="/terms" element={<LegalPage page="terms" />} />

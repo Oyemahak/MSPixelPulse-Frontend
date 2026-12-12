@@ -12,6 +12,7 @@ const navigation = [
   ["Pricing", "/pricing"],
   ["Blog", "/blog"],
   ["FAQ", "/faq"],
+  ["Free website demo", "/free-website-demo"],
   ["Contact", "/contact"],
 ];
 
@@ -71,6 +72,14 @@ export default function AppFooter() {
           <div className="agency-footer-column agency-footer-contact">
             <h2>Contact</h2>
             <p>Have a website, redesign, or portal project in mind?</p>
+            <Link
+              className="agency-footer-demo"
+              to="/free-website-demo"
+              data-analytics-cta="request_free_demo"
+              data-analytics-placement="footer"
+            >
+              Get a free website demo
+            </Link>
             <SocialContactLinks
               include={["email", "phone", "messages", "whatsapp"]}
               variant="list"

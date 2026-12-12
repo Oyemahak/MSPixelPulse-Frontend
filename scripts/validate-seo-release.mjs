@@ -1,12 +1,26 @@
 import { access, readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { publishedBlogPosts } from "../src/data/blogPosts.js";
+import { locationSeoEntries, serviceSeoEntries } from "../src/data/discoverabilitySeo.js";
+import { publishedProjects } from "../src/data/projects.js";
+import { seoPages } from "../src/data/seoPages.js";
 import { servicePages, servicePath } from "../src/data/servicePages.js";
 import { site } from "../src/data/site.js";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const distDir = path.join(rootDir, "dist");
+// Derived from the content catalogues, so adding a page, service, project or
+// article never requires editing a hard-coded total here. (+1 is /faq.)
+const expectedRouteCount =
+  Object.values(seoPages).filter((entry) => !entry.robots?.startsWith("noindex")).length +
+  1 +
+  locationSeoEntries.length +
+  serviceSeoEntries.length +
+  publishedProjects.length +
+  publishedBlogPosts.length;
 const requiredRoutes = new Set([
+  "/free-website-demo",
   "/web-design-brampton",
   "/services/ecommerce-development",
   "/services/website-seo",
@@ -58,7 +72,7 @@ for (const sitemapFile of sitemapFiles) {
   }
 }
 
-assert(routes.length === 135, `Expected 135 indexable routes, found ${routes.length}.`);
+assert(routes.length === expectedRouteCount, `Expected ${expectedRouteCount} indexable routes, found ${routes.length}.`);
 requiredRoutes.add("/projects/lumina-dental-studio");
 requiredRoutes.add("/projects/aurel-frame");
 requiredRoutes.add("/projects/savora-kitchen-table");

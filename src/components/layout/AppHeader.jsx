@@ -24,6 +24,7 @@ import {
   LuMoon,
   LuHandshake,
   LuSend,
+  LuSparkles,
 } from "react-icons/lu";
 import SocialContactLinks from "@/components/SocialContactLinks.jsx";
 import { useScrollThreshold } from "@/hooks/useScrollThreshold.js";
@@ -249,12 +250,12 @@ export default function AppHeader() {
                 <LuLogIn aria-hidden="true" /> Login
               </NavLink>
               <Link
-                to="/contact"
+                to="/free-website-demo"
                 className={loginBtnClass}
-                data-analytics-cta="quote_header"
+                data-analytics-cta="request_free_demo"
                 data-analytics-placement="header_desktop"
               >
-                <LuSend aria-hidden="true" /> Get a quote
+                <LuSparkles aria-hidden="true" /> Free demo
               </Link>
             </>
           ) : (
@@ -376,12 +377,12 @@ export default function AppHeader() {
 
         {!isAuthed && (
           <Link
-            to="/contact"
+            to="/free-website-demo"
             className="site-mobile-quote xl:hidden"
-            data-analytics-cta="quote_header"
+            data-analytics-cta="request_free_demo"
             data-analytics-placement="header_mobile"
           >
-            Get a quote
+            Free demo
           </Link>
         )}
 
@@ -478,9 +479,19 @@ export default function AppHeader() {
               {!isAuthed ? (
                 <>
                   <MobileCTA
-                    to="/contact"
+                    to="/free-website-demo"
                     onClick={closeMobile}
                     variant="primary"
+                    dark={isDark}
+                    analyticsCta="request_free_demo"
+                    analyticsPlacement="header_mobile_menu"
+                  >
+                    <LuSparkles className="h-4 w-4 mr-2" /> Get a free website demo
+                  </MobileCTA>
+                  <MobileCTA
+                    to="/contact"
+                    onClick={closeMobile}
+                    variant="secondary"
                     dark={isDark}
                     analyticsCta="quote_header"
                     analyticsPlacement="header_mobile_menu"

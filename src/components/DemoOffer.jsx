@@ -46,7 +46,7 @@ export default function DemoOffer({ compact = false, className = "" }) {
         </div>
         <ButtonLink
           size="lg"
-          to="/contact?request=free-demo"
+          to="/free-website-demo"
           data-analytics-cta="request_free_demo"
           data-analytics-placement="demo_prompt"
         >
@@ -69,7 +69,7 @@ export default function DemoOffer({ compact = false, className = "" }) {
               <div className="demo-offer-actions">
                 <ButtonLink
                   size="lg"
-                  to="/contact?request=free-demo"
+                  to="/free-website-demo"
                   data-analytics-cta="request_free_demo"
                   data-analytics-placement="demo_offer"
                 >

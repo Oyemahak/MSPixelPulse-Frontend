@@ -41,6 +41,19 @@ html[data-theme] body .public-site-header .site-mobile-quote:focus-visible {
   }
 }
 
+/* 360–399px phones: a slightly smaller wordmark and button keep a clear gap
+   between them (they overlapped by 16px at 360px before this rule). */
+@media (max-width: 399px) {
+  html[data-theme] body .public-site-header:has(.site-mobile-quote) .site-brand-centered {
+    font-size: 0.875rem;
+  }
+
+  html[data-theme] body .public-site-header .site-mobile-quote {
+    padding: 0 0.7rem;
+    font-size: 0.78rem;
+  }
+}
+
 @media (max-width: 359px) {
   html[data-theme] body .public-site-header .site-mobile-quote {
     height: 2.25rem;

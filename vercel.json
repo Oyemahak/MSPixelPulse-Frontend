@@ -45,8 +45,8 @@
     },
     {
       "source": "/free-demo",
-      "destination": "/contact?request=free-demo",
-      "permanent": false
+      "destination": "/free-website-demo",
+      "permanent": true
     }
   ],
   "headers": [

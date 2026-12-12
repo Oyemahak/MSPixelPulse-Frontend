@@ -147,7 +147,7 @@ export default function AcademyGuidedLesson({ course, lesson, path, first = fals
   const role = (wanted) => materials?.find((file) => file.role === wanted);
   const deck = materials?.find((file) => file.presentation);
   const video = materials && (role("video") || role("video-tall")) ? { video: role("video"), tall: role("video-tall"),
-    captions: role("captions"), poster: role("poster"), posterTall: role("poster-tall") } : null;
+    captions: role("captions"), chapters: role("chapters"), poster: role("poster"), posterTall: role("poster-tall") } : null;
   const hasVideo = Boolean(video);
   const usual = remembered(methodKey);
   const askLink = "/student/ask?" + new URLSearchParams({ course: course.id, lesson: lesson.id });

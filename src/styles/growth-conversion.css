@@ -130,3 +130,44 @@ html[data-theme] body .public-site-header .site-header-login {
     align-self: start;
   }
 }
+
+/* ── Public polish (found by the responsive UI audit, Dec 2026) ─────────── */
+
+/* Pricing resource links were 19px tall: give them a comfortable tap target
+   without changing how they look. */
+html[data-theme] body .pricing-related-links {
+  gap: 0.25rem 1.25rem;
+  font-size: 0.85rem;
+}
+
+html[data-theme] body .pricing-related-links a {
+  display: inline-flex;
+  min-height: 2rem;
+  align-items: center;
+}
+
+/* About, "What the work looks like": in a two-column row the image took its
+   width from its 16:10 ratio and the row height, spilling 56px past the
+   viewport on tablets. Stack it until there is room, then let the image fill
+   its column. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  html[data-theme] body .about-work-spotlight {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  html[data-theme] body .about-work-image {
+    height: auto;
+  }
+}
+
+@media (min-width: 1024px) {
+  html[data-theme] body .about-work-image {
+    aspect-ratio: auto;
+    min-height: 100%;
+  }
+}
+
+/* Keep the last footer row clear of the floating back-to-top button. */
+html[data-theme] body .app-footer .agency-footer-bottom {
+  padding-bottom: 4.25rem;
+}

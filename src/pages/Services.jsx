@@ -1,21 +1,28 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import Container from "../components/layout/Container.jsx";
-import { useTheme } from "@/lib/theme.js";
 import Meta from "@/components/Meta.jsx";
 import ContactActions from "@/components/ContactActions.jsx";
-import DemoOffer from "@/components/DemoOffer.jsx";
 import SearchField from "@/components/ui/SearchField.jsx";
+import ServiceCtaBand from "@/components/services/ServiceCtaBand.jsx";
 import { seoPages } from "@/data/seoPages.js";
-import { servicePages, servicePath } from "@/data/servicePages.js";
+import {
+  serviceGroups,
+  servicePages,
+  servicePath,
+  servicesByGroup,
+} from "@/data/servicePages.js";
 import { PageHero } from "@/components/public/PublicPageHeader.jsx";
 import {
+  LuAccessibility,
   LuArrowRight,
   LuBraces,
   LuCalendar,
   LuCodeXml,
   LuGraduationCap,
+  LuLayoutDashboard,
   LuLayoutTemplate,
+  LuLibrary,
   LuLifeBuoy,
   LuMousePointer2,
   LuPanelsTopLeft,
@@ -26,16 +33,21 @@ import {
   LuShoppingCart,
   LuSlidersHorizontal,
   LuStore,
+  LuWorkflow,
 } from "react-icons/lu";
 
 const allOption = "All";
 
 const serviceIcons = {
+  accessibility: LuAccessibility,
+  automation: LuWorkflow,
   business: LuStore,
   design: LuLayoutTemplate,
   development: LuCodeXml,
   ecommerce: LuShoppingCart,
+  education: LuLibrary,
   moodle: LuGraduationCap,
+  portal: LuLayoutDashboard,
   react: LuBraces,
   redesign: LuRefreshCw,
   school: LuSchool,
@@ -58,13 +70,10 @@ function uniqueValues(items, key) {
 }
 
 export default function Services() {
-  const { theme } = useTheme();
-  const isDark = theme === "dark";
   const [query, setQuery] = useState("");
-  const [category, setCategory] = useState(allOption);
+  const [group, setGroup] = useState(allOption);
   const [platform, setPlatform] = useState(allOption);
 
-  const categories = useMemo(() => uniqueValues(servicePages, "category"), []);
   const platforms = useMemo(() => uniqueValues(servicePages, "platforms"), []);
 
   const filteredServices = useMemo(() => {
@@ -84,35 +93,45 @@ export default function Services() {
 
       return (
         (!normalizedQuery || searchableContent.includes(normalizedQuery)) &&
-        (category === allOption || service.category === category) &&
+        (group === allOption || service.group === group) &&
         (platform === allOption || service.platforms.includes(platform))
       );
     });
-  }, [category, platform, query]);
+  }, [group, platform, query]);
 
-  const hasFilters = Boolean(query.trim()) || category !== allOption || platform !== allOption;
+  const groupedServices = useMemo(() => servicesByGroup(filteredServices), [filteredServices]);
+  const hasFilters = Boolean(query.trim()) || group !== allOption || platform !== allOption;
 
   function resetFilters() {
     setQuery("");
-    setCategory(allOption);
+    setGroup(allOption);
     setPlatform(allOption);
   }
 
   return (
-    <section className="section overflow-x-hidden">
+    <section className="section overflow-x-hidden svc-page">
       <Meta {...seoPages.services} />
       <Container>
         <PageHero
           align="center"
           eyebrow="Services"
           title="Web design and development that supports a real business."
-          description="Explore focused services for Toronto, Brampton, and Canadian businesses, including new websites, e-commerce, SEO, redesigns, WordPress, React, UX/UI, education platforms, and ongoing support."
+          description="MSPixelPulse builds websites for Toronto, Brampton, and Canadian businesses, and also offers education technology for schools and custom systems such as client portals and process automation."
           contentClassName="max-w-5xl"
         />
 
-        <p className={isDark ? "mx-auto -mt-3 mb-8 max-w-3xl text-center text-sm leading-6 text-textSub" : "mx-auto -mt-3 mb-8 max-w-3xl text-center text-sm leading-6 text-slate-600"}>
-          Serving a local audience? <Link className="font-black text-primary hover:underline" to="/web-design-brampton">See our focused web design approach for Brampton businesses.</Link>
-        </p>
+        <nav aria-label="Service groups">
+          <ul className="svc-group-nav">
+            {serviceGroups.map((item) => (
+              <li key={item.id}>
+                <Link className="svc-pill-link" to={`#services-${item.id}`}>{item.title}</Link>
+              </li>
+            ))}
+            <li>
+              <Link className="svc-pill-link" to="/web-design-brampton">Web design in Brampton <LuArrowRight aria-hidden="true" /></Link>
+            </li>
+          </ul>
+        </nav>
 
         <section className="project-filter-bar service-filter-bar" aria-labelledby="service-filter-heading">
           <div className="project-filter-topline">
@@ -147,10 +166,11 @@ export default function Services() {
             />
 
             <label className="project-filter-control">
-              <span className="sr-only">Service category</span>
-              <select value={category} onChange={(event) => setCategory(event.target.value)}>
-                {categories.map((item) => (
-                  <option key={item} value={item}>{item === allOption ? "All categories" : item}</option>
+              <span className="sr-only">Service group</span>
+              <select value={group} onChange={(event) => setGroup(event.target.value)}>
+                <option value={allOption}>All service groups</option>
+                {serviceGroups.map((item) => (
+                  <option key={item.id} value={item.id}>{item.title}</option>
                 ))}
               </select>
             </label>
@@ -166,37 +186,52 @@ export default function Services() {
           </div>
         </section>
 
-        {filteredServices.length > 0 ? (
-          <div className="service-catalogue-grid">
-            {filteredServices.map((service) => (
-              <ServiceCard key={service.slug} service={service} />
-            ))}
-          </div>
+        {groupedServices.length > 0 ? (
+          groupedServices.map((item) => (
+            <section key={item.id} id={`services-${item.id}`} className="svc-group" aria-labelledby={`services-${item.id}-title`}>
+              <div className="svc-group-head">
+                <div>
+                  <h2 id={`services-${item.id}-title`} className="svc-h2">{item.title}</h2>
+                  <p>{item.description}</p>
+                </div>
+                <span className="svc-group-count">
+                  {item.services.length} service{item.services.length === 1 ? "" : "s"}
+                </span>
+              </div>
+              <div className="service-catalogue-grid">
+                {item.services.map((service) => (
+                  <ServiceCard key={service.slug} service={service} />
+                ))}
+              </div>
+            </section>
+          ))
         ) : (
           <div className="service-empty-state">
             <h2>No services match those filters.</h2>
-            <p>Try a broader category, platform, or search term.</p>
+            <p>Try a broader group, platform, or search term.</p>
             <button type="button" onClick={resetFilters} className="btn btn-primary">
               Reset filters
             </button>
           </div>
         )}
 
-        <DemoOffer compact className="mt-12" />
+        <ServiceCtaBand
+          titleId="services-cta-title"
+          title="Not sure which service you need?"
+          body="Start with a free demo of a possible direction, run a free audit of the website you already have, or describe what you want to launch, improve, or maintain and we will suggest a practical starting point."
+          contactLabel="Ask which service fits"
+          whatsappMessage="Hi MSPixelPulse, I would like help choosing the right website service for my business."
+          placement="services_final_cta"
+        />
 
-        <div className={isDark ? "mt-12 card-surface grid gap-5 rounded-2xl p-6 md:grid-cols-[1fr_auto] md:items-center md:p-8" : "mt-12 grid gap-5 rounded-2xl border border-blue-100 bg-white/90 p-6 shadow-[0_22px_70px_rgba(37,99,255,0.10)] md:grid-cols-[1fr_auto] md:items-center md:p-8"}>
+        <div className="svc-card mt-8 grid gap-5 p-6 md:grid-cols-[1fr_auto] md:items-center md:p-8">
           <div>
-            <h2 className={isDark ? "text-2xl font-black text-white" : "text-2xl font-black text-slate-950"}>
-              Need help choosing a service?
-            </h2>
-            <p className={isDark ? "mt-2 text-textSub" : "mt-2 text-slate-600"}>
-              Share what you want to launch, improve, or maintain, and we will suggest a practical starting point.
-            </p>
+            <h2 className="svc-h2">Prefer to talk it through?</h2>
+            <p className="svc-lead">Book a short call or send a message. You will speak with the person who plans and builds the work.</p>
           </div>
 
           <ContactActions
             className="cta-panel-actions"
-            dark={isDark}
             showPhone={false}
             analyticsPlacement="services_final_cta"
             whatsappLabel="Discuss your project"

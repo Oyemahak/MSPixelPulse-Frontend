@@ -1,5 +1,8 @@
-export const services = [
-  { title: "Website Design", features: ["Modern UI", "Responsive", "Accessibility AA"] },
-  { title: "Development", features: ["React / WordPress / Wix", "Client portal", "File uploads"] },
-  { title: "Care & Support", features: ["Hosting & SSL", "Updates", "Analytics & SEO"] },
-];
+import { servicesByGroup } from "./servicePages.js";
+
+// Compact service overview, derived from the service landing pages so the
+// groups and names can never drift from /services.
+export const services = servicesByGroup().map((group) => ({
+  title: group.title,
+  features: group.services.map((service) => service.name),
+}));

@@ -1,0 +1,84 @@
+import { Link } from "react-router-dom";
+import { LuArrowRight } from "react-icons/lu";
+import { ButtonLink } from "@/components/ui/Button.jsx";
+import { projectCardSummary } from "@/lib/projectCardSummary.js";
+
+/**
+ * Related-work row. Each card shows the project's own category label
+ * (live client work, founder's in-house work, demo, concept, technical
+ * project) and its disclosure, so examples are never blended into one claim.
+ */
+export function RelatedWork({ projects = [], placement = "service_related_work" }) {
+  if (!projects.length) return null;
+  return (
+    <ul className="svc-work" style={{ "--svc-work-cols": Math.min(projects.length, 3) }}>
+      {projects.map((project) => (
+        <li key={project.slug}>
+          <article className="svc-card svc-work-card">
+            <img src={project.thumb} alt={project.imageAlt} width="1200" height="750" loading="lazy" decoding="async" />
+            <div className="svc-work-body">
+              <span className="svc-label">{project.label}</span>
+              <h3>{project.title}</h3>
+              <p>{projectCardSummary(project)}</p>
+              {project.disclosure ? <p className="svc-work-disclosure">{project.disclosure}</p> : null}
+              <span className="svc-work-spacer" aria-hidden="true" />
+              <ButtonLink
+                variant="card"
+                size="compact"
+                to={`/projects/${project.slug}`}
+                aria-label={`View case study: ${project.title}`}
+                data-analytics-cta="view_case_study"
+                data-analytics-placement={placement}
+              >
+                View case study <LuArrowRight aria-hidden="true" />
+              </ButtonLink>
+            </div>
+          </article>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * Pricing guidance. `items` come from servicePricingItems(), which reads
+ * src/data/plans.js, so this block cannot show a price /pricing does not.
+ */
+export function PricingGuidance({ titleId, title, lead, note, items = [], placement = "service_pricing" }) {
+  return (
+    <div className="svc-card svc-pricing">
+      <div>
+        <p className="public-page-eyebrow"><span>Pricing guidance</span></p>
+        <h2 id={titleId} className="svc-h2">{title}</h2>
+        {lead ? <p className="svc-lead">{lead}</p> : null}
+        <div className="svc-pricing-actions">
+          <Link
+            className="btn btn-primary"
+            to="/pricing"
+            data-analytics-cta="review_pricing"
+            data-analytics-placement={placement}
+          >
+            See full pricing <LuArrowRight aria-hidden="true" />
+          </Link>
+        </div>
+        {note ? <p className="svc-pricing-note">{note}</p> : null}
+      </div>
+      <ul className="svc-prices">
+        {items.map((item) => (
+          <li key={item.key} className="svc-price">
+            <h3>{item.name}</h3>
+            <strong>{item.priceLine}</strong>
+            <p>{item.summary}</p>
+          </li>
+        ))}
+        {items.length === 0 ? (
+          <li className="svc-price">
+            <h3>This service</h3>
+            <strong>Quoted after a scope call</strong>
+            <p>There is no published package for this work. A short call sets the scope, and the written quote states the deliverables, exclusions, and price before anything starts.</p>
+          </li>
+        ) : null}
+      </ul>
+    </div>
+  );
+}

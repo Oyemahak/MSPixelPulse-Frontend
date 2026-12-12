@@ -9,7 +9,7 @@ Public organization data: https://mspixelpulse.com/api/public/organization
 
 ## What MSPixelPulse Does
 
-MSPixelPulse plans, designs, develops, improves, and supports responsive websites and selected digital platforms. Public service pages cover website design, web development, WordPress, React, e-commerce, website SEO, UX/UI, small-business websites, website redesign, Moodle LMS, school websites, and maintenance.
+MSPixelPulse plans, designs, develops, improves, and supports responsive websites and selected digital platforms. Public service pages cover website design, web development, WordPress, React, e-commerce, website SEO, UX/UI, small-business websites, website redesign, maintenance, education technology, school websites, Moodle LMS, client portals, business process automation, and website accessibility (AODA and WCAG).
 
 ## Primary Pages
 
@@ -28,17 +28,21 @@ MSPixelPulse plans, designs, develops, improves, and supports responsive website
 ## Service Directory
 
 - [Web Development](https://mspixelpulse.com/services/web-development): MSPixelPulse builds responsive websites and web interfaces for small businesses, schools, and organizations in Toronto, the GTA, Ontario, and across Canada.
-- [Website Design](https://mspixelpulse.com/services/website-design): MSPixelPulse designs clear, responsive websites that help people understand a business, evaluate its services, and take the next step without unnecessary friction.
-- [WordPress Development](https://mspixelpulse.com/services/wordpress-development): MSPixelPulse builds and improves WordPress websites for organizations that need flexible content editing, clear service pages, responsive layouts, and practical launch support.
+- [Website Design](https://mspixelpulse.com/services/website-design): MSPixelPulse designs the structure and visual system of a website before it is built: what each page has to say, in what order, and how it should look and behave on every screen.
+- [WordPress Development](https://mspixelpulse.com/services/wordpress-development): MSPixelPulse builds new WordPress websites and repairs existing ones, including sites made with Elementor, so your team can publish and update pages without breaking the layout.
 - [React Development](https://mspixelpulse.com/services/react-development): MSPixelPulse develops reusable React interfaces for websites and web applications that need custom interactions, structured routes, API connections, or application-like workflows.
 - [UX/UI Design](https://mspixelpulse.com/services/ui-ux-design): MSPixelPulse improves how website and application interfaces are organized, understood, and used across phones, tablets, desktops, keyboards, and assistive technology.
-- [Small Business Websites](https://mspixelpulse.com/services/small-business-websites): MSPixelPulse builds practical small-business websites that explain services clearly, work well on mobile, support local trust, and provide a direct contact path.
-- [Website Redesign](https://mspixelpulse.com/services/website-redesign): MSPixelPulse redesigns websites that have become difficult to understand, use, update, or trust—while protecting valuable content, URLs, and working functionality.
-- [Moodle & LMS Development](https://mspixelpulse.com/services/moodle-lms-development): MSPixelPulse builds and supports Moodle learning environments for schools, training organizations, and education teams in Ontario and across Canada.
-- [School Website Development](https://mspixelpulse.com/services/school-websites): MSPixelPulse builds school websites that help families, learners, and staff find programs, courses, admissions information, policies, contact paths, and learning-platform access.
-- [Website Maintenance & Support](https://mspixelpulse.com/services/website-maintenance): MSPixelPulse provides ongoing website support for routine content changes, health checks, responsive fixes, form and link verification, updates, and agreed technical improvements.
+- [Small Business Websites](https://mspixelpulse.com/services/small-business-websites): MSPixelPulse builds practical small-business websites with published starting prices, so you know the range before you call, and a free demo so you can see a direction before you pay.
+- [Website Redesign](https://mspixelpulse.com/services/website-redesign): MSPixelPulse redesigns websites that have become difficult to understand, use, update, or trust, while protecting valuable content, URLs, and working functionality.
+- [Website Maintenance & Support](https://mspixelpulse.com/services/website-maintenance): MSPixelPulse looks after working websites: content changes, WordPress and plugin updates, speed fixes, and routine checks, billed at a published hourly rate for the time you approve.
+- [Moodle & LMS Development](https://mspixelpulse.com/services/moodle-lms-development): MSPixelPulse sets up, customizes, and supports Moodle learning environments for private schools, online schools, and training providers in Ontario and across Canada.
+- [School Website Development](https://mspixelpulse.com/services/school-websites): MSPixelPulse builds school websites that help families, learners, and staff find programs, courses, admissions steps, fees, policies, and the way into the learning platform.
 - [E-commerce Website Development](https://mspixelpulse.com/services/ecommerce-development): MSPixelPulse plans and builds responsive e-commerce websites for businesses serving Brampton, Toronto, the GTA, and customers across Canada.
 - [Website SEO & Search Readiness](https://mspixelpulse.com/services/website-seo): MSPixelPulse improves the technical and content foundations that help search engines and people understand a website, with Brampton as a primary local focus and the GTA and Canada as broader service areas.
+- [Education Technology](https://mspixelpulse.com/services/education-technology): MSPixelPulse plans and builds the connected systems a small school or training provider runs on: the public website, the Moodle learning platform, the enrolment journey, and the portals families and staff sign in to.
+- [Client Portal Development](https://mspixelpulse.com/services/client-portal-development): MSPixelPulse builds secure sign-in areas where your clients, customers, parents, or students can see their documents, status, messages, and invoices without emailing your office.
+- [Business Process Automation](https://mspixelpulse.com/services/business-automation): MSPixelPulse turns repeated office work, such as retyping form submissions, tracking requests in a spreadsheet, and sending reminder emails, into a web workflow your team and customers can use.
+- [Website Accessibility (AODA & WCAG)](https://mspixelpulse.com/services/website-accessibility): MSPixelPulse tests your website against WCAG, explains which problems matter and why, and fixes them in the site's own code and content rather than hiding them behind an overlay widget.
 
 ## Published Project and Case-Study Directory
 

@@ -5,6 +5,8 @@ import { publishedBlogPosts } from "../src/data/blogPosts.js";
 import { locationSeoEntries, serviceSeoEntries } from "../src/data/discoverabilitySeo.js";
 import { publishedProjects } from "../src/data/projects.js";
 import { seoPages } from "../src/data/seoPages.js";
+import { locationPages } from "../src/data/locationPages.js";
+import { planAddons, planBuilderServices, pricingPlans } from "../src/data/plans.js";
 import { servicePages, servicePath } from "../src/data/servicePages.js";
 import { site } from "../src/data/site.js";
 
@@ -25,6 +27,10 @@ const requiredRoutes = new Set([
   "/free-website-audit",
   "/services/ecommerce-development",
   "/services/website-seo",
+  "/services/website-accessibility",
+  "/services/client-portal-development",
+  "/services/business-automation",
+  "/services/education-technology",
 ]);
 
 function assert(condition, message) {
@@ -154,6 +160,30 @@ for (const service of servicePages) {
   assert(!serviceIntents.has(service.primaryIntent), `Duplicate service intent: ${service.primaryIntent}`);
   serviceIntents.add(service.primaryIntent);
   assert(routes.includes(servicePath(service.slug)), `Service route missing from sitemaps: ${service.slug}`);
+}
+
+assert(serviceIntents.size === 16, `Expected 16 service pages, found ${serviceIntents.size}.`);
+
+// Service and location copy may only quote prices that are already published
+// in src/data/plans.js (plans, the pricing builder, and its add-ons).
+const publishedAmounts = new Set([
+  ...pricingPlans.map((plan) => plan.price),
+  ...planBuilderServices.map((item) => item.basePrice ?? item.hourlyRate),
+  ...planAddons.map((addon) => addon.price),
+]);
+for (const page of [...servicePages, ...locationPages]) {
+  const copy = JSON.stringify(page);
+  for (const match of copy.matchAll(/\$\s?(\d[\d,]*(?:\.\d+)?)/g)) {
+    const amount = Number(match[1].replaceAll(",", ""));
+    assert(publishedAmounts.has(amount), `Unpublished price $${match[1]} in ${page.slug}. Prices must come from src/data/plans.js.`);
+  }
+}
+
+for (const service of servicePages) {
+  const html = await readFile(routeFile(servicePath(service.slug)), "utf8");
+  const words = (html.match(/<div data-static-seo-fallback[\s\S]*?<\/main><\/div>/)?.[0] || "").replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length;
+  assert(words >= 700, `Service page ${service.slug} has only ${words} crawlable words; expected at least 700.`);
+  assert(service.faq.length >= 6, `Service page ${service.slug} needs at least 6 FAQs.`);
 }
 
 assert(!elementContent(await readFile(routeFile("/"), "utf8"), "title").startsWith("MSPixelPulse"), "Homepage title must lead with non-branded intent.");

@@ -13,7 +13,7 @@ const powerpointType = "application/vnd.openxmlformats-officedocument.presentati
 const previewType = /^(application\/pdf|image\/(jpeg|png|webp|gif)|video\/mp4|audio\/(mpeg|mp4|wav))$/;
 
 // The student lesson page picks these files up by the ending of their name.
-const mediaRoleNames = { video: "Lesson video", "video-tall": "Lesson video for phones", captions: "Video captions",
+const mediaRoleNames = { video: "Lesson video", "video-tall": "Lesson video for phones", captions: "Video captions", chapters: "Video chapters",
   poster: "Video cover picture", "poster-tall": "Video cover picture for phones" };
 
 function visibleFiles(materials) {
@@ -310,7 +310,7 @@ export default function LessonMaterials({ path, canUpload, presentationFirst }) 
                 setError("");
               }} />
             {!uploadTarget && <p className="text-muted academy-upload-tip">A lesson video is recognised by the ending of its file name:
-              <code>-video.mp4</code>, <code>-video-tall.mp4</code> (phones), <code>-captions.vtt</code>, <code>-poster.jpg</code> and <code>-poster-tall.jpg</code>.</p>}
+              <code>-video.mp4</code>, <code>-video-tall.mp4</code> (phones), <code>-captions.vtt</code>, <code>-chapters.vtt</code>, <code>-poster.jpg</code> and <code>-poster-tall.jpg</code>.</p>}
             <div className="academy-material-row-actions academy-material-manage">
               <button className="btn btn-primary academy-action-success" type="submit" disabled={Boolean(stage) || (!file && !pending)}>
                 <UploadCloud size={18} aria-hidden="true" /> {pending ? "Finish upload" : uploadTarget?.presentationFor ? "Upload slide preview" : uploadTarget ? "Upload replacement" : "Upload file"}

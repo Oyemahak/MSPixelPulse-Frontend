@@ -1,3 +1,5 @@
+import { moodleDeveloperBriefPost } from "./blogEducationPosts.js";
+
 const officialResources = {
   helpfulContent: {
     label: "Google: Creating helpful, reliable, people-first content",
@@ -821,47 +823,16 @@ const postSpecs = [
       "Track customer task completion, qualified inquiries, content gaps, accessibility issues, performance, search discovery, and maintenance effort. Use those signals to prioritize the next release.",
     resources: [officialResources.aiSearch, officialResources.helpfulContent, officialResources.pageSpeed, officialResources.wcag],
   },
-  {
-    slug: "custom-moodle-lms-development-canada",
-    title: "Custom Moodle LMS Development for Schools and Training Organizations",
-    category: "Learning Platforms",
-    pillar: "Platforms & Growth",
-    tags: ["Moodle LMS", "Learning management system", "School website", "Online learning", "Canada"],
-    readingTime: "8 min read",
-    excerpt:
-      "MSPixelPulse supports custom Moodle learning portals for schools and training organizations, including setup, branding, course structure, user workflows, upgrades, integrations, hosting planning, and ongoing technical support.",
-    seoTitle: "Custom Moodle LMS Development in Canada | MSPixelPulse",
-    metaDescription:
-      "MSPixelPulse builds and supports custom Moodle LMS portals for schools and training organizations in Canada, including setup, branding, courses, hosting, upgrades and support.",
-    openingHeading: "A learning portal needs more than a Moodle installation",
-    challenge:
-      "Moodle is a flexible open-source learning management system, but a production learning portal still needs thoughtful setup, branding, roles, course organization, enrollment workflows, assessment tools, hosting, updates, backups, accessibility, and day-to-day administration. MSPixelPulse brings several years of hands-on experience supporting education websites and Moodle-based learning environments, including ongoing LMS administration and recent custom Moodle implementation work.",
-    priorities: [
-      "Plan a Moodle LMS around the school's real student, teacher, administrator, course, enrollment, assessment, and reporting workflows.",
-      "Create a branded, responsive learning experience instead of leaving the platform with a generic default appearance.",
-      "Organize course categories, roles, permissions, dashboards, quizzes, assignments, grades, resources, and communication tools around operational needs.",
-      "Plan hosting, backups, security updates, Moodle upgrades, plugin compatibility, email delivery, performance, and recovery before launch.",
-      "Connect the public school or training website with the LMS through clear login, enrollment, inquiry, payment, or student-service journeys where required.",
-      "Provide ongoing technical administration and improvement support after launch instead of treating the LMS as a one-time installation.",
-    ],
-    steps: [
-      { title: "Discover the learning workflow", body: "Map programs, courses, users, roles, enrollment rules, assessments, certificates, reporting needs, integrations, and administrative responsibilities." },
-      { title: "Build and customize the Moodle environment", body: "Configure the platform, branding, navigation, course structure, permissions, dashboards, plugins, notifications, and responsive learner experience." },
-      { title: "Launch with an operating plan", body: "Test student and staff journeys, hosting, backups, email, security, upgrades, performance, and support responsibilities before moving the portal into regular use." },
-    ],
-    measurement:
-      "A successful Moodle project should be measured by reliable access, understandable navigation, successful enrollments, course completion workflows, assessment usability, administrative efficiency, support volume, platform stability, and the organization's ability to maintain the learning environment over time.",
-    resources: [officialResources.moodleAbout, officialResources.moodleHosting, officialResources.wcag, officialResources.helpfulContent],
-  },
+  moodleDeveloperBriefPost,
 ];
 
 export const growthBlogPosts = postSpecs.map((post) => ({
   ...post,
-  author: "MSPixelPulse",
+  author: post.author || "MSPixelPulse",
   aiAssisted: true,
   publishedAt: post.publishedAt || "2026-07-25",
   updatedAt: post.updatedAt || post.publishedAt || "2026-07-25",
-  sections: [
+  sections: post.sections || [
     {
       heading: post.openingHeading,
       body: post.challenge,

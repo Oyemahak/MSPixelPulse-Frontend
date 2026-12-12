@@ -1,22 +1,31 @@
 import { Link, useParams } from "react-router-dom";
 import {
   LuArrowRight,
+  LuBriefcaseBusiness,
   LuCalendarDays,
   LuCircleCheck,
   LuClock3,
   LuExternalLink,
   LuInfo,
+  LuLightbulb,
   LuLink,
   LuList,
   LuSparkles,
+  LuUserRound,
 } from "react-icons/lu";
 import Meta from "@/components/Meta.jsx";
+import ArticleBlocks from "@/components/blog/ArticleBlocks.jsx";
+import RichText from "@/components/blog/RichText.jsx";
+import {
+  relatedPostsFor,
+  relatedProjectFor,
+  relatedServiceFor,
+} from "@/components/blog/relatedContent.js";
 import Container from "@/components/layout/Container.jsx";
 import { ButtonLink } from "@/components/ui/Button.jsx";
+import { blogDemoPath } from "@/data/blogBlocks.js";
 import { publishedBlogPosts } from "@/data/blogPosts.js";
-import { publishedProjects } from "@/data/projects.js";
 import { blogPostSeo } from "@/data/seoPages.js";
-import { servicePathForEditorialTopic, servicePathForLabel } from "@/data/servicePages.js";
 
 function sectionId(heading) {
   return heading
@@ -60,14 +69,11 @@ export default function BlogPost() {
   }
 
   const postMeta = blogPostSeo(post);
-  const relatedPosts = publishedBlogPosts
-    .filter((item) => item.slug !== post.slug && item.pillar === post.pillar)
-    .sort((a, b) => (a.popularRank || 99) - (b.popularRank || 99))
-    .slice(0, 3);
-  const relatedServicePath = servicePathForEditorialTopic(post);
-  const relatedProject = publishedProjects.find((project) =>
-    project.services?.some((service) => servicePathForLabel(service) === relatedServicePath),
-  ) || publishedProjects.find((project) => project.classification === "live");
+  const relatedPosts = relatedPostsFor(post, publishedBlogPosts, 3);
+  const relatedService = relatedServiceFor(post);
+  const relatedProject = relatedProjectFor(post, relatedService.path);
+  const hasNamedAuthor = post.author && post.author !== "MSPixelPulse";
+  const finalCtaPath = post.finalCta?.to || blogDemoPath(post.slug);
 
   return (
     <section className="blog-article-page">
@@ -90,6 +96,13 @@ export default function BlogPost() {
             <h1>{post.title}</h1>
             <p className="blog-article-deck">{post.excerpt}</p>
             <div className="blog-article-byline">
+              {hasNamedAuthor ? (
+                <span>
+                  <LuUserRound aria-hidden="true" />
+                  By <Link to="/about">{post.author}</Link>
+                  {post.authorRole ? `, ${post.authorRole}` : ""}
+                </span>
+              ) : null}
               <span>
                 <LuCalendarDays aria-hidden="true" />
                 Published {formatDate(post.publishedAt)}
@@ -104,10 +117,12 @@ export default function BlogPost() {
                 <LuClock3 aria-hidden="true" />
                 {post.readingTime}
               </span>
-              <span>
-                <LuCircleCheck aria-hidden="true" />
-                MSPixelPulse editorial
-              </span>
+              {hasNamedAuthor ? null : (
+                <span>
+                  <LuCircleCheck aria-hidden="true" />
+                  MSPixelPulse editorial
+                </span>
+              )}
             </div>
 
             <figure className="blog-article-cover">
@@ -138,7 +153,7 @@ export default function BlogPost() {
                   </a>
                 </figcaption>
               ) : (
-                <figcaption>MSPixelPulse cover photography</figcaption>
+                <figcaption>{post.coverCaption || "MSPixelPulse cover photography"}</figcaption>
               )}
             </figure>
           </div>
@@ -156,6 +171,11 @@ export default function BlogPost() {
                       <a href={`#${sectionId(section.heading)}`}>{section.heading}</a>
                     </li>
                   ))}
+                  {post.faq?.length > 0 ? (
+                    <li>
+                      <a href="#common-questions">Common questions</a>
+                    </li>
+                  ) : null}
                   {post.resources?.length > 0 ? (
                     <li>
                       <a href="#trusted-resources">Trusted resources</a>
@@ -189,6 +209,27 @@ export default function BlogPost() {
             </aside>
 
             <div className="blog-article-main">
+              {post.shortAnswer ? (
+                <aside className="blog-short-answer" aria-labelledby="short-answer-heading">
+                  <h2 id="short-answer-heading">
+                    <LuLightbulb aria-hidden="true" />
+                    The short answer
+                  </h2>
+                  <p>
+                    <RichText text={post.shortAnswer.text} />
+                  </p>
+                  {post.shortAnswer.points?.length > 0 ? (
+                    <ul>
+                      {post.shortAnswer.points.map((point) => (
+                        <li key={point}>
+                          <RichText text={point} />
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </aside>
+              ) : null}
+
               {post.aiAssisted ? (
                 <aside className="blog-ai-disclosure" aria-label="Editorial disclosure">
                   <LuInfo aria-hidden="true" />
@@ -232,6 +273,7 @@ export default function BlogPost() {
                         ))}
                       </ol>
                     ) : null}
+                    {section.blocks?.length > 0 ? <ArticleBlocks blocks={section.blocks} /> : null}
                     {section.links?.length > 0 ? (
                       <div className="article-internal-links">
                         {section.links.map((link) => (
@@ -244,6 +286,20 @@ export default function BlogPost() {
                     ) : null}
                   </section>
                 ))}
+
+                {post.faq?.length > 0 ? (
+                  <section id="common-questions" className="article-faq">
+                    <h2>Common questions</h2>
+                    {post.faq.map((item) => (
+                      <div key={item.question} className="article-faq-item">
+                        <h3>{item.question}</h3>
+                        <p>
+                          <RichText text={item.answer} />
+                        </p>
+                      </div>
+                    ))}
+                  </section>
+                ) : null}
 
                 {!post.finalCta ? (
                   <section id="practical-next-step">
@@ -301,24 +357,38 @@ export default function BlogPost() {
                 ))}
               </div>
 
-              <p className="article-internal-links">
-                <ButtonLink variant="card" size="compact" to={relatedServicePath} aria-label="View the related MSPixelPulse service">
-                  View related service
-                  <LuArrowRight aria-hidden="true" />
-                </ButtonLink>
-                {relatedProject ? (
-                  <ButtonLink variant="card" size="compact" to={`/projects/${relatedProject.slug}`} aria-label={`Case study: ${relatedProject.title}`}>
-                    Case Study
-                    <LuArrowRight aria-hidden="true" />
-                  </ButtonLink>
-                ) : null}
-              </p>
+              <aside className="blog-related-service" aria-labelledby="related-service-heading">
+                <span className="blog-related-service-icon">
+                  <LuBriefcaseBusiness aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="blog-related-service-kicker">Related service</p>
+                  <h2 id="related-service-heading">{relatedService.name}</h2>
+                  <p>{relatedService.summary}</p>
+                  <div className="article-internal-links">
+                    <ButtonLink variant="card" size="compact" to={relatedService.path} aria-label={`View the related MSPixelPulse service: ${relatedService.name}`}>
+                      View related service
+                      <LuArrowRight aria-hidden="true" />
+                    </ButtonLink>
+                    {relatedProject ? (
+                      <ButtonLink variant="card" size="compact" to={`/projects/${relatedProject.slug}`} aria-label={`Case study: ${relatedProject.title}`}>
+                        Case Study
+                        <LuArrowRight aria-hidden="true" />
+                      </ButtonLink>
+                    ) : null}
+                    <ButtonLink variant="card" size="compact" to="/pricing">
+                      Published pricing
+                      <LuArrowRight aria-hidden="true" />
+                    </ButtonLink>
+                  </div>
+                </div>
+              </aside>
 
               <section className="blog-article-cta">
                 <div>
                   <span>
                     <LuSparkles aria-hidden="true" />
-                    Your next website step
+                    {post.finalCta?.kicker || "Your next website step"}
                   </span>
                   <h2>{post.finalCta?.heading || "Want a clearer website direction?"}</h2>
                   <p>
@@ -327,18 +397,41 @@ export default function BlogPost() {
                   </p>
                 </div>
                 <Link
-                  to={
-                    post.finalCta?.to ||
-                    `/contact?request=free-demo&source=blog&article=${encodeURIComponent(post.slug)}`
-                  }
+                  to={finalCtaPath}
                   className="btn btn-primary"
-                  data-analytics-cta="request_free_demo"
+                  data-analytics-cta={post.finalCta?.analytics || "request_free_demo"}
                   data-analytics-placement="blog_article_final_cta"
                 >
                   {post.finalCta?.label || "Request my free demo"}
                   <LuArrowRight aria-hidden="true" />
                 </Link>
               </section>
+
+              {relatedPosts.length > 0 ? (
+                <section className="blog-related-guides" aria-labelledby="related-guides-heading">
+                  <h2 id="related-guides-heading">Keep reading</h2>
+                  <div className="blog-related-guides-grid">
+                    {relatedPosts.map((related) => (
+                      <Link key={related.slug} to={`/blog/${related.slug}`}>
+                        <img
+                          src={related.coverPreview || related.cover}
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                          width="640"
+                          height="360"
+                        />
+                        <span>
+                          <small>
+                            {related.pillar} · {related.readingTime}
+                          </small>
+                          <strong>{related.title}</strong>
+                        </span>
+                      </Link>
+                    ))}
+                  </div>
+                </section>
+              ) : null}
             </div>
           </div>
         </article>

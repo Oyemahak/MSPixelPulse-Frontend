@@ -1,0 +1,230 @@
+import { blogDemoPath } from "../blogBlocks.js";
+
+// Reference sources for the long-form guides. Every entry was fetched and read
+// on 12 December 2026 before it was cited. Prices and dates change: re-check
+// the source before updating an article that quotes it.
+export const CHECKED = "checked 12 December 2026";
+
+export const sources = {
+  ontarioAccessibleWebsites: {
+    label: "Ontario: How to make websites accessible",
+    url: "https://www.ontario.ca/page/how-make-websites-accessible",
+    note: "Who must comply, the WCAG 2.0 Level AA requirement, exceptions, and testing tips.",
+  },
+  ontarioAccessibilityRules: {
+    label: "Ontario: Accessibility rules for businesses and non-profits",
+    url: "https://www.ontario.ca/page/accessibility-rules-businesses-and-non-profits",
+    note: "AODA requirements by organization size, including training and reporting.",
+  },
+  ontarioComplianceReport: {
+    label: "Ontario: Completing your accessibility compliance report",
+    url: "https://www.ontario.ca/page/completing-your-accessibility-compliance-report",
+    note: "Who must file, how to file, and the 31 December 2026 deadline for businesses and non-profits.",
+  },
+  ontarioAccessibleInformation: {
+    label: "Ontario: How to make information accessible",
+    url: "https://www.ontario.ca/page/how-make-information-accessible",
+    note: "Accessible formats, plus the extra rules for educational and training institutions.",
+  },
+  ontarioPrivateSchools: {
+    label: "Ontario: Private schools",
+    url: "https://www.ontario.ca/page/private-schools-0",
+    note: "Ministry of Education overview: requirements, inspections, OSSD credits, and what parents are told to ask.",
+  },
+  wcagOverview: {
+    label: "W3C: WCAG 2 overview",
+    url: "https://www.w3.org/WAI/standards-guidelines/wcag/",
+    note: "How WCAG 2.0, 2.1 and 2.2 relate, and the A, AA and AAA conformance levels.",
+  },
+  webVitals: {
+    label: "web.dev: Web Vitals",
+    url: "https://web.dev/articles/vitals",
+    note: "Google's definitions and 'good' thresholds for LCP, INP and CLS.",
+  },
+  pageSpeed: {
+    label: "PageSpeed Insights",
+    url: "https://pagespeed.web.dev/",
+    note: "Google's free tool for testing a page's real-world and lab performance.",
+  },
+  moodleReleases: {
+    label: "Moodle: Releases and version support",
+    url: "https://moodledev.io/general/releases",
+    note: "Official release calendar with general and security support end dates for each version.",
+  },
+  moodleAbout: {
+    label: "Moodle Docs: About Moodle",
+    url: "https://docs.moodle.org/en/About_Moodle",
+    note: "Licensing, hosting routes, and what the open-source platform includes.",
+  },
+  moodlePricing: {
+    label: "Moodle: Pricing",
+    url: "https://moodle.com/pricing/",
+    note: `Official overview of self-hosted, MoodleCloud and partner-managed options (${CHECKED}).`,
+  },
+  moodleEnrolment: {
+    label: "Moodle Docs: Enrolment methods",
+    url: "https://docs.moodle.org/en/Enrolment_methods",
+    note: "Manual, self, cohort sync, guest, course meta link and payment enrolment.",
+  },
+  moodleRoles: {
+    label: "Moodle Docs: Standard roles",
+    url: "https://docs.moodle.org/en/Standard_roles",
+    note: "What managers, teachers, non-editing teachers and students can do by default.",
+  },
+  moodleSiteBackup: {
+    label: "Moodle Docs: Site backup",
+    url: "https://docs.moodle.org/en/Site_backup",
+    note: "The three parts of a full backup: database, uploaded files, and code.",
+  },
+  moodlePlugins: {
+    label: "Moodle Docs: Installing plugins",
+    url: "https://docs.moodle.org/en/Installing_plugins",
+    note: "Official advice on plugin compatibility, testing and maintenance risk.",
+  },
+  moodleBoost: {
+    label: "Moodle Docs: Boost theme",
+    url: "https://docs.moodle.org/en/Boost_theme",
+    note: "What the standard theme lets an administrator brand without custom code.",
+  },
+  moodleAccessibility: {
+    label: "Moodle Docs: Accessibility",
+    url: "https://docs.moodle.org/en/Accessibility",
+    note: "Moodle's accessibility approach and its caveats for themes and user-created content.",
+  },
+  moodleLti: {
+    label: "Moodle Docs: External tool (LTI)",
+    url: "https://docs.moodle.org/en/External_tool",
+    note: "How Moodle connects to outside learning tools and receives grades back.",
+  },
+  moodleWebServices: {
+    label: "Moodle Docs: Using web services",
+    url: "https://docs.moodle.org/en/Using_web_services",
+    note: "How external systems connect to Moodle with tokens and limited permissions.",
+  },
+  opcPipedaBrief: {
+    label: "Privacy Commissioner of Canada: PIPEDA requirements in brief",
+    url: "https://www.priv.gc.ca/en/privacy-topics/privacy-laws-in-canada/the-personal-information-protection-and-electronic-documents-act-pipeda/pipeda_brief/",
+    note: "Who the federal private-sector privacy law applies to and its ten fair information principles.",
+  },
+  opcSafeguards: {
+    label: "Privacy Commissioner of Canada: Safeguards principle",
+    url: "https://www.priv.gc.ca/en/privacy-topics/privacy-laws-in-canada/the-personal-information-protection-and-electronic-documents-act-pipeda/p_principle/principles/p_safeguards/",
+    note: "Physical, organizational and technological safeguards for personal information.",
+  },
+  opcConsent: {
+    label: "Privacy Commissioner of Canada: Guidelines for obtaining meaningful consent",
+    url: "https://www.priv.gc.ca/en/privacy-topics/collecting-personal-information/consent/gl_omc_201805/",
+    note: "Consent principles, including the position on children under 13 and parental consent.",
+  },
+  opcBreach: {
+    label: "Privacy Commissioner of Canada: What you need to know about mandatory breach reporting",
+    url: "https://www.priv.gc.ca/en/privacy-topics/business-privacy/breaches-and-safeguards/privacy-breaches-at-your-business/gd_pb_201810/",
+    note: "Reporting, notification and two-year record-keeping duties after a breach.",
+  },
+  stripeCa: {
+    label: "Stripe Canada: Pricing",
+    url: "https://stripe.com/en-ca/pricing",
+    note: `Published card and pre-authorized debit fees in CAD (${CHECKED}).`,
+  },
+  squarespaceCa: {
+    label: "Squarespace: Pricing",
+    url: "https://www.squarespace.com/pricing",
+    note: `Published website-builder plan prices in CAD (${CHECKED}).`,
+  },
+  godaddyCaCost: {
+    label: "GoDaddy Canada: How much does it cost to build a website in Canada?",
+    url: "https://www.godaddy.com/resources/ca/launch/how-much-does-it-cost-to-build-a-website-in-canada",
+    note: "Vendor guide published 22 April 2026 with CAD ranges for domains, hosting and builds.",
+  },
+  torontoAgencyGuide: {
+    label: "Shift8 Web: Pricing Web Design in Toronto, 2026 guide",
+    url: "https://shift8web.ca/pricing-web-design-in-toronto-2026-guide-for-business-owners/",
+    note: "A Toronto agency's published CAD ranges for builds, care plans and hourly rates (23 April 2026).",
+  },
+  searchConsolePerformance: {
+    label: "Google Search Console Help: Performance report",
+    url: "https://support.google.com/webmasters/answer/7576553?hl=en",
+    note: "Definitions of clicks, impressions, click-through rate and average position.",
+  },
+  ga4KeyEvents: {
+    label: "Google Analytics Help: Key events",
+    url: "https://support.google.com/analytics/answer/9267568?hl=en",
+    note: "How to mark the actions that matter to the business, such as a form submission.",
+  },
+  wordpressUpdating: {
+    label: "WordPress: Updating WordPress",
+    url: "https://developer.wordpress.org/advanced-administration/upgrade/upgrading/",
+    note: "Official guidance on backups before updates and automatic minor releases.",
+  },
+  owaspAuth: {
+    label: "OWASP: Authentication Cheat Sheet",
+    url: "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html",
+    note: "Widely used security guidance for logins, multi-factor authentication and password resets.",
+  },
+  sheetsLimits: {
+    label: "Google Drive Help: Files you can store in Google Drive",
+    url: "https://support.google.com/drive/answer/37603?hl=en",
+    note: "Official size limits for Google Sheets, Docs and Slides.",
+  },
+  excelLimits: {
+    label: "Microsoft Support: Excel specifications and limits",
+    url: "https://support.microsoft.com/en-us/office/excel-specifications-and-limits-1672b34d-7043-467e-8e27-269d656771c3",
+    note: "Official worksheet size and shared-workbook limits.",
+  },
+  airtablePricing: {
+    label: "Airtable: Pricing",
+    url: "https://airtable.com/pricing",
+    note: `Published per-seat plan prices (${CHECKED}).`,
+  },
+  appsheetPricing: {
+    label: "Google AppSheet: Pricing",
+    url: "https://about.appsheet.com/pricing/",
+    note: `Published per-user plan prices in USD (${CHECKED}).`,
+  },
+  suitedashPricing: {
+    label: "SuiteDash: Pricing",
+    url: "https://www.suitedash.com/pricing/",
+    note: `Example of flat-rate client portal software pricing (${CHECKED}).`,
+  },
+};
+
+// Shared article defaults for the December 2026 long-form batch.
+export const BATCH_DATE = "2026-12-12";
+
+export const founderByline = {
+  author: "Mahak Patel",
+  authorRole: "Founder, MSPixelPulse",
+  aiAssisted: true,
+};
+
+export const illustrationCaption = "MSPixelPulse illustration";
+
+export const demoCta = (slug, overrides = {}) => ({
+  kicker: "Free personalised demo",
+  heading: "See a direction for your website before you choose a plan",
+  body: "Tell us about your organization and what the website needs to do. MSPixelPulse prepares a free personalised demo so you can react to something real before any paid work begins.",
+  label: "Request my free demo",
+  to: blogDemoPath(slug),
+  analytics: "request_free_demo",
+  ...overrides,
+});
+
+export const auditCta = (slug, overrides = {}) => ({
+  kicker: "Free website audit",
+  heading: "Find out what is holding your current website back",
+  body: "Enter your website address for a free first-pass check of one page: search basics, mobile and accessibility markup, security and speed signals, explained in plain language. No account or email is needed to see the results.",
+  label: "Run a free website audit",
+  to: `/free-website-audit?ref=blog:${slug}`,
+  analytics: "request_free_audit",
+  ...overrides,
+});
+
+export const contactCta = (slug, service, overrides = {}) => ({
+  kicker: "Talk it through",
+  heading: "Want a second opinion on your plan?",
+  body: "Share what you are trying to do and what you use today. You will get a plain-language reply about a sensible first step, with no obligation.",
+  label: "Start a conversation",
+  to: `/contact?service=${encodeURIComponent(service)}&source=blog&article=${slug}`,
+  analytics: "contact_from_article",
+  ...overrides,
+});

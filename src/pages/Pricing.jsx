@@ -166,7 +166,7 @@ export default function Pricing() {
             <Link to="/services">Explore all services</Link>
             <Link to="/projects">See website projects</Link>
             <Link to="/blog">Read website guides</Link>
-            <Link to="/contact?request=free-demo">Request a free demo</Link>
+            <Link to="/free-website-demo?ref=pricing" data-analytics-cta="request_free_demo" data-analytics-placement="pricing_resources">Request a free demo</Link>
           </nav>
         </section>
 

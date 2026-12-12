@@ -2,7 +2,31 @@ import { retiredRestaurantProjectSlug } from '../data/restaurantPlatform.js';
 import { publishedProjects } from '../data/projects.js';
 import { resolveStoredCardSummary } from './projectCardSummary.js';
 
-export const fallbackPublicProjects = publishedProjects;
+// Repositories that are private on GitHub. A "Repository" button pointing at one
+// sends visitors to a GitHub 404, so the link is removed from public pages.
+// Keep this list in step with repository visibility (checked 2026-12-12).
+export const privateRepositoryUrls = new Set([
+  'https://github.com/MSPixelPulseAgency/mspixelpulse-demo-immigration',
+  'https://github.com/MSPixelPulseAgency/mspixelpulse-demo-restaurant',
+  'https://github.com/MSPixelPulseAgency/mspixelpulse-restaurant-orders',
+  'https://github.com/Oyemahak/canstem-webpage-elements',
+]);
+
+function publicRepositoryUrl(value = '') {
+  const url = String(value || '').trim().replace(/\.git$/, '').replace(/\/+$/, '');
+  return url && !privateRepositoryUrls.has(url) ? value : '';
+}
+
+export function withPublicRepositories(project) {
+  if (!project) return project;
+  return {
+    ...project,
+    repo: publicRepositoryUrl(project.repo),
+    ...(project.operationsRepo !== undefined ? { operationsRepo: publicRepositoryUrl(project.operationsRepo) } : {}),
+  };
+}
+
+export const fallbackPublicProjects = publishedProjects.map(withPublicRepositories);
 
 // Same-site hosts whose /projects/ media ships with this frontend. Serving those
 // paths relatively keeps previews and local builds on their own copy instead of a
@@ -37,6 +61,10 @@ function labelFor(project) {
 }
 
 export function normalizePublicProject(project = {}, curatedProject = null) {
+  return withPublicRepositories(normalizePublicProjectRecord(project, curatedProject));
+}
+
+function normalizePublicProjectRecord(project = {}, curatedProject = null) {
   if (!project._id && project.classification && !curatedProject?.businessDemo) return project;
   const image = normalizePublicMediaUrl(project.thumbnail || project.mockupImages?.[0]?.url || '/projects/project-fallback.svg');
   const normalized = {

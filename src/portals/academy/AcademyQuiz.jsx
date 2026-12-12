@@ -37,7 +37,7 @@ function AttemptFeedback({ attempt, quiz, staff = false }) {
       const imageUrl = feedback.imageUrl || original?.imageUrl;
       const imageAlt = feedback.imageAlt || original?.imageAlt;
       const points = feedback.points ?? original?.points;
-      const status = feedback.correct ? "Correct" : "Incorrect";
+      const status = feedback.correct ? "Correct" : attempt.completionOnly ? "Not quite" : "Incorrect";
       return <li key={feedback.questionId} className="academy-quiz-feedback-card" data-correct={feedback.correct}>
         <header className="academy-quiz-feedback-meta">
           <span>Question {index + 1}</span>
@@ -74,8 +74,8 @@ function AttemptHistory({ attempts, quiz, names, hideAttempt }) {
         <details className="academy-disclosure">
           <summary>
             {names && (names.get(attempt.studentId) || "Student") + " · "}
-            Attempt {attempt.attemptNumber} · {attempt.score} / {attempt.totalPoints}
-            {names && " · " + Math.round((attempt.score / attempt.totalPoints) * 100) + "%"}
+            Attempt {attempt.attemptNumber} · {attempt.completionOnly ? "Completed" : attempt.score + " / " + attempt.totalPoints}
+            {names && !attempt.completionOnly && " · " + Math.round((attempt.score / attempt.totalPoints) * 100) + "%"}
             {attempt.submittedAt && " · " + new Date(attempt.submittedAt).toLocaleDateString()}
           </summary>
           <AttemptFeedback attempt={attempt} quiz={quiz} staff={Boolean(names)} />
@@ -92,9 +92,11 @@ function QuizResult({ attempt, quiz, onRetry, resultHeading, continueTo }) {
     <div className="academy-quiz-result">
       <CircleCheck size={30} aria-hidden="true" />
       <div>
-        <h5 tabIndex={-1} ref={resultHeading}>Quiz complete</h5>
-        <strong className="academy-quiz-score">{attempt.score} / {attempt.totalPoints} points</strong>
-        {answered > 0 && <p className="academy-quiz-result-count">{correct} of {answered} correct</p>}
+        <h5 tabIndex={-1} ref={resultHeading}>{attempt.completionOnly ? "Well done! You have completed today\u2019s revision." : "Quiz complete"}</h5>
+        {attempt.completionOnly ? <p className="academy-quiz-result-count">Look through the answers below whenever you like. The next lesson is now open.</p> : <>
+          <strong className="academy-quiz-score">{attempt.score} / {attempt.totalPoints} points</strong>
+          {answered > 0 && <p className="academy-quiz-result-count">{correct} of {answered} correct</p>}
+        </>}
       </div>
       <nav className="academy-quiz-result-actions" aria-label="After the quiz">
         {continueTo && <Link className="btn btn-primary" to={continueTo}>
@@ -227,7 +229,7 @@ function QuizPlayer({ quiz, attempts: savedAttempts, path, onCompleted, onReload
   return <div className="academy-quiz-fields">
     <div className="academy-quiz-summary">
       <span className="academy-quiz-inline"><ClipboardList size={18} aria-hidden="true" /> {completed} / {questions.length} answered</span>
-      {!reviewing && <strong>{question.points} pts</strong>}
+      {!reviewing && question.points != null && <strong>{question.points} pts</strong>}
       <progress aria-label="Questions answered" value={completed} max={questions.length} />
     </div>
     {reviewing ? <div className="academy-quiz-fields">
@@ -251,7 +253,7 @@ function QuizPlayer({ quiz, attempts: savedAttempts, path, onCompleted, onReload
             <ChevronLeft size={17} aria-hidden="true" /> Back to questions
           </button>
           <button type="button" className="btn btn-primary academy-action-success" disabled={busy || completed !== questions.length} onClick={submit}>
-            {busy ? "Submitting…" : pending ? "Retry submission" : "Submit quiz"}
+            {busy ? "Finishing…" : pending ? "Try again" : quiz.completionOnly ? "Finish revision" : "Submit quiz"}
           </button>
         </div>}
       {completed !== questions.length && <p>Answer every question before submitting.</p>}
@@ -270,7 +272,7 @@ function QuizPlayer({ quiz, attempts: savedAttempts, path, onCompleted, onReload
           {check?.feedback && <div className="academy-quiz-instant" data-correct={check.feedback.correct}>
             {check.feedback.correct ? <CircleCheck size={20} aria-hidden="true" /> : <CircleX size={20} aria-hidden="true" />}
             <div>
-              <strong>{check.feedback.correct ? "Correct" : "Incorrect"}</strong>
+              <strong>{check.feedback.correct ? "Correct" : quiz.completionOnly ? "Not quite" : "Incorrect"}</strong>
               {!check.feedback.correct && <p>Correct answer: {check.feedback.correctAnswerLabel}</p>}
               {check.feedback.explanation && <p>{check.feedback.explanation}</p>}
             </div>

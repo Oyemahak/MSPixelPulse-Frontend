@@ -72,6 +72,7 @@ async function http(
     body,
     headers,
     keepalive = false,
+    signal,
   } = {},
 ) {
   const token = getToken();
@@ -88,6 +89,7 @@ async function http(
   const res = await fetch(`${API_BASE}${path}`, {
     method,
     keepalive,
+    signal,
     headers: requestHeaders,
     credentials: "include",
     body:

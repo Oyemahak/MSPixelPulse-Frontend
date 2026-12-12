@@ -1,52 +1,199 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { LuArchive, LuEye, LuMail, LuRefreshCw, LuX } from "react-icons/lu";
+import { LuArchive, LuCalendarClock, LuEye, LuMail, LuRefreshCw, LuTriangleAlert, LuX } from "react-icons/lu";
 
 import SearchField from "@/components/ui/SearchField.jsx";
 import { admin } from "@/lib/api.js";
 import { formatLocalDateTime } from "@/lib/messageTime.js";
+import {
+  LEAD_STATUSES,
+  LEAD_TYPES,
+  attributionChips,
+  deriveLeadType,
+  followUpDay,
+  isFollowUpDue,
+  isOpenLead,
+  isTestLead,
+  leadNotes,
+  leadStatusMeta,
+  leadTypeLabel,
+  parseLeadAttribution,
+} from "@/lib/leadInsights.js";
 import usePortalDialog from "@/hooks/usePortalDialog.js";
+import "../css/crm.css";
 
-const statuses = ["new", "contacted", "qualified", "completed", "spam", "archived"];
-const closedStatuses = new Set(["completed", "spam", "archived"]);
+// Ask for more than the API's default page of 250 so the list is complete for
+// longer; the page says so plainly whenever the list is still cut short.
+const LEAD_REQUEST_LIMIT = 1000;
+const LEGACY_LEAD_CAP = 250;
+const NOTES_MAX_LENGTH = 4000;
+
+const STATUS_GROUPS = LEAD_STATUSES.reduce((groups, status) => {
+  const group = groups.find((item) => item.label === status.group);
+  if (group) group.statuses.push(status);
+  else groups.push({ label: status.group, statuses: [status] });
+  return groups;
+}, []);
 
 function leadTimestamp(lead) {
   const date = new Date(lead?.createdAt || lead?.submittedAt || 0);
   return Number.isNaN(date.getTime()) ? 0 : date.getTime();
 }
 
-function inquiryLabel(lead) {
+function serviceLabel(lead) {
   return lead?.service || lead?.inquiryType || "General inquiry";
 }
 
-function LeadDetails({ lead, onClose }) {
+function formatDay(day) {
+  if (!day) return "";
+  const [year, month, date] = day.split("-").map(Number);
+  return new Date(year, month - 1, date).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+}
+
+function StatusBadge({ status }) {
+  const meta = leadStatusMeta(status);
+  return <span className={`badge lead-status is-tone-${meta.tone}`}>{meta.label}</span>;
+}
+
+function StatusSelect({ lead, disabled, onChange, id }) {
+  const current = leadStatusMeta(lead);
+  const known = LEAD_STATUSES.some((status) => status.value === current.value);
+  return (
+    <select
+      id={id}
+      aria-label={id ? undefined : `Status for ${lead.name || lead.email}`}
+      value={current.value}
+      disabled={disabled}
+      onChange={(event) => onChange(event.target.value)}
+    >
+      {/* A stored value this release does not know stays selectable instead of being rewritten. */}
+      {known ? null : <option value={current.value}>{current.label}</option>}
+      {STATUS_GROUPS.map((group) => (
+        <optgroup key={group.label} label={group.label}>
+          {group.statuses.map((status) => <option key={status.value} value={status.value}>{status.label}</option>)}
+        </optgroup>
+      ))}
+    </select>
+  );
+}
+
+function AttributionChips({ chips }) {
+  if (!chips.length) return null;
+  return (
+    <ul className="lead-chip-list" aria-label="Lead attribution">
+      {chips.map((chip) => (
+        <li key={chip.kind} className="lead-chip" title={`${chip.label}: ${chip.text}`}>
+          <span className="lead-chip-label">{chip.label}</span>
+          <span className="lead-chip-text">{chip.text}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function LeadDetails({ lead, busy, onClose, onStatusChange, onSaveFollowUp }) {
   const dialogRef = usePortalDialog(onClose);
+  const parsed = useMemo(() => parseLeadAttribution(lead.message), [lead.message]);
+  const chips = useMemo(() => attributionChips(parsed.attribution), [parsed.attribution]);
+  const savedNotes = leadNotes(lead);
+  const savedDay = followUpDay(lead);
+  const [notes, setNotes] = useState(savedNotes);
+  const [day, setDay] = useState(savedDay);
+  const [saving, setSaving] = useState(false);
+  const [followUpMessage, setFollowUpMessage] = useState({ type: "", text: "" });
+  const dirty = notes !== savedNotes || day !== savedDay;
+
+  async function saveFollowUp(event) {
+    event.preventDefault();
+    setSaving(true);
+    setFollowUpMessage({ type: "", text: "" });
+    try {
+      const saved = await onSaveFollowUp(lead, { notes: notes.trim(), nextFollowUpAt: day });
+      // Show exactly what the server stored.
+      setNotes(leadNotes(saved));
+      setDay(followUpDay(saved));
+      setFollowUpMessage({ type: "success", text: "Follow-up saved." });
+    } catch (requestError) {
+      setFollowUpMessage({ type: "error", text: requestError?.message || "Follow-up could not be saved." });
+    } finally {
+      setSaving(false);
+    }
+  }
 
   return (
     <div className="portal-modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
       <section ref={dialogRef} className="portal-detail-drawer" role="dialog" aria-modal="true" aria-labelledby="lead-detail-title" tabIndex="-1" autoFocus>
         <header className="portal-detail-head">
           <div>
-            <div className="text-muted-xs">Lead details</div>
+            <div className="text-muted-xs">{leadTypeLabel(lead)}</div>
             <h2 id="lead-detail-title" className="card-title">{lead.name || "Unnamed inquiry"}</h2>
           </div>
           <button type="button" className="portal-icon-button" onClick={onClose} aria-label="Close lead details" autoFocus><LuX aria-hidden="true" /></button>
         </header>
+
         <dl className="lead-detail-list">
-          <div><dt>Email</dt><dd><a className="subtle-link" href={`mailto:${lead.email}`}>{lead.email || "Not provided"}</a></dd></div>
+          <div><dt>Email</dt><dd>{lead.email ? <a className="subtle-link" href={`mailto:${lead.email}`}>{lead.email}</a> : "Not provided"}</dd></div>
           <div><dt>Phone</dt><dd>{lead.phone ? <a className="subtle-link" href={`tel:${lead.phone}`}>{lead.phone}</a> : "Not provided"}</dd></div>
           <div><dt>Business</dt><dd>{lead.businessName || "Not provided"}</dd></div>
-          <div><dt>Inquiry</dt><dd>{inquiryLabel(lead)}</dd></div>
-          <div><dt>Status</dt><dd><span className={`badge lead-status is-${lead.status || "new"}`}>{lead.status || "new"}</span></dd></div>
+          <div><dt>Service</dt><dd>{serviceLabel(lead)}</dd></div>
           <div><dt>Form</dt><dd>{lead.source || "Not recorded"}{lead.sourceTitle ? ` · ${lead.sourceTitle}` : ""}</dd></div>
           <div><dt>Submitted from</dt><dd>{lead.sourceUrl ? <a className="subtle-link" href={lead.sourceUrl} target="_blank" rel="noreferrer">{lead.sourceUrl.replace(/^https?:\/\/[^/]+/, "") || "/"}</a> : "Not recorded"}</dd></div>
           <div><dt>Team email</dt><dd>{lead.emailDeliveryStatus || "unknown"}{lead.confirmationEmailStatus ? ` · confirmation ${lead.confirmationEmailStatus}` : ""}</dd></div>
           <div><dt>Received</dt><dd>{formatLocalDateTime(lead.createdAt || lead.submittedAt, "Timestamp pending")}</dd></div>
         </dl>
+
+        <div className="lead-drawer-section lead-drawer-status">
+          <label className="form-label" htmlFor="lead-detail-status">Pipeline status</label>
+          <StatusBadge status={lead.status} />
+          <StatusSelect id="lead-detail-status" lead={lead} disabled={busy} onChange={(next) => onStatusChange(lead, next)} />
+        </div>
+
+        <div className="lead-drawer-section">
+          <div className="form-label">Attribution</div>
+          {chips.length ? (
+            <>
+              <AttributionChips chips={chips} />
+              <details className="lead-attribution-raw">
+                <summary>Show recorded attribution</summary>
+                <pre>{parsed.raw}</pre>
+              </details>
+            </>
+          ) : (
+            <p className="crm-note">Unknown. This inquiry was stored without first-visit attribution (recording started on 12 Dec 2026).</p>
+          )}
+        </div>
+
         <div className="lead-message-panel">
           <div className="form-label">Message</div>
-          <p>{lead.message || "No message was provided."}</p>
+          <p>{parsed.message || "No message was provided."}</p>
         </div>
+
+        <form className="lead-drawer-section lead-followup-form" onSubmit={saveFollowUp}>
+          <div className="form-label">Follow-up</div>
+          <label className="form-field">
+            <span className="form-label">Notes (only Administrators see these)</span>
+            <textarea
+              value={notes}
+              maxLength={NOTES_MAX_LENGTH}
+              onChange={(event) => setNotes(event.target.value)}
+              placeholder="What was discussed, and what happens next"
+            />
+          </label>
+          <label className="form-field">
+            <span className="form-label">Next follow-up date</span>
+            <input type="date" value={day} onChange={(event) => setDay(event.target.value)} />
+          </label>
+          <div className="lead-followup-actions">
+            <button type="submit" className="btn btn-primary" disabled={saving || !dirty}>{saving ? "Saving…" : "Save follow-up"}</button>
+            {day ? <button type="button" className="btn btn-outline" onClick={() => setDay("")} disabled={saving}>Clear date</button> : null}
+          </div>
+          {followUpMessage.text ? (
+            <div className={followUpMessage.type === "error" ? "text-error" : "text-success"} role={followUpMessage.type === "error" ? "alert" : "status"}>
+              {followUpMessage.text}
+            </div>
+          ) : null}
+        </form>
+
         {lead.email ? <a className="btn btn-primary" href={`mailto:${lead.email}`}><LuMail aria-hidden="true" /> Email lead</a> : null}
       </section>
     </div>
@@ -55,10 +202,12 @@ function LeadDetails({ lead, onClose }) {
 
 export default function Leads() {
   const [leads, setLeads] = useState([]);
+  const [listInfo, setListInfo] = useState({ total: null, truncated: false });
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("");
-  const [inquiry, setInquiry] = useState("");
-  const [selected, setSelected] = useState(null);
+  const [type, setType] = useState("");
+  const [dueOnly, setDueOnly] = useState(false);
+  const [selectedId, setSelectedId] = useState("");
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState("");
   const [error, setError] = useState("");
@@ -68,8 +217,14 @@ export default function Leads() {
     setLoading(true);
     setError("");
     try {
-      const data = await admin.leads();
-      setLeads(data.leads || []);
+      const data = await admin.leads({ limit: LEAD_REQUEST_LIMIT });
+      const items = data.leads || [];
+      setLeads(items);
+      setListInfo({
+        total: typeof data.truncated === "boolean" ? Number(data.total) : null,
+        // An API version that does not report truncation caps the list at 250.
+        truncated: typeof data.truncated === "boolean" ? data.truncated : items.length >= LEGACY_LEAD_CAP,
+      });
     } catch (requestError) {
       setError(requestError?.message || "Leads could not be loaded.");
     } finally {
@@ -85,45 +240,78 @@ export default function Leads() {
   useEffect(() => {
     if (!requestedLeadId || !leads.length) return;
     const match = leads.find((lead) => String(lead._id) === requestedLeadId);
-    if (match) setSelected((current) => current || match);
+    if (match) setSelectedId((current) => current || String(match._id));
   }, [leads, requestedLeadId]);
 
-  const inquiryOptions = useMemo(
-    () => Array.from(new Set(leads.map(inquiryLabel).filter(Boolean))).sort(),
+  const selected = useMemo(
+    () => leads.find((lead) => String(lead._id) === selectedId) || null,
+    [leads, selectedId],
+  );
+  // Stable identity: the dialog hook restores focus whenever its close handler changes.
+  const closeDetails = useCallback(() => setSelectedId(""), []);
+
+  // Derived once per lead list: type and attribution chips for every row.
+  const rows = useMemo(
+    () => leads.map((lead) => ({
+      lead,
+      type: deriveLeadType(lead),
+      chips: attributionChips(parseLeadAttribution(lead.message).attribution),
+      due: isFollowUpDue(lead),
+    })),
     [leads],
   );
 
-  const visibleLeads = useMemo(() => {
+  const typeCounts = useMemo(() => {
+    const counts = Object.fromEntries(LEAD_TYPES.map((item) => [item.key, 0]));
+    for (const row of rows) counts[row.type] += 1;
+    return counts;
+  }, [rows]);
+
+  const dueCount = useMemo(() => rows.filter((row) => row.due).length, [rows]);
+
+  const visibleRows = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    return leads
-      .filter((lead) => (
-        (!status || lead.status === status) &&
-        (!inquiry || inquiryLabel(lead) === inquiry) &&
-        (!needle || `${lead.name || ""} ${lead.email || ""} ${lead.businessName || ""} ${inquiryLabel(lead)} ${lead.message || ""}`.toLowerCase().includes(needle))
+    return rows
+      .filter(({ lead, type: rowType, due }) => (
+        (!type || rowType === type) &&
+        (!dueOnly || due) &&
+        (!status || leadStatusMeta(lead).value === status) &&
+        (!needle || `${lead.name || ""} ${lead.email || ""} ${lead.businessName || ""} ${serviceLabel(lead)} ${lead.message || ""}`.toLowerCase().includes(needle))
       ))
       .slice()
-      .sort((left, right) => leadTimestamp(right) - leadTimestamp(left));
-  }, [inquiry, leads, query, status]);
+      .sort((left, right) => leadTimestamp(right.lead) - leadTimestamp(left.lead));
+  }, [dueOnly, query, rows, status, type]);
 
-  const activeCount = useMemo(
-    () => leads.filter((lead) => !closedStatuses.has(lead.status)).length,
-    [leads],
-  );
+  const activeCount = useMemo(() => leads.filter(isOpenLead).length, [leads]);
+
+  // Replace one lead with the record the server returned, so the page always
+  // shows persisted state rather than what the form assumed.
+  function applySaved(leadId, saved, fallback) {
+    setLeads((current) => current.map((item) => (
+      item._id === leadId ? { ...item, ...(saved && typeof saved === "object" ? saved : fallback) } : item
+    )));
+  }
 
   async function changeStatus(lead, nextStatus) {
     setBusyId(lead._id);
     setError("");
     setNotice("");
     try {
-      await admin.updateLead(lead._id, nextStatus);
-      setLeads((current) => current.map((item) => item._id === lead._id ? { ...item, status: nextStatus } : item));
-      setSelected((current) => current?._id === lead._id ? { ...current, status: nextStatus } : current);
-      setNotice(`Lead marked ${nextStatus}.`);
+      const data = await admin.updateLead(lead._id, nextStatus);
+      applySaved(lead._id, data?.lead, { status: nextStatus });
+      setNotice(`Lead marked ${leadStatusMeta(nextStatus).label}.`);
     } catch (requestError) {
       setError(requestError?.message || "Lead status could not be saved.");
     } finally {
       setBusyId("");
     }
+  }
+
+  async function saveFollowUp(lead, change) {
+    const data = await admin.updateLead(lead._id, change);
+    const saved = data?.lead && typeof data.lead === "object" ? data.lead : change;
+    applySaved(lead._id, saved, change);
+    return { ...lead, ...saved };
   }
 
   async function archive(lead) {
@@ -132,8 +320,8 @@ export default function Leads() {
     setError("");
     setNotice("");
     try {
-      await admin.archiveLead(lead._id);
-      setLeads((current) => current.map((item) => item._id === lead._id ? { ...item, status: "archived" } : item));
+      const data = await admin.archiveLead(lead._id);
+      applySaved(lead._id, data?.lead, { status: "archived" });
       setNotice("Lead archived.");
     } catch (requestError) {
       setError(requestError?.message || "Lead could not be archived.");
@@ -148,25 +336,48 @@ export default function Leads() {
         <div>
           <div className="text-muted-xs">Persisted public inquiries</div>
           <h2 className="page-title">Leads</h2>
-          <p className="text-muted">{activeCount} active of {leads.length} inquiries · newest first</p>
+          <p className="text-muted">{activeCount} open of {leads.length} inquiries · newest first</p>
         </div>
         <button type="button" className="btn btn-outline" onClick={load} disabled={loading}>
           <LuRefreshCw className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"} aria-hidden="true" /> Refresh
         </button>
       </div>
 
-      <div className="card-surface lead-filter-row">
+      {listInfo.truncated ? (
+        <div className="crm-notice" role="note">
+          <LuTriangleAlert aria-hidden="true" />
+          <span>
+            {listInfo.total !== null
+              ? `Showing the newest ${leads.length} of ${listInfo.total} inquiries. Older inquiries are stored but not listed here.`
+              : `Showing the newest ${leads.length} inquiries. The list is capped, so older inquiries may be stored but not listed here.`}
+          </span>
+        </div>
+      ) : null}
+
+      <div className="crm-chip-row" role="group" aria-label="Filter by lead type">
+        <button type="button" className="crm-chip" aria-pressed={!type && !dueOnly} onClick={() => { setType(""); setDueOnly(false); }}>
+          All <span className="crm-chip-count">{leads.length}</span>
+        </button>
+        {LEAD_TYPES.map((item) => (
+          <button key={item.key} type="button" className="crm-chip" aria-pressed={type === item.key} onClick={() => setType(type === item.key ? "" : item.key)}>
+            {item.label} <span className="crm-chip-count">{typeCounts[item.key]}</span>
+          </button>
+        ))}
+        <button type="button" className="crm-chip" aria-pressed={dueOnly} onClick={() => setDueOnly((current) => !current)}>
+          <LuCalendarClock aria-hidden="true" /> Follow-up due <span className="crm-chip-count">{dueCount}</span>
+        </button>
+      </div>
+
+      <div className="card-surface lead-filter-row lead-filter-row--two">
         <SearchField label="Search inquiries" placeholder="Search name, email, business, service, or message" value={query} onValueChange={setQuery} />
-        <label className="form-field"><span className="sr-only">Filter by inquiry type</span>
-          <select value={inquiry} onChange={(event) => setInquiry(event.target.value)} aria-label="Filter by inquiry type">
-            <option value="">All inquiry types</option>
-            {inquiryOptions.map((item) => <option key={item} value={item}>{item}</option>)}
-          </select>
-        </label>
         <label className="form-field"><span className="sr-only">Filter by status</span>
           <select value={status} onChange={(event) => setStatus(event.target.value)} aria-label="Filter by status">
             <option value="">All statuses</option>
-            {statuses.map((item) => <option key={item} value={item}>{item}</option>)}
+            {STATUS_GROUPS.map((group) => (
+              <optgroup key={group.label} label={group.label}>
+                {group.statuses.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+              </optgroup>
+            ))}
           </select>
         </label>
       </div>
@@ -176,31 +387,65 @@ export default function Leads() {
 
       <div className="card-surface overflow-hidden" role="region" aria-label="Leads table" tabIndex="0">
         <table className="table leads-table">
-          <thead><tr><th>Name / business</th><th>Email</th><th>Inquiry</th><th>Status</th><th>Received</th><th className="actions-head">Actions</th></tr></thead>
+          <thead><tr><th>Name / business</th><th>Type</th><th>Source</th><th>Status</th><th>Received</th><th className="actions-head">Actions</th></tr></thead>
           <tbody>
-            {visibleLeads.map((lead) => (
-              <tr key={lead._id} className="table-row-hover">
-                <td><strong>{lead.name || "Unnamed inquiry"}</strong><div className="row-sub">{lead.businessName || "No business name"}</div></td>
-                <td><a className="subtle-link" href={`mailto:${lead.email}`}>{lead.email || "—"}</a></td>
-                <td>{inquiryLabel(lead)}</td>
-                <td>
-                  <select aria-label={`Status for ${lead.name || lead.email}`} value={lead.status || "new"} disabled={busyId === lead._id} onChange={(event) => void changeStatus(lead, event.target.value)}>
-                    {statuses.map((item) => <option key={item} value={item}>{item}</option>)}
-                  </select>
-                </td>
-                <td><span className="lead-received">{formatLocalDateTime(lead.createdAt || lead.submittedAt, "Timestamp pending")}</span></td>
-                <td className="actions-cell">
-                  <button type="button" className="icon-btn" onClick={() => setSelected(lead)} title="View details" aria-label={`View details for ${lead.name || lead.email}`}><LuEye aria-hidden="true" /></button>
-                  {lead.email ? <a className="icon-btn" href={`mailto:${lead.email}`} title="Email lead" aria-label={`Email ${lead.name || lead.email}`}><LuMail aria-hidden="true" /></a> : null}
-                  {lead.status !== "archived" ? <button type="button" className="icon-btn" onClick={() => void archive(lead)} disabled={busyId === lead._id} title="Archive lead" aria-label={`Archive ${lead.name || lead.email}`}><LuArchive aria-hidden="true" /></button> : null}
-                </td>
-              </tr>
-            ))}
-            {!visibleLeads.length ? <tr><td colSpan="6" className="empty-cell">{loading ? "Loading inquiries…" : "No inquiries match these filters."}</td></tr> : null}
+            {visibleRows.map(({ lead, type: rowType, chips, due }) => {
+              const day = followUpDay(lead);
+              return (
+                <tr key={lead._id} className="table-row-hover">
+                  <td className="lead-name-cell" data-label="Name / business">
+                    <button type="button" className="lead-name-button" onClick={() => setSelectedId(String(lead._id))}>
+                      {lead.name || "Unnamed inquiry"}
+                    </button>
+                    <div className="row-sub">{lead.businessName || "No business name"}</div>
+                    {lead.email ? <a className="subtle-link row-sub" href={`mailto:${lead.email}`}>{lead.email}</a> : null}
+                    {isTestLead(lead) ? <div className="row-sub">Test lead · left out of the growth report</div> : null}
+                  </td>
+                  <td data-label="Type">
+                    <div className="lead-type-cell">
+                      <span className="badge">{leadTypeLabel(rowType)}</span>
+                      <span className="row-sub">{serviceLabel(lead)}</span>
+                    </div>
+                  </td>
+                  <td className="lead-source-cell" data-label="Source">
+                    {chips.length
+                      ? <AttributionChips chips={chips.filter((chip) => chip.kind !== "campaign")} />
+                      : <span className="row-sub">Unknown</span>}
+                  </td>
+                  <td data-label="Status">
+                    <div className="lead-status-cell">
+                      <StatusBadge status={lead.status} />
+                      <StatusSelect lead={lead} disabled={busyId === lead._id} onChange={(next) => void changeStatus(lead, next)} />
+                      {day ? (
+                        <span className={`lead-followup-flag${due ? " is-due" : ""}`}>
+                          <LuCalendarClock aria-hidden="true" /> {due ? "Follow-up due" : "Follow up"} {formatDay(day)}
+                        </span>
+                      ) : null}
+                    </div>
+                  </td>
+                  <td data-label="Received"><span className="lead-received">{formatLocalDateTime(lead.createdAt || lead.submittedAt, "Timestamp pending")}</span></td>
+                  <td className="actions-cell" data-label="Actions">
+                    <button type="button" className="icon-btn" onClick={() => setSelectedId(String(lead._id))} title="View details" aria-label={`View details for ${lead.name || lead.email}`}><LuEye aria-hidden="true" /></button>
+                    {lead.email ? <a className="icon-btn" href={`mailto:${lead.email}`} title="Email lead" aria-label={`Email ${lead.name || lead.email}`}><LuMail aria-hidden="true" /></a> : null}
+                    {leadStatusMeta(lead).value !== "archived" ? <button type="button" className="icon-btn" onClick={() => void archive(lead)} disabled={busyId === lead._id} title="Archive lead" aria-label={`Archive ${lead.name || lead.email}`}><LuArchive aria-hidden="true" /></button> : null}
+                  </td>
+                </tr>
+              );
+            })}
+            {!visibleRows.length ? <tr><td colSpan="6" className="empty-cell">{loading ? "Loading inquiries…" : "No inquiries match these filters."}</td></tr> : null}
           </tbody>
         </table>
       </div>
-      {selected ? <LeadDetails lead={selected} onClose={() => setSelected(null)} /> : null}
+      {selected ? (
+        <LeadDetails
+          key={selected._id}
+          lead={selected}
+          busy={busyId === selected._id}
+          onClose={closeDetails}
+          onStatusChange={changeStatus}
+          onSaveFollowUp={saveFollowUp}
+        />
+      ) : null}
     </div>
   );
 }

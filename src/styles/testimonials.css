@@ -1,0 +1,101 @@
+/* Client testimonials: the public submission page and the public Testimonials
+   component. Scoped to .public-main so portals are untouched. */
+
+.public-main .share-experience-counter {
+  margin: -0.35rem 0 0;
+  color: var(--textSub);
+  font-size: 0.8rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.public-main .share-experience-consent-note {
+  margin: 0.35rem 0 0;
+  color: var(--textSub);
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+.public-main .share-experience-done {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+}
+
+.public-main .share-experience-done h2 {
+  margin: 0;
+  color: var(--textMain);
+  font-size: clamp(1.3rem, 2.4vw, 1.7rem);
+  line-height: 1.25;
+}
+
+.public-main .share-experience-done p {
+  margin: 0;
+  color: var(--textSub);
+  line-height: 1.65;
+}
+
+.public-main .share-experience-done-icon {
+  display: inline-grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border-radius: 999px;
+  background: rgba(5, 150, 105, 0.14);
+  color: #047857;
+  font-size: 1.35rem;
+}
+
+[data-theme="dark"] .public-main .share-experience-done-icon {
+  color: #6ee7b7;
+}
+
+/* ── Public Testimonials component ──────────────────────────────────────── */
+
+.public-main .client-testimonials {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.public-main .client-testimonials-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1.1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.public-main .client-testimonial {
+  display: grid;
+  height: 100%;
+  gap: 1rem;
+  align-content: space-between;
+  margin: 0;
+  padding: 1.35rem;
+}
+
+.public-main .client-testimonial blockquote {
+  margin: 0;
+  color: var(--textMain);
+  font-size: 1rem;
+  line-height: 1.7;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.public-main .client-testimonial figcaption {
+  display: grid;
+  gap: 0.15rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--borderSoft);
+  color: var(--textSub);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.public-main .client-testimonial figcaption strong {
+  color: var(--textMain);
+  font-size: 0.95rem;
+  font-weight: 600;
+}

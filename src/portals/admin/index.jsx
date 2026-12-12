@@ -17,6 +17,8 @@ const Projects = lazy(() => import("./Projects.jsx"));
 const ProjectDetail = lazy(() => import("./ProjectDetail.jsx"));
 const ProjectNew = lazy(() => import("./ProjectNew.jsx"));
 const Leads = lazy(() => import("./Leads.jsx"));
+const Growth = lazy(() => import("./Growth.jsx"));
+const Testimonials = lazy(() => import("./Testimonials.jsx"));
 const SiteContent = lazy(() => import("./SiteContent.jsx"));
 const Billings = lazy(() => import("./Billings.jsx"));
 const Discussions = lazy(() => import("./Discussions.jsx"));
@@ -42,6 +44,8 @@ export default function AdminPortal() {
         <Route path="training/studio" element={<AcademyStudio role="admin" />} />
         <Route path="training/ai-settings" element={<AcademyAiSettings />} />
         <Route path="leads" element={<Leads />} />
+        <Route path="growth" element={<Growth />} />
+        <Route path="testimonials" element={<Testimonials />} />
         <Route path="content" element={<SiteContent />} />
 
         <Route path="users" element={<Users />} />

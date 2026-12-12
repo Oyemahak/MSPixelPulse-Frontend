@@ -34,6 +34,7 @@ const WebsiteAudit = lazy(() => import("./pages/WebsiteAudit.jsx"));
 const LocationPage = lazy(() => import("./pages/LocationPage.jsx"));
 const LegalPage = lazy(() => import("./pages/LegalPage.jsx"));
 const Login = lazy(() => import("./pages/auth/Login.jsx"));
+const ShareExperience = lazy(() => import("./pages/ShareExperience.jsx"));
 const NotFound = lazy(() => import("./pages/NotFound.jsx"));
 
 /** Portals */
@@ -241,6 +242,7 @@ export default function App() {
               <Route path="/accessibility" element={<LegalPage page="accessibility" />} />
               <Route path="/security" element={<LegalPage page="security" />} />
               <Route path="/login" element={<Login />} />
+              <Route path="/share-your-experience" element={<ShareExperience />} />
               <Route path="/academy/set-password" element={<AcademyPasswordSetup />} />
               <Route path="/academy/verify" element={<VerifyAcademyCertificate />} />
               <Route path="/register" element={<Navigate to="/login" replace />} />

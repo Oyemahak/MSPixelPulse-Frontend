@@ -507,18 +507,36 @@ export const admin = {
       `/admin/leads${qs(params)}`,
     ),
 
-  updateLead: (id, status) =>
+  // Pass a status string, or an object such as { status } or
+  // { notes, nextFollowUpAt } (the two follow-up fields are always sent together).
+  updateLead: (id, change) =>
     http(`/admin/leads/${id}`, {
       method: "PATCH",
-      body: {
-        status,
-      },
+      body:
+        typeof change === "string"
+          ? { status: change }
+          : change,
     }),
 
   archiveLead: (id) =>
     http(`/admin/leads/${id}`, {
       method: "DELETE",
     }),
+
+  testimonials: () =>
+    http("/admin/testimonials"),
+
+  // change: { status } and/or { display: { name, roleBusiness, project, text } }
+  updateTestimonial: (id, change) =>
+    http(
+      `/admin/testimonials/${encodeURIComponent(
+        id,
+      )}`,
+      {
+        method: "PATCH",
+        body: change,
+      },
+    ),
 
   content: (kind) =>
     http(
@@ -710,6 +728,23 @@ export const siteContent = {
         kind,
       )}`,
     ),
+};
+
+/* ---------------------------------------------------------
+   Client testimonials (public)
+   --------------------------------------------------------- */
+
+export const testimonials = {
+  // Approved and consented testimonials only.
+  list: ({ signal } = {}) =>
+    http("/testimonials", { signal }),
+
+  // Stored as pending; nothing is published until an Administrator approves it.
+  submit: (payload) =>
+    http("/testimonials", {
+      method: "POST",
+      body: payload,
+    }),
 };
 
 /* ---------------------------------------------------------

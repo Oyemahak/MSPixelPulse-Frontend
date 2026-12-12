@@ -170,6 +170,13 @@ function ScheduleFields({ session }) {
   </>;
 }
 
+// A class keeps its scheduled record; once attendance is confirmed it reads as completed (or missed).
+function sessionStatus(session) {
+  const outcomes = (session.attendees || []).map(({ attendance }) => attendance);
+  if (session.state === "cancelled" || !outcomes.length || outcomes.every((value) => value === "pending")) return human(session.state);
+  return outcomes.includes("present") ? "Completed" : outcomes.includes("pending") ? human(session.state) : "Missed";
+}
+
 function Schedule({ items, role, section, reference, request, busy, version, initialEnrollment }) {
   const [course, setCourse] = useState("");
   const [calendar, setCalendar] = useState(null);
@@ -197,7 +204,7 @@ function Schedule({ items, role, section, reference, request, busy, version, ini
     {!items.length && <p>No classes scheduled.</p>}
     {items.map((session) => <article className="card card-pad-lg stack" key={session.id}>
       <h3>{session.module_title || session.title}</h3>
-      <p>{time(session.starts_at)} · {session.scheduled_minutes} min · {human(session.delivery)} · {human(session.state)}</p>
+      <p>{time(session.starts_at)} · {session.scheduled_minutes} min · {human(session.delivery)} · {sessionStatus(session)}</p>
       {session.location && (/^https:\/\//i.test(session.location) ?
         <a href={session.location} className="btn btn-outline" target="_blank" rel="noreferrer">Open meeting</a> : <p>{session.location}</p>)}
       {calendar?.configured && <div><button type="button" className="btn btn-outline" disabled={busy}

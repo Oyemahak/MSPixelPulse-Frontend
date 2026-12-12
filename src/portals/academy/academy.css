@@ -640,3 +640,8 @@ html:root .portal-frame .academy-page .academy-library-search input[type="search
 .academy-certificate-contact a:hover { text-decoration: underline; }
 .academy-certificate-quizzes { display: flex; align-items: center; gap: .45rem; font-size: .9rem; color: var(--academy-ink); }
 .academy-certificate-progress > p { font-size: .85rem; }
+
+.academy-feedback-list { display: grid; gap: .7rem; margin: 0; padding: 0; list-style: none; }
+.academy-feedback-list li { padding: .7rem .85rem; border: 1px solid var(--academy-line); border-radius: .6rem; background: var(--academy-surface); }
+.academy-feedback-list p { margin: .2rem 0 0; }
+.academy-feedback-list blockquote { margin: .4rem 0 0; padding-inline-start: .7rem; border-inline-start: 3px solid var(--academy-line); color: var(--academy-muted); }

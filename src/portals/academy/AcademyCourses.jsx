@@ -86,8 +86,15 @@ function Courses({ role, studentMode }) {
         {active.id === "lessons" && <CourseOutline key={[current.id, query.get("after"), query.get("lesson")].join(":")}
           course={current} role={role} after={query.get("after")} initialLesson={query.get("lesson")}
           renderHeader={student ? undefined : staffHeader} />}
-        {active.id === "assignments" && <CourseAssignments key={current.id + (query.get("assignment") || "")}
-          courseId={current.id} role={role} initialAssignment={query.get("assignment")} />}
+        {active.id === "assignments" && (student && current.learningMode === "guided"
+          ? <section className="card card-pad-lg stack" aria-label="My Homework">
+            <h3 className="text-lg font-semibold">My Homework</h3>
+            <p>There is no separate homework in this course. A quick, friendly quiz is part of each lesson.</p>
+            <div><Link className="btn btn-primary" to={"/student/learning?course=" + current.id}>
+              Continue learning <ArrowRight size={17} aria-hidden="true" /></Link></div>
+          </section>
+          : <CourseAssignments key={current.id + (query.get("assignment") || "")}
+            courseId={current.id} role={role} initialAssignment={query.get("assignment")} />)}
         {active.id === "settings" && (
           <CourseAdministration key={current.id} course={current} role={role}
             onChange={(updated) => setCourses((items) => items.map((item) => item.id === updated.id ? updated : item))} onDuplicate={addCourse} />

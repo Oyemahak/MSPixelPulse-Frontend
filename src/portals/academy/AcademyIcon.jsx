@@ -13,6 +13,7 @@ import {
   SiGooglegemini, SiGooglemaps, SiGooglemeet, SiGooglephotos, SiGooglesheets, SiGoogleslides, SiIcloud, SiImessage,
   SiOpenai, SiSafari, SiWhatsapp, SiYoutube, SiZoom,
 } from "react-icons/si";
+import { useAcademyImages } from "./academyImages.js";
 
 function AirDrop({ size }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -25,6 +26,7 @@ function AirDrop({ size }) {
 const library = {
   mac: [Laptop, "Mac", "slate"], iphone: [Smartphone, "iPhone", "slate"], ipad: [Tablet, "iPad", "slate"],
   apple: [SiApple, "Apple", "slate"], finder: [FolderOpen, "Finder", "blue"], airdrop: [AirDrop, "AirDrop", "blue"],
+  "iphone-mirroring": [Smartphone, "iPhone Mirroring", "slate"],
   bluetooth: [SiBluetooth, "Bluetooth", "blue"], wifi: [Wifi, "Wi-Fi", "blue"], safari: [SiSafari, "Safari", "blue"],
   photos: [Images, "Photos", "rose"], files: [Folder, "Files", "blue"], icloud: [SiIcloud, "iCloud", "blue"],
   settings: [Settings, "System Settings", "slate"], calendar: [CalendarDays, "Calendar", "rose"],
@@ -53,10 +55,14 @@ const library = {
 
 
 // decorative: the visible label next to the tile already names it, so the tile is hidden from screen readers.
+// When the private library holds a picture for the key (the real app icon), it replaces the drawn symbol.
 export function AcademyIcon({ name, size = 22, decorative = true, className = "" }) {
+  const picture = useAcademyImages()[name];
   const entry = library[name];
   if (!entry) return null;
   const [Icon, label, tone] = entry;
+  if (picture) return <img className={"academy-icon-picture " + className} src={picture} width={Math.round(size * 1.75)}
+    height={Math.round(size * 1.75)} alt={decorative ? "" : label} draggable="false" />;
   return <span className={"academy-icon-tile " + className} data-tone={tone}
     {...(decorative ? { "aria-hidden": "true" } : { role: "img", "aria-label": label })}>
     <Icon size={size} aria-hidden="true" />

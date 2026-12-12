@@ -2,27 +2,10 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, ChevronLeft, ChevronRight, CircleCheck, CircleX, ClipboardList, Lightbulb, RotateCcw } from "lucide-react";
 import { academyRequest, portalErrorMessage } from "@/lib/api.js";
-import { displayQuizAnswer, isAnswered, questionTypes } from "./academyQuiz.js";
+import { displayQuizAnswer, isAnswered, mixChoices, questionTypes } from "./academyQuiz.js";
 import AcademyQuizChoices, { QuizOptionIcon } from "./AcademyQuizChoices.jsx";
 import AcademyQuizBuilder from "./AcademyQuizBuilder.jsx";
 import "./academyQuiz.css";
-
-function shuffle(items) {
-  const next = [...items];
-  for (let index = next.length - 1; index > 0; index -= 1) {
-    const swap = Math.floor(Math.random() * (index + 1));
-    [next[index], next[swap]] = [next[swap], next[index]];
-  }
-  return next;
-}
-
-function mixChoices(questions) {
-  return questions.map((question) => {
-    if (question.type === "matching") return { ...question, matches: shuffle(question.matches) };
-    if (!question.options || question.type === "true_false") return question;
-    return { ...question, options: shuffle(question.options) };
-  });
-}
 
 function AttemptFeedback({ attempt, quiz, staff = false }) {
   const originals = new Map(quiz && attempt.versionId === quiz.id ? quiz.questions.map((question) => [question.id, question]) : []);

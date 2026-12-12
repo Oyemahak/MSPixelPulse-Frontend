@@ -386,3 +386,14 @@ html:has(.academy-staff-course .academy-outline-dialog[open]) { overflow: hidden
   }
   .academy-staff-lesson-toolbar .academy-staff-lesson-switch button svg { flex: none; width: 15px; }
 }
+
+.academy-draft-tag {
+  flex: none;
+  padding: .12rem .5rem;
+  border-radius: 999px;
+  background: var(--academy-warm-bg);
+  color: var(--academy-warm);
+  font-size: .74rem;
+  font-weight: 650;
+  letter-spacing: .01em;
+}

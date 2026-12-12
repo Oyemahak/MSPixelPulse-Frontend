@@ -1,6 +1,6 @@
 import AcademyRichText from "./AcademyRichText.jsx";
-import { useState } from "react";
-import { Settings2, UserRoundPlus, Users } from "lucide-react";
+import { useEffect, useState } from "react";
+import { MessageSquareHeart, Settings2, UserRoundPlus, Users } from "lucide-react";
 import CreateUser from "../admin/CreateUser.jsx";
 import { academyRequest, admin, portalErrorMessage } from "@/lib/api.js";
 
@@ -110,14 +110,14 @@ function CourseDetails({ course, onChange }) {
 
   async function save(event) {
     event.preventDefault();
-    const { title, descriptionHtml, coverUrl, progressionMode, requireAllLessons, requireAllAssignments, certificateEnabled, suggestInEmail, quizFeedback } = Object.fromEntries(new FormData(event.currentTarget));
+    const { title, descriptionHtml, coverUrl, progressionMode, requireAllLessons, requireAllAssignments, certificateEnabled, suggestInEmail, quizFeedback, learningMode } = Object.fromEntries(new FormData(event.currentTarget));
     setSaving(true);
     setMessage("");
     setError("");
     try {
       const result = await academyRequest(`/academy/courses/${course.id}`, {
         method: "PUT",
-        body: { title, descriptionHtml, coverUrl, progressionMode, quizFeedback, requireAllLessons: Boolean(requireAllLessons), requireAllAssignments: Boolean(requireAllAssignments), certificateEnabled: Boolean(certificateEnabled), slug: course.slug, visibility: suggestInEmail ? "public" : "private" },
+        body: { title, descriptionHtml, coverUrl, progressionMode, quizFeedback, learningMode, requireAllLessons: Boolean(requireAllLessons), requireAllAssignments: Boolean(requireAllAssignments), certificateEnabled: Boolean(certificateEnabled), slug: course.slug, visibility: suggestInEmail ? "public" : "private" },
       });
       onChange(result.course);
       setMessage("Course details saved.");
@@ -146,6 +146,13 @@ function CourseDetails({ course, onChange }) {
           <option value="module">After completing the previous module</option>
         </select>
       </label>
+      <label className="form-field"><span className="form-label">Student experience</span>
+        <select className="form-input" name="learningMode" defaultValue={course.learningMode || "standard"}>
+          <option value="standard">Standard — lessons, materials, quizzes and homework</option>
+          <option value="guided">Guided Learning — presentation, quick quiz, celebration</option>
+        </select>
+        <small>Guided Learning shows students one presentation and one friendly quiz per lesson. Files, notes and written homework stay with staff, and new lessons stay private drafts until you release them.</small>
+      </label>
       <label className="form-field"><span className="form-label">What students see after a quiz</span>
         <select className="form-input" name="quizFeedback" defaultValue={course.quizFeedback || "scored"}>
           <option value="completion">Friendly check — answers and explanations, no marks</option>
@@ -164,6 +171,40 @@ function CourseDetails({ course, onChange }) {
       {error && <p role="alert" className="text-error">{error}</p>}
       {message && <p role="status">{message}</p>}
     </form>
+  </details>;
+}
+
+const feelingLabels = { loved: "I loved it", helpful: "It was helpful", practice: "I need a little more practice" };
+const sessionLabels = { excited: "Absolutely!", looking_forward: "Looking forward to it", question: "I have a question" };
+
+// What students chose to share after finishing a lesson. It is optional, private and never sent to an AI service.
+function StudentFeedback({ courseId }) {
+  const [items, setItems] = useState(null);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    let active = true;
+    academyRequest("/academy/courses/" + courseId + "/feedback").then(({ feedback }) => { if (active) setItems(feedback); })
+      .catch((failure) => { if (active) setError(portalErrorMessage(failure, "student feedback")); });
+    return () => { active = false; };
+  }, [courseId]);
+  const count = (key, value) => items.filter((item) => item[key] === value).length;
+  return <details className="card card-pad-lg academy-disclosure">
+    <summary><span className="academy-icon-heading"><MessageSquareHeart size={18} aria-hidden="true" /> Student feedback
+      {items?.length ? " (" + items.length + ")" : ""}</span></summary>
+    <div className="stack">
+      {error && <p role="alert" className="text-error">{error}</p>}
+      {!items && !error && <p role="status">Loading feedback…</p>}
+      {items?.length === 0 && <p>No feedback yet. Students may share how a lesson felt after they finish it.</p>}
+      {items?.length > 0 && <>
+        <p className="text-muted">{Object.entries(feelingLabels).filter(([id]) => count("feeling", id)).map(([id, label]) => label + ": " + count("feeling", id)).join(" · ") || "No lesson ratings yet"}
+          {items.some((item) => item.nextSession === "question") ? " · " + count("nextSession", "question") + " with a question for you" : ""}</p>
+        <ul className="academy-feedback-list">{items.map((item) => <li key={item.lessonId + item.studentId}>
+          <strong>{item.studentName}</strong> <span className="text-muted">· {item.lessonTitle} · {new Date(item.updatedAt).toLocaleDateString()}</span>
+          <p>{[feelingLabels[item.feeling], sessionLabels[item.nextSession] && "Next session: " + sessionLabels[item.nextSession]].filter(Boolean).join(" · ") || "Left a note"}</p>
+          {item.note && <blockquote>{item.note}</blockquote>}
+        </li>)}</ul>
+      </>}
+    </div>
   </details>;
 }
 
@@ -194,6 +235,7 @@ export default function CourseAdministration({ course, role, onChange, onDuplica
   return (
     <>
       <CourseDetails course={course} onChange={onChange} />
+      <StudentFeedback courseId={course.id} />
       <form className="card card-pad-lg stack" onSubmit={update}>
         <label className="form-field">
           <span className="form-label">Course status</span>

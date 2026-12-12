@@ -5,7 +5,6 @@ import { academyRequest, portalErrorMessage } from "@/lib/api.js";
 import AcademyStudentMaterials from "./AcademyStudentMaterials.jsx";
 import AcademyLessonBlocks from "./AcademyLessonBlocks.jsx";
 import { AcademyFormatted } from "./AcademyRichText.jsx";
-import AcademyDayOne from "./AcademyDayOne.jsx";
 
 const quizState = { submitted: "Submitted", needs_revision: "Try again", graded: "Completed", completed: "Completed" };
 
@@ -62,11 +61,6 @@ export default function AcademyLessonGuide({ course, lesson, path, next, onNext,
     focusRequested.current = false;
     element.focus({ preventScroll: true });
     element.scrollIntoView({ block: "start" });
-  }
-
-  if (course.slug === "digital-life-mastery" && /^Day 1\s*[—–:-]/i.test(lesson.title)) {
-    return <AcademyDayOne course={course} lesson={lesson} resources={resources} path={path + "/materials"}
-      next={next} onNext={onNext} onComplete={onComplete} saving={saving} />;
   }
 
   return <div className="academy-guided-lesson">

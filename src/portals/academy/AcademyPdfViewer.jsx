@@ -25,9 +25,11 @@ async function pageLinks(document, view, viewport) {
   return items.filter(Boolean);
 }
 
-export default function AcademyPdfViewer({ source, label, presentation = false, fitToViewport = false, onContinue }) {
+// guided: the simple student layout. The slide comes first with Back, the slide count and Next directly beneath it.
+export default function AcademyPdfViewer({ source, label, presentation = false, fitToViewport = false, onContinue,
+  guided = false, initialPage = 1, onPage, continueLabel = "Try it", hint }) {
   const [document, setDocument] = useState(null);
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(initialPage);
   const [error, setError] = useState("");
   const [text, setText] = useState("");
   const [textOpen, setTextOpen] = useState(false);
@@ -40,18 +42,41 @@ export default function AcademyPdfViewer({ source, label, presentation = false, 
   const dialog = useRef(null);
   const expandButton = useRef(null);
   const touch = useRef(null);
+  const pageListener = useRef(onPage);
   const unit = presentation ? "slide" : "page";
+  pageListener.current = onPage;
 
   useEffect(() => {
     let active = true;
     const task = getDocument({ url: source, isEvalSupported: false, useSystemFonts: true });
-    task.promise.then((loaded) => { if (active) setDocument(loaded); })
+    task.promise.then((loaded) => {
+      if (!active) return;
+      setPage((current) => Math.max(1, Math.min(loaded.numPages, current)));
+      setDocument(loaded);
+    })
       .catch(() => { if (active) setError("This preview could not be opened."); });
     return () => { active = false; task.destroy().catch(() => {}); };
   }, [source]);
 
+  const pages = document?.numPages;
   useEffect(() => {
-    if (!document) return;
+    if (pages && page <= pages) pageListener.current?.(page, pages);
+  }, [page, pages]);
+
+  useEffect(() => {
+    if (!guided || !pages) return;
+    const onKey = (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+      if (event.target.closest?.("input, textarea, select, [contenteditable], dialog:not(.academy-presentation-dialog)")) return;
+      event.preventDefault();
+      setPage((current) => Math.max(1, Math.min(pages, current + (event.key === "ArrowLeft" ? -1 : 1))));
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [guided, pages]);
+
+  useEffect(() => {
+    if (!document || page > document.numPages) return;
     let active = true;
     let job;
     let resize;
@@ -76,7 +101,7 @@ export default function AcademyPdfViewer({ source, label, presentation = false, 
         if (fitToViewport && !expanded && !window.matchMedia("(max-width: 640px)").matches) {
           const top = pageArea.getBoundingClientRect().top + window.scrollY;
           const footerHeight = footer.current?.offsetHeight || 0;
-          const availableHeight = Math.max(140, window.innerHeight - top - footerHeight - 24);
+          const availableHeight = Math.max(guided ? 300 : 140, window.innerHeight - top - footerHeight - (guided ? 30 : 24));
           width = Math.min(width, availableHeight * base.width / base.height);
         }
         width = Math.floor(width);
@@ -118,20 +143,43 @@ export default function AcademyPdfViewer({ source, label, presentation = false, 
       if (draw) window.removeEventListener("resize", draw);
       job?.cancel();
     };
-  }, [document, expanded, fitToViewport, page, presentation, unit]);
+  }, [document, expanded, fitToViewport, guided, page, presentation, unit]);
 
   function move(offset) {
     if (document) setPage((current) => Math.max(1, Math.min(document.numPages, current + offset)));
   }
 
-  const viewer = <div className="academy-pdf stack" onKeyDown={(event) => {
-    if (event.altKey || event.ctrlKey || event.metaKey || event.target.tagName === "SELECT" || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+  function finish() {
+    if (dialog.current?.open) dialog.current.close();
+    onContinue();
+  }
+
+  const lastPage = Boolean(document) && page >= document.numPages;
+  const guidedControls = document && guided && <div ref={footer} className="academy-pdf-footer academy-guided-controls">
+    <div className="academy-pdf-controls" data-guided role="group" aria-label="Slide controls">
+      <button className="btn btn-outline academy-guided-back" type="button" disabled={page <= 1} onClick={() => move(-1)}>
+        <ChevronLeft aria-hidden="true" size={19} /> Back
+      </button>
+      <span className="academy-guided-count" role="status" ref={positionLabel} tabIndex={-1}>Slide {page} of {document.numPages}</span>
+      {lastPage && onContinue ? <button key="continue" className="btn btn-primary academy-action-success academy-guided-next academy-pulse"
+        type="button" onClick={finish}>{continueLabel} <ArrowRight size={19} aria-hidden="true" /></button>
+        : <button key="next" className={"btn btn-primary academy-guided-next" + (page === 1 ? " academy-pulse" : "")} type="button"
+          disabled={lastPage} onClick={() => move(1)}>Next <ChevronRight aria-hidden="true" size={19} /></button>}
+      {!expanded && <button ref={expandButton} className="btn btn-outline academy-guided-expand" type="button" aria-label="Show the slides full screen"
+        title="Full screen" onClick={() => { dialog.current.showModal(); setExpanded(true); }}><Maximize aria-hidden="true" size={18} /></button>}
+    </div>
+    <progress className="academy-slide-progress" value={page} max={document.numPages} aria-hidden="true" />
+    <p className="academy-guided-hint">{hint}</p>
+  </div>;
+
+  const viewer = <div className="academy-pdf stack" data-guided={guided || undefined} onKeyDown={(event) => {
+    if (guided || event.altKey || event.ctrlKey || event.metaKey || event.target.tagName === "SELECT" || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
     event.preventDefault();
     move(event.key === "ArrowLeft" ? -1 : 1);
   }}>
     {error && <p role="alert">{error}</p>}
     {!document && !error && <p role="status">Loading {label}…</p>}
-    {document && <div className="academy-pdf-controls" data-learner={fitToViewport || undefined}
+    {document && !guided && <div className="academy-pdf-controls" data-learner={fitToViewport || undefined}
       role="group" aria-label={presentation ? "Slide controls" : "Page controls"}>
       <div className="academy-pdf-navigation">
       <button className="btn btn-outline" type="button" aria-label={`Previous ${unit}`} disabled={page <= 1}
@@ -175,13 +223,12 @@ export default function AcademyPdfViewer({ source, label, presentation = false, 
       </div>
     </div>
     {textOpen && text.trim() && <p className="academy-slide-text whitespace-pre-wrap">{text}</p>}
-    {document && (presentation || (onContinue && page === document.numPages)) && <div ref={footer} className="academy-pdf-footer">
+    {guided && text.trim() && <p className="sr-only">{text}</p>}
+    {guidedControls}
+    {document && !guided && (presentation || (onContinue && page === document.numPages)) && <div ref={footer} className="academy-pdf-footer">
       {presentation && <progress className="academy-slide-progress" value={page} max={document.numPages} aria-hidden="true" />}
       {onContinue && page === document.numPages && <div className="academy-guide-actions">
-        <button className="btn btn-primary academy-action-success" type="button" onClick={() => {
-          if (dialog.current?.open) dialog.current.close();
-          onContinue();
-        }}>Try it <ArrowRight size={17} aria-hidden="true" /></button>
+        <button className="btn btn-primary academy-action-success" type="button" onClick={finish}>{continueLabel} <ArrowRight size={17} aria-hidden="true" /></button>
       </div>}
     </div>}
   </div>;

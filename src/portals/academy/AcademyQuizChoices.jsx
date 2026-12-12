@@ -5,6 +5,8 @@ import {
   Shield, Sparkles, Square, Table, Triangle, Type,
 } from "lucide-react";
 import { quizOptions, setOrderedValue } from "./academyQuiz.js";
+import AcademyIcon from "./AcademyIcon.jsx";
+import { useAcademyImages } from "./academyImages.js";
 
 const optionIcons = {
   palette: Palette,
@@ -34,9 +36,11 @@ const optionIcons = {
   sparkles: Sparkles,
 };
 
+// Quiz answers may use the quiz symbols above or any picture from the Academy visual library (for example the Finder icon).
 export function QuizOptionIcon({ name }) {
+  const picture = useAcademyImages()[name];
   const Icon = optionIcons[name];
-  return Icon ? <Icon aria-hidden="true" size={23} focusable="false" /> : null;
+  return Icon && !picture ? <Icon aria-hidden="true" size={23} focusable="false" /> : <AcademyIcon name={name} size={20} />;
 }
 
 export default function AcademyQuizChoices({ question, answer, onAnswer, editing = false, labelledBy, feedback }) {

@@ -70,6 +70,39 @@ function Body({ action, draft, setDraft, editing }) {
     })}</ol>
     <p className="academy-studio-muted">Slide 1 is the branded cover. The editable PowerPoint and its student preview are created together when you approve.</p>
   </>;
+  if (kind === "guided_lesson") {
+    const slides = draft.deck.slides;
+    const editSlide = (index, key) => (value) => put("deck")({ ...draft.deck,
+      slides: slides.map((slide, position) => position === index ? { ...slide, [key]: value } : slide) });
+    const editQuestion = (index, key) => (value) => put("questions")(draft.questions.map((item, position) => position === index ? { ...item, [key]: value } : item));
+    return <>
+      {editing ? <><Field label="Lesson name" value={draft.title} onChange={put("title")} maxLength={120} />
+        <Field label="Welcome line shown under the greeting" value={draft.intro} onChange={put("intro")} rows={2} maxLength={400} /></>
+        : <><h4 className="academy-studio-review-title">{draft.title}</h4><p className="academy-studio-review-text">{draft.intro}</p></>}
+      <h5 className="academy-studio-review-heading">Presentation · {slides.length} slides</h5>
+      <ol className="academy-studio-slides">{slides.map((slide, index) => <li key={index}>{editing ? <div>
+        <Field label={"Slide " + (index + 1) + " title"} value={slide.title} onChange={editSlide(index, "title")} maxLength={70} />
+        <Field label="Short line under the title" value={slide.subtitle || ""} onChange={editSlide(index, "subtitle")} maxLength={110} />
+      </div> : <><span className="academy-studio-slide-number" aria-hidden="true">{index + 1}</span>
+        <div><strong>{slide.title}</strong>
+          {slide.subtitle && <p className="academy-studio-muted">{slide.subtitle}</p>}
+          {(slide.items || slide.legend)?.length > 0 && <ul>{(slide.items || slide.legend).map(({ label }, position) => <li key={position}>{label}</li>)}</ul>}
+          {slide.keys?.length > 0 && <p className="academy-studio-muted">{slide.keys.join(" + ")}</p>}
+        </div></>}
+      </li>)}</ol>
+      <h5 className="academy-studio-review-heading">Quick quiz · {draft.questions.length} questions</h5>
+      <ol className="academy-studio-questions">{draft.questions.map((question, index) => <li key={question.id}>
+        {editing ? <>
+          <Field label={"Question " + (index + 1)} value={question.prompt} onChange={editQuestion(index, "prompt")} rows={2} maxLength={500} />
+          <Field label="Explanation shown after answering" value={question.explanation} onChange={editQuestion(index, "explanation")} rows={2} maxLength={600} />
+        </> : <><strong>{question.prompt}</strong>
+          {question.options && <ul>{question.options.map(({ id, label }) => <li key={id}>{label}</li>)}</ul>}</>}
+        <p className="academy-studio-answer"><CircleCheck size={16} aria-hidden="true" /> <span>Correct answer: {answerText(question)}</span></p>
+        {!editing && <p className="academy-studio-muted">{question.explanation}</p>}
+      </li>)}</ol>
+      <p className="academy-studio-muted">Approving creates the editable PowerPoint, its slide preview and the quiz together, as a private draft lesson. Release the lesson from the course page when you are happy with it.</p>
+    </>;
+  }
   if (kind === "describe") return editing ? <Field label="Description" value={draft.text} onChange={put("text")} rows={6} maxLength={1200} />
     : <p className="academy-studio-review-text">{draft.text}</p>;
   if (kind === "rename" || kind === "add_module") return editing

@@ -110,14 +110,14 @@ function CourseDetails({ course, onChange }) {
 
   async function save(event) {
     event.preventDefault();
-    const { title, descriptionHtml, coverUrl, progressionMode, requireAllLessons, requireAllAssignments, certificateEnabled, suggestInEmail } = Object.fromEntries(new FormData(event.currentTarget));
+    const { title, descriptionHtml, coverUrl, progressionMode, requireAllLessons, requireAllAssignments, certificateEnabled, suggestInEmail, quizFeedback } = Object.fromEntries(new FormData(event.currentTarget));
     setSaving(true);
     setMessage("");
     setError("");
     try {
       const result = await academyRequest(`/academy/courses/${course.id}`, {
         method: "PUT",
-        body: { title, descriptionHtml, coverUrl, progressionMode, requireAllLessons: Boolean(requireAllLessons), requireAllAssignments: Boolean(requireAllAssignments), certificateEnabled: Boolean(certificateEnabled), slug: course.slug, visibility: suggestInEmail ? "public" : "private" },
+        body: { title, descriptionHtml, coverUrl, progressionMode, quizFeedback, requireAllLessons: Boolean(requireAllLessons), requireAllAssignments: Boolean(requireAllAssignments), certificateEnabled: Boolean(certificateEnabled), slug: course.slug, visibility: suggestInEmail ? "public" : "private" },
       });
       onChange(result.course);
       setMessage("Course details saved.");
@@ -145,6 +145,13 @@ function CourseDetails({ course, onChange }) {
           <option value="assignment">After submitting the lesson quiz</option>
           <option value="module">After completing the previous module</option>
         </select>
+      </label>
+      <label className="form-field"><span className="form-label">What students see after a quiz</span>
+        <select className="form-input" name="quizFeedback" defaultValue={course.quizFeedback || "scored"}>
+          <option value="completion">Friendly check — answers and explanations, no marks</option>
+          <option value="scored">Score, points and explanations</option>
+        </select>
+        <small>Scores are always saved for tutors. A friendly check never fails a student or blocks the next lesson.</small>
       </label>
       <fieldset className="academy-studio-checks"><legend>Certificate requirements</legend>
         {[["certificateEnabled","Enable certificates"],["requireAllLessons","Require all lessons"],["requireAllAssignments","Require all practical work"]]

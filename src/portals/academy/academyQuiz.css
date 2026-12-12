@@ -347,3 +347,11 @@
   color: var(--quiz-check-ink);
   font-weight: 650;
 }
+
+/* Homework requirement controls and the optional-practice note. */
+.academy-requirement { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; padding: .6rem .8rem; border: 1px solid var(--academy-line); border-radius: .8rem; background: var(--academy-subtle); font-size: .9rem; }
+.academy-requirement label { display: inline-flex; align-items: center; gap: .5rem; min-block-size: 2.75rem; }
+.academy-requirement input[type="checkbox"] { inline-size: 1.1rem; block-size: 1.1rem; flex: none; padding: 0; }
+.academy-requirement .btn { min-block-size: 2.4rem; padding: .3rem .8rem; }
+.academy-requirement small, .academy-requirement p { flex-basis: 100%; margin: 0; }
+.academy-optional-note { margin: 0; padding: .55rem .8rem; border-radius: .7rem; background: var(--academy-subtle); color: var(--academy-muted); font-size: .92rem; }

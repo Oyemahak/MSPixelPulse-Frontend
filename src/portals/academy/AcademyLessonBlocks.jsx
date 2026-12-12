@@ -1,14 +1,20 @@
 import { useEffect, useState } from "react";
 import { ArrowDown, ArrowUp, CalendarDays, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, ClipboardCheck, Clock3, Copy, Crop, FileText, FolderOpen, Image, Lightbulb, ListChecks, Mail, MapPin, MessageSquare, Navigation2, Paperclip, Plus, ScanLine, Share, ShieldCheck, Sparkles, Table2, Trash2, TriangleAlert } from "lucide-react";
 import { academyRequest, portalErrorMessage } from "@/lib/api.js";
+import { AcademyIcon, academyIconKeys, academyIconName } from "./AcademyIcon.jsx";
 import "./academy-blocks.css";
 
 const types = {
-  walkthrough: "Visual steps", checklist: "Checklist", comparison: "Before and after",
-  text: "Heading and text", image: "Image with caption", illustration: "Annotated image",
-  tip: "Tip", warning: "Safety note", example: "Example", reveal: "Reveal answer", practice: "Optional practice",
+  heading: "Section heading", summary: "What you will learn", walkthrough: "Visual steps", icons: "App icons",
+  diagram: "Diagram", shortcuts: "Keyboard shortcuts", checklist: "Checklist", comparison: "Before and after",
+  text: "Short text", image: "Image with caption", illustration: "Annotated image",
+  tip: "Tip", warning: "Safety note", example: "Example", reveal: "Reveal answer", practice: "Optional practice", link: "Helpful link",
 };
-const listTypes = ["walkthrough", "checklist", "comparison"];
+const listTypes = ["walkthrough", "checklist", "comparison", "summary", "icons", "diagram", "shortcuts"];
+const iconTypes = ["icons", "diagram"];
+const itemRange = { comparison: [2, 2], diagram: [2, 6], icons: [2, 12] };
+const diagramLayouts = { flow: "Steps in order", transfer: "Send between devices", hub: "One idea and its parts", compare: "Two options" };
+const keySymbols = { command: "⌘", cmd: "⌘", shift: "⇧", option: "⌥", control: "⌃", ctrl: "⌃", return: "↩", enter: "↩", delete: "⌫", escape: "esc", space: "space" };
 const imageTypes = ["image", "illustration"];
 const blankItem = { label: "", detail: "" };
 const blankMarker = { x: 20, y: 20, label: "" };
@@ -42,9 +48,10 @@ function Walkthrough({ items }) {
   const current = Math.min(step, items.length - 1);
   return <>
     <ol className="academy-step-list" aria-label="Walkthrough steps">{items.map(({ label }, index) => {
-      const Icon = stepIcons.find(([pattern]) => pattern.test(label))?.[1];
+      const Icon = !items[index].icon && stepIcons.find(([pattern]) => pattern.test(label))?.[1];
       return <li key={index}><button type="button" aria-current={current === index ? "step" : undefined} onClick={() => setStep(index)}>
         <span className="academy-step-number" aria-hidden="true">{index + 1}</span>
+        {items[index].icon && <AcademyIcon name={items[index].icon} size={18} />}
         {Icon && <Icon className="academy-step-icon" size={19} aria-hidden="true" />}<span className="academy-step-label">{label}</span>
       </button></li>;
     })}</ol>
@@ -58,13 +65,46 @@ function Walkthrough({ items }) {
   </>;
 }
 
+function Keys({ combination }) {
+  const keys = combination.split("+").map((key) => key.trim()).filter(Boolean);
+  return <span className="academy-keys" role="img" aria-label={keys.join(" plus ")}>{keys.map((key, index) => {
+    const symbol = keySymbols[key.toLowerCase()];
+    return <span key={index} aria-hidden="true">{index > 0 && <i>+</i>}
+      <kbd>{symbol && symbol.length === 1 ? <><b>{symbol}</b><small>{key}</small></> : key}</kbd></span>;
+  })}</span>;
+}
+
+function Diagram({ layout, items }) {
+  const [first, ...rest] = items;
+  const node = ({ label, detail, icon }, index) => <li key={index} className="academy-diagram-node">
+    <AcademyIcon name={icon} size={30} /><strong>{label}</strong>{detail && <span>{detail}</span>}</li>;
+  if (layout === "hub") return <div className="academy-diagram" data-layout="hub">
+    <div className="academy-diagram-node academy-diagram-centre"><AcademyIcon name={first.icon} size={34} /><strong>{first.label}</strong>
+      {first.detail && <span>{first.detail}</span>}</div>
+    <ul>{rest.map(node)}</ul>
+  </div>;
+  return <ol className="academy-diagram" data-layout={layout}>{items.map(node)}</ol>;
+}
+
 export function LearningBlock({ block }) {
-  const { type,title,body,items,url,alt,markers } = block;
+  const { type,title,body,items,url,alt,markers,layout } = block;
+  if (type === "heading") return <header className="academy-block-heading">
+    {block.icon && <AcademyIcon name={block.icon} size={24} />}<div><h3>{title}</h3>{body && <p>{body}</p>}</div></header>;
   return <section className="academy-learning-block" data-kind={type}>
     {type === "reveal" ? <details><summary>{title}<ChevronDown size={17} aria-hidden="true" /></summary><p>{body}</p></details> : <>
       <h4>{type === "tip" && <Lightbulb size={19} aria-hidden="true" />}
         {type === "warning" && <TriangleAlert size={19} aria-hidden="true" />}
-        {type === "checklist" && <ClipboardCheck size={19} aria-hidden="true" />}{title}</h4>
+        {type === "checklist" && <ClipboardCheck size={19} aria-hidden="true" />}
+        {block.icon && !["tip", "warning", "checklist"].includes(type) && <AcademyIcon name={block.icon} size={18} />}{title}</h4>
+      {type === "summary" && <ul className="academy-block-summary">{items.map(({ label,detail,icon }, index) =>
+        <li key={index}>{icon ? <AcademyIcon name={icon} size={18} /> : <CheckCircle2 size={18} aria-hidden="true" />}
+          <span>{label}{detail && <small>{detail}</small>}</span></li>)}</ul>}
+      {type === "icons" && <ul className="academy-icon-grid">{items.map(({ label,detail,icon }, index) =>
+        <li key={index}><AcademyIcon name={icon} size={28} /><strong>{label}</strong>{detail && <span>{detail}</span>}</li>)}</ul>}
+      {type === "diagram" && <Diagram layout={layout} items={items} />}
+      {type === "shortcuts" && <ul className="academy-shortcut-list">{items.map(({ label,detail }, index) =>
+        <li key={index}><Keys combination={label} />{detail && <span>{detail}</span>}</li>)}</ul>}
+      {type === "link" && <p><a className="academy-block-link" href={url} target="_blank" rel="noopener noreferrer">{body || url}</a></p>}
       {type === "walkthrough" && <Walkthrough items={items} />}
       {type === "checklist" && <ul className="academy-block-checklist">{items.map(({ label,detail }, index) =>
         <li key={index}><label><input type="checkbox" /> <span>{label}{detail && <small>{detail}</small>}</span></label></li>)}</ul>}
@@ -76,7 +116,7 @@ export function LearningBlock({ block }) {
         {markers && <ol>{markers.map(({ label }, index) => <li key={index}>{label}</li>)}</ol>}
         {body && <figcaption>{body}</figcaption>}
       </figure>}
-      {!imageTypes.includes(type) && body && <p>{body}</p>}
+      {!imageTypes.includes(type) && type !== "link" && body && <p className={type === "diagram" ? "academy-diagram-caption" : undefined}>{body}</p>}
     </>}
   </section>;
 }
@@ -95,17 +135,27 @@ export function EditBlock({ block, onChange }) {
   }
   return <div className="stack">
     <Input label="Title" value={block.title} onChange={put("title")} maxLength={100} />
+    {block.type === "diagram" && <label className="form-field"><span className="form-label">Layout</span>
+      <select className="form-input" value={block.layout} onChange={(event) => put("layout")(event.target.value)}>
+        {Object.entries(diagramLayouts).map(([key,label]) => <option key={key} value={key}>{label}</option>)}</select></label>}
     {listTypes.includes(block.type) ? <>
-      {block.items.map(({ label,detail }, index) => <div className="academy-block-entry" key={index}>
-        <Input label={block.type === "comparison" ? ["Before","After"][index] : "Item " + (index + 1)}
+      {block.items.map(({ label,detail,icon }, index) => <div className="academy-block-entry" key={index}>
+        <Input label={block.type === "comparison" ? ["Before","After"][index] : block.type === "shortcuts" ? "Keys, for example Command + Shift + 4" : "Item " + (index + 1)}
           value={label} onChange={(value) => editEntry("items",index,"label",value)} maxLength={90} />
         <Input label="Explanation" value={detail} onChange={(value) => editEntry("items",index,"detail",value)} maxLength={400} multiline />
-        <IconAction icon={Trash2} label={"Remove item " + (index + 1)} disabled={block.items.length <= 1 || block.type === "comparison"}
+        {block.type !== "shortcuts" && block.type !== "comparison" && <label className="form-field academy-icon-choice"><span className="form-label">Icon</span>
+          <span><AcademyIcon name={icon} size={18} />
+            <select className="form-input" value={icon || ""} onChange={(event) => editEntry("items",index,"icon",event.target.value || undefined)}>
+              {!iconTypes.includes(block.type) && <option value="">No icon</option>}
+              {academyIconKeys.map((key) => <option key={key} value={key}>{academyIconName(key)}</option>)}</select></span></label>}
+        <IconAction icon={Trash2} label={"Remove item " + (index + 1)} disabled={block.items.length <= (itemRange[block.type]?.[0] ?? 1)}
           onClick={() => put("items")(block.items.filter((_, position) => position !== index))} />
       </div>)}
-      {block.type !== "comparison" && block.items.length < 8 && <button className="btn btn-outline" type="button"
-        onClick={() => put("items")([...block.items,blankItem])}><Plus size={16} aria-hidden="true" /> Add item</button>}
+      {block.items.length < (itemRange[block.type]?.[1] ?? 8) && <button className="btn btn-outline" type="button"
+        onClick={() => put("items")([...block.items,iconTypes.includes(block.type) ? { ...blankItem,icon:"document" } : blankItem])}><Plus size={16} aria-hidden="true" /> Add item</button>}
+      {block.type === "diagram" && <Input label="Caption" value={block.body || ""} onChange={put("body")} maxLength={300} />}
     </> : <Input label="Text" value={block.body} onChange={put("body")} maxLength={1200} multiline />}
+    {block.type === "link" && <Input label="HTTPS link" value={block.url} onChange={put("url")} maxLength={2048} />}
     {imageTypes.includes(block.type) && <>
       <Input label="HTTPS image URL" value={block.url} onChange={put("url")} maxLength={2048} />
       <Input label="Describe the image" value={block.alt} onChange={put("alt")} maxLength={180} />
@@ -187,7 +237,9 @@ export default function AcademyLessonBlocks({ path, canEdit }) {
         </label>
         <button type="button" className="btn btn-outline" disabled={draft.length === 20} onClick={() => {
           const block = { type:adding,id:crypto.randomUUID(),title:"",body:"",url:"",alt:"" };
-          if (listTypes.includes(adding)) block.items = adding === "comparison" ? [blankItem,blankItem] : [blankItem];
+          const starter = iconTypes.includes(adding) ? { ...blankItem,icon:"document" } : blankItem;
+          if (listTypes.includes(adding)) block.items = Array.from({ length:itemRange[adding]?.[0] ?? 1 },() => starter);
+          if (adding === "diagram") block.layout = "flow";
           if (adding === "illustration") block.markers = [blankMarker];
           setDraft([...draft,block]);
         }}><Plus size={16} aria-hidden="true" /> Add block</button>

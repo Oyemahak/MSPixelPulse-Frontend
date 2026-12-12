@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { ChevronDown, ClipboardCheck, LockKeyhole, Paperclip } from "lucide-react";
+import { Archive, ArchiveRestore, ChevronDown, ClipboardCheck, LockKeyhole, Paperclip } from "lucide-react";
 import AcademyQuiz from "./AcademyQuiz.jsx";
 import AcademyQuizBuilder from "./AcademyQuizBuilder.jsx";
 import AcademyRichText, { AcademyFormatted } from "./AcademyRichText.jsx";
@@ -240,6 +240,31 @@ function SubmissionForm({ path, draft, lastAttempt, files, onSaved }) {
   </form>;
 }
 
+// Tutors decide whether homework is required, optional practice, or archived. Submitted work is always kept.
+function RequirementControls({ path, assignment, onSaved }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  async function change(body, message) {
+    setBusy(true); setError("");
+    try {
+      await academyRequest(path + "/requirement", { method: "PUT", body });
+      onSaved(message);
+    } catch (failure) { setError(portalErrorMessage(failure, "homework setting")); }
+    finally { setBusy(false); }
+  }
+  const archived = Boolean(assignment.archivedAt);
+  return <div className="academy-requirement" aria-label="Homework requirement">
+    <label><input type="checkbox" checked={Boolean(assignment.optional)} disabled={busy || archived}
+      onChange={(event) => change({ optional: event.target.checked }, event.target.checked ? "Now optional practice." : "Now required.")} />
+      Optional practice — never blocks the next lesson</label>
+    <button type="button" className="btn btn-outline" disabled={busy}
+      onClick={() => change({ archived: !archived }, archived ? "Homework restored." : "Homework archived. Earlier work is kept.")}>
+      {archived ? <ArchiveRestore size={16} aria-hidden="true" /> : <Archive size={16} aria-hidden="true" />} {archived ? "Restore" : "Archive"}</button>
+    {archived && <small>Archived — hidden from students. Earlier work is kept.</small>}
+    {error && <p role="alert" className="text-error">{error}</p>}
+  </div>;
+}
+
 function AssignmentDetail({ path, result, student, roster, courseId, onSaved, onCompleted, filterStudent }) {
   const { assignment, attempts, files = [] } = result;
   const names = new Map(roster.map(({ id, name }) => [id, name]));
@@ -248,6 +273,8 @@ function AssignmentDetail({ path, result, student, roster, courseId, onSaved, on
   return (
     <div className="stack">
       <h4 className="font-semibold break-words">{assignment.title}</h4>
+      {student && assignment.optional && <p className="academy-optional-note">Optional practice — try it if you would like to. It is not needed to continue.</p>}
+      {!student && <RequirementControls path={path} assignment={assignment} onSaved={onSaved} />}
       {(!student || !assignment.hasQuiz) && <AcademyFormatted html={assignment.instructionsHtml} text={assignment.instructions} />}
       {student && assignment.hasQuiz && (assignment.instructionsHtml || assignment.instructions) && <details className="academy-disclosure academy-quiz-instructions">
         <summary>Quiz instructions</summary>
@@ -258,7 +285,7 @@ function AssignmentDetail({ path, result, student, roster, courseId, onSaved, on
         <AcademyQuiz path={path} student={student} names={names} onCompleted={onCompleted} courseId={courseId} lessonId={assignment.lesson_id} topic={assignment.title}
           onSaved={() => onSaved("Quiz updated.")} filterStudent={filterStudent} />
       </> : <>
-        {assignment.max_marks && <p>{assignment.max_marks} marks</p>}
+        {assignment.max_marks && !(student && assignment.optional) && <p>{assignment.max_marks} marks</p>}
         {!student && <AssignmentDetailsForm item={assignment} path={path} courseId={courseId} onSaved={onSaved} />}
         {!student && !assignment.max_marks && <AcademyQuizBuilder path={path} convert lessonId={assignment.lesson_id}
           topic={assignment.title} onSaved={() => onSaved("Quiz published.")} />}
@@ -401,7 +428,8 @@ export default function CourseAssignments({ courseId, role, initialAssignment })
                 <button className="btn btn-outline whitespace-normal break-words" type="button"
                   disabled={item.locked} aria-pressed={selected === item.id} onClick={() => open(item.id)}>
                   {item.locked ? <LockKeyhole size={16} aria-hidden="true" /> : <ClipboardCheck size={16} aria-hidden="true" />}
-                  {item.title}{role === "student" && <small>{item.locked ? "Locked" : outcomes[item.status] || "Ready"}</small>}
+                  {item.title}{role === "student" && <small>{item.locked ? "Locked" : (outcomes[item.status] || "Ready") + (item.optional ? " · Optional" : "")}</small>}
+                  {role !== "student" && (item.archivedAt || item.optional) && <small>{item.archivedAt ? "Archived" : "Optional"}</small>}
                 </button>
               </li>)}
             </ul>

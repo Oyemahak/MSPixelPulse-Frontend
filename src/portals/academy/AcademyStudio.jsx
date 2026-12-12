@@ -1,509 +1,537 @@
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
-  ArrowLeft, BookOpen, ChevronRight, ClipboardCheck, Download, FileText, History, Link2, MessageCircleQuestionMark,
-  RefreshCw, Send, SlidersHorizontal, Sparkles, Trash2, WandSparkles,
+  ArrowLeft, ArrowUp, BookOpen, Check, CircleAlert, Ellipsis, Eye, History, LoaderCircle, MessageCircleQuestionMark, MessageSquarePlus,
+  PanelLeftClose, PanelLeftOpen, Paperclip, Pencil, RefreshCw, RotateCcw, ShieldCheck, SlidersHorizontal, Sparkles, Square, Trash2, X,
 } from "lucide-react";
 import { academyRequest, portalErrorMessage } from "@/lib/api.js";
-import { downloadAcademyFile } from "./academyFiles.js";
-import AcademyProposal from "./AcademyProposal.jsx";
-import AcademyQuizBuilder from "./AcademyQuizBuilder.jsx";
-import AcademyStudioVisualReview from "./AcademyStudioVisualReview.jsx";
-import { resolveStudioMode, studioModes } from "./academyStudioRequest.js";
+import AcademyStudioReview from "./AcademyStudioReview.jsx";
+import {
+  actionKinds, actionSummary, confirmationText, keepsProgress, needsConfirmation, stateLabels, studioExamples, studioModes,
+} from "./academyStudioModel.js";
 import "./academy.css";
 import "./academy-studio.css";
 
-const materialLabels = {
-  outline: "Course outline", lesson: "Lessons", slides: "PowerPoint", handout: "PDF handouts",
-  assignment: "Homework", quiz: "Quizzes and answer keys", tutorNotes: "Tutor notes",
-  criteria: "Checklists", revision: "Revision notes", revisionScript: "Revision video scripts",
-};
-const primaryFields = [
-  ["title", "Course name", 160], ["topic", "Topic", 180], ["audience", "Who is learning?", 180],
-  ["language", "Language", 80], ["style", "Teaching style", 120],
-];
-const details = [
-  ["description", "Course description", 1200], ["objectives", "Learning goals", 1000],
-];
 const usd = (cents) => new Intl.NumberFormat("en-CA", { style: "currency", currency: "USD" }).format(cents / 100);
+const contextKinds = ["module", "lesson", "assignment", "quiz"];
 
-function DraftReview({ draft, setDraft }) {
-  function setModule(index, key, value) {
-    setDraft((current) => ({ ...current, modules: current.modules.map((module, position) =>
-      position === index ? { ...module, [key]: value } : module) }));
-  }
-  return <div className="stack">
-    <label className="form-field"><span className="form-label">Draft title</span>
-      <input className="form-input" value={draft.title} maxLength={160} onChange={(event) => setDraft({ ...draft, title: event.target.value })} /></label>
-    <label className="form-field"><span className="form-label">Draft description</span>
-      <textarea className="form-input" rows={3} value={draft.description} onChange={(event) => setDraft({ ...draft, description: event.target.value })} /></label>
-    {draft.modules.map((module, index) => <details className="academy-disclosure academy-studio-module" key={index}>
-      <summary>{index + 1}. {module.title}</summary>
-      <div className="stack">
-        <label className="form-field"><span className="form-label">Module title</span>
-          <input className="form-input" value={module.title} maxLength={160} onChange={(event) => setModule(index, "title", event.target.value)} /></label>
-        {Object.keys(materialLabels).filter((key) => typeof module[key] === "string").map((key) =>
-          <label className="form-field" key={key}><span className="form-label">{materialLabels[key]}</span>
-            <textarea className="form-input" rows={4} value={module[key]} onChange={(event) => setModule(index, key, event.target.value)} />
-          </label>)}
-        {["objectives", "activities", "criteria"].map((key) => <label className="form-field" key={key}>
-          <span className="form-label">{({ objectives: "Goals", activities: "Practice", criteria: "Checklist" })[key]}</span>
-          <textarea className="form-input" rows={3} value={module[key].join("\n")}
-            onChange={(event) => setModule(index, key, event.target.value.split("\n"))} />
-        </label>)}
-        {module.slides.length > 0 && <details className="academy-disclosure"><summary>PowerPoint slides</summary>
-          {module.slides.map((slide, slideIndex) => <div className="stack" key={slideIndex}>
-            <label className="form-field"><span className="form-label">Slide {slideIndex + 1} title</span>
-              <input className="form-input" value={slide.title} onChange={(event) => setModule(index, "slides",
-                module.slides.map((item, position) => position === slideIndex ? { ...item, title: event.target.value } : item))} />
-            </label>
-            <label className="form-field"><span className="form-label">Slide points</span>
-              <textarea className="form-input" value={slide.points.join("\n")} onChange={(event) => setModule(index, "slides",
-                module.slides.map((item, position) => position === slideIndex ? { ...item, points: event.target.value.split("\n") } : item))} />
-            </label>
-          </div>)}
-        </details>}
-        {module.quiz.length > 0 && <details className="academy-disclosure"><summary>Quiz and answers</summary>
-          {module.quiz.map((question, questionIndex) => <div className="form-grid-2" key={questionIndex}>
-            {["question","answer"].map((key) => <label className="form-field" key={key}>
-              <span className="form-label">{key === "question" ? "Question" : "Answer"}</span>
-              <textarea className="form-input" value={question[key]} onChange={(event) => setModule(index, "quiz",
-                module.quiz.map((item, position) => position === questionIndex ? { ...item, [key]: event.target.value } : item))} />
-            </label>)}
-          </div>)}
-        </details>}
+function IconButton({ icon, label, className = "", ...props }) {
+  const Icon = icon;
+  return <button type="button" className={"academy-studio-icon-button " + className} aria-label={label} title={label} {...props}>
+    <Icon size={17} aria-hidden="true" /></button>;
+}
+
+function ConfirmDialog({ title, children, confirmLabel, danger, busy, onConfirm, onCancel }) {
+  const cancel = useRef(null);
+  const opener = useRef(document.activeElement);
+  useEffect(() => {
+    const returnTo = opener.current;
+    cancel.current?.focus();
+    return () => returnTo?.focus?.();
+  }, []);
+  return <div className="academy-studio-drawer-backdrop academy-studio-centered" onMouseDown={(event) => { if (event.target === event.currentTarget) onCancel(); }}>
+    <section className="academy-studio-confirm" role="alertdialog" aria-modal="true" aria-labelledby="academy-studio-confirm-title"
+      onKeyDown={(event) => { if (event.key === "Escape") onCancel(); }}>
+      <h3 id="academy-studio-confirm-title">{title}</h3>
+      <div className="academy-studio-confirm-body">{children}</div>
+      <div className="academy-studio-confirm-actions">
+        <button ref={cancel} type="button" className="btn btn-outline" disabled={busy} onClick={onCancel}>Cancel</button>
+        <button type="button" className={"btn btn-primary" + (danger ? " academy-action-danger" : "")} disabled={busy} onClick={onConfirm}>
+          {busy ? "Working…" : confirmLabel}</button>
       </div>
-    </details>)}
+    </section>
   </div>;
 }
 
-function StudioPreferences() {
-  return <div className="stack">
-    <div className="academy-studio-grid">
-      {primaryFields.map(([name, label, maxLength]) => <label key={name} className="form-field"><span className="form-label">{label}</span>
-        <input name={name} className="form-input" maxLength={maxLength} defaultValue={name === "language" ? "English (Canada)" : ""} />
-      </label>)}
-      <label className="form-field"><span className="form-label">Experience</span><select name="level" className="form-input">
-        <option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></label>
-      <label className="form-field"><span className="form-label">Delivery</span><select name="delivery" className="form-input">
-        <option>In person</option><option>Online</option><option>Hybrid</option><option>Self-paced</option></select></label>
-      <label className="form-field"><span className="form-label">Learning approach</span><select name="preference" className="form-input">
-        <option>Practical</option><option>Mixed</option><option>Theoretical</option></select></label>
-      {[
-        ["totalHours", "Training hours", 1, .25, 200, .25],
-        ["moduleCount", "Modules", 1, 1, 12, 1],
-        ["sessionMinutes", "Minutes per session", 60, 15, 480, 1],
-      ].map(([name, label, defaultValue, min, max, step]) => <label className="form-field" key={name}><span className="form-label">{label}</span>
-        <input type="number" className="form-input" name={name} defaultValue={defaultValue} min={min} max={max} step={step} required />
-      </label>)}
+function ChangeCard({ action, working, problem, home, onPrepare, onReview, onApprove, onDiscard, onRestore }) {
+  const { icon: Icon, label } = actionKinds[action.kind];
+  const { state } = action;
+  const preparing = working === "prepare";
+  const summary = actionSummary(action);
+  return <article className="academy-studio-card" data-state={preparing ? "preparing" : state} aria-busy={Boolean(working)}>
+    <span className="academy-studio-card-icon"><Icon size={18} aria-hidden="true" /></span>
+    <div className="academy-studio-card-main">
+      <div className="academy-studio-card-heading">
+        <h4>{action.title}</h4>
+        <span className="academy-studio-chip" data-state={preparing ? "preparing" : state}>
+          {preparing ? "Preparing…" : state === "planned" ? "Not prepared" : stateLabels[state]}</span>
+      </div>
+      <p className="academy-studio-card-meta">{label}{action.target?.label ? " · " + action.target.label : ""}</p>
+      {preparing ? <div className="academy-studio-skeleton" aria-hidden="true"><span /><span /></div> : summary && <p className="academy-studio-card-summary">{summary}</p>}
+      {!preparing && state === "ready" && keepsProgress(action.kind) && <p className="academy-studio-card-note">
+        <ShieldCheck size={15} aria-hidden="true" /> Existing student progress: Preserved</p>}
+      {problem && <p role="alert" className="academy-studio-card-problem"><CircleAlert size={15} aria-hidden="true" /> <span>{problem}</span></p>}
+      <div className="academy-studio-card-actions">
+        {state === "planned" && !preparing && <button type="button" className="btn btn-outline" disabled={Boolean(working)} onClick={() => onPrepare(action)}>
+          <RefreshCw size={16} aria-hidden="true" /> {problem ? "Retry" : "Prepare draft"}</button>}
+        {state === "ready" && <>
+          <button type="button" className="btn btn-primary" disabled={Boolean(working)} onClick={() => onApprove(action)}>
+            {working === "apply" ? <LoaderCircle className="academy-studio-spin" size={16} aria-hidden="true" /> : <Check size={16} aria-hidden="true" />} Approve</button>
+          <IconButton icon={Eye} label={"Preview " + action.title} disabled={Boolean(working)} onClick={() => onReview(action, false)} />
+          {action.kind !== "move_lesson" && <IconButton icon={Pencil} label={"Edit " + action.title} disabled={Boolean(working)} onClick={() => onReview(action, true)} />}
+          {action.needsDraft && <IconButton icon={RefreshCw} label={"Regenerate " + action.title} disabled={Boolean(working)} onClick={() => onPrepare(action, true)} />}
+        </>}
+        {["planned", "ready"].includes(state) && !preparing && <IconButton icon={Trash2} label={"Discard " + action.title}
+          className="academy-studio-danger" disabled={Boolean(working)} onClick={() => onDiscard(action)} />}
+        {["applied", "restored"].includes(state) && action.payload && <IconButton icon={Eye} label={"View " + action.title} onClick={() => onReview(action, false)} />}
+        {state === "applied" && action.canRestore && <button type="button" className="btn btn-outline" disabled={Boolean(working)} onClick={() => onRestore(action)}>
+          <RotateCcw size={16} aria-hidden="true" /> Restore previous</button>}
+        {state === "applied" && action.kind === "create_course" && action.outcome?.courseId &&
+          <Link className="btn btn-outline" to={home + "?course=" + action.outcome.courseId}>Open course</Link>}
+      </div>
     </div>
-    {details.map(([name, label, maxLength]) => <label className="form-field" key={name}><span className="form-label">{label}</span>
-      <textarea className="form-input" name={name} maxLength={maxLength} rows={3} />
-    </label>)}
-    <fieldset className="academy-studio-checks"><legend>Override draft materials</legend>
-      {Object.entries(materialLabels).map(([value, label]) => <label key={value}>
-        <input type="checkbox" name="materials" value={value} /> {label}
-      </label>)}
-    </fieldset>
-  </div>;
+  </article>;
 }
 
 export default function AcademyStudio({ role }) {
   const home = role === "admin" ? "/admin/training" : "/tutor/dashboard";
   const [params, setParams] = useSearchParams();
-  const courseId = params.get("course");
-  const contextKind = ["module", "lesson", "assignment", "quiz"].find((key) => params.has(key)) || "course";
+  const courseId = params.get("course") || "";
+  const chatId = params.get("chat") || "";
+  const contextKind = contextKinds.find((key) => params.has(key)) || "course";
   const contextId = contextKind === "course" ? courseId : params.get(contextKind);
-  const context = { kind: contextKind, ...(contextId && { id: contextId }) };
-  const [mode, setMode] = useState(() => params.get("preset") === "materials" ? "materials" : "auto");
-  const [prompt, setPrompt] = useState(() => params.get("topic") ? "Create teaching materials for " + params.get("topic").slice(0, 180) : "");
-  const [answer, setAnswer] = useState("");
-  const [clarification, setClarification] = useState(null);
   const [status, setStatus] = useState(null);
-  const [review, setReview] = useState(null);
-  const [saved, setSaved] = useState(null);
-  const [scope, setScope] = useState(null);
+  const [images, setImages] = useState(null);
   const [courses, setCourses] = useState([]);
-  const [history, setHistory] = useState([]);
-  const [historyVersion, setHistoryVersion] = useState(0);
-  const [artifactModule, setArtifactModule] = useState(0);
-  const [attachment, setAttachment] = useState("");
-  const [busy, setBusy] = useState("");
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
+  const [scope, setScope] = useState(null);
   const [scopeError, setScopeError] = useState("");
-  const request = useRef(null);
-  const inFlight = useRef(false);
-  const workspace = useRef(null);
-  const reviewHeading = useRef(null);
-  const clarificationInput = useRef(null);
-  const outlineCourseId = saved?.id || courseId;
-  const activeScope = scope?.id === outlineCourseId ? scope : null;
+  const [conversations, setConversations] = useState([]);
+  const [thread, setThread] = useState(null);
+  const [mode, setMode] = useState("auto");
+  const [prompt, setPrompt] = useState(() => params.get("topic") ? "Create teaching materials for " + params.get("topic").slice(0, 180) : "");
+  const [editing, setEditing] = useState(null);
+  const [pending, setPending] = useState(null);
+  const [working, setWorking] = useState({});
+  const [problems, setProblems] = useState({});
+  const [error, setError] = useState("");
+  const [review, setReview] = useState(null);
+  const [reviewError, setReviewError] = useState("");
+  const [confirm, setConfirm] = useState(null);
+  const [railOpen, setRailOpen] = useState(false);
+  const [menu, setMenu] = useState("");
+  const [renaming, setRenaming] = useState(null);
+  const [advanced, setAdvanced] = useState(false);
+  const controller = useRef(null);
+  const sendKey = useRef(null);
+  const composer = useRef(null);
+  const end = useRef(null);
+  const loaded = useRef("");
+
+  const activeScope = scope?.id === courseId ? scope : null;
   const modules = activeScope?.modules ?? [];
   const assignments = activeScope?.assignments ?? [];
-  const lessons = modules.flatMap((module) => module.lessons);
-  const selectedModule = modules.find(({ id }) => id === contextId && contextKind === "module");
-  const selectedLesson = lessons.find(({ id }) => id === contextId && contextKind === "lesson");
-  const selectedAssignment = assignments.find(({ id }) => id === contextId && ["assignment", "quiz"].includes(contextKind));
-  const activeCourse = courses.find(({ id }) => id === courseId);
-  const contextLabel = selectedModule?.title || selectedLesson?.title || selectedAssignment?.title || activeCourse?.title;
-  const lessonId = selectedLesson?.id || selectedAssignment?.lesson_id || "";
-  const scopedReview = review?.courseId === courseId ? review : null;
-  const draft = scopedReview?.kind === "studio" ? scopedReview.result : null;
-  const reviewId = scopedReview?.id;
+  const selectableCourses = courses.filter(({ status: state }) => state !== "archived");
+  const contextValue = contextKind + ":" + (contextId || "");
+  const contextKnown = contextKind === "course" ? !courseId || selectableCourses.some(({ id }) => id === courseId)
+    : modules.some(({ id, lessons }) => id === contextId || lessons.some((lesson) => lesson.id === contextId)) ||
+      assignments.some(({ id }) => id === contextId);
+  const enabled = Boolean(status?.enabled);
+  const sending = Boolean(pending);
+
+  const refreshConversations = useCallback(() => academyRequest("/academy/studio/conversations")
+    .then(({ conversations: items }) => setConversations(items)).catch(() => {}), []);
 
   useEffect(() => {
     let current = true;
     academyRequest("/academy/studio/status").then((data) => { if (current) setStatus(data); })
       .catch(() => { if (current) setStatus({ enabled: false }); });
-    academyRequest("/academy/courses").then(({ courses }) => { if (current) setCourses(courses); })
+    academyRequest("/academy/studio/assets").then((data) => { if (current) setImages(data.images); }).catch(() => {});
+    academyRequest("/academy/courses").then(({ courses: items }) => { if (current) setCourses(items); })
       .catch((failure) => { if (current) setScopeError(portalErrorMessage(failure, "course list")); });
-    return () => { current = false; };
-  }, []);
+    void refreshConversations();
+    return () => { current = false; controller.current?.abort(); };
+  }, [refreshConversations]);
 
   useEffect(() => {
+    if (!courseId) return;
     let current = true;
-    academyRequest("/academy/studio/history").then(({ drafts }) => { if (current) setHistory(drafts); }).catch(() => {});
-    return () => { current = false; };
-  }, [historyVersion]);
-
-  useEffect(() => {
-    if (!outlineCourseId) return;
-    let current = true;
-    const path = "/academy/courses/" + outlineCourseId;
+    const path = "/academy/courses/" + courseId;
     Promise.all([academyRequest(path + "/outline"), academyRequest(path + "/assignments")])
-      .then(([outline, homework]) => {
-        if (current) setScope({ id: outlineCourseId, modules: outline.modules, assignments: homework.assignments });
-      })
+      .then(([outline, homework]) => { if (current) { setScope({ id: courseId, modules: outline.modules, assignments: homework.assignments }); setScopeError(""); } })
       .catch((failure) => { if (current) setScopeError(portalErrorMessage(failure, "course context")); });
     return () => { current = false; };
-  }, [outlineCourseId]);
+  }, [courseId]);
 
-  useEffect(() => { if (reviewId) reviewHeading.current?.focus(); }, [reviewId]);
-  useEffect(() => { if (clarification) clarificationInput.current?.focus(); }, [clarification]);
+  // Opening a saved conversation restores its messages, change cards and course context.
+  useEffect(() => {
+    if (!chatId || loaded.current === chatId) return;
+    let current = true;
+    academyRequest("/academy/studio/conversations/" + chatId).then((data) => {
+      if (!current) return;
+      loaded.current = chatId;
+      setThread(data);
+    }).catch((failure) => {
+      if (!current) return;
+      setError(portalErrorMessage(failure, "conversation"));
+      setParams((previous) => { const next = new URLSearchParams(previous); next.delete("chat"); return next; }, { replace: true });
+    });
+    return () => { current = false; };
+  }, [chatId, setParams]);
 
-  async function run(label, operation) {
-    if (inFlight.current) return;
-    inFlight.current = true;
-    setBusy(label); setError(""); setMessage("");
-    try { await operation(); }
-    catch (failure) { setError(portalErrorMessage(failure, label.toLowerCase())); }
-    finally { inFlight.current = false; setBusy(""); }
-  }
+  useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [thread?.messages.length, pending]);
 
-  function resetClarification() { setClarification(null); setAnswer(""); }
+  useEffect(() => {
+    const field = composer.current;
+    if (!field) return;
+    field.style.height = "auto";
+    field.style.height = Math.min(field.scrollHeight, 220) + "px";
+  }, [prompt]);
+
+  useEffect(() => {
+    if (!menu && !advanced) return;
+    const close = (event) => {
+      if (event.type === "keydown" && event.key !== "Escape") return;
+      if (event.type === "mousedown" && event.target.closest?.("[data-studio-popover]")) return;
+      setMenu(""); setAdvanced(false);
+    };
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", close);
+    return () => { document.removeEventListener("mousedown", close); document.removeEventListener("keydown", close); };
+  }, [menu, advanced]);
 
   function chooseContext(value) {
     const [kind, id] = value.split(":");
-    const nextCourse = kind === "course" ? id : courseId;
-    if (nextCourse !== (courseId || "") && scopedReview && !window.confirm("Switch courses and close this review?")) return;
-    const next = nextCourse ? { course: nextCourse } : {};
-    if (kind !== "course") next[kind] = id;
+    const next = new URLSearchParams();
+    const course = kind === "course" ? id : courseId;
+    if (course) next.set("course", course);
+    if (kind !== "course") next.set(kind, id);
+    if (chatId) next.set("chat", chatId);
     setScopeError("");
     setParams(next);
-    resetClarification();
-    if (nextCourse !== (courseId || "")) {
-      setSaved(null); setReview(null); setAttachment("");
+  }
+
+  function openConversation(item) {
+    controller.current?.abort();
+    const next = new URLSearchParams({ chat: item.id });
+    if (item.courseId) next.set("course", item.courseId);
+    if (item.courseId && contextKinds.includes(item.context?.kind)) next.set(item.context.kind, item.context.id);
+    loaded.current = "";
+    setThread(null); setError(""); setProblems({}); setEditing(null); setRailOpen(false); setMenu("");
+    setParams(next);
+  }
+
+  function newConversation() {
+    controller.current?.abort();
+    const next = new URLSearchParams();
+    if (courseId) next.set("course", courseId);
+    if (contextKind !== "course" && contextId) next.set(contextKind, contextId);
+    loaded.current = "";
+    setThread(null); setError(""); setProblems({}); setEditing(null); setPrompt(""); setRailOpen(false);
+    setParams(next);
+    composer.current?.focus();
+  }
+
+  const replaceAction = useCallback((action) => setThread((current) => current && ({
+    ...current, actions: current.actions.map((item) => item.id === action.id ? action : item),
+  })), []);
+
+  async function runAction(action, verb, body, label) {
+    setWorking((current) => ({ ...current, [action.id]: verb }));
+    setProblems((current) => ({ ...current, [action.id]: "" }));
+    try {
+      const saved = await academyRequest("/academy/studio/actions/" + action.id + (verb === "edit" ? "" : "/" + verb),
+        { method: verb === "edit" ? "PUT" : "POST", body, signal: verb === "prepare" ? controller.current?.signal : undefined });
+      replaceAction(saved.action);
+      return saved.action;
+    } catch (failure) {
+      if (failure?.name !== "AbortError") {
+        const message = portalErrorMessage(failure, label);
+        setProblems((current) => ({ ...current, [action.id]: message }));
+      }
+      return null;
+    } finally {
+      setWorking((current) => { const next = { ...current }; delete next[action.id]; return next; });
     }
   }
 
-  async function requestDraft(path, body) {
-    const signature = JSON.stringify([path, body]);
-    if (request.current?.signature !== signature) request.current = { signature, id: crypto.randomUUID() };
-    const response = await academyRequest(path, { method: "POST", body: { ...body, requestKey: request.current.id } });
-    request.current = null;
-    return response;
+  const prepare = (action, regenerate = false) => runAction(action, "prepare", { requestKey: crypto.randomUUID(), regenerate }, "draft");
+
+  async function prepareAll(actions) {
+    for (const action of actions) {
+      if (controller.current?.signal.aborted) return;
+      if (action.state === "planned") await prepare(action);
+    }
   }
 
-  function generate(event) {
+  async function send(text, editMessageId = null) {
+    const request = text.trim();
+    if (!request || sending || !enabled) return;
+    const signature = JSON.stringify([request, mode, courseId, contextValue, editMessageId, thread?.conversation.id]);
+    if (sendKey.current?.signature !== signature) sendKey.current = { signature, id: crypto.randomUUID() };
+    controller.current = new AbortController();
+    const { signal } = controller.current;
+    setPending({ text: request, editMessageId }); setError(""); setPrompt(""); setEditing(null);
+    const context = courseId ? { kind: contextKind, id: contextId } : undefined;
+    try {
+      let id = thread?.conversation.id;
+      if (!id) {
+        const created = await academyRequest("/academy/studio/conversations", { method: "POST", signal,
+          body: { ...(courseId && { courseId }), ...(context && context.kind !== "course" && { context }) } });
+        id = created.conversation.id;
+        loaded.current = id;
+        setThread(created);
+        setParams((previous) => { const next = new URLSearchParams(previous); next.set("chat", id); next.delete("topic"); next.delete("preset"); return next; }, { replace: true });
+      }
+      const known = new Set(thread?.actions.map((action) => action.id));
+      const data = await academyRequest("/academy/studio/conversations/" + id + "/messages", { method: "POST", signal,
+        body: { prompt: request, mode, courseId: courseId || null, ...(context && { context }), requestKey: sendKey.current.id, ...(editMessageId && { editMessageId }) } });
+      sendKey.current = null;
+      setThread(data); setPending(null);
+      void refreshConversations();
+      await prepareAll(data.actions.filter((action) => !known.has(action.id)));
+    } catch (failure) {
+      setPending(null);
+      if (failure?.name === "AbortError") { setPrompt(request); return; }
+      setPrompt(request);
+      if (editMessageId) setEditing(editMessageId);
+      setError(portalErrorMessage(failure, "Studio request"));
+    }
+  }
+
+  function stop() { controller.current?.abort(); setPending(null); }
+
+  function submit(event) {
     event.preventDefault();
-    const values = new FormData(event.currentTarget);
-    const input = Object.fromEntries(values);
-    const text = prompt.trim();
-    const reply = answer.trim();
-    if (!text || (clarification && !reply)) return;
-    const resolved = resolveStudioMode(mode, contextKind, text);
-    const regenerate = event.nativeEvent.submitter?.value === "regenerate";
-    const requestPrompt = clarification ? (text + "\n\n" + clarification + "\n" + reply).slice(0, 1600) : text;
-    const base = { courseId, ...(courseId && { context }), mode: resolved, prompt: requestPrompt, regenerate };
-    if (resolved === "quiz" && !courseId) {
-      setError("Choose a course to draft a quiz.");
-      return;
+    void send(prompt, editing);
+  }
+
+  function regenerateReply(message) {
+    const index = thread.messages.findIndex(({ id }) => id === message.id);
+    const question = thread.messages.slice(0, index).reverse().find(({ role: author }) => author === "user");
+    if (question) void send(question.content, question.id);
+  }
+
+  async function apply(actions) {
+    setConfirm((current) => current && { ...current, busy: true });
+    for (const action of actions) {
+      const saved = await runAction(action, "apply", { confirm: true }, "change");
+      if (!saved) break;
+      if (saved.kind === "create_course" && saved.outcome?.courseId) {
+        academyRequest("/academy/courses").then(({ courses: items }) => setCourses(items)).catch(() => {});
+      }
     }
-    const vague = /\b(?:something|whatever|not sure|better|improve|help)\b/i.test(text);
-    const checkBrief = !regenerate && !clarification && (vague || text.split(/\s+/).length < 12);
-    void run(checkBrief ? "Reading request" : "Preparing draft", async () => {
-      if (checkBrief) {
-        const { result } = await requestDraft("/academy/studio/brief", base);
-        if (result.questions?.length) {
-          setClarification(result.questions[0]);
-          return;
-        }
-      }
-      let result;
-      let existingQuiz;
-      const draftKind = ["quiz", "visual"].includes(resolved) ? resolved : "studio";
-      if (resolved === "quiz") {
-        if (selectedAssignment?.hasQuiz) {
-          const existing = await academyRequest("/academy/courses/" + courseId + "/assignments/" + selectedAssignment.id + "/quiz");
-          existingQuiz = existing.quiz;
-        }
-        result = await requestDraft("/academy/courses/" + courseId + "/draft-quiz", {
-          ...base, ...(lessonId && { lessonId }), topic: (input.topic?.trim() || contextLabel || text).slice(0, 160),
-        });
-      } else if (resolved === "visual") {
-        result = await requestDraft("/academy/studio/visuals", base);
-      } else {
-        const overrides = values.getAll("materials");
-        result = await requestDraft("/academy/studio/generate", {
-          ...input, ...base,
-          topic: input.topic?.trim() || contextLabel?.slice(0, 180) || text.slice(0, 160),
-          tutorInstructions: requestPrompt,
-          materials: overrides.length ? overrides : studioModes[resolved].materials,
-        });
-      }
-      setReview({
-        id: result.id, kind: draftKind, result: result.result, courseId, context, lessonId,
-        assignmentId: selectedAssignment?.id, existingQuiz,
-        title: selectedAssignment?.title || (contextLabel || input.topic || text).slice(0, 145) + " quiz",
-        minutes: Math.round(Number(input.totalHours) * 60),
-      });
-      setAttachment(lessonId); setArtifactModule(0); setSaved(null); resetClarification();
-      setHistoryVersion((version) => version + 1);
-      setMessage(result.cached ? "Saved draft reopened." : "Draft ready to review.");
-    });
-  }
-
-  function save() {
-    void run("Saving private course draft", async () => {
-      const response = await academyRequest("/academy/studio/drafts/" + scopedReview.id + "/save", {
-        method: "POST", body: { draft, estimatedMinutes: scopedReview.minutes },
-      });
-      setSaved(response.course);
-      setMessage("Private course draft saved.");
-    });
-  }
-
-  function openHistory(item) {
-    const kind = item.kind || "studio";
-    const resource = { studio: "drafts", visual: "visuals", quiz: "quizzes" }[kind];
-    if (!resource) return;
-    void run("Opening draft", async () => {
-      const response = await academyRequest("/academy/studio/" + resource + "/" + item.id);
-      const draftCourse = response.courseId ?? item.courseId ?? null;
-      setParams(draftCourse ? { course: draftCourse } : {});
-      setScopeError(""); resetClarification();
-      setReview({
-        id: response.id, kind, courseId: draftCourse, result: response.draft ?? response.result,
-        title: item.title || "Practice quiz", minutes: 60,
-        applied: Boolean(response.result?.attachment), attached: response.result?.attachment,
-      });
-      setAttachment(""); setArtifactModule(0);
-      setSaved(response.savedCourseId ? { id: response.savedCourseId } : null);
-    });
-  }
-
-  function discard() {
-    if (!scopedReview) return;
-    if (scopedReview.kind === "visual" && !scopedReview.applied) {
-      void run("Discarding visual draft", async () => {
-        await academyRequest("/academy/studio/visuals/" + scopedReview.id + "/discard", {
-          method: "POST", body: { confirm: true },
-        });
-        setReview(null); setHistoryVersion((version) => version + 1);
-        setMessage("Visual draft discarded.");
-        workspace.current?.focus();
-      });
-    } else {
-      setReview(null);
-      workspace.current?.focus();
+    setConfirm(null); setReview(null);
+    if (courseId) {
+      const path = "/academy/courses/" + courseId;
+      Promise.all([academyRequest(path + "/outline"), academyRequest(path + "/assignments")])
+        .then(([outline, homework]) => setScope({ id: courseId, modules: outline.modules, assignments: homework.assignments })).catch(() => {});
     }
   }
 
-  function attachVisual(target, blocks, replacement) {
-    void run("Attaching visuals", async () => {
-      await academyRequest("/academy/studio/visuals/" + scopedReview.id + "/attach", {
-        method: "POST", body: { courseId, lessonId: target, blocks, confirm: true, ...replacement },
-      });
-      setReview((current) => ({ ...current, applied: true, attached: { courseId, lessonId: target } }));
-      setMessage("Visuals attached to the lesson.");
-    });
+  function approve(action) {
+    if (needsConfirmation(action)) setConfirm({ kind: "apply", actions: [action] });
+    else void apply([action]);
   }
 
-  function restoreVisual() {
-    const { courseId, lessonId } = scopedReview.attached;
-    void run("Restoring former lesson content", async () => {
-      await academyRequest("/academy/studio/visuals/" + scopedReview.id + "/restore", {
-        method: "POST", body: { courseId, lessonId, confirm: true },
-      });
-      setReview((current) => ({ ...current, restored: true }));
-      setMessage("Former lesson content restored.");
-    });
+  async function saveReview(payload) {
+    setReviewError("");
+    const action = thread.actions.find(({ id }) => id === review.id);
+    setWorking((current) => ({ ...current, [action.id]: "edit" }));
+    try {
+      const saved = await academyRequest("/academy/studio/actions/" + action.id, { method: "PUT", body: { payload } });
+      replaceAction(saved.action);
+      return saved.action;
+    } catch (failure) {
+      setReviewError(portalErrorMessage(failure, "draft"));
+      return null;
+    } finally {
+      setWorking((current) => { const next = { ...current }; delete next[action.id]; return next; });
+    }
   }
 
-  function exportFile(format, attach) {
-    const body = { draft, moduleIndex: artifactModule, format };
-    void run(attach ? "Attaching file" : "Preparing file", async () => {
-      const path = "/academy/studio/drafts/" + scopedReview.id + (attach ? "/attach" : "/export");
-      if (attach) {
-        await academyRequest(path, { method: "POST", body: { ...body, lessonId: attachment, courseId: outlineCourseId } });
-        setMessage("File attached to the lesson.");
-      } else {
-        await downloadAcademyFile(path, "academy-material." + format, body);
-      }
-    });
+  async function renameConversation(event) {
+    event.preventDefault();
+    const title = renaming.title.trim();
+    if (!title) return;
+    try {
+      const { conversation } = await academyRequest("/academy/studio/conversations/" + renaming.id, { method: "PATCH", body: { title } });
+      setConversations((items) => items.map((item) => item.id === conversation.id ? conversation : item));
+      setThread((current) => current?.conversation.id === conversation.id ? { ...current, conversation } : current);
+      setRenaming(null);
+    } catch (failure) { setError(portalErrorMessage(failure, "conversation name")); }
   }
 
-  const contextValue = contextKind + ":" + (contextId || "");
-  const contextChoices = courses.filter(({ status }) => status !== "archived");
-  const contextSelected = contextKind === "course" ? !courseId || contextChoices.some(({ id }) => id === courseId)
-    : Boolean(selectedModule || selectedLesson || selectedAssignment);
-  const formats = [
-    ["pptx", "PowerPoint", draft?.modules[artifactModule]?.slides.length],
-    ["pdf", "PDF handout", draft?.modules[artifactModule]?.handout?.trim()],
-  ].filter(([, , available]) => available);
-  const quizPath = scopedReview?.kind === "quiz" ? "/academy/courses/" + scopedReview.courseId + "/assignments" +
-    (scopedReview.assignmentId ? "/" + scopedReview.assignmentId : "") : "";
-  const reviewContext = scopedReview?.context;
-  const preferredOperation = { module: "module-description", lesson: "lesson", assignment: "assignment" }[reviewContext?.kind];
+  async function deleteConversation(item) {
+    setConfirm((current) => ({ ...current, busy: true }));
+    try {
+      await academyRequest("/academy/studio/conversations/" + item.id, { method: "DELETE", body: {} });
+      setConversations((items) => items.filter(({ id }) => id !== item.id));
+      if (thread?.conversation.id === item.id) newConversation();
+    } catch (failure) { setError(portalErrorMessage(failure, "conversation")); }
+    setConfirm(null);
+  }
 
-  return <div className="page-shell academy-page academy-studio-page stack">
-    <div><Link to={home + (courseId ? "?course=" + courseId : "")} className="btn btn-outline"><ArrowLeft size={17} aria-hidden="true" />
-      {courseId ? "Back to course" : "Courses"}</Link></div>
-    <header className="academy-studio-intro">
-      <span className="academy-studio-mark"><Sparkles aria-hidden="true" /></span>
-      <div><h2 className="academy-title">AI Course Studio</h2>
-        <p>Describe a lesson, quiz, or teaching resource. Review the draft before using it.</p></div>
-    </header>
-    {status && !status.enabled && <p className="academy-studio-note" role="status">Claude is unavailable. <Link to={home}>Create a course manually</Link>.</p>}
-    <form id="academy-studio-composer" onSubmit={generate} className="academy-studio-composer" aria-label="Ask Academy Studio">
-      <label className="form-field"><span className="form-label">What would you like to make or change?</span>
-        <textarea ref={workspace} className="form-input academy-studio-prompt" rows={4} maxLength={1150} required
-          value={prompt} onChange={(event) => { setPrompt(event.target.value); resetClarification(); }} disabled={Boolean(busy)}
-          placeholder="For example, create a beginner-friendly lesson on sharing photos with AirDrop." /></label>
-      <div className="academy-studio-controls">
-        <label className="form-field"><span className="form-label"><BookOpen size={16} aria-hidden="true" /> Context</span>
-          <select className="form-input" value={contextValue} onChange={(event) => chooseContext(event.target.value)} disabled={Boolean(busy)}>
-            <option value="course:">New course or standalone draft</option>
-            {contextChoices.length > 0 && <optgroup label="Courses">
-              {contextChoices.map(({ id, title }) => <option key={id} value={"course:" + id}>{title}</option>)}
-            </optgroup>}
-            {courseId && modules.length > 0 && <optgroup label="Modules and lessons">
-              {modules.map(({ id, title, lessons }) => <Fragment key={id}>
-                <option value={"module:" + id}>Module · {title}</option>
-                {lessons.map(({ id, title }) => <option key={id} value={"lesson:" + id}>Lesson · {title}</option>)}
-              </Fragment>)}
-            </optgroup>}
-            {courseId && assignments.length > 0 && <optgroup label="Assignments and quizzes">
-              {assignments.map(({ id, title, hasQuiz }) => <option key={id} value={(hasQuiz ? "quiz:" : "assignment:") + id}>
-                {hasQuiz ? "Quiz" : "Assignment"} · {title}
-              </option>)}
-            </optgroup>}
-            {!contextSelected && <option value={contextValue} disabled>{scopeError ? "Selected context unavailable" : "Loading selected context…"}</option>}
-          </select>
-        </label>
-        <label className="form-field"><span className="form-label"><WandSparkles size={16} aria-hidden="true" /> Draft type</span>
-          <select className="form-input" value={mode} onChange={(event) => { setMode(event.target.value); resetClarification(); }} disabled={Boolean(busy)}>
-            {Object.entries(studioModes).map(([id, { label }]) => <option key={id} value={id}>{label}</option>)}
-          </select>
-        </label>
+  const messages = thread?.messages ?? [];
+  const actions = thread?.actions ?? [];
+  const messageIds = new Set(messages.map(({ id }) => id));
+  const earlier = actions.filter(({ messageId }) => !messageIds.has(messageId));
+  const lastAssistant = messages.findLast?.(({ role: author }) => author === "assistant");
+  const reviewed = review && actions.find(({ id }) => id === review.id);
+  const cardProps = (action) => ({
+    action, home, working: working[action.id], problem: problems[action.id],
+    onPrepare: prepare, onApprove: approve,
+    onReview: (item, edit) => { setReviewError(""); setReview({ id: item.id, editing: edit }); },
+    onDiscard: (item) => setConfirm({ kind: "discard", actions: [item] }),
+    onRestore: (item) => setConfirm({ kind: "restore", actions: [item] }),
+  });
+
+  return <div className="academy-page academy-studio-chat" data-rail={railOpen ? "open" : "closed"}>
+    <aside className="academy-studio-rail" aria-label="Conversations">
+      <div className="academy-studio-rail-top">
+        <button type="button" className="btn btn-primary academy-studio-new" onClick={newConversation}>
+          <MessageSquarePlus size={17} aria-hidden="true" /> New conversation</button>
+        <IconButton icon={PanelLeftClose} label="Hide conversations" className="academy-studio-rail-close" onClick={() => setRailOpen(false)} />
       </div>
-      {scopeError && <p role="alert" className="academy-studio-problem">{scopeError}</p>}
-      <details className="academy-disclosure academy-studio-preferences">
-        <summary><SlidersHorizontal size={17} aria-hidden="true" /> Teaching preferences</summary>
-        <StudioPreferences />
-      </details>
-      {clarification && <div className="academy-studio-follow-up">
-        <span className="academy-small-icon"><MessageCircleQuestionMark size={19} aria-hidden="true" /></span>
-        <label className="form-field"><span className="form-label">{clarification}</span>
-          <textarea ref={clarificationInput} className="form-input" value={answer} onChange={(event) => setAnswer(event.target.value)}
-            rows={2} maxLength={280} required disabled={Boolean(busy)} placeholder="Add a little more detail…" /></label>
-      </div>}
-      <div className="academy-studio-submit">
-        <small>Use fictional examples and leave out student details.</small>
-        <button type="submit" className="btn btn-primary" disabled={!status?.enabled || !contextSelected || !prompt.trim() || Boolean(busy)}>
-          <Send size={17} aria-hidden="true" /> {clarification ? "Send answer" : "Prepare draft"}
-        </button>
-      </div>
-    </form>
-    {error && <p role="alert" className="academy-studio-problem">{error}</p>}
-    {(busy || message) && <p className="academy-studio-note" role="status">{busy ? busy + "…" : message}</p>}
-    {scopedReview && <section className="academy-studio-review stack" aria-labelledby="academy-studio-review-title">
-      <div className="academy-studio-review-heading">
-        <span className="academy-studio-mark"><ClipboardCheck aria-hidden="true" /></span>
-        <div><h3 id="academy-studio-review-title" ref={reviewHeading} tabIndex={-1}>Review draft</h3>
-          <p>{scopedReview.restored || scopedReview.attached?.restoredAt ? "Former lesson content restored" :
-            scopedReview.applied ? "Applied to the course" : "Check and edit the draft before applying it."}</p></div>
-      </div>
-      {draft && <>
-        <DraftReview draft={draft} setDraft={(update) => setReview((current) => ({
-          ...current, result: typeof update === "function" ? update(current.result) : update,
-        }))} />
-        {!courseId && !saved && <div><button type="button" className="btn btn-primary" disabled={Boolean(busy)} onClick={save}>
-          Save as private course draft
-        </button></div>}
-        {saved && <div><Link className="btn btn-primary" to={home + "?course=" + saved.id}>Open saved course</Link></div>}
-        {(draft.modules.length > 1 || formats.length > 0) && <details className="academy-disclosure">
-          <summary><Download size={17} aria-hidden="true" /> Export or attach materials</summary>
-          <div className="stack">
-            {draft.modules.length > 1 && <label className="form-field"><span className="form-label">Export module</span>
-              <select className="form-input" value={artifactModule} onChange={(event) => setArtifactModule(Number(event.target.value))}>
-                {draft.modules.map((item, index) => <option value={index} key={index}>{item.title}</option>)}
-              </select>
-            </label>}
-            <div className="academy-studio-actions">
-              {formats.map(([format, name]) => <button key={format} type="button" className="btn btn-outline"
-                disabled={Boolean(busy)} onClick={() => exportFile(format, false)}>
-                <Download size={17} aria-hidden="true" /> {name}
-              </button>)}
-            </div>
-            {lessons.length > 0 && formats.length > 0 && <>
-              <label className="form-field"><span className="form-label">Attach to a lesson</span>
-                <select className="form-input" value={attachment} onChange={(event) => setAttachment(event.target.value)}>
-                  <option value="">Choose a lesson</option>
-                  {lessons.map(({ id, title }) => <option key={id} value={id}>{title}</option>)}
-                </select></label>
-              <div className="academy-studio-actions">{formats.map(([format, name]) => <button key={format} type="button"
-                className="btn btn-outline" disabled={!lessons.some(({ id }) => id === attachment) || Boolean(busy)}
-                onClick={() => exportFile(format, true)}><Link2 size={17} aria-hidden="true" /> Attach {name}</button>)}</div>
-            </>}
-          </div>
+      {conversations.length === 0 ? <p className="academy-studio-muted academy-studio-rail-empty">Your conversations are private to you and appear here.</p>
+        : <ul className="academy-studio-conversations">{conversations.map((item) => <li key={item.id} data-active={item.id === thread?.conversation.id}>
+          {renaming?.id === item.id ? <form onSubmit={renameConversation} className="academy-studio-rename">
+            <input className="form-input" aria-label="Conversation name" autoFocus maxLength={80} value={renaming.title}
+              onChange={(event) => setRenaming({ ...renaming, title: event.target.value })}
+              onKeyDown={(event) => { if (event.key === "Escape") setRenaming(null); }} />
+            <IconButton icon={Check} label="Save name" onClick={renameConversation} />
+            <IconButton icon={X} label="Cancel rename" onClick={() => setRenaming(null)} />
+          </form> : <>
+            <button type="button" className="academy-studio-conversation" aria-current={item.id === thread?.conversation.id ? "true" : undefined}
+              onClick={() => openConversation(item)}><span>{item.title}</span>
+              <time dateTime={item.updatedAt}>{new Date(item.updatedAt).toLocaleDateString("en-CA", { month: "short", day: "numeric" })}</time></button>
+            <span className="academy-studio-menu-anchor" data-studio-popover>
+              <IconButton icon={Ellipsis} label={"More actions for " + item.title} aria-haspopup="menu" aria-expanded={menu === item.id}
+                onClick={() => setMenu(menu === item.id ? "" : item.id)} />
+              {menu === item.id && <span className="academy-studio-menu" role="menu">
+                <button type="button" role="menuitem" onClick={() => { setMenu(""); setRenaming({ id: item.id, title: item.title }); }}>
+                  <Pencil size={15} aria-hidden="true" /> Rename</button>
+                <button type="button" role="menuitem" className="academy-studio-danger" onClick={() => { setMenu(""); setConfirm({ kind: "delete", item }); }}>
+                  <Trash2 size={15} aria-hidden="true" /> Delete</button>
+              </span>}
+            </span>
+          </>}
+        </li>)}</ul>}
+    </aside>
+    {railOpen && <button type="button" className="academy-studio-scrim" aria-label="Close conversations" onClick={() => setRailOpen(false)} />}
+
+    <section className="academy-studio-main" aria-label="AI Course Studio">
+      <header className="academy-studio-bar">
+        <IconButton icon={railOpen ? PanelLeftClose : PanelLeftOpen} label="Conversations" className="academy-studio-rail-toggle"
+          aria-expanded={railOpen} onClick={() => setRailOpen(!railOpen)} />
+        <Link to={home + (courseId ? "?course=" + courseId : "")} className="academy-studio-back">
+          <ArrowLeft size={16} aria-hidden="true" /> {courseId ? "Back to course" : "Courses"}</Link>
+        <h2><Sparkles size={18} aria-hidden="true" /> {thread?.conversation.title && thread.conversation.title !== "New conversation" ? thread.conversation.title : "AI Course Studio"}</h2>
+      </header>
+
+      <div className="academy-studio-thread" role="log" aria-live="polite" aria-label="Conversation">
+        {status && !enabled && <p className="academy-studio-banner" role="status">
+          Claude is unavailable — you can still manage courses manually. <Link to={home}>Open courses</Link></p>}
+        {!messages.length && !pending && <div className="academy-studio-empty">
+          <span className="academy-studio-mark"><Sparkles aria-hidden="true" /></span>
+          <h3>What would you like to create or change?</h3>
+          <p>Describe it in your own words. Studio prepares drafts for you to preview, and nothing is published until you approve it.</p>
+          <div className="academy-studio-examples">{studioExamples.map((example) => <button type="button" key={example}
+            onClick={() => { setPrompt(example); composer.current?.focus(); }}>{example}</button>)}</div>
+        </div>}
+        {earlier.length > 0 && <details className="academy-disclosure academy-studio-earlier">
+          <summary><History size={16} aria-hidden="true" /> Earlier changes in this conversation</summary>
+          <div className="academy-studio-cards">{earlier.map((action) => <ChangeCard key={action.id} {...cardProps(action)} />)}</div>
         </details>}
-        {courseId && <AcademyProposal key={scopedReview.id + courseId} courseId={courseId} draftId={scopedReview.id}
-          draft={draft} modules={modules} preferredLesson={scopedReview.lessonId} preferredOperation={preferredOperation}
-          preferredTarget={reviewContext?.id} />}
-      </>}
-      {scopedReview.kind === "visual" && <AcademyStudioVisualReview key={scopedReview.id}
-        review={scopedReview} lessons={lessons} busy={Boolean(busy)} onApprove={attachVisual} onRestore={restoreVisual} />}
-      {scopedReview.kind === "quiz" && (scopedReview.applied ? <Link className="btn btn-outline" to={home + "?course=" + courseId + "&view=assignments"}>
-        Open course quizzes</Link> : <AcademyQuizBuilder key={scopedReview.id} path={quizPath} quiz={scopedReview.existingQuiz}
-        convert={Boolean(scopedReview.assignmentId && !scopedReview.existingQuiz)} initialQuestions={scopedReview.result.questions}
-        topic={scopedReview.title} lessons={lessons} lessonId={scopedReview.lessonId}
-        onSaved={() => {
-          setReview((current) => ({ ...current, applied: true }));
-          setMessage("Quiz published.");
-        }} />)}
-      <div className="academy-studio-actions academy-studio-review-actions">
-        {prompt.trim() && !clarification && <button type="submit" form="academy-studio-composer" value="regenerate"
-          className="btn btn-outline" disabled={!status?.enabled || !contextSelected || Boolean(busy)}>
-          <RefreshCw size={17} aria-hidden="true" /> Regenerate
-        </button>}
-        <button type="button" className="btn btn-outline" onClick={discard} disabled={Boolean(busy)}>
-          {scopedReview.kind === "visual" && !scopedReview.applied ? <><Trash2 size={17} aria-hidden="true" /> Discard visual draft</> : "Close review"}
-        </button>
+        {messages.map((message) => {
+          if (pending?.editMessageId && messages.findIndex(({ id }) => id === pending.editMessageId) <= messages.indexOf(message)) return null;
+          const cards = actions.filter(({ messageId }) => messageId === message.id);
+          const ready = cards.filter(({ state }) => state === "ready");
+          return <Fragment key={message.id}>
+            <div className="academy-studio-message" data-role={message.role}>
+              <div className="academy-studio-bubble">
+                <p>{message.content}</p>
+                {message.question && <p className="academy-studio-question"><MessageCircleQuestionMark size={17} aria-hidden="true" /> <span>{message.question}</span></p>}
+              </div>
+              <div className="academy-studio-message-tools">
+                {message.role === "user" && <IconButton icon={Pencil} label="Edit this request" disabled={sending}
+                  onClick={() => { setEditing(message.id); setPrompt(message.content); composer.current?.focus(); }} />}
+                {message.role === "assistant" && message.id === lastAssistant?.id && <IconButton icon={RefreshCw} label="Regenerate this reply"
+                  disabled={sending || !enabled} onClick={() => regenerateReply(message)} />}
+              </div>
+            </div>
+            {cards.length > 0 && <div className="academy-studio-cards">
+              {cards.map((action) => <ChangeCard key={action.id} {...cardProps(action)} />)}
+              {ready.length > 1 && <div className="academy-studio-group-actions">
+                <button type="button" className="btn btn-primary" disabled={ready.some(({ id }) => working[id])}
+                  onClick={() => setConfirm({ kind: "apply", actions: ready })}><Check size={16} aria-hidden="true" /> Approve all {ready.length}</button>
+              </div>}
+            </div>}
+          </Fragment>;
+        })}
+        {pending && <>
+          <div className="academy-studio-message" data-role="user"><div className="academy-studio-bubble"><p>{pending.text}</p></div></div>
+          <div className="academy-studio-message" data-role="assistant"><div className="academy-studio-bubble academy-studio-thinking" role="status">
+            <span aria-hidden="true" /><span aria-hidden="true" /><span aria-hidden="true" /> Reading your request…</div></div>
+        </>}
+        {error && <p role="alert" className="academy-studio-problem">{error}</p>}
+        <div ref={end} />
       </div>
-    </section>}
-    {history.length > 0 && <details className="academy-disclosure academy-studio-history">
-      <summary><History size={18} aria-hidden="true" /> Recent drafts</summary>
-      <ul className="academy-studio-history-list">{history.map((item) => <li key={item.id}>
-        <button type="button" className="academy-studio-history-item" disabled={Boolean(busy)} onClick={() => openHistory(item)}>
-          <FileText size={18} aria-hidden="true" />
-          <span>{item.title || (item.kind === "quiz" ? "Quiz draft" : "Untitled draft")}</span>
-          <time dateTime={item.createdAt}>{new Date(item.createdAt).toLocaleDateString("en-CA")}</time>
-          <ChevronRight size={16} aria-hidden="true" />
-        </button>
-      </li>)}</ul>
-    </details>}
+
+      <form className="academy-studio-composer" onSubmit={submit} aria-label="Ask Academy Studio">
+        {editing && <p className="academy-studio-editing"><Pencil size={15} aria-hidden="true" /> Editing an earlier request. Later replies and unapproved drafts will be replaced.
+          <button type="button" onClick={() => { setEditing(null); setPrompt(""); }}>Cancel</button></p>}
+        <textarea ref={composer} rows={1} maxLength={2400} value={prompt} aria-label="Message Studio" disabled={!enabled && Boolean(status)}
+          placeholder={courseId ? "Ask Studio to create, improve or organize something…" : "Describe the course or lesson you want to create…"}
+          onChange={(event) => setPrompt(event.target.value)}
+          onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); void send(prompt, editing); } }} />
+        <div className="academy-studio-controls">
+          <label className="academy-studio-select"><BookOpen size={15} aria-hidden="true" /><span className="sr-only">Context</span>
+            <select value={contextValue} onChange={(event) => chooseContext(event.target.value)} disabled={sending}>
+              <option value="course:">New course</option>
+              {selectableCourses.length > 0 && <optgroup label="Courses">
+                {selectableCourses.map(({ id, title }) => <option key={id} value={"course:" + id}>{title}</option>)}</optgroup>}
+              {courseId && modules.length > 0 && <optgroup label="Modules and lessons">
+                {modules.map(({ id, title, lessons }) => <Fragment key={id}>
+                  <option value={"module:" + id}>Module · {title}</option>
+                  {lessons.map((lesson) => <option key={lesson.id} value={"lesson:" + lesson.id}>Lesson · {lesson.title}</option>)}
+                </Fragment>)}</optgroup>}
+              {courseId && assignments.length > 0 && <optgroup label="Assignments and quizzes">
+                {assignments.map(({ id, title, hasQuiz }) => <option key={id} value={(hasQuiz ? "quiz:" : "assignment:") + id}>
+                  {hasQuiz ? "Quiz" : "Assignment"} · {title}</option>)}</optgroup>}
+              {!contextKnown && <option value={contextValue} disabled>{scopeError ? "Selected context unavailable" : "Loading context…"}</option>}
+            </select></label>
+          <label className="academy-studio-select"><Sparkles size={15} aria-hidden="true" /><span className="sr-only">Mode</span>
+            <select value={mode} onChange={(event) => setMode(event.target.value)} disabled={sending}>
+              {studioModes.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></label>
+          <span className="academy-studio-controls-end">
+            <IconButton icon={Paperclip} label="Attachments are coming soon" disabled />
+            <span className="academy-studio-menu-anchor" data-studio-popover>
+              <IconButton icon={SlidersHorizontal} label="Advanced settings" aria-haspopup="dialog" aria-expanded={advanced} onClick={() => setAdvanced(!advanced)} />
+              {advanced && <span className="academy-studio-popover" role="dialog" aria-label="Advanced settings">
+                <strong>Visuals</strong>
+                <span>{images?.note || "Studio creates structured visuals such as diagrams, step cards and icon grids."}</span>
+                <strong>Model</strong>
+                <span>{status?.model ? "Drafts use " + status.model + " within the Academy budget." : "No model is configured."}</span>
+                {role === "admin" && <Link to="/admin/training/ai-settings">Open AI settings and budgets</Link>}
+              </span>}
+            </span>
+            {sending ? <button type="button" className="academy-studio-send" data-stop aria-label="Stop generating" title="Stop" onClick={stop}>
+              <Square size={15} aria-hidden="true" /></button>
+              : <button type="submit" className="academy-studio-send" aria-label={editing ? "Send edited request" : "Send"} title="Send"
+                disabled={!enabled || !prompt.trim() || !contextKnown}><ArrowUp size={18} aria-hidden="true" /></button>}
+          </span>
+        </div>
+        {scopeError && <p role="alert" className="academy-studio-problem">{scopeError}</p>}
+      </form>
+    </section>
+
+    {reviewed && <AcademyStudioReview key={reviewed.id + reviewed.state} action={reviewed} startEditing={review.editing}
+      busy={Boolean(working[reviewed.id])} error={reviewError || problems[reviewed.id]}
+      onClose={() => setReview(null)} onSave={saveReview} onApprove={() => approve(reviewed)} />}
+    {confirm?.kind === "apply" && <ConfirmDialog title={confirm.actions.length > 1 ? "Approve " + confirm.actions.length + " changes?" : "Approve this change?"}
+      confirmLabel={confirm.actions.length > 1 ? "Approve all" : "Approve"} busy={confirm.busy} onCancel={() => setConfirm(null)} onConfirm={() => apply(confirm.actions)}>
+      {confirm.actions.length > 1 ? <ul>{confirm.actions.map((action) => <li key={action.id}><strong>{action.title}</strong><br />{confirmationText(action)}</li>)}</ul>
+        : <p>{confirmationText(confirm.actions[0])}</p>}
+    </ConfirmDialog>}
+    {confirm?.kind === "discard" && <ConfirmDialog title="Discard this draft?" confirmLabel="Discard" danger busy={confirm.busy} onCancel={() => setConfirm(null)}
+      onConfirm={async () => { setConfirm({ ...confirm, busy: true }); await runAction(confirm.actions[0], "discard", {}, "draft"); setConfirm(null); }}>
+      <p>“{confirm.actions[0].title}” will be removed from this conversation. The course is not changed.</p></ConfirmDialog>}
+    {confirm?.kind === "restore" && <ConfirmDialog title="Restore the previous version?" confirmLabel="Restore" busy={confirm.busy} onCancel={() => setConfirm(null)}
+      onConfirm={async () => { setConfirm({ ...confirm, busy: true }); await runAction(confirm.actions[0], "restore", { confirm: true }, "restore"); setConfirm(null); }}>
+      <p>This undoes “{confirm.actions[0].title}” and brings back what was there before. Student attempts and progress are kept.</p></ConfirmDialog>}
+    {confirm?.kind === "delete" && <ConfirmDialog title="Delete this conversation?" confirmLabel="Delete" danger busy={confirm.busy} onCancel={() => setConfirm(null)}
+      onConfirm={() => deleteConversation(confirm.item)}>
+      <p>“{confirm.item.title}” and its unapproved drafts will be removed. Changes you already approved stay in the course.</p></ConfirmDialog>}
   </div>;
 }
 

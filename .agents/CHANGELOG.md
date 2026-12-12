@@ -1,5 +1,8 @@
 # Agent System Changelog
 
+## 2026-12-12
+- Added the public free website audit page `/free-website-audit` (`src/pages/WebsiteAudit.jsx`, helpers in `src/lib/websiteAudit.js`, styles in `src/styles/website-audit.css` on top of the homepage `hx-*` system). It calls the backend `POST /api/public/site-audit`; results never require contact details; the optional consultation posts to `/api/contact` with `source: "website-audit"`. Analytics send counts and error codes only, never the audited address. The secondary CTA is `/free-website-demo?ref=audit`. The route is counted by the derived validator total through its `seoPages.websiteAudit` entry.
+
 ## 2026-10-26
 - Corrected founder career facts: CanSTEM Education is labeled "Founder's in-house work" (employer work, not an MSPixelPulse client engagement) with a visible disclosure across the project page, cards, proof note, SEO shell, JSON-LD and LLM files; the private repository link was removed. The founder title is now "Founder, Web Developer & UX Designer". See `docs/entity-consistency-audit.md`.
 

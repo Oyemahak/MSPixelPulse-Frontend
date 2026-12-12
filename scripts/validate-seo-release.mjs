@@ -22,6 +22,7 @@ const expectedRouteCount =
 const requiredRoutes = new Set([
   "/free-website-demo",
   "/web-design-brampton",
+  "/free-website-audit",
   "/services/ecommerce-development",
   "/services/website-seo",
 ]);

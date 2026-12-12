@@ -255,6 +255,16 @@ export const seoPages = {
     robots: "noindex, nofollow",
     component: "src/pages/auth/Login.jsx",
   },
+  // Unlisted page shared directly with clients. Never indexed, never in a sitemap.
+  shareExperience: {
+    path: "/share-your-experience",
+    title: "Share your experience — MSPixelPulse",
+    description:
+      "A private page for MSPixelPulse clients to send a short testimonial for review before anything is published.",
+    canonical: "/share-your-experience",
+    robots: "noindex, nofollow",
+    component: "src/pages/ShareExperience.jsx",
+  },
   notFound: {
     path: "/404",
     title: "Page not found — MSPixelPulse",

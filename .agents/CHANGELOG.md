@@ -1,5 +1,10 @@
 # Agent System Changelog
 
+## 2026-12-12
+- Admin leads (`src/portals/admin/Leads.jsx`): lead types derived from `source` / `inquiryType` in `src/lib/leadInsights.js` (`contact-page` → Inquiry, `pricing-plan-builder` → Quote request, `free-website-demo` and legacy `free-demo-request` → Free demo request, `website-audit` → Website audit), type chips with counts, free-demo pipeline statuses (stored values stay backward compatible), attribution chips parsed from the message block (raw block under a disclosure), and Admin notes / next follow-up date saved through `PATCH /api/admin/leads/:id`.
+- Added `/admin/growth`: a report computed only from the Admin lead list (TEST LEAD records excluded, sample sizes shown, attribution-less leads counted as unknown). Search Console, GA4 and video engagement are shown as "Not connected" with no numbers.
+- Added client testimonials: unlisted noindex `/share-your-experience` submission page, `/admin/testimonials` moderation (approve, reject, edit display text, unpublish), and `src/components/public/Testimonials.jsx`, which renders nothing when no approved testimonial exists. It is not placed on any page yet and emits no Review / aggregateRating data.
+
 ## 2026-10-26
 - Corrected founder career facts: CanSTEM Education is labeled "Founder's in-house work" (employer work, not an MSPixelPulse client engagement) with a visible disclosure across the project page, cards, proof note, SEO shell, JSON-LD and LLM files; the private repository link was removed. The founder title is now "Founder, Web Developer & UX Designer". See `docs/entity-consistency-audit.md`.
 

@@ -67,7 +67,9 @@ function TurnPicture() {
 // video on wide screens and the upright one on an upright phone (changing over without losing the place), remembers
 // where the student stopped on this device, and never starts by itself.
 // files: { video, tall, captions, chapters, poster, posterTall }. positionKey: where the stopping point is kept (omit in previews).
-export default function AcademyLessonVideo({ path, files, positionKey, title, hint, onEnded, onReady }) {
+export default function AcademyLessonVideo({ path, files, positionKey: lessonKey, title, hint, onEnded, onReady }) {
+  // The stopping point belongs to this version of the video: when the tutor replaces the video, it starts from the beginning.
+  const positionKey = lessonKey && (files.video || files.tall) ? lessonKey + ":" + (files.video || files.tall).id : null;
   const uprightNow = useScreen(uprightScreen);
   const phone = useScreen(uprightPhone);
   const touchScreen = useScreen("(pointer: coarse)");

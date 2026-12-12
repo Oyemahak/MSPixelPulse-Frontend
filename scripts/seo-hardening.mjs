@@ -13,6 +13,8 @@ import {
   servicePath,
   servicePathForEditorialTopic,
   servicePathForLabel,
+  servicePricingItems,
+  servicesByGroup,
 } from "../src/data/servicePages.js";
 import {
   blogPostSeo,
@@ -97,46 +99,89 @@ function renderAboutSnapshot() {
 function renderServicesSnapshot() {
   return staticShell("services", `
     <nav aria-label="Breadcrumb"><a href="/">Home</a> / <span>Services</span></nav>
-    <header><h1>Web design and development that supports a real business.</h1><p>Web design for Toronto, Brampton, and Canadian businesses, including WordPress, React, e-commerce, SEO, UX/UI, redesigns, maintenance, school websites, Moodle LMS work, and custom interfaces.</p><p><a href="/web-design-brampton">Explore web design for Brampton businesses</a></p></header>
-    <section><h2>Dedicated service pages</h2>${servicePages.map((service) => `<article><h3><a href="${servicePath(service.slug)}">${escapeHtml(service.name)}</a></h3><p>${escapeHtml(service.summary)}</p></article>`).join("")}</section>
-    <p><a href="/projects">View related projects</a> · <a href="/faq">Read service FAQs</a> · <a href="/contact">Discuss a project</a></p>
+    <header><h1>Web design and development that supports a real business.</h1><p>MSPixelPulse builds websites for Toronto, Brampton, and Canadian businesses, and also offers education technology for schools and custom systems such as client portals and process automation.</p><p><a href="/web-design-brampton">Explore web design for Brampton businesses</a></p></header>
+    ${servicesByGroup().map((group) => `<section><h2>${escapeHtml(group.title)}</h2><p>${escapeHtml(group.description)}</p>${group.services.map((service) => `<article><h3><a href="${servicePath(service.slug)}">${escapeHtml(service.name)}</a></h3><p>${escapeHtml(service.summary)}</p></article>`).join("")}</section>`).join("")}
+    <p><a href="${freeDemoHref()}">Get your free website demo</a> · <a href="${freeAuditHref}">Run a free website audit</a> · <a href="/projects">View related projects</a> · <a href="/faq">Read service FAQs</a> · <a href="/pricing">Review pricing</a> · <a href="/contact">Discuss a project</a></p>
   `);
+}
+
+// Shared pieces of the service and location snapshots. They mirror the
+// sections rendered by src/pages/ServiceDetail.jsx and LocationPage.jsx so the
+// crawlable HTML carries the same content as the hydrated page.
+const freeAuditHref = "/free-website-audit";
+const freeDemoHref = (serviceSlug) => (serviceSlug ? `/free-website-demo?service=${encodeURIComponent(serviceSlug)}` : "/free-website-demo");
+
+function renderTitledItems(items = []) {
+  return `<ul>${items.map((item) => `<li><strong>${escapeHtml(item.title)}</strong>: ${escapeHtml(item.body)}</li>`).join("")}</ul>`;
+}
+
+function renderTopicSections(sections = []) {
+  return sections.map((section) => {
+    const bullets = section.bullets?.length ? `<ul>${section.bullets.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : "";
+    const links = section.links?.length
+      ? `<p>${section.links.map((link) => link.href
+        ? `<a href="${escapeHtml(link.href)}" rel="noopener noreferrer">${escapeHtml(link.label)}</a>`
+        : `<a href="${escapeHtml(link.to)}">${escapeHtml(link.label)}</a>`).join(" · ")}</p>`
+      : "";
+    return `<section><h3>${escapeHtml(section.heading)}</h3>${section.body ? `<p>${escapeHtml(section.body)}</p>` : ""}${bullets}${links}</section>`;
+  }).join("");
+}
+
+function renderPricingGuidance(heading, source) {
+  const items = servicePricingItems(source);
+  const list = items.length
+    ? `<ul>${items.map((item) => `<li><strong>${escapeHtml(item.name)}</strong>: ${escapeHtml(item.priceLine)}. ${escapeHtml(item.summary)}</li>`).join("")}</ul>`
+    : "<p>Quoted after a scope call. There is no published package for this work; the written quote states the deliverables, exclusions, and price before anything starts.</p>";
+  return `<section><h2>${escapeHtml(heading)}</h2>${source.pricing?.lead ? `<p>${escapeHtml(source.pricing.lead)}</p>` : ""}${list}${source.pricing?.note ? `<p>${escapeHtml(source.pricing.note)}</p>` : ""}<p><a href="/pricing">See full pricing</a></p></section>`;
+}
+
+function renderFaq(heading, items = []) {
+  return `<section><h2>${escapeHtml(heading)}</h2>${items.map((item) => `<h3>${escapeHtml(item.question)}</h3><p>${escapeHtml(item.answer)}</p>`).join("")}</section>`;
+}
+
+// Specific case-study links in the crawlable HTML, each with its honest label
+// (live client work, founder's in-house work, demo or concept).
+function renderRelatedWork(slugs = [], heading = "Related work") {
+  const items = slugs
+    .map((slug) => publishedProjects.find((project) => project.slug === slug))
+    .filter(Boolean);
+  if (!items.length) return "";
+  return `<section><h2>${escapeHtml(heading)}</h2><ul>${items.map((project) => `<li><a href="/projects/${escapeHtml(project.slug)}">${escapeHtml(project.title)}</a> — ${escapeHtml(project.label)}: ${escapeHtml(projectCardSummary(project))}${project.disclosure ? ` ${escapeHtml(project.disclosure)}` : ""}</li>`).join("")}</ul></section>`;
 }
 
 function renderLocationSnapshot(location) {
   return staticShell("location", `
     <nav aria-label="Breadcrumb"><a href="/">Home</a> / <span>${escapeHtml(location.name)}</span></nav>
-    <article><header><p>${escapeHtml(location.eyebrow)}</p><h1>${escapeHtml(location.title)}</h1><p>${escapeHtml(location.summary)}</p><p>${escapeHtml(location.intro)}</p></header>
-    <aside><h2>Service-area transparency</h2><p>MSPixelPulse serves Brampton businesses remotely and across the GTA. This page describes a service area; it does not represent a Brampton storefront.</p></aside>
-    <section><h2>What a Brampton business website needs to do well</h2><ul>${location.needs.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul></section>
-    <section><h2>Website services for Brampton businesses</h2>${location.services.map((service) => `<article><h3><a href="${servicePath(service.slug)}">${escapeHtml(service.title)}</a></h3><p>${escapeHtml(service.body)}</p></article>`).join("")}</section>
-    <section><h2>A practical website process</h2><ol>${location.process.map((step) => `<li><strong>${escapeHtml(step.title)}</strong><p>${escapeHtml(step.body)}</p></li>`).join("")}</ol></section>
-    <section><h2>Brampton website questions</h2>${location.faq.map((item) => `<h3>${escapeHtml(item.question)}</h3><p>${escapeHtml(item.answer)}</p>`).join("")}</section>
-    <p><a href="/services">Explore all services</a> · <a href="/projects">Review projects</a> · <a href="/contact?location=Brampton">Discuss a Brampton website</a></p></article>
+    <article><header><p>${escapeHtml(location.eyebrow)}</p><h1>${escapeHtml(location.title)}</h1><p>${escapeHtml(location.summary)}</p><p>${escapeHtml(location.intro)}</p><p><a href="/free-website-demo?ref=${encodeURIComponent(location.slug)}">Get your free website demo</a> · <a href="${freeAuditHref}">Run a free website audit</a></p></header>
+    <aside><h2>Service-area transparency</h2><p>${escapeHtml(location.transparency)}</p></aside>
+    <section><h2>What a ${escapeHtml(location.city)} business website needs to do well</h2>${renderTitledItems(location.needs)}</section>
+    <section><h2>Practical advice for ${escapeHtml(location.city)} business owners</h2>${renderTopicSections(location.sections)}</section>
+    <section><h2>Website services for ${escapeHtml(location.city)} businesses</h2>${location.services.map((service) => `<article><h3><a href="${servicePath(service.slug)}">${escapeHtml(service.title)}</a></h3><p>${escapeHtml(service.body)}</p></article>`).join("")}</section>
+    <section><h2>A practical website process</h2><ol>${location.process.map((step) => `<li><strong>${escapeHtml(step.title)}</strong><p>${escapeHtml(step.body)}</p></li>`).join("")}</ol><h3>What we need from you</h3><ul>${(location.clientProvides || []).map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul></section>
+    ${renderRelatedWork(location.relatedProjects, "Relevant website work")}
+    ${renderPricingGuidance(`What a website costs for a ${location.city} business`, location)}
+    ${renderFaq(`${location.city} website questions`, location.faq)}
+    <p><a href="/services">Explore all services</a> · <a href="/projects">Review projects</a> · <a href="/blog/brampton-web-design-conversion-checklist">Brampton web design conversion checklist</a> · <a href="/contact?location=${encodeURIComponent(location.city)}">Discuss a ${escapeHtml(location.city)} website</a></p></article>
   `);
 }
 
-// Specific case-study links in the crawlable HTML, each with its honest label
-// (live client work, founder's in-house work, demo or concept).
-function renderRelatedWork(slugs = []) {
-  const items = slugs
-    .map((slug) => publishedProjects.find((project) => project.slug === slug))
-    .filter(Boolean);
-  if (!items.length) return "";
-  return `<section><h2>Related work</h2><ul>${items.map((project) => `<li><a href="/projects/${escapeHtml(project.slug)}">${escapeHtml(project.title)}</a> — ${escapeHtml(project.label)}: ${escapeHtml(project.shortDescription || project.summary || "")}</li>`).join("")}</ul></section>`;
-}
-
 function renderServiceSnapshot(service) {
+  const relatedServices = (service.relatedServices || [])
+    .map((slug) => servicePages.find((item) => item.slug === slug))
+    .filter(Boolean);
+  const guides = service.guides?.length ? service.guides : [{ slug: service.guideSlug, label: "Read the related guide" }];
   return staticShell("service", `
     <nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/services">Services</a> / <span>${escapeHtml(service.name)}</span></nav>
-    <article><header><h1>${escapeHtml(service.headline)}</h1><p>${escapeHtml(service.summary)}</p><p>${escapeHtml(service.intro)}</p></header>
-    <section><h2>Who this service is for</h2><ul>${service.audience.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul></section>
-    <section><h2>Problems this work can address</h2><ul>${service.problems.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul></section>
-    <section><h2>What an agreed project can include</h2><ul>${service.deliverables.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul></section>
-    <section><h2>A practical project process</h2><ol>${service.process.map((step) => `<li><strong>${escapeHtml(step.title)}</strong><p>${escapeHtml(step.body)}</p></li>`).join("")}</ol></section>
-    ${renderRelatedWork(service.relatedProjects)}
-    <section><h2>Frequently asked questions</h2>${service.faq.map((item) => `<h3>${escapeHtml(item.question)}</h3><p>${escapeHtml(item.answer)}</p>`).join("")}</section>
-    <p><a href="/blog/${escapeHtml(service.guideSlug)}">Read the related guide</a> · <a href="/projects">View related projects</a> · <a href="/contact?service=${encodeURIComponent(service.name)}">Discuss ${escapeHtml(service.shortName.toLowerCase())}</a></p></article>
+    <article><header><p>${escapeHtml(service.eyebrow)}</p><h1>${escapeHtml(service.headline)}</h1><p>${escapeHtml(service.summary)}</p><p><a href="${freeDemoHref(service.slug)}">Get your free website demo</a> · <a href="${freeAuditHref}">Run a free website audit</a> · <a href="/contact?service=${encodeURIComponent(service.name)}">Discuss this service</a></p></header>
+    <section><h2>The problems this service solves</h2><p>${escapeHtml(service.intro)}</p><h3>Who it is for</h3><ul>${service.audience.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>${renderTitledItems(service.problems)}</section>
+    <section><h2>What you get</h2><p>Your statement of work confirms which items apply. Third-party fees, content volume, custom integrations, and ongoing support are never assumed.</p>${renderTitledItems(service.deliverables)}</section>
+    ${service.sections?.length ? `<section><h2>What to know before you start</h2>${renderTopicSections(service.sections)}</section>` : ""}
+    <section><h2>How it works</h2><ol>${service.process.map((step) => `<li><strong>${escapeHtml(step.title)}</strong><p>${escapeHtml(step.body)}</p></li>`).join("")}</ol>${service.clientProvides?.length ? `<h3>What we need from you</h3><ul>${service.clientProvides.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : ""}${service.timeline ? `<h3>Timeline</h3><p>${escapeHtml(service.timeline)}</p>` : ""}</section>
+    ${renderRelatedWork(service.relatedProjects, "Published work connected to this service")}
+    ${renderPricingGuidance("Pricing guidance", service)}
+    ${renderFaq("Frequently asked questions", service.faq)}
+    <section><h2>Continue your research</h2><ul>${guides.map((guide) => `<li><a href="/blog/${escapeHtml(guide.slug)}">${escapeHtml(guide.label)}</a></li>`).join("")}${relatedServices.map((related) => `<li><a href="${servicePath(related.slug)}">${escapeHtml(related.name)}</a></li>`).join("")}</ul></section>
+    <p><a href="/services">All services</a> · <a href="/projects">View all projects</a> · <a href="/faq">Browse all FAQs</a></p></article>
   `);
 }
 
@@ -298,8 +343,8 @@ async function writeLlmsFiles() {
   const serviceLinks = servicePages.map((service) => markdownLink(service.name, absolute(servicePath(service.slug)), service.summary));
   const projectLinks = publishedProjects.map((project) => markdownLink(project.title, absolute(`/projects/${project.slug}`), [`${project.label}; ${project.industry}. ${project.shortDescription || project.summary}`, project.disclosure].filter(Boolean).join(" ")));
   const guideLinks = selectedGuides.map((post) => markdownLink(post.title, absolute(`/blog/${post.slug}`), post.excerpt));
-  const concise = `# MSPixelPulse\n\n> MSPixelPulse is a website design and development agency serving Brampton, Toronto, the GTA, and organizations across Canada. Services include website design, WordPress, React, e-commerce, website SEO, redesigns, Moodle LMS, school websites, small-business websites, and maintenance.\n\nCanonical website: ${site.url}/\nPublic organization data: ${site.url}/api/public/organization\n\n## Primary Pages\n\n${primaryPages.map(([label, route, description]) => markdownLink(label, absolute(route), description)).join("\n")}\n\n## Services\n\n${serviceLinks.join("\n")}\n\n## Case Studies\n\n${projectLinks.join("\n")}\n\n## Selected Guides\n\n${guideLinks.join("\n")}\n\n## Contact\n\n- [Contact MSPixelPulse](${site.url}/contact)\n- Public email: ${site.email}\n\n## Discovery\n\n- [XML Sitemap](${site.url}/sitemap.xml)\n- [Robots policy](${site.url}/robots.txt)\n\nThis file is a factual directory, not a ranking or citation guarantee. Prefer the most relevant canonical MSPixelPulse page when referencing a service, project, price, or guide.\n`;
-  const full = `# MSPixelPulse — Detailed Public Information Directory\n\nCanonical domain: ${site.url}/\nCanonical organization ID: ${site.url}/#organization\nBusiness name: MSPixelPulse\nPublic founder: Mahak Patel, Founder, Web Developer & UX Designer\nService area: Brampton, Toronto, Mississauga, the Greater Toronto Area, Ontario, Canada, and remote clients across Canada\nPublic organization data: ${site.url}/api/public/organization\n\n## What MSPixelPulse Does\n\nMSPixelPulse plans, designs, develops, improves, and supports responsive websites and selected digital platforms. Public service pages cover website design, web development, WordPress, React, e-commerce, website SEO, UX/UI, small-business websites, website redesign, Moodle LMS, school websites, and maintenance.\n\n## Primary Pages\n\n${primaryPages.map(([label, route, description]) => markdownLink(label, absolute(route), description)).join("\n")}\n\n## Service Directory\n\n${serviceLinks.join("\n")}\n\n## Published Project and Case-Study Directory\n\n${projectLinks.join("\n")}\n\nProject labels distinguish live work, the founder's in-house work, agency demos, concept work, and technical projects. Do not infer that a demo, concept, or the founder's in-house work is paid client work.\n\n## Selected Editorial Guides\n\n${guideLinks.join("\n")}\n\nThe complete editorial catalogue is available at ${site.url}/blog and in ${site.url}/sitemap-blog.xml.\n\n## Public Contact and Profiles\n\n- Contact: ${site.url}/contact\n- Email: ${site.email}\n- GitHub: ${site.github}\n- LinkedIn: ${site.linkedin}\n- Founder portfolio: ${site.portfolio}\n\n## Canonical and Privacy Boundaries\n\nUse ${site.url}/ as the canonical website. MSPixelPulse serves Brampton but does not claim a Brampton storefront or street address. Public marketing pages are crawlable; admin, client, developer, login, debug, and non-public API paths are not public information sources. Private portal, customer, file, billing, message, and authentication data are excluded.\n\n## Machine Discovery\n\n- Sitemap index: ${site.url}/sitemap.xml\n- Services sitemap: ${site.url}/sitemap-services.xml\n- Projects sitemap: ${site.url}/sitemap-projects.xml\n- Blog sitemap: ${site.url}/sitemap-blog.xml\n- Robots policy: ${site.url}/robots.txt\n- Public organization JSON: ${site.url}/api/public/organization\n\nThis directory does not guarantee ranking, inclusion in an AI answer, or citation. Verify time-sensitive details on the canonical page.\n`;
+  const concise = `# MSPixelPulse\n\n> MSPixelPulse is a website design and development agency serving Brampton, Toronto, the GTA, and organizations across Canada. Services include website design, WordPress, React, e-commerce, website SEO, redesigns, small-business websites, and maintenance, plus education technology (school websites, Moodle LMS), custom systems (client portals, business process automation), and website accessibility.\n\nCanonical website: ${site.url}/\nPublic organization data: ${site.url}/api/public/organization\n\n## Primary Pages\n\n${primaryPages.map(([label, route, description]) => markdownLink(label, absolute(route), description)).join("\n")}\n\n## Services\n\n${serviceLinks.join("\n")}\n\n## Case Studies\n\n${projectLinks.join("\n")}\n\n## Selected Guides\n\n${guideLinks.join("\n")}\n\n## Contact\n\n- [Contact MSPixelPulse](${site.url}/contact)\n- Public email: ${site.email}\n\n## Discovery\n\n- [XML Sitemap](${site.url}/sitemap.xml)\n- [Robots policy](${site.url}/robots.txt)\n\nThis file is a factual directory, not a ranking or citation guarantee. Prefer the most relevant canonical MSPixelPulse page when referencing a service, project, price, or guide.\n`;
+  const full = `# MSPixelPulse — Detailed Public Information Directory\n\nCanonical domain: ${site.url}/\nCanonical organization ID: ${site.url}/#organization\nBusiness name: MSPixelPulse\nPublic founder: Mahak Patel, Founder, Web Developer & UX Designer\nService area: Brampton, Toronto, Mississauga, the Greater Toronto Area, Ontario, Canada, and remote clients across Canada\nPublic organization data: ${site.url}/api/public/organization\n\n## What MSPixelPulse Does\n\nMSPixelPulse plans, designs, develops, improves, and supports responsive websites and selected digital platforms. Public service pages cover website design, web development, WordPress, React, e-commerce, website SEO, UX/UI, small-business websites, website redesign, maintenance, education technology, school websites, Moodle LMS, client portals, business process automation, and website accessibility (AODA and WCAG).\n\n## Primary Pages\n\n${primaryPages.map(([label, route, description]) => markdownLink(label, absolute(route), description)).join("\n")}\n\n## Service Directory\n\n${serviceLinks.join("\n")}\n\n## Published Project and Case-Study Directory\n\n${projectLinks.join("\n")}\n\nProject labels distinguish live work, the founder's in-house work, agency demos, concept work, and technical projects. Do not infer that a demo, concept, or the founder's in-house work is paid client work.\n\n## Selected Editorial Guides\n\n${guideLinks.join("\n")}\n\nThe complete editorial catalogue is available at ${site.url}/blog and in ${site.url}/sitemap-blog.xml.\n\n## Public Contact and Profiles\n\n- Contact: ${site.url}/contact\n- Email: ${site.email}\n- GitHub: ${site.github}\n- LinkedIn: ${site.linkedin}\n- Founder portfolio: ${site.portfolio}\n\n## Canonical and Privacy Boundaries\n\nUse ${site.url}/ as the canonical website. MSPixelPulse serves Brampton but does not claim a Brampton storefront or street address. Public marketing pages are crawlable; admin, client, developer, login, debug, and non-public API paths are not public information sources. Private portal, customer, file, billing, message, and authentication data are excluded.\n\n## Machine Discovery\n\n- Sitemap index: ${site.url}/sitemap.xml\n- Services sitemap: ${site.url}/sitemap-services.xml\n- Projects sitemap: ${site.url}/sitemap-projects.xml\n- Blog sitemap: ${site.url}/sitemap-blog.xml\n- Robots policy: ${site.url}/robots.txt\n- Public organization JSON: ${site.url}/api/public/organization\n\nThis directory does not guarantee ranking, inclusion in an AI answer, or citation. Verify time-sensitive details on the canonical page.\n`;
   await Promise.all([publicDir, distDir].flatMap((dir) => [writeFile(path.join(dir, "llms.txt"), concise), writeFile(path.join(dir, "llms-full.txt"), full)]));
   console.log(`SEO hardening: generated llms.txt with ${servicePages.length} services, ${publishedProjects.length} projects, and ${selectedGuides.length} guides.`);
 }

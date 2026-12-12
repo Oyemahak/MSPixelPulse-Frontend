@@ -33,15 +33,6 @@ const requiredRoutes = new Set([
   "/services/education-technology",
 ]);
 
-// Conversion pages that the service pages link to but that ship in the same
-// release from a separate branch, so their generated HTML is not in this build
-// yet. Remove an entry once its page is part of this repository's sitemap; the
-// broken-link check then covers it like any other route. (/free-website-demo
-// already shipped and is checked normally.)
-const sameReleaseRoutes = new Set([
-  "/free-website-audit",
-]);
-
 function assert(condition, message) {
   if (!condition) throw new Error(message);
 }
@@ -146,7 +137,6 @@ for (const route of routes) {
     const target = match[1].split(/[?#]/)[0];
     if (!target || target === "/" || target.startsWith("//")) continue;
     if (target.startsWith("/api/")) continue;
-    if (sameReleaseRoutes.has(target.replace(/\/$/, "")) && !routes.includes(target.replace(/\/$/, ""))) continue;
     const targetFile = path.extname(target)
       ? path.join(distDir, target.replace(/^\//, ""))
       : routeFile(target.replace(/\/$/, ""));

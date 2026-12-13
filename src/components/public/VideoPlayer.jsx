@@ -254,7 +254,10 @@ export default function VideoPlayer({
             controls={playing}
             playsInline
             preload="none"
-            poster={poster}
+            // The cover shows the poster until playback; the attribute (for a
+            // native-controls fallback) is set only once the visitor presses
+            // play, because a <video poster> downloads eagerly even off-screen.
+            poster={state === "idle" ? undefined : poster}
             width={width}
             height={height}
             aria-label={title}

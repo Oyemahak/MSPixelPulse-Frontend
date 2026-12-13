@@ -1,6 +1,15 @@
 import { humanBlogCoverPhotos } from "./blogCoverPhotos.js";
 import { growthBlogPosts } from "./blogGrowthPosts.js";
 import { leadGenerationBlogPosts } from "./blogLeadGenerationPosts.js";
+import { educationBlogPosts } from "./blogEducationPosts.js";
+import {
+  businessBlogPosts,
+  smallBusinessWebsiteCostPost,
+  websiteMaintenancePost,
+} from "./blogBusinessPosts.js";
+import { customSystemsBlogPosts } from "./blogCustomSystemsPosts.js";
+import { postWordCount } from "../components/blog/richText.js";
+import { blogDemoPath } from "./blogBlocks.js";
 
 const resourceLinks = {
   googleSeoStarter: {
@@ -190,78 +199,10 @@ const coreBlogPosts = [
       heading: "Ready to see your website idea?",
       body: "Tell us about your business and request your free personalized demo.",
       label: "Request My Free Demo",
-      to: "/contact?request=free-demo&source=blog&article=free-website-demo-before-you-pay",
+      to: blogDemoPath("free-website-demo-before-you-pay"),
     },
   },
-  {
-    slug: "small-business-website-cost-canada",
-    title: "How Much Does a Small Business Website Cost in Canada?",
-    category: "Planning",
-    tags: ["Website cost", "Small business", "Canada"],
-    author: "MSPixelPulse",
-    publishedAt: "2026-07-12",
-    updatedAt: "2026-09-12",
-    readingTime: "8 min read",
-    excerpt:
-      "A practical guide to what affects website pricing, from platform choice and page count to e-commerce, content, maintenance, and launch support.",
-    seoTitle: "Small Business Website Cost in Canada | MSPixelPulse",
-    metaDescription:
-      "Learn what affects small business website cost in Canada, including WordPress, React, e-commerce, redesigns, hosting, and maintenance.",
-    cover: "/blog/small-business-website-cost-canada.webp",
-    coverAlt: "Editorial cover showing a laptop website estimate with pricing cards and Canadian small business planning cues",
-    sections: [
-      {
-        heading: "There is no single fixed price",
-        body:
-          "A simple brochure website, a WordPress site, an online store, and a custom React application all require different planning, design, development, content, and testing work. A useful quote should explain scope, assumptions, launch support, and what happens after the website goes live.",
-      },
-      {
-        heading: "What usually changes the budget",
-        body:
-          "The biggest cost drivers are page count, custom design depth, content writing, booking or payment features, product catalog setup, integrations, accessibility work, speed optimization, and maintenance expectations.",
-      },
-      {
-        heading: "How to compare quotes",
-        body:
-          "Compare what is included, not just the headline price. Ask whether mobile design, basic SEO setup, analytics readiness, redirects, form testing, post-launch fixes, and maintenance are included.",
-      },
-      {
-        heading: "Typical scope levels to compare",
-        paragraphs: [
-          "A focused one-page site usually concentrates on one offer and one contact path. A multi-page business site adds permanent service, about, proof, FAQ, and contact content. An online store adds product data, payments, shipping, taxes, policies, emails, and operational testing. A custom web application adds user states, data, permissions, and integration work.",
-          "Those categories are not interchangeable. A lower quote may simply cover fewer pages, less content support, a reused theme, or no post-launch verification. Ask every provider to describe the final routes, reusable sections, editing workflow, and launch responsibilities in plain language.",
-        ],
-      },
-      {
-        heading: "Plan recurring and third-party costs",
-        paragraphs: [
-          "The build fee is only one part of ownership. A domain, hosting, premium plugins, commerce apps, payment processing, email delivery, booking tools, stock media, maintenance, and future content can carry separate costs. A responsible proposal identifies which items are included and which stay with the business.",
-          "Also confirm who owns the domain, source files, accounts, content, and analytics. Clear ownership reduces the risk of paying again for access or discovering that an essential service is tied to someone else's account.",
-        ],
-        links: [
-          { label: "Compare published starting prices", to: "/pricing" },
-          { label: "Review e-commerce development", to: "/services/ecommerce-development" },
-        ],
-      },
-      {
-        heading: "Prepare for a more accurate estimate",
-        body:
-          "Before requesting a quote, list the services or products, required pages, current website, examples you like, content you already have, integrations, deadline constraints, and the action visitors should take. Separate launch requirements from later ideas. This gives the agency enough context to recommend a useful first phase instead of hiding uncertainty inside a broad price range.",
-        bullets: [
-          "Name the primary audience and service area.",
-          "Identify required forms, payments, bookings, catalogues, or private workflows.",
-          "Confirm who will provide copy, photography, logos, and policies.",
-          "Ask for mobile, accessibility, search, analytics, and post-launch checks in writing.",
-        ],
-      },
-    ],
-    resources: [
-      resourceLinks.googleSeoStarter,
-      resourceLinks.pageSpeed,
-      resourceLinks.wcag,
-      resourceLinks.googleBusiness,
-    ],
-  },
+  smallBusinessWebsiteCostPost,
   {
     slug: "wordpress-vs-react-business-website",
     title: "WordPress vs React: Which Is Better for Your Business Website?",
@@ -675,74 +616,7 @@ const coreBlogPosts = [
       resourceLinks.wcag,
     ],
   },
-  {
-    slug: "website-maintenance-small-businesses",
-    title: "Website Maintenance: What Small Businesses Need to Know",
-    category: "Maintenance",
-    tags: ["Website maintenance", "Security", "Updates"],
-    author: "MSPixelPulse",
-    publishedAt: "2026-07-12",
-    updatedAt: "2026-09-12",
-    readingTime: "8 min read",
-    excerpt:
-      "A website needs steady care after launch: updates, backups, form checks, content edits, analytics review, and practical security basics.",
-    seoTitle: "Website Maintenance for Small Businesses | MSPixelPulse",
-    metaDescription:
-      "Learn what website maintenance includes for small businesses, from updates and backups to content changes, forms, analytics, and security basics.",
-    cover: "/blog/website-maintenance-guide.webp",
-    coverAlt: "Editorial cover showing a website maintenance dashboard with backup, update, and monitoring indicators",
-    sections: [
-      {
-        heading: "Launch is not the finish line",
-        body:
-          "After a website goes live, forms, links, plugins, images, and content still need attention. Small issues can quietly hurt trust if they are not reviewed.",
-      },
-      {
-        heading: "Maintenance should be practical",
-        body:
-          "Useful maintenance covers backups, updates, basic security checks, page-speed review, content updates, SEO metadata checks, and testing important contact paths.",
-      },
-      {
-        heading: "Plan ownership early",
-        body:
-          "Decide who handles edits, technical updates, emergency fixes, and future improvements. Clear ownership keeps the site from becoming stale or risky.",
-      },
-      {
-        heading: "Set a maintenance cadence",
-        paragraphs: [
-          "Different tasks need different schedules. Critical platform or security updates may require prompt review. Forms, payment paths, backups, and uptime deserve recurring checks. Service details, staff information, pricing context, photos, policies, and project examples should be reviewed whenever the business changes.",
-          "A maintenance plan should identify the platform, hosting, access owners, backup and recovery process, monitored routes, response boundaries, and how work is recorded. Vague promises of unlimited support create uncertainty for both sides.",
-        ],
-      },
-      {
-        heading: "Separate routine care from larger work",
-        bullets: [
-          "Routine content edits, link checks, form tests, and approved software updates may fit maintenance.",
-          "New page systems, redesigns, complex features, migrations, or integrations usually need a separate scope.",
-          "Paid plugins, platform plans, hosting, domains, email, and third-party services should be listed explicitly.",
-          "Privileged credentials should stay in approved password or platform access systems, not email threads or browser code.",
-          "Backups are useful only when ownership, retention, and restoration have been tested.",
-        ],
-        links: [
-          { label: "Explore website maintenance", to: "/services/website-maintenance" },
-          { label: "Review website pricing", to: "/pricing" },
-        ],
-      },
-      {
-        heading: "Use maintenance reports to guide improvements",
-        paragraphs: [
-          "A useful update note records what changed, affected routes, tests performed, known limits, and recommended follow-up. Over time, form failures, common customer questions, slow pages, search queries, and content gaps can reveal higher-value improvements.",
-          "Maintenance does not guarantee that a website will never fail or lose visibility. It reduces avoidable risk by keeping ownership clear, checking important paths, applying appropriate updates, and responding to evidence before small issues become larger ones.",
-        ],
-      },
-    ],
-    resources: [
-      resourceLinks.pageSpeed,
-      resourceLinks.googleSearchDocs,
-      resourceLinks.wordpressDocs,
-      resourceLinks.wcag,
-    ],
-  },
+  websiteMaintenancePost,
 ];
 
 const existingPillars = {
@@ -781,10 +655,15 @@ const fallbackCovers = {
   "Website Growth": "/blog/small-business-website-features.webp",
 };
 
+// New posts are appended so the index-based cover photo mapping below stays
+// stable for the earlier articles.
 export const blogPosts = [
   ...coreBlogPosts,
   ...growthBlogPosts,
   ...leadGenerationBlogPosts,
+  ...educationBlogPosts,
+  ...businessBlogPosts,
+  ...customSystemsBlogPosts,
 ].map((post, index) => {
   const coverPhoto = index === 0 ? null : humanBlogCoverPhotos[index - 1];
   const pillar = post.pillar || existingPillars[post.category] || "Website Growth";
@@ -793,6 +672,9 @@ export const blogPosts = [
   return {
     ...post,
     pillar,
+    // Long-form guides built from rich blocks get a reading time from their
+    // real word count instead of a hand-typed estimate.
+    readingTime: post.readingTime || `${Math.max(3, Math.round(postWordCount(post) / 220))} min read`,
     popularRank: popularRanks[post.slug] || null,
     cover: coverPhoto?.url || post.cover || fallbackCover,
     coverPreview: coverPhoto?.previewUrl || post.cover || fallbackCover,

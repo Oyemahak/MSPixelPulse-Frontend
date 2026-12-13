@@ -396,7 +396,11 @@ export function blogPostSeo(post) {
     isAccessibleForFree: true,
     keywords: post.tags.join(", "),
     citation: post.resources?.map((resource) => resource.url),
-    author: { "@id": organizationId },
+    // Guides credited to the founder point at the Person entity on /about;
+    // every other guide stays credited to the organization.
+    author: post.author === "Mahak Patel"
+      ? { "@type": "Person", "@id": founderId, name: "Mahak Patel", url: absolute("/about") }
+      : { "@id": organizationId },
     publisher: {
       "@id": organizationId,
     },

@@ -1,3 +1,5 @@
+import { blogDemoPath } from "./blogBlocks.js";
+
 const resources = {
   helpfulContent: {
     label: "Google: Creating helpful, reliable, people-first content",
@@ -157,7 +159,7 @@ const makePost = (post) => {
       heading: settings.ctaHeading,
       body: settings.ctaBody,
       label: "Request a free personalized demo",
-      to: `/contact?request=free-demo&source=blog&article=${post.slug}`,
+      to: blogDemoPath(post.slug),
     },
   };
 };

@@ -1309,84 +1309,12 @@ html[data-theme="light"] .hx-final-contact {
   color: var(--hx-accent);
 }
 
-/* ── Industries ────────────────────────────────────────────────────────── */
+/* ── Industry showcase, "Your control", trust points ────────────────────── */
 
-.hx-industries {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
-}
-
-@media (min-width: 900px) {
-  .hx-industries {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1rem;
-  }
-}
-
-.hx-industry {
-  position: relative;
-  display: block;
-  overflow: hidden;
-  border-radius: 1.1rem;
-  background: #0a1222;
-  isolation: isolate;
-  aspect-ratio: 4 / 5;
-}
-
-@media (min-width: 640px) {
-  .hx-industry {
-    aspect-ratio: 4 / 3;
-  }
-}
-
-.hx-industry img {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top;
-  transition: transform 600ms var(--ease-out);
-}
-
-.hx-industry::after {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(180deg, rgba(6, 11, 24, 0.05) 20%, rgba(6, 11, 24, 0.9) 82%);
-  content: "";
-}
-
-.hx-industry:hover img {
-  transform: scale(1.05);
-}
-
-.hx-industry:focus-visible {
-  outline: 3px solid var(--hx-accent);
-  outline-offset: 3px;
-}
-
-.hx-industry-copy {
-  position: absolute;
-  inset: auto 0 0 0;
-  display: grid;
-  gap: 0.15rem;
-  padding: 0.85rem 0.9rem;
-  color: #ffffff;
-}
-
-.hx-industry-copy strong {
-  font-size: clamp(0.95rem, 0.88rem + 0.3vw, 1.1rem);
-  font-weight: 760;
-  line-height: 1.2;
-}
-
-.hx-industry-copy small {
-  color: rgba(255, 255, 255, 0.8);
-  font-size: 0.74rem;
-  line-height: 1.35;
+/* Holds roughly their height until the lazy chunk renders them (Home.jsx);
+   their own styles are in home-showcase.css, loaded with that chunk. */
+.hx-lazy-sections {
+  min-height: 100rem;
 }
 
 /* ── Comparison columns ────────────────────────────────────────────────── */
@@ -2325,7 +2253,6 @@ html[data-theme] body .public-main .hx-lp-hero h1 {
   .hx-hero-video,
   .hx-showcase-frame img,
   .hx-media-card img,
-  .hx-industry img,
   .hx-example,
   .hx-video-play,
   .hx-center-link svg,
@@ -2344,13 +2271,6 @@ html[data-theme] body .public-main .hx-lp-hero h1 {
   font-weight: 750;
   text-decoration: underline;
   text-underline-offset: 0.25em;
-}
-
-/* Phones: the industry tiles are small, so show the honest label only. */
-@media (max-width: 639px) {
-  .hx-industry-project {
-    display: none;
-  }
 }
 
 /* ── Header fit on smaller desktops ────────────────────────────────────── */
@@ -2450,8 +2370,7 @@ html[data-theme] body .public-main .hx-lp-hero h1 {
 
   .hx-pillar,
   .hx-steps li,
-  .hx-price,
-  .hx-industry {
+  .hx-price {
     transition:
       transform 300ms var(--ease-out),
       box-shadow 300ms var(--ease-out),
@@ -2465,9 +2384,5 @@ html[data-theme] body .public-main .hx-lp-hero h1 {
   .hx-price:hover {
     box-shadow: var(--surface-shadow-hover);
     transform: translateY(-4px);
-  }
-
-  .hx-industry:hover {
-    transform: translateY(-3px);
   }
 }

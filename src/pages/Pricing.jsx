@@ -17,6 +17,7 @@ import {
   LuWrench,
 } from "react-icons/lu";
 import Container from "@/components/layout/Container.jsx";
+import TrustPoints from "@/components/public/TrustPoints.jsx";
 import Meta from "@/components/Meta.jsx";
 import { ButtonLink } from "@/components/ui/Button.jsx";
 import PlanBuilder from "@/components/pricing/PlanBuilder.jsx";
@@ -269,6 +270,8 @@ export default function Pricing() {
           <div><p className="demo-eyebrow">Short pricing terms</p><h2 id="pricing-terms-title">Clear scope before paid work begins</h2></div>
           <p>All prices are in CAD and exclude applicable tax unless stated otherwise. A written quote confirms deliverables, revisions, timeline, payment schedule, ownership, launch support, and exclusions. Third-party fees are separate unless specifically included. Maintenance is billed only for approved time.</p>
         </aside>
+
+        <TrustPoints placement="pricing" />
 
         <section className="pricing-final-cta" aria-labelledby="pricing-final-title">
           <div><p className="demo-eyebrow">Ready for a clear next step?</p><h2 id="pricing-final-title">Bring your plan—or just bring your idea.</h2><p>We can confirm the right scope without forcing your project into the wrong package.</p></div>

@@ -12,6 +12,7 @@ import {
   LuX,
 } from "react-icons/lu";
 import Container from "@/components/layout/Container.jsx";
+import TrustPoints from "@/components/public/TrustPoints.jsx";
 import { FloatingField, StandardField } from "@/components/ui/FormField.jsx";
 import Button from "@/components/ui/Button.jsx";
 import Meta from "@/components/Meta.jsx";
@@ -333,6 +334,7 @@ export default function FreeWebsiteDemo() {
               </li>
             ))}
           </ol>
+          <TrustPoints placement="freeDemo" />
         </Container>
       </section>
 

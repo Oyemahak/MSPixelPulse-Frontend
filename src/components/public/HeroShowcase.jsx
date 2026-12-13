@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { projectScreens } from "@/data/caseStudies/screens.js";
 import { publishedProjects } from "@/data/projects.js";
 import { categoryInfo, projectCategory } from "@/lib/portfolioStats.js";
+import { DeviceLaptop as Laptop, DevicePhone as Phone } from "@/components/public/DeviceMockup.jsx";
 import "@/styles/hero-showcase.css";
 
 // Homepage hero: real captures of two published projects in a laptop and a
@@ -15,8 +16,9 @@ import "@/styles/hero-showcase.css";
 // stage keeps its size from the first render (Home.jsx renders the same empty
 // stage while this chunk loads), so nothing moves when the devices appear.
 //
-// The laptop and phone are drawn in CSS (no frame images). Each slot can still
-// take frame artwork through the `frames` prop:
+// The laptop and phone are drawn in CSS (DeviceMockup.jsx, shared with the
+// industry showcase; no frame images). Each slot can still take frame artwork
+// through the `frames` prop:
 //   frame: {
 //     src: "/media/devices/laptop.webp",              // frame artwork, transparent screen
 //     width: 2000, height: 1180,                       // intrinsic size of the artwork
@@ -52,73 +54,6 @@ function resolveSlot(slot) {
     width: desktop && capture.smallWidth ? capture.smallWidth : capture.width,
     height: desktop && capture.smallHeight ? capture.smallHeight : capture.height,
   };
-}
-
-// The capture is decorative inside its link (the link carries the name), and
-// always keeps its own aspect ratio: the screen box matches it exactly.
-function Screenshot({ item, sizes }) {
-  return (
-    <img
-      src={item.src}
-      srcSet={item.srcSet}
-      sizes={item.srcSet ? sizes : undefined}
-      alt=""
-      width={item.width}
-      height={item.height}
-      loading="lazy"
-      decoding="async"
-      fetchPriority="low"
-    />
-  );
-}
-
-function ArtworkDevice({ item, sizes }) {
-  const { screen, radius } = item.frame;
-  return (
-    <span className="hx-hero-showcase-device" style={{ aspectRatio: `${item.frame.width} / ${item.frame.height}` }}>
-      <span
-        className="hx-hero-showcase-device-screen"
-        style={{
-          left: `${screen.x * 100}%`,
-          top: `${screen.y * 100}%`,
-          width: `${screen.w * 100}%`,
-          height: `${screen.h * 100}%`,
-          borderRadius: radius,
-        }}
-      >
-        <Screenshot item={item} sizes={sizes} />
-      </span>
-      <img className="hx-hero-showcase-device-frame" src={item.frame.src} alt="" width={item.frame.width} height={item.frame.height} loading="lazy" decoding="async" />
-    </span>
-  );
-}
-
-function Laptop({ item, sizes }) {
-  if (item.frame) return <ArtworkDevice item={item} sizes={sizes} />;
-  return (
-    <span className="hx-hero-showcase-laptop">
-      <span className="hx-hero-showcase-laptop-lid">
-        <span className="hx-hero-showcase-laptop-screen" style={{ aspectRatio: `${item.width} / ${item.height}` }}>
-          <Screenshot item={item} sizes={sizes} />
-        </span>
-      </span>
-      <span className="hx-hero-showcase-laptop-base" />
-    </span>
-  );
-}
-
-function Phone({ item }) {
-  if (item.frame) return <ArtworkDevice item={item} />;
-  return (
-    <span className="hx-hero-showcase-phone">
-      <span className="hx-hero-showcase-phone-screen">
-        <span className="hx-hero-showcase-phone-bar" style={item.bar ? { background: item.bar } : undefined} />
-        <span className="hx-hero-showcase-phone-page" style={{ aspectRatio: `${item.width} / ${item.height}` }}>
-          <Screenshot item={item} />
-        </span>
-      </span>
-    </span>
-  );
 }
 
 export default function HeroShowcase({ frames = {} }) {

@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { LuCalendar, LuChevronDown, LuClipboardCheck, LuSend, LuSparkles } from "react-icons/lu";
 import Container from "@/components/layout/Container.jsx";
+import TrustPoints from "@/components/public/TrustPoints.jsx";
 import { FloatingField, StandardField } from "@/components/ui/FormField.jsx";
 import Button from "@/components/ui/Button.jsx";
 import { API_BASE } from "@/lib/api.js";
@@ -555,6 +556,8 @@ export default function Contact() {
             </div>
           </aside>
         </div>
+
+        <TrustPoints placement="contact" />
 
         <div className="contact-project-cta">
           <div className="contact-project-copy">

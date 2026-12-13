@@ -357,7 +357,7 @@ const coreBlogPosts = [
     readingTime: "9 min read",
     excerpt:
       "Before redesigning your website, audit goals, content, search visibility, forms, redirects, mobile usability, analytics, and launch risk.",
-    seoTitle: "Website Redesign Checklist for Small Businesses | MSPixelPulse",
+    seoTitle: "Website Redesign Checklist for Small Businesses",
     metaDescription:
       "Use this small business website redesign checklist to plan content, SEO, forms, redirects, mobile UX, analytics, and launch QA.",
     cover: "/blog/website-redesign-checklist.webp",
@@ -561,7 +561,7 @@ const coreBlogPosts = [
     readingTime: "8 min read",
     excerpt:
       "Local customers often compare businesses from a phone. A mobile-friendly website keeps services, trust signals, and contact actions clear when attention is short.",
-    seoTitle: "Mobile-Friendly Website Design for Local Businesses | MSPixelPulse",
+    seoTitle: "Mobile-Friendly Website Design for Local Businesses",
     metaDescription:
       "Learn why mobile-friendly website design matters for local businesses, including responsive layouts, readable content, forms, buttons, and speed.",
     cover: "/blog/mobile-friendly-web-design.webp",

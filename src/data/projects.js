@@ -515,7 +515,7 @@ export const projects = [
     platform: "React",
     stack: ["React", "Vite", "Responsive Design"],
     live: "https://uhhomehealth.com/",
-    repo: "https://github.com/MSPixelPulseAgency/unity-and-hope-home-care",
+    repo: "https://github.com/MSPixelPulseAgency/unity-hope-home-care",
     thumb: "/projects/mockups/unity-and-hope-home-care.webp",
     imageAlt: "Unity and Hope Home Care website shown in desktop and mobile layouts",
     featured: true,

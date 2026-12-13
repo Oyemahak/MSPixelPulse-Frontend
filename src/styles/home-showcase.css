@@ -212,6 +212,54 @@ html[data-theme] body .public-main .is-more-title {
   text-align: center;
 }
 
+/* Phones: collapsed behind a disclosure button (IndustryShowcase MoreIndustries).
+   The prefix matches the shared button rule in premium-refinement.css, which
+   sets display on every .btn in .public-main. */
+html[data-theme] body .public-main .is-more .is-more-summary,
+html[data-theme] body .public-main .is-more .is-more-toggle {
+  display: none;
+}
+
+@media (max-width: 639px) {
+  .is-more {
+    text-align: center;
+  }
+
+  html[data-theme] body .public-main .is-more-summary {
+    max-width: 22rem;
+    margin: 0 auto 0.9rem;
+    color: var(--ink-muted);
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  html[data-theme] body .public-main .is-more[data-open="false"] .is-more-summary {
+    display: block;
+  }
+
+  html[data-theme] body .public-main .is-more .is-more-toggle {
+    display: inline-flex;
+    gap: 0.4rem;
+    align-items: center;
+  }
+
+  .is-more[data-open="true"] .is-more-toggle svg {
+    transform: rotate(180deg);
+  }
+
+  html[data-theme] body .public-main .is-more[data-open="true"] .is-more-toggle {
+    margin-bottom: 0.9rem;
+  }
+
+  .is-more[data-open="false"] .is-more-grid {
+    display: none;
+  }
+
+  .is-more-grid {
+    text-align: left;
+  }
+}
+
 .is-more-grid {
   display: grid;
   gap: 0.85rem;
@@ -480,6 +528,11 @@ html[data-theme="dark"] .wc-pair-step span {
 /* ── Motion: a small lift on hover and keyboard focus (transform only) ── */
 
 @media (prefers-reduced-motion: no-preference) {
+  .is-more-toggle svg {
+    transition: transform 200ms var(--ease-out);
+  }
+
+
   .is-card .is-devices,
   .is-more-card .is-devices {
     transition: transform 450ms var(--ease-out);

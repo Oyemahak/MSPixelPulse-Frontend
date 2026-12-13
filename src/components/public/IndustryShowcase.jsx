@@ -1,11 +1,13 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { LuArrowRight, LuArrowUpRight, LuCheck, LuPlay, LuSparkles } from "react-icons/lu";
+import { LuArrowRight, LuArrowUpRight, LuCheck, LuChevronDown, LuPlay, LuSparkles } from "react-icons/lu";
 import Container from "@/components/layout/Container.jsx";
 import { DeviceLaptop, DevicePhone } from "@/components/public/DeviceMockup.jsx";
 import { projectScreens } from "@/data/caseStudies/screens.js";
 import { publishedProjects } from "@/data/projects.js";
 import { freeDemoPath } from "@/data/freeDemo.js";
 import { industryShowcase, industryShowcaseMore } from "@/data/industryShowcase.js";
+import { hasShowcaseVideo, projectVideoPath } from "@/data/showcaseVideoSlugs.js";
 import { categoryInfo, projectCategory } from "@/lib/portfolioStats.js";
 
 // "Imagine what we could build for your business." One card per industry, each
@@ -18,9 +20,11 @@ const screen = (slug, id) => (projectScreens[slug] || []).find((item) => item.id
 const similarPath = (industry) => `${freeDemoPath}?industry=${encodeURIComponent(industry)}`;
 const labelOf = (project) => project.label || categoryInfo(projectCategory(project)).label;
 
-// A project page with a showcase video gets "Watch Demo" (ProjectVideo renders
-// in the #video section); until then the card offers "Explore Website".
-const hasVideo = (project) => Boolean(project.video?.poster && project.video?.title && (project.video.mp4 || project.video.webm));
+// Two actions per card at most. The first opens the project: "Watch Demo" when
+// its page has a walkthrough (straight to /projects/<slug>#project-video, which
+// sits on the project page, so the website stays one step away), otherwise
+// "Explore Website". The second is "Explore Admin Features" where an admin
+// exists, otherwise "Get a Similar Website".
 
 function deviceItems(entry) {
   const desktop = screen(entry.slug, "home-desktop");
@@ -54,19 +58,20 @@ function Devices({ items, compact = false }) {
   );
 }
 
-function PrimaryAction({ project, slug }) {
-  const video = hasVideo(project);
+function ProjectAction({ project, slug, placement, compact = false }) {
+  const video = hasShowcaseVideo(slug);
+  const text = video ? "Watch Demo" : "Explore Website";
   return (
     <Link
-      className="btn btn-card btn-compact is-action"
-      to={`/projects/${slug}${video ? "#video" : ""}`}
-      aria-label={`${video ? "Watch Demo" : "Explore Website"}: ${project.title}`}
+      className={compact ? "hx-text-link is-link" : "btn btn-card btn-compact is-action"}
+      to={video ? projectVideoPath(slug) : `/projects/${slug}`}
+      aria-label={`${text}: ${video ? "video walkthrough of " : ""}${project.title}`}
       data-analytics-cta={video ? "watch_demo" : "view_case_study"}
-      data-analytics-placement="home_industries"
+      data-analytics-placement={placement}
     >
-      {video ? <LuPlay aria-hidden="true" /> : null}
-      {video ? "Watch Demo" : "Explore Website"}
-      {video ? null : <LuArrowRight aria-hidden="true" />}
+      {video && !compact ? <LuPlay aria-hidden="true" /> : null}
+      {text}
+      {video && !compact ? null : <LuArrowRight aria-hidden="true" />}
     </Link>
   );
 }
@@ -129,7 +134,7 @@ function IndustryCard({ entry }) {
             ))}
           </ul>
           <div className="is-actions">
-            <PrimaryAction project={project} slug={entry.slug} />
+            <ProjectAction project={project} slug={entry.slug} placement="home_industries" />
             <SecondaryAction entry={entry} />
           </div>
         </div>
@@ -154,15 +159,7 @@ function MoreCard({ entry }) {
             <span className="is-project">{project.title}.</span> {entry.benefit}.
           </p>
           <div className="is-more-actions">
-            <Link
-              className="hx-text-link is-link"
-              to={`/projects/${entry.slug}`}
-              aria-label={`Explore Website: ${project.title}`}
-              data-analytics-cta="view_case_study"
-              data-analytics-placement="home_industries_more"
-            >
-              Explore Website <LuArrowRight aria-hidden="true" />
-            </Link>
+            <ProjectAction project={project} slug={entry.slug} placement="home_industries_more" compact />
             <Link
               className="hx-text-link is-link"
               to={similarPath(entry.industry)}
@@ -176,6 +173,33 @@ function MoreCard({ entry }) {
         </div>
       </article>
     </li>
+  );
+}
+
+// On phones (<640px) the six compact cards sit behind a disclosure button so the
+// section stays a sensible length; from 640px up the list is always open and the
+// button is hidden (home-showcase.css).
+function MoreIndustries() {
+  const [open, setOpen] = useState(false);
+  const listId = "home-industries-more-list";
+  return (
+    <section className="is-more" data-open={open ? "true" : "false"} aria-labelledby="home-industries-more-title">
+      <h3 id="home-industries-more-title" className="is-more-title">More industries we have designed for</h3>
+      <p className="is-more-summary">{industryShowcaseMore.map((entry) => entry.name).join(" · ")}</p>
+      <button
+        type="button"
+        className="btn btn-card btn-compact is-more-toggle"
+        aria-expanded={open}
+        aria-controls={listId}
+        onClick={() => setOpen((value) => !value)}
+      >
+        {open ? "Hide these industries" : `Show ${industryShowcaseMore.length} more industries`}
+        <LuChevronDown aria-hidden="true" />
+      </button>
+      <ul id={listId} className="is-more-grid">
+        {industryShowcaseMore.map((entry) => <MoreCard key={entry.key} entry={entry} />)}
+      </ul>
+    </section>
   );
 }
 
@@ -196,12 +220,7 @@ export default function IndustryShowcase() {
           {industryShowcase.map((entry) => <IndustryCard key={entry.key} entry={entry} />)}
         </ul>
 
-        <section className="is-more" aria-labelledby="home-industries-more-title">
-          <h3 id="home-industries-more-title" className="is-more-title">More industries we have designed for</h3>
-          <ul className="is-more-grid">
-            {industryShowcaseMore.map((entry) => <MoreCard key={entry.key} entry={entry} />)}
-          </ul>
-        </section>
+        <MoreIndustries />
 
         <p className="is-note">
           Each example shows its own label: live website work, the founder&rsquo;s freelance work, or an MSPixelPulse

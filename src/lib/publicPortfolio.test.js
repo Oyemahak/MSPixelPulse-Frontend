@@ -102,7 +102,7 @@ test("keeps all 14 approved demos after combining SAVORA while preserving produc
     {
       _id: "unity-api",
       slug: "unity-and-hope-home-care",
-      repositoryUrl: "https://github.com/MSPixelPulseAgency/unity-and-hope-home-care",
+      repositoryUrl: "https://github.com/MSPixelPulseAgency/unity-hope-home-care",
       liveUrl: "https://healthcare.mspixelpulse.com",
     },
   ]);
@@ -120,7 +120,7 @@ test("keeps all 14 approved demos after combining SAVORA while preserving produc
   assert.equal(lumina.previewStatus, undefined);
   assert.equal(unity.businessDemo, undefined);
   assert.equal(unity.plannedCategorySubdomain, undefined);
-  assert.equal(unity.repo, "https://github.com/MSPixelPulseAgency/unity-and-hope-home-care");
+  assert.equal(unity.repo, "https://github.com/MSPixelPulseAgency/unity-hope-home-care");
   assert.equal(unity.live, "https://uhhomehealth.com/");
   assert.equal(projects.filter((project) => project.slug === lumina.slug).length, 1);
   for (const project of businesses) {

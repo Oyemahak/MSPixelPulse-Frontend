@@ -147,7 +147,7 @@ export const moodleVsCustomPlatformPost = {
           "What happens to five years of course content and grades if you move?",
           "Is the learning experience your product, or is teaching your product?",
         ]),
-        "If you want a second pair of eyes on that list, our [Moodle LMS development service](/services/moodle-lms-development) covers reviews of existing environments as well as new builds, and custom work is scoped under [web development](/services/web-development).",
+        "When you are ready to ask providers for prices, [how to brief a Moodle project and compare developer quotes](/blog/custom-moodle-lms-development-canada) shows what to put in writing and how to compare the replies line by line. If you want a second pair of eyes on that list, our [Moodle LMS development service](/services/moodle-lms-development) covers reviews of existing environments as well as new builds, and custom work is scoped under [web development](/services/web-development).",
       ],
     },
   ],

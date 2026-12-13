@@ -338,7 +338,7 @@ const postSpecs = [
               ["Cumulative Layout Shift (CLS)", "How much the page jumps while loading", "0.1 or less", "Images without set dimensions, and cookie or promo banners pushed in late"],
             ],
           }),
-          "Each metric has its own checklist: [largest contentful paint and hero images](/blog/largest-contentful-paint-hero-image-checklist), [interaction to next paint](/blog/interaction-to-next-paint-business-website) and [cumulative layout shift](/blog/cumulative-layout-shift-small-business-site).",
+          "Each metric has its own checklist: [largest contentful paint and hero images](/blog/website-image-optimization-guide), [interaction to next paint](/blog/interaction-to-next-paint-business-website) and [cumulative layout shift](/blog/cumulative-layout-shift-small-business-site).",
         ],
       },
       {
@@ -738,7 +738,25 @@ const postSpecs = [
             ],
             note: "WebP is supported by current major browsers and is usually much smaller than JPEG at similar quality. AVIF can be smaller again but takes longer to export.",
           }),
-          "After exporting, set the width and height on each image so the page does not jump while it loads, and write alt text that describes what the image shows in context. If your site already has hundreds of heavy images, an image clean-up is a typical [website maintenance](/services/website-maintenance) task: it is billed by the hour and usually comes before any talk of a rebuild. The [hero image LCP checklist](/blog/largest-contentful-paint-hero-image-checklist) covers the first image in more depth.",
+          "After exporting, set the width and height on each image so the page does not jump while it loads, and write alt text that describes what the image shows in context. If your site already has hundreds of heavy images, an image clean-up is a typical [website maintenance](/services/website-maintenance) task: it is billed by the hour and usually comes before any talk of a rebuild.",
+        ],
+      },
+      {
+        heading: "The hero image: the one image to load first",
+        blocks: [
+          "On most small-business pages the largest thing a visitor sees first is the hero photo, so it usually decides the page's Largest Contentful Paint (LCP): the time until the main content appears. Google's “good” threshold is 2.5 seconds or less. A hero often arrives late for reasons that have nothing to do with its file size: the browser only finds it after a script runs or a stylesheet loads, it is marked to load lazily, or a desktop-sized file is sent to a phone.",
+          checklist(
+            [
+              "Confirm which element is the LCP element on each main template, on mobile and desktop. PageSpeed Insights and the Performance panel in Chrome's developer tools both show it, and it is sometimes a heading rather than an image.",
+              "Put the hero in the page's HTML as a normal image, so the browser can request it straight away, instead of injecting it with JavaScript or hiding it in a CSS background.",
+              "Never lazy-load that image. Lazy loading is for images below the first screen.",
+              "Give priority to one image only. A fetchpriority=\"high\" attribute or a preload belongs on the single hero, not on several light, dark or seasonal versions competing for the same moment.",
+              "Serve a phone-sized version through responsive sources, set its width and height, and let a CDN cache it.",
+              "Retest on a slow mobile connection, and check every variant the page can show, such as a dark-theme or campaign image.",
+            ],
+            "Hero image checklist",
+          ),
+          "Write these rules down for whoever adds images later, covering sizes, crops, loading, priority and alt text, so the next homepage update does not undo the work. The [Core Web Vitals guide](/blog/core-web-vitals-small-business-websites) explains how LCP sits alongside the other two measurements.",
         ],
       },
     ],
@@ -837,59 +855,6 @@ const postSpecs = [
     resources: [officialResources.privacyCanada, officialResources.wcag],
   },
   {
-    slug: "seo-measurement-small-business-ga4-search-console",
-    title: "Small Business SEO Measurement with Search Console and Analytics",
-    category: "Analytics",
-    pillar: "AI & Search",
-    tags: ["SEO measurement", "Search Console", "Analytics"],
-    readingTime: "7 min read",
-    excerpt:
-      "Build a simple measurement system around visibility, landing-page usefulness, qualified actions, and business outcomes instead of one ranking screenshot.",
-    seoTitle: "Small Business SEO Measurement Guide | MSPixelPulse",
-    metaDescription:
-      "Measure small-business SEO with Search Console and privacy-aware analytics using query groups, landing pages, qualified actions, lead quality, and trends.",
-    openingHeading: "Measure the journey, not only the position",
-    challenge:
-      "Rankings change by location, device, language, personalization, and result type. A useful report connects search visibility with landing pages, customer actions, and lead quality while being honest about attribution limits.",
-    priorities: [
-      "Group queries by service, problem, brand, location, and stage of intent.",
-      "Review clicks and impressions alongside the landing pages receiving them.",
-      "Define qualified conversions such as calls, forms, bookings, or purchases.",
-      "Protect customer privacy and avoid collecting unnecessary personal details.",
-      "Annotate major website, campaign, and measurement changes.",
-    ],
-    steps: [
-      { title: "Define outcomes", body: "Agree on a small set of business and customer actions that matter." },
-      { title: "Create a baseline", body: "Record query groups, pages, technical health, conversions, and lead quality before changes." },
-      { title: "Review trends", body: "Use monthly and quarterly patterns to decide which pages need improvement, consolidation, or new evidence." },
-    ],
-    measurement:
-      "Report qualified outcomes, query and page trends, visibility gaps, technical issues, and planned actions. Separate observation from causation and never guarantee a future ranking.",
-    resources: [officialResources.searchConsole, officialResources.helpfulContent],
-    updatedAt: "2026-12-13",
-    extraResources: [sources.searchConsolePerformance, sources.ga4KeyEvents, sources.ga4Pii],
-    extraSections: [
-      {
-        heading: "A 20-minute monthly measurement routine",
-        blocks: [
-          "Measurement only helps if someone looks at it on a schedule. This routine uses two free Google tools and fits into one sitting a month.",
-          table({
-            caption: "Monthly SEO check for a small business",
-            columns: ["Step", "Where", "What to look for"],
-            rows: [
-              ["1. Compare the last 28 days with the 28 before", "Search Console, Performance report", "Total clicks and impressions, then which pages gained or lost them"],
-              ["2. Group queries by service", "Performance report, Queries tab, with a query filter such as “maintenance”", "Whether each service you sell is being shown in search at all"],
-              ["3. Find near-miss pages", "Performance report, Pages tab, sorted by impressions", "Pages with many impressions but an average position beyond 10: they need better content or links, not a new page"],
-              ["4. Check indexing", "Search Console, Pages report", "New pages listed as “Discovered” or “Crawled – currently not indexed”, which usually need stronger internal links or more useful content"],
-              ["5. Count real enquiries", "Google Analytics, key events", "Form submissions and calls by landing page, compared with what actually arrived in your inbox"],
-            ],
-          }),
-          "Mark only meaningful actions, such as a sent enquiry form, as key events in Google Analytics, and never send names, email addresses or phone numbers to it; Google's own guidance says personally identifiable information must not be collected in Analytics. If you would like help setting this up or reading the results, see [website SEO](/services/website-seo).",
-        ],
-      },
-    ],
-  },
-  {
     slug: "website-content-refresh-strategy",
     title: "Website Content Refresh Strategy: Update What Helps, Not Just the Date",
     category: "Content",
@@ -935,6 +900,9 @@ const postSpecs = [
     openingHeading: "A redesign should not erase what already works",
     challenge:
       "Visual improvements can accidentally remove valuable content, change established URLs, break internal links, lose metadata, or block crawling. Migration planning should begin before new routes are finalized.",
+    openingBlocks: [
+      "This plan is the search side of a redesign. The [website redesign checklist for small businesses](/blog/website-redesign-checklist-small-business) covers the whole project, from the business goal to launch testing, and this plan is the detail behind its migration step.",
+    ],
     priorities: [
       "Inventory indexable URLs, traffic, links, conversions, metadata, and structured data.",
       "Decide which pages to keep, improve, merge, redirect, or intentionally retire.",
@@ -996,6 +964,7 @@ export const growthBlogPosts = postSpecs.map((post) => ({
     {
       heading: post.openingHeading,
       body: post.challenge,
+      blocks: post.openingBlocks,
     },
     // Articles revised in the December 2026 audit add sourced sections here.
     ...(post.extraSections || []),

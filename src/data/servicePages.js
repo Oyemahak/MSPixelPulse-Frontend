@@ -1069,6 +1069,8 @@ export const servicePages = [
     guideSlug: "custom-moodle-lms-development-canada",
     guides: [
       { slug: "custom-moodle-lms-development-canada", label: "Planning a Moodle LMS in Canada" },
+      { slug: "moodle-lms-setup-private-schools", label: "Moodle LMS setup for private schools" },
+      { slug: "moodle-customization-vs-custom-learning-platform", label: "Customize Moodle or build a custom platform?" },
       { slug: "website-backup-recovery-plan-small-business", label: "Backup and recovery planning" },
       { slug: "accessible-website-design-ontario-businesses", label: "Accessible design for Ontario organizations" },
     ],
@@ -1364,7 +1366,7 @@ export const servicePages = [
         body: "Clear facts, one focused page per topic, crawlable content, accurate structured data, and honest sourcing help both conventional search and AI-assisted answers. Inclusion or citation in an AI answer is never guaranteed.",
         links: [
           { to: "/blog/ai-search-optimization-small-business-canada", label: "AI search optimization for Canadian small businesses" },
-          { to: "/blog/local-seo-reporting-qualified-leads", label: "Reporting on qualified leads, not just traffic" },
+          { to: "/blog/measure-website-and-ad-performance", label: "Measuring search visibility, inquiries and lead quality" },
         ],
       },
     ],
@@ -1393,7 +1395,7 @@ export const servicePages = [
     guides: [
       { slug: "local-seo-toronto-small-business-guide", label: "Local SEO guide for Toronto small businesses" },
       { slug: "local-business-schema-markup-guide", label: "Local business schema markup guide" },
-      { slug: "seo-measurement-small-business-ga4-search-console", label: "Measuring SEO with GA4 and Search Console" },
+      { slug: "measure-website-and-ad-performance", label: "Measuring SEO with Search Console and Analytics" },
       { slug: "local-seo-audit-gta-small-business", label: "Local SEO audit for GTA businesses" },
     ],
     faq: [

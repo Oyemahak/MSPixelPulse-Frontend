@@ -255,6 +255,7 @@ export const servicePages = [
       { slug: "professional-website-builds-local-trust", label: "How a professional website builds trust" },
       { slug: "small-business-homepage-first-screen-checklist", label: "Homepage first-screen checklist" },
       { slug: "website-navigation-small-business-ux", label: "Website navigation that people can follow" },
+      { slug: "mobile-friendly-website-design-local-businesses", label: "Mobile-friendly design and a ten-minute phone test" },
     ],
     faq: [
       { question: "Does website design include mobile layouts?", answer: "Yes. Website design considers phone, tablet, and desktop layouts, including navigation, content order, forms, touch targets, and responsive spacing." },
@@ -370,6 +371,7 @@ export const servicePages = [
       { slug: "wordpress-plugin-audit-small-business", label: "How to audit WordPress plugins" },
       { slug: "wordpress-vs-react-business-website", label: "WordPress vs React for a business website" },
       { slug: "website-backup-recovery-plan-small-business", label: "Website backup and recovery plan" },
+      { slug: "woocommerce-maintenance-small-business-store", label: "Maintaining a WooCommerce store" },
     ],
     faq: [
       { question: "Does MSPixelPulse build new WordPress websites?", answer: "Yes. MSPixelPulse can plan and build responsive WordPress websites when a content-management workflow is a good fit for the project." },
@@ -688,6 +690,7 @@ export const servicePages = [
       { slug: "small-business-website-cost-canada", label: "What a small-business website costs in Canada" },
       { slug: "free-website-demo-before-you-pay", label: "How the free website demo works" },
       { slug: "small-business-website-2026-planning-guide", label: "Small-business website planning guide" },
+      { slug: "affordable-website-design-brampton-budget-guide", label: "Affordable web design in Brampton, budget by budget" },
     ],
     faq: [
       { question: "How much does a small-business website cost?", answer: "MSPixelPulse publishes starting prices: from $1,000 CAD for a one-page website, from $2,000 CAD for a Starter site of up to five core pages, and from $3,000 CAD for a Growth site of up to ten. Page count, content readiness, and custom features change the final price, which is confirmed in a written quote." },
@@ -802,6 +805,7 @@ export const servicePages = [
       { slug: "website-redesign-checklist-small-business", label: "Website redesign checklist" },
       { slug: "website-redesign-seo-migration-plan", label: "SEO migration plan for a redesign" },
       { slug: "website-redesign-vs-content-refresh", label: "Redesign or content refresh?" },
+      { slug: "website-image-optimization-guide", label: "Image optimization before and after a redesign" },
     ],
     faq: [
       { question: "How much does a website redesign cost?", answer: "Focused redesign work starts at $400 CAD. A smaller approved update may cost less at $25 CAD per hour, and a larger redesign is quoted separately after the current site is reviewed. A full rebuild is scoped like a new website, where published plans start from $2,000 CAD for up to five core pages." },
@@ -826,18 +830,18 @@ export const servicePages = [
     heroProjects: ["canstem-education", "aimze-salon"],
     catalogueDescription: "Content updates, WordPress updates, speed fixes, and health checks billed only for the time you approve.",
     tags: ["Pay for approved time", "WordPress updates", "Speed fixes"],
-    keywords: ["website maintenance cost", "WordPress maintenance", "speed optimization", "backups", "support"],
-    lastModified: "2026-12-12",
+    keywords: ["website support and maintenance", "website maintenance Mississauga", "website maintenance cost", "WordPress maintenance", "speed optimization", "backups"],
+    lastModified: "2026-12-13",
     primaryIntent: "website maintenance Toronto",
-    seoTitle: "Website Maintenance Toronto | Support & Updates | MSPixelPulse",
+    seoTitle: "Website Maintenance & Support Toronto & GTA | MSPixelPulse",
     metaDescription:
-      "Website maintenance in Toronto at a published $25 CAD per hour: content updates, WordPress and plugin updates, speed fixes, backups, and form and link checks.",
-    eyebrow: "Website maintenance",
-    headline: "Website maintenance for Toronto businesses that need dependable support.",
+      "Website support and maintenance for Toronto, Mississauga and GTA businesses at a published $25 CAD per hour: updates, backups, speed fixes, content changes and form checks.",
+    eyebrow: "Website support and maintenance",
+    headline: "Website maintenance and support for Toronto, Mississauga and GTA businesses.",
     summary:
-      "MSPixelPulse looks after working websites: content changes, WordPress and plugin updates, speed fixes, and routine checks, billed at a published hourly rate for the time you approve.",
+      "Website maintenance keeps a working site secure, fast and accurate: software and plugin updates, tested backups, form and link checks, speed fixes and content changes. MSPixelPulse provides it remotely for businesses across Toronto, Mississauga, Brampton and the GTA at a published $25 CAD per approved hour, with no monthly contract.",
     intro:
-      "Maintenance keeps a working website useful as the business, its content, browsers, and the underlying software change. The service is scoped so owners know which routine tasks are covered and which redesigns, new features, paid services, or infrastructure work need a separate quote.",
+      "Maintenance keeps a working website useful as the business, its content, browsers, and the underlying software change. You get one accountable person for the site, an estimate before each piece of work, and a short report afterwards. Redesigns, new features, paid services and infrastructure work are quoted separately, so the line between support and a new project is always clear.",
     audience: [
       "Businesses that need dependable help after a website launch",
       "WordPress owners managing updates, plugins, content, and forms",
@@ -888,6 +892,30 @@ export const servicePages = [
         ],
       },
       {
+        heading: "Remote support for Toronto, Mississauga and GTA businesses",
+        body: "MSPixelPulse is an online-first Canadian agency, so maintenance runs remotely wherever your business is. You send a request by email, WhatsApp or the private client portal, receive an estimate, and approve it before any time is spent. Access is shared through your own hosting and WordPress accounts, and removed when you ask.",
+        bullets: [
+          "Toronto, Mississauga, Brampton and the rest of the GTA, plus clients across Canada",
+          "One person who knows your site, instead of a new technician for every ticket",
+          "A short written report after each session: what changed, what was checked, what needs a decision",
+          "Urgent problems such as a broken contact form are prioritized when you report them",
+        ],
+        links: [
+          { to: "/blog/website-maintenance-small-businesses", label: "What website maintenance includes" },
+          { to: "/blog/woocommerce-maintenance-small-business-store", label: "WooCommerce store maintenance" },
+          { to: "/web-design-brampton", label: "Web design and support for Brampton businesses" },
+        ],
+      },
+      {
+        heading: "Hourly support or an ongoing plan",
+        body: "Most small business sites are well served by paying for approved hours as needs come up. If you want scheduled checks, or maintenance together with SEO, ads and social media under one monthly scope, the Complete Digital Partnership bundle covers that and is priced on request after a free consultation.",
+        links: [
+          { to: "/pricing", label: "Maintenance on the pricing page" },
+          { to: "/services/digital-growth-bundles", label: "Website and digital marketing bundles" },
+          { to: "/blog/website-maintenance-plan-buying-guide", label: "Monthly plan or hourly: how to choose" },
+        ],
+      },
+      {
         heading: "Sites MSPixelPulse did not build",
         body: "You do not need to have been a client. For a site built elsewhere, the first piece of approved work is a baseline: what platform it runs on, who holds the hosting and domain, whether backups exist, and what is out of date.",
         links: [
@@ -923,8 +951,11 @@ export const servicePages = [
       { slug: "website-maintenance-small-businesses", label: "Website maintenance for small businesses" },
       { slug: "website-maintenance-plan-buying-guide", label: "How to compare maintenance plans" },
       { slug: "wordpress-plugin-audit-small-business", label: "How to audit WordPress plugins" },
+      { slug: "woocommerce-maintenance-small-business-store", label: "WooCommerce store maintenance routine" },
     ],
     faq: [
+      { question: "What is website support and maintenance?", answer: "Maintenance is the routine work that keeps a site secure and working: software and plugin updates, backups, form and link checks, and speed reviews. Support is help when something needs changing or has gone wrong, such as new content, a broken form or an error message. MSPixelPulse provides both under the same published hourly rate." },
+      { question: "Do you provide website maintenance in Toronto and Mississauga?", answer: "Yes. MSPixelPulse is an online-first Canadian agency and maintains websites for businesses in Toronto, Mississauga, Brampton and across the GTA remotely, as well as clients elsewhere in Canada. There is no office visit needed: requests, estimates, approvals and reports are handled by email, WhatsApp, phone or the private client portal." },
       { question: "How much does website maintenance cost per month?", answer: "MSPixelPulse does not charge a fixed monthly fee. Routine maintenance and small updates are billed at $25 CAD per hour for actual approved work, so the monthly cost depends on how much you ask for. Hosting, domains, and paid plugins are paid separately to those providers." },
       { question: "What can website maintenance include?", answer: "Maintenance can include agreed content updates, small layout or image changes, form and link checks, routine website review, WordPress updates, and basic accessibility, performance, or search cleanup." },
       { question: "Are redesigns and new features included in maintenance?", answer: "Not automatically. Full redesigns, complex features, large page additions, e-commerce expansion, custom application work, hosting, and third-party subscriptions require an agreed scope." },
@@ -948,7 +979,7 @@ export const servicePages = [
     catalogueDescription: "Moodle setup, customization, hosting planning, upgrades, and support for private schools and training organizations in Canada.",
     tags: ["Moodle setup", "Roles and enrolment", "Hosting and upgrades"],
     keywords: ["Moodle developer", "Moodle customization", "Moodle hosting Canada", "learning management system", "online learning"],
-    lastModified: "2026-12-12",
+    lastModified: "2026-12-13",
     primaryIntent: "Moodle LMS development Canada",
     seoTitle: "Moodle LMS Development Canada | Schools & Training | MSPixelPulse",
     metaDescription:
@@ -956,7 +987,7 @@ export const servicePages = [
     eyebrow: "Moodle LMS development",
     headline: "Moodle LMS development for Canadian schools and training organizations.",
     summary:
-      "MSPixelPulse sets up, customizes, and supports Moodle learning environments for private schools, online schools, and training providers in Ontario and across Canada.",
+      "MSPixelPulse is a Canadian Moodle LMS developer for private schools, online schools and training providers: Moodle implementation, customization, hosting planning, upgrades and ongoing support, delivered remotely across Ontario and Canada.",
     intro:
       "Most small schools do not need an enterprise learning platform or an enterprise partner. They need Moodle installed properly, organized so learners can find their courses, branded to match the school, backed up, and looked after by someone who answers. That is the scope of this service.",
     audience: [
@@ -1042,6 +1073,8 @@ export const servicePages = [
       { slug: "accessible-website-design-ontario-businesses", label: "Accessible design for Ontario organizations" },
     ],
     faq: [
+      { question: "What does a Moodle implementation involve?", answer: "A typical implementation reviews how you register learners and run courses, agrees the hosting, installs and configures Moodle on a test copy, sets up course categories, roles and enrolment, applies your branding, checks email and backups, and hands over an administrator guide before learners are moved across. The written quote lists each step and the timeline." },
+      { question: "Can you also build our school's public website?", answer: "Yes. School websites are a separate service with program, admissions and contact journeys, and the public site links clearly to the LMS sign-in. The Nexus Education Private School website is a published live example, and its Moodle environment is published separately as a technical project." },
       { question: "Does MSPixelPulse develop Moodle LMS websites?", answer: "Yes. MSPixelPulse supports Moodle setup, customization, responsive UI, course and role structure, plugins, upgrades, hosting planning, administration, and ongoing technical support." },
       { question: "How much does a Moodle site cost?", answer: "MSPixelPulse Moodle and education-portal work starts from $1,000 CAD. The final price depends on the number of courses, roles, integrations, migration, hosting, and support, and is confirmed in a written quote. Hosting is paid separately to the provider you choose." },
       { question: "Is Moodle free for schools?", answer: "The Moodle software is open source and has no licence fee. A school still pays for hosting, setup, customization, and ongoing administration, either with its own staff or with a service provider." },
@@ -1256,6 +1289,7 @@ export const servicePages = [
       { slug: "ecommerce-platform-choice-canada", label: "Choosing an e-commerce platform in Canada" },
       { slug: "shopify-vs-woocommerce-canadian-small-business", label: "Shopify vs WooCommerce" },
       { slug: "ecommerce-product-page-schema-checklist", label: "Product page schema checklist" },
+      { slug: "woocommerce-maintenance-small-business-store", label: "Keeping a WooCommerce store healthy after launch" },
     ],
     faq: [
       { question: "What type of online store can MSPixelPulse build?", answer: "MSPixelPulse can scope product catalogues, responsive storefronts, WooCommerce work, custom React commerce interfaces, and approved payment or operational integrations. The platform depends on the catalogue, editing, fulfilment, and maintenance needs." },
@@ -1360,6 +1394,7 @@ export const servicePages = [
       { slug: "local-seo-toronto-small-business-guide", label: "Local SEO guide for Toronto small businesses" },
       { slug: "local-business-schema-markup-guide", label: "Local business schema markup guide" },
       { slug: "seo-measurement-small-business-ga4-search-console", label: "Measuring SEO with GA4 and Search Console" },
+      { slug: "local-seo-audit-gta-small-business", label: "Local SEO audit for GTA businesses" },
     ],
     faq: [
       { question: "Does MSPixelPulse guarantee first-place rankings?", answer: "No. Search results depend on competition, authority, relevance, reviews, links, platform changes, and many factors outside the website. MSPixelPulse can improve truthful technical and content foundations but cannot guarantee a ranking." },

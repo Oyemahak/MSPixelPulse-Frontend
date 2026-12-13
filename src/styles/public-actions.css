@@ -1116,21 +1116,6 @@ html:not([data-theme="dark"]) .home-proof-grid .home-proof-stat {
   flex: none;
 }
 
-.demo-offer-shell {
-  position: relative;
-  background: radial-gradient(circle at 93% 5%, rgba(109, 94, 252, 0.12), transparent 38%), var(--liquid-glass-fill);
-}
-
-.demo-offer-intro h2 {
-  font-size: clamp(2rem, 4vw, 3rem);
-  line-height: 1.08;
-}
-
-.demo-offer-lead {
-  max-width: 34rem;
-  line-height: 1.6;
-}
-
 .demo-browser-preview {
   border-color: var(--liquid-glass-border);
   background: var(--liquid-glass-fill);

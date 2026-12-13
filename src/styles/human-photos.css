@@ -12,11 +12,19 @@
   isolation: isolate;
 }
 
-.hp-photo img {
+.hp-photo-frame {
+  display: block;
+  aspect-ratio: 3 / 2;
+}
+
+.hp-photo-frame picture {
+  display: contents;
+}
+
+.hp-photo-frame img {
   display: block;
   width: 100%;
-  height: auto;
-  aspect-ratio: 3 / 2;
+  height: 100%;
   object-fit: cover;
 }
 
@@ -52,8 +60,11 @@ html[data-theme="dark"] .hp-photo img {
     grid-column: 1 / -1;
   }
 
-  .about-approach-grid--photo .hp-photo img {
+  .about-approach-grid--photo .hp-photo-frame {
     aspect-ratio: 16 / 9;
+  }
+
+  .about-approach-grid--photo .hp-photo img {
     object-position: 50% 30%;
   }
 }
@@ -64,8 +75,11 @@ html[data-theme="dark"] .hp-photo img {
     align-items: start;
   }
 
-  .about-approach-grid--photo .hp-photo img {
+  .about-approach-grid--photo .hp-photo-frame {
     aspect-ratio: 4 / 3.4;
+  }
+
+  .about-approach-grid--photo .hp-photo img {
     object-position: 55% 50%;
   }
 }
@@ -84,8 +98,11 @@ html[data-theme="dark"] .hp-photo img {
     margin-top: 1.75rem;
   }
 
-  .hp-photo--demo-form img {
+  .hp-photo--demo-form .hp-photo-frame {
     aspect-ratio: 16 / 10;
+  }
+
+  .hp-photo--demo-form img {
     object-position: 50% 35%;
   }
 }

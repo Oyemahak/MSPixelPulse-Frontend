@@ -1,4 +1,5 @@
 import { Suspense, lazy, useEffect, useState } from "react";
+import WhenNearViewport from "@/components/public/WhenNearViewport.jsx";
 import { Link, useParams } from "react-router-dom";
 import {
   LuArrowRight,
@@ -54,8 +55,6 @@ import {
 } from "@/data/servicePages.js";
 import { packageRules } from "@/data/growthPackages.js";
 import { serviceAreaLinksFor } from "@/data/serviceAreaLinks.js";
-import HumanPhoto from "@/components/public/HumanPhoto.jsx";
-import { servicePhotos } from "@/data/sitePhotos.js";
 import "@/styles/growth-services.css";
 
 // Resolves 1.5 s after the load event (then idle), or on the first scroll,
@@ -116,6 +115,11 @@ const defaultDeliverablesLead =
   "Your statement of work confirms which items apply. Third-party fees, content volume, custom integrations, and ongoing support are never assumed.";
 
 const bookingUrl = "https://calendly.com/mspixelpulse/30min";
+
+// A stock photo under "Who it is for" on some services. It sits well below
+// the fold, so it is imported only when the visitor scrolls near it, never
+// while the page is still painting.
+const ServicePhoto = lazy(() => import("@/components/services/ServicePhoto.jsx"));
 
 // Marketing services have no published project of their own, so the hero shows
 // the page's labelled illustration instead of unrelated website captures.
@@ -267,7 +271,11 @@ export default function ServiceDetail({ slug: slugOverride }) {
               <h3>Who it is for</h3>
               <Checklist items={service.audience} />
             </div>
-            <HumanPhoto photo={servicePhotos[service.slug]} className="hp-photo--service" sizes="(min-width: 1280px) 30rem, (min-width: 1024px) 38vw, 92vw" />
+            <WhenNearViewport>
+              <Suspense fallback={null}>
+                <ServicePhoto slug={service.slug} />
+              </Suspense>
+            </WhenNearViewport>
           </div>
           <ProblemList items={service.problems} />
         </section>

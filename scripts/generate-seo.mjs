@@ -5,6 +5,9 @@ import { site } from "../src/data/site.js";
 import { heroMedia, heroMediaQueries } from "../src/data/media.js";
 import { publishedBlogPosts } from "../src/data/blogPosts.js";
 import { ARTICLE_COVER_SIZES, coverSrcSet } from "../src/lib/coverImage.js";
+import { publishedProjects } from "../src/data/projects.js";
+import { screensFor } from "../src/data/caseStudies/screens.js";
+import { CASE_STUDY_HERO_SIZES, caseStudyHeroSrcSet } from "../src/lib/projectImage.js";
 import { allSeoEntries, buildSitemapFiles, isNoindex } from "./seo-sitemaps.mjs";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -84,6 +87,9 @@ function renderHead(baseHtml, entry, manifest) {
   // candidates the <img> in BlogPost.jsx uses (same srcset and sizes).
   const article = blogPostsByPath.get(entry.path);
   if (article?.cover) additions.push(...coverPreloads(article.cover));
+  // A case study's header capture (DeviceShowcase.jsx) is its LCP image.
+  const project = projectsByPath.get(entry.path);
+  if (project) additions.push(...caseStudyPreloads(project));
   const routeManifest = manifest[entry.component];
   if (routeManifest) {
     const mainChunk = manifest["index.html"]?.file;
@@ -118,6 +124,20 @@ function renderHead(baseHtml, entry, manifest) {
 }
 
 const blogPostsByPath = new Map(publishedBlogPosts.map((post) => [`/blog/${post.slug}`, post]));
+
+const projectsByPath = new Map(publishedProjects.map((project) => [`/projects/${project.slug}`, project]));
+
+function caseStudyPreloads(project) {
+  const desktop = screensFor(project.slug).find((screen) => screen.id === "home-desktop");
+  const src = desktop?.src || project.thumb;
+  if (!src) return [];
+  const srcset = caseStudyHeroSrcSet(project, desktop);
+  return [
+    srcset
+      ? `<link rel="preload" as="image" href="${escapeAttribute(src)}" imagesrcset="${escapeAttribute(srcset)}" imagesizes="${escapeAttribute(CASE_STUDY_HERO_SIZES)}" fetchpriority="high" />`
+      : `<link rel="preload" as="image" href="${escapeAttribute(src)}" fetchpriority="high" />`,
+  ];
+}
 
 function coverPreloads(cover) {
   const tags = [];

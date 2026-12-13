@@ -180,14 +180,14 @@ const postSpecs = [
         heading: "Tag the profile link so you can see what it brings",
         blocks: [
           "Without a tag, visits from your Business Profile are mixed in with ordinary Google search visits in Google Analytics, so you cannot tell whether the profile sends people who go on to contact you. Google Analytics reads three campaign parameters added to a link: utm_source, utm_medium and utm_campaign. Google's help page says you should always use all three.",
-          "A worked example for a fictional plumbing business. Instead of linking the profile to the bare home page, link it to the drain repair page with a tag:",
-          "**example.ca/drain-repair?utm_source=google&utm_medium=organic&utm_campaign=business-profile**",
+          "A worked example for a fictional plumbing business. Instead of linking the profile to the bare home page, link it to the drain repair page and add a tag, built in four parts:",
           ul([
-            "**utm_source=google** says where the visit came from.",
-            "**utm_medium=organic** separates it from paid ads, which you would tag differently.",
-            "**utm_campaign=business-profile** is the label you will filter by in Analytics.",
+            "Start with the page address: **example.ca/drain-repair**",
+            "Add **?utm_source=google** to say where the visit came from.",
+            "Add **&utm_medium=organic** to separate it from paid ads, which you would tag differently.",
+            "Add **&utm_campaign=business-profile** as the label you will filter by in Analytics.",
           ]),
-          "Use lower case and the same spelling every time; Analytics treats “Business-Profile” and “business-profile” as two campaigns.",
+          "Join the four parts with no spaces and paste the result into the profile's website field. Use lower case and the same spelling every time; Analytics treats “Business-Profile” and “business-profile” as two campaigns.",
         ],
       },
       {

@@ -24,7 +24,7 @@ export default {
   ],
   design: [
     "The visual identity follows the supplied logo and brochure, and the home page hero carries the line We treat your loved ones like family. Headings use Atkinson Hyperlegible, a typeface designed for readers with low vision. A top bar keeps the phone number visible.",
-    "The home page follows the order a family tends to think in: services, reasons to trust the provider, four steps to getting started, caregiver matching, reviews, service area, payment options and frequently asked questions. A Know who to call section directs emergencies to 911 and explains that the provider is not an emergency service.",
+    "The home page follows the order a family tends to think in: services, reasons to trust the provider, four steps to getting started, caregiver matching, a reviews section, service area, payment options and frequently asked questions. A Know who to call section directs emergencies to 911 and explains that the provider is not an emergency service.",
   ],
   development: [
     "The site is a single-page React application built with Vite and React Router. Seven services, ten resource articles, the service areas and site-wide contact details live in structured data files, rendered through shared templates. Each route sets its own title and description, and the code adds structured data for the business, services, articles, breadcrumbs and FAQs.",
@@ -42,7 +42,10 @@ export default {
     { title: "Request Care form", detail: "Asks who needs care, preferred contact method, services of interest and schedule, and warns against sending medical records or other sensitive details." },
     { title: "Service area page", detail: "Montgomery County and eight neighbouring counties, with Riverside and Dayton at the centre." },
     { title: "Resources", detail: "Ten guides for families, such as questions to ask a home care provider and medication reminders versus medical assistance." },
-    { title: "Reviews", detail: "Visitors can share feedback, and the site shows only approved reviews." },
+    {
+      title: "Review submission and moderation",
+      detail: "A consent-based review form stores each submission privately as pending. The business approves or declines it from a signed email link or its admin portal, can hide a published review later, and the home page shows an empty-state invitation when nothing is approved.",
+    },
   ],
   responsive: [
     "Below 1,100 pixels the desktop navigation and header phone link give way to a menu button and a slide-in panel with 56-pixel menu rows. At 760 pixels and below, a fixed bar at the bottom of the screen offers Call Unity & Hope and the main request button. Checked at 390 pixels wide, the home page did not scroll sideways.",
@@ -67,6 +70,7 @@ export default {
     "Live at https://uhhomehealth.com.",
     "On December 12, 2026 the sitemap listed 27 public URLs: seven main pages, a services index, seven service pages, a resources index, ten articles and a privacy page.",
     "No licences, ratings or clinical services are claimed beyond the supplied business material.",
+    "This case study describes how the review system works. Reviews shown on the live site are moderated by the business and are not offered here as evidence of results.",
   ],
   verifiedOn: "2026-12-12",
 };

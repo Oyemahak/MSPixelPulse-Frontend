@@ -1,11 +1,12 @@
 export default {
   slug: "aimze-salon",
-  category: "client",
+  category: "freelance",
   tagline:
-    "A WordPress website for a Brampton salon and spa, built around a full price list, current offers, certificate courses and WhatsApp booking.",
+    "A founder freelance project: a WordPress website for a Brampton salon and spa, built around a full price list, current offers, certificate courses and WhatsApp booking.",
   overview: [
     "Aimze Studio is a salon and spa in Brampton, Ontario, offering hair, aesthetics, laser, massage and wellness services along with beauty certificate courses. Its live website introduces the newly renovated studio, lists services with prices and gives visitors several ways to book.",
-    "The site runs on WordPress, and its footer credits the design and development to the founder of MSPixelPulse. Custom page sections such as the pricing list, offers grid and course tables are kept in a separate code repository with development and production versions.",
+    "Mahak Patel, the founder of MSPixelPulse, built the site as his own freelance work: the repository starts in July 2025, before MSPixelPulse launched, and the live footer credits the design and development to him personally. It was not contracted through MSPixelPulse.",
+    "The site runs on WordPress. Custom page sections such as the pricing list, offers grid and course tables are kept in a separate code repository with development and production versions.",
   ],
   problem: [
     "A multi-service studio has a lot to show, from nails and facials to laser, colour, massage and training courses. On one long page that list becomes hard to scan, especially on a phone.",

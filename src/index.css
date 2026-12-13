@@ -898,6 +898,29 @@ body {
   }
 }
 
+/* Tablets (641-1024px): the contact block sits under the brand in the first
+   column instead of on its own row, so the space left beside the long
+   Services list is used (it was ~200px of blank column before). */
+@media (min-width: 641px) and (max-width: 1024px) {
+  .agency-footer-brand {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .agency-footer-contact {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .agency-footer-main > .agency-footer-column:not(.agency-footer-contact) {
+    grid-row: 1 / span 2;
+  }
+
+  .agency-footer-contact .social-contact-links--list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 640px) {
 
 
@@ -3184,11 +3207,6 @@ html:not([data-theme="dark"]) :is(.btn-glass, .btn-outline, .liquid-glass-button
     height: 1.8rem;
   }
 
-  .public-mobile-menu {
-    max-height: calc(100dvh - 5rem);
-    overflow-y: auto;
-  }
-
   .public-mobile-menu nav a,
   .public-mobile-menu nav button {
     min-height: 2.9rem;
@@ -3905,7 +3923,7 @@ html:not([data-theme="dark"]) .app-footer {
 .plan-builder-progress li small {
   overflow: hidden;
   max-width: 100%;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 750;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -4494,22 +4512,12 @@ html:not([data-theme="dark"]) .app-footer {
 }
 
 @media (min-width: 768px) {
-  .pricing-section-heading,
   .plan-builder-header,
-  .pricing-terms,
   .pricing-final-cta {
     grid-template-columns: minmax(0, 1fr) minmax(16rem, 0.7fr);
     flex-direction: row;
     align-items: end;
     justify-content: space-between;
-  }
-
-  .pricing-include-strip {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  .pricing-core-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .pricing-specialized-grid {
@@ -4539,6 +4547,33 @@ html:not([data-theme="dark"]) .app-footer {
 
   .pricing-final-cta > div:last-child {
     justify-content: flex-end;
+  }
+}
+
+/* Tablets (768-1023px) were given the desktop layout: three plan cards about
+   220px wide (buttons wrapped, badges collided), section titles squeezed
+   beside their intro into a narrow column, and the four essentials wrapping
+   to three lines each. These switch to side by side only from 1024px. */
+@media (min-width: 1024px) {
+  .pricing-section-heading,
+  .pricing-terms {
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 0.7fr);
+    flex-direction: row;
+    align-items: end;
+    justify-content: space-between;
+  }
+
+  .pricing-include-strip {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .pricing-core-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  /* The terms box pairs a short heading with a long paragraph; bottom
+     alignment left the heading floating under a blank band. */
+  .pricing-terms {
+    align-items: center;
   }
 }
 
@@ -4584,8 +4619,10 @@ html:not([data-theme="dark"]) .app-footer {
     height: 2.4rem;
   }
 
+  /* 9.6px was below a readable size; the four short labels fit at 12px
+     even at 320px (about 70px per step). */
   .plan-builder-progress li small {
-    font-size: 0.6rem;
+    font-size: 0.75rem;
   }
 
   .contact-builder-summary {
@@ -4773,8 +4810,13 @@ html:not([data-theme="dark"]) body::after {
   display: none;
 }
 
+/* One height budget for the mobile menu: the screen minus the floating header
+   (its top offset and height), the sheet's own padding (0.5rem + 0.75rem) and
+   a 0.75rem gap above the bottom edge. The wrapper in AppHeader no longer
+   clips at a different height, so the last items stay reachable by scrolling
+   on short screens (320x640, phone landscape). */
 .public-mobile-menu {
-  max-height: calc(100dvh - 5.75rem);
+  max-height: calc(100dvh - var(--header-top, 0.75rem) - var(--header-height, 4rem) - 2rem);
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -5071,6 +5113,12 @@ html:not([data-theme="dark"]) body::after {
   line-height: 1.15;
 }
 
+/* Theme the copy from the page theme. An inline white heading made it
+   invisible on the light card, and the dark card kept the light-theme grey
+   paragraph (about 2.6:1 on near-black). */
+[data-theme="dark"] .contact-project-copy h2 {
+  color: #ffffff;
+}
 
 .contact-project-copy p {
   margin-top: 0.45rem;
@@ -5080,6 +5128,9 @@ html:not([data-theme="dark"]) body::after {
   line-height: 1.65;
 }
 
+[data-theme="dark"] .contact-project-copy p {
+  color: #c7ced8;
+}
 
 .contact-project-actions {
   display: grid;
@@ -5152,10 +5203,6 @@ html:not([data-theme="dark"]) body::after {
 
 
 @media (max-width: 640px) {
-  .public-mobile-menu {
-    max-height: calc(100dvh - 5.25rem);
-  }
-
 
 
 
@@ -6103,12 +6150,13 @@ html:not([data-theme="dark"]) .service-catalogue-card-link:hover {
   padding: 1.15rem;
 }
 
+/* Title first, platforms underneath, at every width. Side by side, the
+   platform list was squeezed into 44% of a two- or three-column card at
+   10.9px, and long titles ("E-commerce Website Development") broke into
+   three lines next to it. */
 .service-catalogue-heading {
-  display: flex;
+  display: block;
   min-width: 0;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.75rem;
 }
 
 .service-catalogue-heading h3 {
@@ -6119,13 +6167,12 @@ html:not([data-theme="dark"]) .service-catalogue-card-link:hover {
 }
 
 .service-catalogue-heading > span {
-  max-width: 44%;
-  flex: 0 0 auto;
+  display: block;
+  margin-top: 0.3rem;
   color: var(--textSub);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 750;
-  line-height: 1.35;
-  text-align: right;
+  line-height: 1.4;
 }
 
 .service-catalogue-description {
@@ -6241,10 +6288,23 @@ html:not([data-theme="dark"]) .service-empty-state {
 }
 
 @media (max-width: 720px) {
+  /* Phones: heading, count and Reset share one row when they fit and wrap
+     as a unit when they do not. Stacking the count over "services" over
+     Reset (the old column layout) left a tall, ragged right edge at 320px. */
+  .service-filter-bar .project-filter-topline {
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 0.5rem;
+  }
+
   .service-filter-meta {
-    align-items: flex-end;
-    flex-direction: column;
-    gap: 0.35rem;
+    margin-left: auto;
+    gap: 0.6rem;
+  }
+
+  .service-filter-bar .project-filter-summary {
+    display: flex;
+    gap: 0.3rem;
   }
 
   .project-filter-row.service-filter-row {
@@ -6260,17 +6320,6 @@ html:not([data-theme="dark"]) .service-empty-state {
   .service-filter-reset {
     min-height: 2.5rem;
     padding-inline: 0.65rem;
-  }
-
-  .service-catalogue-heading {
-    display: block;
-  }
-
-  .service-catalogue-heading > span {
-    display: block;
-    max-width: none;
-    margin-top: 0.25rem;
-    text-align: left;
   }
 
   .service-catalogue-tags {
@@ -7123,7 +7172,7 @@ html:not([data-theme="dark"]) .blog-article-page {
   align-items: center;
   gap: 0.25rem;
   color: var(--blog-muted);
-  font-size: 0.63rem;
+  font-size: 0.75rem;
 }
 
 .blog-photo-credit svg {
@@ -7307,7 +7356,7 @@ html:not([data-theme="dark"]) #main-content .blog-page :is(
   place-items: center;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.12);
-  font-size: 0.64rem;
+  font-size: 0.72rem;
 }
 
 .blog-category-switch button:not(.is-active) span {
@@ -7542,7 +7591,7 @@ html:not([data-theme="dark"]) #main-content .blog-page :is(
   border-radius: 999px;
   background: rgba(8, 10, 16, 0.78);
   color: rgba(255, 255, 255, 0.76);
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
 }
@@ -7638,7 +7687,7 @@ html:not([data-theme="dark"]) #main-content .blog-page :is(
 
 .blog-related-sidebar small {
   color: var(--blog-accent);
-  font-size: 0.6rem;
+  font-size: 0.75rem;
   font-weight: 850;
 }
 
@@ -7955,7 +8004,7 @@ html:not([data-theme="dark"]) #main-content .blog-page :is(
     min-height: 2.75rem;
     justify-content: center;
     padding: 0.45rem 0.2rem;
-    font-size: clamp(0.64rem, 2.55vw, 0.74rem);
+    font-size: 0.75rem;
     text-align: center;
   }
 
@@ -8195,7 +8244,7 @@ html:not([data-theme="dark"]) .public-header-shell img.brand-logo-mark,
   }
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .pricing-page .pricing-include-strip {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }

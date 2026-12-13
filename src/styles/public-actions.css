@@ -236,6 +236,7 @@ html:not([data-theme="dark"]) .app-footer .agency-footer-logo-mark {
 
   .cookie-actions {
     grid-column: 1 / -1;
+    grid-row: 2;
     display: grid;
     width: 100%;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -244,6 +245,14 @@ html:not([data-theme="dark"]) .app-footer .agency-footer-logo-mark {
   .cookie-actions > * {
     width: 100%;
     justify-content: center;
+  }
+
+  /* Keep the close button top-right beside the copy; without explicit
+     placement it fell onto a third row of its own on tablets. */
+  .cookie-close {
+    grid-column: 3;
+    grid-row: 1;
+    align-self: start;
   }
 }
 

@@ -1337,3 +1337,40 @@ html[data-theme="light"] body .public-main .svc-cta .svc-cta-button:focus-visibl
     border: 1px solid CanvasText;
   }
 }
+
+/* Shared package cards (.pkg-grid) carry no outer margin because they are
+   also used inside other blocks. Under a service section heading they sat
+   flush against the intro paragraph (bundles page, every width); give them
+   the same 1.75rem the other section grids use. */
+.svc-section > .svc-section-head + .pkg-grid {
+  margin-top: 1.75rem;
+}
+
+/* Phones: the CTA band's 1.75rem padding plus the buttons' 1.35rem padding
+   left "Get Your Free Website Demo" and "Request a Free Consultation" on two
+   lines at 360-375px. */
+@media (max-width: 420px) {
+  .svc-cta {
+    padding: 1.35rem 1.15rem;
+  }
+
+  html[data-theme] body .public-main .svc-cta .svc-cta-button {
+    padding-inline: 0.95rem;
+    text-wrap: balance;
+  }
+}
+
+/* Three price cards in a two-column grid (760-1099px) left the third card
+   alone in the left column with an empty cell beside it; let it span the
+   row instead, as the pricing page already does for its odd last card. */
+@media (min-width: 760px) and (max-width: 1099px) {
+  .mkt-prices .mkt-price-grid:not(.mkt-price-grid--four) > li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .mkt-prices .mkt-price-grid:not(.mkt-price-grid--four) > li:last-child:nth-child(odd) .mkt-price-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.5rem;
+  }
+}

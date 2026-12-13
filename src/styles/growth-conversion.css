@@ -160,10 +160,16 @@ html[data-theme] body .pricing-related-links a {
   }
 }
 
+/* Desktop: keep the mockup's own 16:10 shape, centred in its column. Filling
+   the column height with object-fit: cover cropped the laptop's left side
+   and part of the phone at 1024-1280px, where the copy column is taller. */
 @media (min-width: 1024px) {
   html[data-theme] body .about-work-image {
-    aspect-ratio: auto;
-    min-height: 100%;
+    height: auto;
+    align-self: center;
+    margin: clamp(1rem, 2vw, 1.5rem) 0 clamp(1rem, 2vw, 1.5rem) clamp(1rem, 2vw, 1.5rem);
+    border-radius: 1rem;
+    aspect-ratio: 16 / 10;
   }
 }
 

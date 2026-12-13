@@ -38,7 +38,8 @@
     justify-content: center;
     padding: 0.42rem 0.18rem;
     border-radius: 0.72rem;
-    font-size: clamp(0.64rem, 2.55vw, 0.74rem);
+    /* 12px floor: these are tappable links (they went down to 10.2px). */
+    font-size: 0.75rem;
     font-weight: 800;
     line-height: 1.1;
     text-align: center;
@@ -108,7 +109,7 @@
 
   .blog-page .blog-hero-meta li {
     flex: 0 1 auto;
-    font-size: 0.69rem;
+    font-size: 0.75rem;
     white-space: normal;
   }
 
@@ -261,16 +262,12 @@
 }
 
 @media (max-width: 390px) {
-  .blog-page .blog-section-nav-links > a {
-    font-size: 0.64rem;
-  }
-
   .blog-page .blog-hero-copy h1 {
     font-size: clamp(1.75rem, 8vw, 2rem);
   }
 
   .blog-page .blog-hero-meta li {
-    font-size: 0.66rem;
+    font-size: 0.75rem;
   }
 }
 

@@ -4570,6 +4570,11 @@ html:not([data-theme="dark"]) .app-footer {
   .pricing-core-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+  /* The terms box pairs a short heading with a long paragraph; bottom
+     alignment left the heading floating under a blank band. */
+  .pricing-terms {
+    align-items: center;
+  }
 }
 
 @media (min-width: 1024px) {

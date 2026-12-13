@@ -1359,3 +1359,18 @@ html[data-theme="light"] body .public-main .svc-cta .svc-cta-button:focus-visibl
     text-wrap: balance;
   }
 }
+
+/* Three price cards in a two-column grid (760-1099px) left the third card
+   alone in the left column with an empty cell beside it; let it span the
+   row instead, as the pricing page already does for its odd last card. */
+@media (min-width: 760px) and (max-width: 1099px) {
+  .mkt-prices .mkt-price-grid:not(.mkt-price-grid--four) > li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .mkt-prices .mkt-price-grid:not(.mkt-price-grid--four) > li:last-child:nth-child(odd) .mkt-price-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.5rem;
+  }
+}

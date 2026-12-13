@@ -7167,7 +7167,7 @@ html:not([data-theme="dark"]) .blog-article-page {
   align-items: center;
   gap: 0.25rem;
   color: var(--blog-muted);
-  font-size: 0.63rem;
+  font-size: 0.75rem;
 }
 
 .blog-photo-credit svg {
@@ -7351,7 +7351,7 @@ html:not([data-theme="dark"]) #main-content .blog-page :is(
   place-items: center;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.12);
-  font-size: 0.64rem;
+  font-size: 0.72rem;
 }
 
 .blog-category-switch button:not(.is-active) span {
@@ -7586,7 +7586,7 @@ html:not([data-theme="dark"]) #main-content .blog-page :is(
   border-radius: 999px;
   background: rgba(8, 10, 16, 0.78);
   color: rgba(255, 255, 255, 0.76);
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
 }
@@ -7682,7 +7682,7 @@ html:not([data-theme="dark"]) #main-content .blog-page :is(
 
 .blog-related-sidebar small {
   color: var(--blog-accent);
-  font-size: 0.6rem;
+  font-size: 0.75rem;
   font-weight: 850;
 }
 
@@ -7999,7 +7999,7 @@ html:not([data-theme="dark"]) #main-content .blog-page :is(
     min-height: 2.75rem;
     justify-content: center;
     padding: 0.45rem 0.2rem;
-    font-size: clamp(0.64rem, 2.55vw, 0.74rem);
+    font-size: 0.75rem;
     text-align: center;
   }
 

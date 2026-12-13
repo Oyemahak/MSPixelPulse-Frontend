@@ -1,4 +1,4 @@
-import { access, readFile } from "node:fs/promises";
+import { access, readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { publishedBlogPosts } from "../src/data/blogPosts.js";
@@ -9,16 +9,27 @@ import { locationPages } from "../src/data/locationPages.js";
 import { planAddons, planBuilderServices, pricingPlans } from "../src/data/plans.js";
 import { servicePages, servicePath } from "../src/data/servicePages.js";
 import { site } from "../src/data/site.js";
+import {
+  IMAGE_NS,
+  MAX_SITEMAP_URLS,
+  PRIVATE_PATH_PATTERN,
+  SITEMAP_NS,
+  allSeoEntries,
+  buildSitemapFiles,
+  isNoindex,
+  sitemapGroups,
+} from "./seo-sitemaps.mjs";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const distDir = path.join(rootDir, "dist");
 // Derived from the content catalogues, so adding a page, service, project or
 // article never requires editing a hard-coded total here. (+1 is /faq.)
+// Noindex entries are excluded the same way the sitemap builder excludes them.
 const expectedRouteCount =
-  Object.values(seoPages).filter((entry) => !entry.robots?.startsWith("noindex")).length +
+  Object.values(seoPages).filter((entry) => !isNoindex(entry)).length +
   1 +
-  locationSeoEntries.length +
-  serviceSeoEntries.length +
+  locationSeoEntries.filter((entry) => !isNoindex(entry)).length +
+  serviceSeoEntries.filter((entry) => !isNoindex(entry)).length +
   publishedProjects.length +
   publishedBlogPosts.length;
 const requiredRoutes = new Set([
@@ -64,22 +75,44 @@ function linkHref(html, rel) {
   return html.match(new RegExp(`<link[^>]+rel=["']${rel}["'][^>]+href=["']([^"']+)["'][^>]*>`, "i"))?.[1] || "";
 }
 
+// Sitemaps: the built files must be exactly what the catalogues produce, list
+// every indexable route once, and never list private, noindex or redirected URLs.
+const expectedSitemaps = buildSitemapFiles();
+const groups = sitemapGroups();
 const sitemapIndex = await readFile(path.join(distDir, "sitemap.xml"), "utf8");
 const sitemapFiles = [...sitemapIndex.matchAll(/<loc>https:\/\/mspixelpulse\.com\/([^<]+\.xml)<\/loc>/g)].map((match) => match[1]);
-assert(sitemapFiles.length === 4, `Expected 4 focused sitemaps, found ${sitemapFiles.length}.`);
-
-const routes = [];
-for (const sitemapFile of sitemapFiles) {
-  const xml = await readFile(path.join(distDir, sitemapFile), "utf8");
-  const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
-  assert(urls.length > 0, `${sitemapFile} contains no URLs.`);
-  for (const url of urls) {
-    assert(url.startsWith(`${site.url}/`), `Non-canonical sitemap URL: ${url}`);
-    routes.push(new URL(url).pathname);
-  }
+assert(sitemapIndex.includes(`<sitemapindex xmlns="${SITEMAP_NS}">`), "Sitemap index is missing the sitemap namespace.");
+assert(
+  JSON.stringify(sitemapFiles) === JSON.stringify(groups.map((group) => group.file)),
+  `Sitemap index lists ${sitemapFiles.join(", ")}; expected ${groups.map((group) => group.file).join(", ")}.`,
+);
+for (const [name, xml] of Object.entries(expectedSitemaps)) {
+  const built = await readFile(path.join(distDir, name), "utf8");
+  assert(built === xml, `dist/${name} differs from the catalogues. Re-run the build; sitemaps must be generated, never hand-edited.`);
 }
 
+const routes = [];
+const sitemapImages = [];
+for (const sitemapFile of sitemapFiles) {
+  const xml = await readFile(path.join(distDir, sitemapFile), "utf8");
+  assert(xml.includes(`xmlns="${SITEMAP_NS}"`), `${sitemapFile} is missing the sitemap namespace.`);
+  if (xml.includes("<image:image>")) assert(xml.includes(`xmlns:image="${IMAGE_NS}"`), `${sitemapFile} uses image entries without the image namespace.`);
+  const urls = [...xml.matchAll(/<url><loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+  assert(urls.length > 0, `${sitemapFile} contains no URLs.`);
+  assert(urls.length <= MAX_SITEMAP_URLS, `${sitemapFile} holds ${urls.length} URLs; split it.`);
+  for (const url of urls) {
+    assert(url.startsWith(`${site.url}/`) || url === site.url, `Non-canonical sitemap URL: ${url}`);
+    routes.push(new URL(url).pathname);
+  }
+  for (const match of xml.matchAll(/<image:loc>([^<]+)<\/image:loc>/g)) sitemapImages.push(`${sitemapFile}: ${match[1]}`);
+}
+
+const indexableEntries = allSeoEntries().filter((entry) => !isNoindex(entry));
 assert(routes.length === expectedRouteCount, `Expected ${expectedRouteCount} indexable routes, found ${routes.length}.`);
+const missingFromSitemaps = indexableEntries.map((entry) => entry.path).filter((route) => !routes.includes(route));
+const unexpectedInSitemaps = routes.filter((route) => !indexableEntries.some((entry) => entry.path === route));
+assert(missingFromSitemaps.length === 0, `Indexable routes missing from the sitemaps:\n${missingFromSitemaps.join("\n")}`);
+assert(unexpectedInSitemaps.length === 0, `Sitemap URLs that are not indexable catalogue routes:\n${unexpectedInSitemaps.join("\n")}`);
 requiredRoutes.add("/projects/lumina-dental-studio");
 requiredRoutes.add("/projects/aurel-frame");
 requiredRoutes.add("/projects/savora-kitchen-table");
@@ -87,8 +120,18 @@ assert(!routes.includes("/projects/savora-restaurant-operations"), "Retired oper
 requiredRoutes.add("/projects/aurelia-restaurant-bar");
 assert(new Set(routes).size === routes.length, "Duplicate URLs were found across sitemap files.");
 for (const route of requiredRoutes) assert(routes.includes(route), `Missing required route ${route}.`);
-assert(!routes.some((route) => /^\/(?:admin|client|dev|login|register|debug|api)(?:\/|$)/.test(route)), "A private route entered a sitemap.");
+assert(!routes.some((route) => PRIVATE_PATH_PATTERN.test(route)), "A private route entered a sitemap.");
 
+for (const item of sitemapImages) {
+  const url = item.slice(item.indexOf(": ") + 2);
+  assert(url.startsWith(`${site.url}/`), `Sitemap image is not on the production host: ${item}`);
+  assert(await exists(path.join(distDir, new URL(url).pathname.replace(/^\//, ""))), `Sitemap image file is missing from dist: ${item}`);
+}
+
+// Short pages such as /contact are mostly a form; anything below this is an
+// empty or broken prerender rather than a deliberately brief page.
+const minimumPrerenderedWords = 60;
+const linkedRoutes = new Set();
 const titles = new Map();
 const descriptions = new Map();
 const headings = new Map();
@@ -120,6 +163,26 @@ for (const route of routes) {
   assert(metaContent(html, "og:url") === canonical, `Open Graph URL mismatch on ${route}.`);
   assert(metaContent(html, "twitter:title") === title, `Twitter title mismatch on ${route}.`);
   assert(metaContent(html, "twitter:description") === description, `Twitter description mismatch on ${route}.`);
+  assert(metaContent(html, "twitter:card") === "summary_large_image", `Missing large Twitter card on ${route}.`);
+
+  const shareImage = metaContent(html, "og:image");
+  assert(shareImage && metaContent(html, "twitter:image") === shareImage, `Open Graph and Twitter images differ or are missing on ${route}.`);
+  assert(/^https:\/\//.test(shareImage), `Share image must be an absolute https URL on ${route}: ${shareImage}`);
+  assert(!/\.svg(?:[?#]|$)/i.test(shareImage), `Share image on ${route} is SVG, which social networks do not render: ${shareImage}`);
+  if (shareImage.startsWith(`${site.url}/`)) {
+    const sharePath = new URL(shareImage).pathname.replace(/^\//, "");
+    assert(await exists(path.join(distDir, sharePath)), `Share image for ${route} is missing from dist: ${shareImage}`);
+  }
+  assert(metaContent(html, "og:image:alt"), `Missing share image alt text on ${route}.`);
+
+  // The prerendered fallback is what non-rendering crawlers and link previews read.
+  const rootMarkup = html.split('<div id="root">')[1]?.split(/<\/div>\s*<\/body>/)[0] || "";
+  const rootWords = rootMarkup.replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length;
+  assert(rootWords >= minimumPrerenderedWords, `Prerendered body on ${route} has only ${rootWords} words; expected at least ${minimumPrerenderedWords}.`);
+  for (const match of rootMarkup.matchAll(/href=["'](\/[^"'?#]*)/gi)) {
+    const target = match[1].replace(/\/$/, "") || "/";
+    if (target !== route) linkedRoutes.add(target);
+  }
 
   if (titles.has(title)) throw new Error(`Duplicate title on ${route} and ${titles.get(title)}: ${title}`);
   if (descriptions.has(description)) throw new Error(`Duplicate description on ${route} and ${descriptions.get(description)}.`);
@@ -128,10 +191,18 @@ for (const route of routes) {
   descriptions.set(description, route);
   headings.set(h1, route);
 
+  const schemaTypes = new Set();
   for (const match of html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
-    JSON.parse(match[1]);
+    let parsed;
+    try {
+      parsed = JSON.parse(match[1]);
+    } catch (error) {
+      throw new Error(`Invalid JSON-LD on ${route}: ${error.message}`);
+    }
+    for (const block of [parsed].flat()) schemaTypes.add(block?.["@type"]);
     schemaBlocks += 1;
   }
+  if (route !== "/") assert(schemaTypes.has("BreadcrumbList"), `Missing BreadcrumbList JSON-LD on ${route}.`);
 
   for (const match of html.matchAll(/href=["'](\/[^"']*)["']/gi)) {
     const target = match[1].split(/[?#]/)[0];
@@ -150,6 +221,34 @@ for (const route of routes) {
 }
 
 assert(schemaBlocks >= routes.length, `Expected schema coverage across routes, found ${schemaBlocks} blocks.`);
+const orphans = routes.filter((route) => route !== "/" && !linkedRoutes.has(route));
+assert(orphans.length === 0, `Sitemap routes with no internal link from any prerendered page:\n${orphans.join("\n")}`);
+
+// Every other built HTML page must be noindex: nothing indexable may exist
+// outside the sitemaps, and private shells must never be indexable.
+const sitemapRouteSet = new Set(routes);
+async function htmlFiles(dir) {
+  const found = [];
+  for (const item of await readdir(dir, { withFileTypes: true })) {
+    const itemPath = path.join(dir, item.name);
+    if (item.isDirectory()) found.push(...await htmlFiles(itemPath));
+    else if (item.name.endsWith(".html")) found.push(itemPath);
+  }
+  return found;
+}
+for (const filePath of await htmlFiles(distDir)) {
+  const relative = path.relative(distDir, filePath);
+  // Search-engine and platform ownership files are plain verification tokens,
+  // not pages (Google, Yandex, Pinterest and similar naming patterns).
+  if (/^(?:google[0-9a-f]+|yandex_[0-9a-f]+|pinterest-[0-9a-f]+)\.html$/.test(relative)) continue;
+  const route = relative === "index.html" ? "/" : `/${relative.replace(/\.html$/, "")}`;
+  if (sitemapRouteSet.has(route)) continue;
+  const html = await readFile(filePath, "utf8");
+  assert(metaContent(html, "robots").toLowerCase().includes("noindex"), `${route} is built as an indexable page but is not in any sitemap. Add it to a catalogue or mark it noindex.`);
+}
+for (const privateRoute of ["/login", "/portal-shell"]) {
+  assert(metaContent(await readFile(routeFile(privateRoute), "utf8"), "robots").includes("noindex"), `${privateRoute} must be noindex.`);
+}
 assert(brokenLinks.length === 0, `Broken internal links:\n${brokenLinks.join("\n")}`);
 assert(missingImages.length === 0, `Missing local images:\n${missingImages.join("\n")}`);
 
@@ -200,5 +299,8 @@ for (const route of requiredRoutes) assert(llms.includes(`${site.url}${route}`),
 const vercel = JSON.parse(await readFile(path.join(rootDir, "vercel.json"), "utf8"));
 assert(vercel.cleanUrls === true, "Vercel cleanUrls must remain enabled.");
 assert(vercel.trailingSlash === false, "Vercel trailingSlash must enforce non-trailing canonical paths.");
+for (const rule of vercel.redirects.filter((item) => !item.has)) {
+  assert(!routes.includes(rule.source), `Redirected path ${rule.source} must not be in a sitemap.`);
+}
 
-console.log(`SEO validation passed: ${routes.length} unique canonical routes, ${serviceIntents.size} unique service intents, ${schemaBlocks} JSON-LD blocks, one H1 per route, 0 duplicate titles/descriptions/H1s, 0 broken internal links, 0 missing local images.`);
+console.log(`SEO validation passed: ${routes.length} unique canonical routes in ${sitemapFiles.length} sitemaps (${sitemapImages.length} image entries), 0 orphans, ${serviceIntents.size} unique service intents, ${schemaBlocks} JSON-LD blocks, one H1 per route, 0 duplicate titles/descriptions/H1s, 0 broken internal links, 0 missing local images.`);

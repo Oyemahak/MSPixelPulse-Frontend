@@ -1,40 +1,16 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { publishedBlogPosts } from "../src/data/blogPosts.js";
-import { faqSeo, locationSeoEntries, serviceSeoEntries } from "../src/data/discoverabilitySeo.js";
-import { legalPages } from "../src/data/legalPages.js";
-import { publishedProjects } from "../src/data/projects.js";
-import {
-  blogPostSeo,
-  legalSeo,
-  projectSeo,
-  seoPages,
-} from "../src/data/seoPages.js";
 import { site } from "../src/data/site.js";
+import { allSeoEntries, buildSitemapFiles, isNoindex } from "./seo-sitemaps.mjs";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const distDir = path.join(rootDir, "dist");
-const defaultImage = "/logo.svg";
+// Social networks do not render SVG previews, so pages without their own share
+// image fall back to the raster brand image used on the homepage.
+const defaultImage = "/hero/mspixelpulse-web-design-collaboration.webp";
 const indexNowKey = "284323efb94bc7d0fe3fb7d48b1250c0";
-const portalShellSeo = {
-  path: "/portal-shell",
-  title: "Secure workspace — MSPixelPulse",
-  description: "Secure MSPixelPulse client, developer, and admin workspace.",
-  canonical: "/login",
-  robots: "noindex, nofollow",
-};
-
-const entries = [
-  ...Object.values(seoPages),
-  faqSeo,
-  ...locationSeoEntries,
-  ...serviceSeoEntries,
-  portalShellSeo,
-  ...publishedProjects.map(projectSeo),
-  ...publishedBlogPosts.map(blogPostSeo),
-  ...Object.entries(legalPages).map(([page, content]) => legalSeo(page, content)),
-];
+const entries = allSeoEntries();
 
 function absolute(value = "/") {
   return value.startsWith("http") ? value : `${site.url}${value}`;
@@ -46,15 +22,6 @@ function escapeAttribute(value) {
     .replaceAll('"', "&quot;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;");
-}
-
-function escapeXml(value) {
-  return String(value)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&apos;");
 }
 
 function replaceOrInsert(html, pattern, tag) {
@@ -131,22 +98,16 @@ function renderHead(baseHtml, entry, manifest) {
 }
 
 function indexableEntries() {
-  return entries.filter((entry) => !entry.robots?.startsWith("noindex"));
+  return entries.filter((entry) => !isNoindex(entry));
 }
 
+// Writes the sitemap index and child sitemaps into public/ before vite build,
+// so dist/ never holds a stale or flat sitemap even if a later step fails.
+// seo-hardening.mjs writes the same bytes again after the build.
 async function generateSitemap() {
-  const routes = indexableEntries();
-  const urls = routes
-    .map((entry) => {
-      const lastmod = entry.lastModified
-        ? `<lastmod>${escapeXml(entry.lastModified)}</lastmod>`
-        : "";
-      return `  <url><loc>${escapeXml(absolute(entry.path))}</loc>${lastmod}</url>`;
-    })
-    .join("\n");
-  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
-  await writeFile(path.join(rootDir, "public", "sitemap.xml"), sitemap);
-  console.log(`Generated sitemap with ${routes.length} indexable routes.`);
+  const files = buildSitemapFiles();
+  await Promise.all(Object.entries(files).map(([name, xml]) => writeFile(path.join(rootDir, "public", name), xml)));
+  console.log(`Generated sitemap index and ${Object.keys(files).length - 1} child sitemaps with ${indexableEntries().length} indexable routes.`);
 }
 
 async function generateStaticHeads() {

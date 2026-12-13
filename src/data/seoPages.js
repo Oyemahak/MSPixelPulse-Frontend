@@ -90,7 +90,8 @@ export const seoPages = {
     image: "/hero/mspixelpulse-web-design-collaboration.webp",
     component: "src/pages/Home.jsx",
     jsonLd: [organizationJsonLd, websiteJsonLd],
-    lastModified: seoReleaseDate,
+    // Homepage redesign and free-demo promotion shipped 2026-12-12.
+    lastModified: "2026-12-12",
   },
   projects: {
     path: "/projects",
@@ -216,18 +217,25 @@ export const seoPages = {
     canonical: "/blog",
     image: "/hero/mspixelpulse-web-design-collaboration.webp",
     component: "src/pages/Blog.jsx",
-    jsonLd: {
-      "@context": "https://schema.org",
-      "@type": "CollectionPage",
-      "@id": `${absolute("/blog")}#webpage`,
-      name: "MSPixelPulse website and digital growth guides",
-      description:
-        "People-first website, local SEO, AI search, accessibility, performance, content, learning platform, and conversion guidance for Canadian organizations.",
-      url: absolute("/blog"),
-      inLanguage: "en-CA",
-      isPartOf: { "@id": websiteId },
-      publisher: { "@id": organizationId },
-    },
+    jsonLd: [
+      {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "@id": `${absolute("/blog")}#webpage`,
+        name: "MSPixelPulse website and digital growth guides",
+        description:
+          "People-first website, local SEO, AI search, accessibility, performance, content, learning platform, and conversion guidance for Canadian organizations.",
+        url: absolute("/blog"),
+        inLanguage: "en-CA",
+        isPartOf: { "@id": websiteId },
+        publisher: { "@id": organizationId },
+      },
+      // Matches the "Website design blog" crumb every article breadcrumb uses.
+      breadcrumbJsonLd([
+        { name: "Home", path: "/" },
+        { name: "Website design blog", path: "/blog" },
+      ]),
+    ],
     lastModified: seoReleaseDate,
   },
   about: {
@@ -247,7 +255,8 @@ export const seoPages = {
         { name: "About MSPixelPulse", path: "/about" },
       ]),
     ],
-    lastModified: seoReleaseDate,
+    // Founder title and CanSTEM attribution corrected 2026-10-27.
+    lastModified: "2026-10-27",
   },
   websiteAudit: {
     path: "/free-website-audit",

@@ -641,6 +641,19 @@ html[data-theme] body :is(.public-main, .app-footer) .btn.btn-lg {
   font-size: 1rem;
 }
 
+/* Small phones (up to 420px): long labels such as "Get Your Free Website
+   Demo" or "Request a Personalized Quote" broke onto two lines inside cards
+   at 320-390px, mostly because of the 1.15-1.4rem side padding. Trim the
+   padding, and when a label still has to wrap, balance the two lines instead
+   of leaving one word alone. (The homepage hero buttons are styled by the
+   hero work and are left as they are.) */
+@media (max-width: 420px) {
+  html[data-theme] body :is(.public-main, .app-footer) :is(.btn, .liquid-glass-button):not(.hx-hero-primary, .hx-hero-secondary) {
+    padding-inline: 0.9rem;
+    text-wrap: balance;
+  }
+}
+
 /* Primary */
 html[data-theme] body :is(.public-main, .app-footer) .btn-primary {
   border: 1px solid rgba(29, 78, 216, 0.9);

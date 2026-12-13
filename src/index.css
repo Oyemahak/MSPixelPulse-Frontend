@@ -3923,7 +3923,7 @@ html:not([data-theme="dark"]) .app-footer {
 .plan-builder-progress li small {
   overflow: hidden;
   max-width: 100%;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 750;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -4614,8 +4614,10 @@ html:not([data-theme="dark"]) .app-footer {
     height: 2.4rem;
   }
 
+  /* 9.6px was below a readable size; the four short labels fit at 12px
+     even at 320px (about 70px per step). */
   .plan-builder-progress li small {
-    font-size: 0.6rem;
+    font-size: 0.75rem;
   }
 
   .contact-builder-summary {

@@ -108,7 +108,7 @@
 
   .blog-page .blog-hero-meta li {
     flex: 0 1 auto;
-    font-size: 0.69rem;
+    font-size: 0.75rem;
     white-space: normal;
   }
 
@@ -261,8 +261,9 @@
 }
 
 @media (max-width: 390px) {
+  /* 12px floor: these are tappable links (they were 10.2px). */
   .blog-page .blog-section-nav-links > a {
-    font-size: 0.64rem;
+    font-size: 0.75rem;
   }
 
   .blog-page .blog-hero-copy h1 {
@@ -270,7 +271,7 @@
   }
 
   .blog-page .blog-hero-meta li {
-    font-size: 0.66rem;
+    font-size: 0.75rem;
   }
 }
 

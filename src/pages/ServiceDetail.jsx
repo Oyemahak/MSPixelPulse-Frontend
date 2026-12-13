@@ -239,7 +239,7 @@ export default function ServiceDetail({ slug: slugOverride }) {
               icon={LuFolderOpen}
               title="Published work connected to this service"
               titleId="service-projects-title"
-              lead="Each example carries its own label, so live client work, the founder's in-house work, demos, and technical projects are never presented as the same thing."
+              lead="Each example carries its own label, so live client work, the founder's freelance and in-house work, demos, and technical projects are never presented as the same thing."
             >
               <Link className="svc-text-link" to="/projects">Browse all projects <LuArrowRight aria-hidden="true" /></Link>
             </SectionHead>

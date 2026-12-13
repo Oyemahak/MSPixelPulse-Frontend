@@ -5,7 +5,7 @@ export default {
     "A WordPress website for a Brampton salon and spa, built around a full price list, current offers, certificate courses and WhatsApp booking.",
   overview: [
     "Aimze Studio is a salon and spa in Brampton, Ontario, offering hair, aesthetics, laser, massage and wellness services along with beauty certificate courses. Its live website introduces the newly renovated studio, lists services with prices and gives visitors several ways to book.",
-    "Mahak Patel, the founder of MSPixelPulse, built the site as personal freelance work: the repository starts in July 2025, before MSPixelPulse launched, and the live footer credits the design and development to Mahak Patel personally. It was not contracted through MSPixelPulse.",
+    "Mahak Patel, the founder of MSPixelPulse, built the site as personal freelance work: the repository starts in July 2025, before MSPixelPulse launched, and the live footer credits the design and development to the founder by name. It was not contracted through MSPixelPulse.",
     "The site runs on WordPress. Custom page sections such as the pricing list, offers grid and course tables are kept in a separate code repository with development and production versions.",
   ],
   problem: [

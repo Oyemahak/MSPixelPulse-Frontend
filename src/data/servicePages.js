@@ -580,7 +580,7 @@ export const servicePages = [
     platforms: ["React", "WordPress"],
     iconKey: "business",
     image: "/projects/mockups/aimze-studio.webp",
-    imageAlt: "Aimze Studio Salon and Spa website, live client work, shown in desktop and mobile frames",
+    imageAlt: "Aimze Studio Salon and Spa website, a founder freelance project, shown in desktop and mobile frames",
     heroProjects: ["aimze-salon", "unity-and-hope-home-care"],
     catalogueDescription: "Affordable website packages for local service businesses, with published starting prices and a free demo before you commit.",
     tags: ["Published packages", "Lead generation", "Mobile-first"],

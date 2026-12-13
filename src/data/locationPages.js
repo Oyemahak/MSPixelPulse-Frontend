@@ -64,7 +64,7 @@ export const locationPages = [
       },
       {
         heading: "How MSPixelPulse works with Brampton clients",
-        body: "MSPixelPulse is a founder-led studio. Mahak Patel plans and builds the work, so the person you brief is the person who delivers it. Projects run remotely by video call, phone, WhatsApp, and email, and every scope is confirmed in a written quote before production starts. Project examples on this page are labelled as live client work, the founder's in-house work, or demos.",
+        body: "MSPixelPulse is a founder-led studio. Mahak Patel plans and builds the work, so the person you brief is the person who delivers it. Projects run remotely by video call, phone, WhatsApp, and email, and every scope is confirmed in a written quote before production starts. Project examples on this page are labelled as live client work, the founder's own freelance projects, the founder's in-house work, or demos.",
         links: [
           { to: "/projects", label: "Browse all projects with their labels" },
           { to: "/faq", label: "Read common questions" },

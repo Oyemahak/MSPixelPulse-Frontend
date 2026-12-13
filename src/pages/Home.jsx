@@ -230,7 +230,7 @@ export default function Home() {
             ))}
           </dl>
           <p className="hx-proof-note">
-            Counted from our published portfolio. Client work, demos and concepts are always labelled separately.{" "}
+            Counted from our published portfolio. Client work, the founder's freelance projects, demos and concepts are always labelled separately.{" "}
             <Link to="/projects">See every project</Link>
           </p>
         </Container>
@@ -317,7 +317,7 @@ export default function Home() {
             <header className="hx-heading">
               <p className="hx-eyebrow">Featured work</p>
               <h2 id="home-work-title">Real websites, shown honestly.</h2>
-              <p>Every project is labelled as client work, in-house work, a demo or a concept, so you always know what you are looking at.</p>
+              <p>Every project is labelled as client work, the founder's freelance or in-house work, a demo or a concept, so you always know what you are looking at.</p>
             </header>
             <div className="hx-showcase">
               <div className="hx-showcase-tabs" role="tablist" aria-label="Featured projects">

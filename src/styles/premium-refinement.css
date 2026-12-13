@@ -545,15 +545,6 @@ html[data-theme="dark"] body .public-main :is(.blog-popular-rank strong, .blog-c
 }
 
 /* Tinted full-bleed bands that fade in and out of the canvas. */
-html[data-theme] body .public-main .section-band {
-  background: linear-gradient(
-    180deg,
-    transparent 0%,
-    var(--band-tint) 14%,
-    var(--band-tint) 86%,
-    transparent 100%
-  );
-}
 
 /* Structural cards share one glass surface and one restrained hover. */
 html[data-theme] body .public-main :is(
@@ -812,9 +803,6 @@ html[data-theme] body .public-main .project-catalog-card .project-catalog-action
   gap: 0.625rem;
 }
 
-html[data-theme] body .public-main .project-catalog-card .project-catalog-actions.has-two {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
 
 html[data-theme] body .public-main .project-catalog-card .project-catalog-actions > .btn {
   width: 100%;
@@ -825,11 +813,6 @@ html[data-theme] body .public-main .project-catalog-card .project-catalog-action
   white-space: nowrap;
 }
 
-@media (max-width: 359px) {
-  html[data-theme] body .public-main .project-catalog-card .project-catalog-actions.has-two {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
 
 /* ── Projects: filter toolbar ──────────────────────────────────────────── */
 

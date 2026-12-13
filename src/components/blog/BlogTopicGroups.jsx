@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { LuArrowRight, LuBriefcaseBusiness, LuGraduationCap, LuWorkflow } from "react-icons/lu";
+import { CARD_COVER_SIZES, coverSrcSet } from "@/lib/coverImage.js";
 
 const groupIcons = {
   schools: LuGraduationCap,
@@ -35,6 +36,8 @@ export default function BlogTopicGroups({ groups }) {
             <Link className="blog-topic-lead" to={`/blog/${lead.slug}`}>
               <img
                 src={lead.coverPreview || lead.cover}
+                srcSet={coverSrcSet(lead.coverPreview || lead.cover)}
+                sizes={coverSrcSet(lead.coverPreview || lead.cover) ? CARD_COVER_SIZES : undefined}
                 alt=""
                 width="640"
                 height="360"

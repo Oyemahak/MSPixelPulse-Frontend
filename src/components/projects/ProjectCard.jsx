@@ -5,6 +5,7 @@ import { applyProjectImageFallback } from "@/lib/projectImageFallback.js";
 import { projectCardSummary } from "@/lib/projectCardSummary.js";
 import { categoryInfo, projectCategory } from "@/lib/portfolioStats.js";
 import { screensFor } from "@/data/caseStudies/screens.js";
+import { CARD_IMAGE_SIZES, mockupImageProps } from "@/lib/projectImage.js";
 
 function categoryBadgeLabel(project) {
   return project.categoryLabel || categoryInfo(projectCategory(project)).label;
@@ -40,6 +41,7 @@ export default function ProjectCard({ project, headingLevel = "h3", placement = 
       <Link to={path} className="cs-card-media" tabIndex={-1} aria-hidden="true">
         <img
           src={image.src}
+          {...mockupImageProps(image.src, CARD_IMAGE_SIZES)}
           alt=""
           width={image.width}
           height={image.height}

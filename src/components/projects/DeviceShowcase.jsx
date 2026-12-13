@@ -1,5 +1,6 @@
 import { applyProjectImageFallback } from "@/lib/projectImageFallback.js";
 import { SCREENS_CAPTURED_ON } from "@/data/caseStudies/screens.js";
+import { CASE_STUDY_HERO_SIZES, caseStudyHeroSrcSet } from "@/lib/projectImage.js";
 
 const capturedLabel = new Date(`${SCREENS_CAPTURED_ON}T12:00:00Z`).toLocaleDateString("en-CA", {
   year: "numeric",
@@ -34,6 +35,8 @@ export default function DeviceShowcase({ project, desktop, mobile }) {
           </div>
           <img
             src={project.thumb}
+            srcSet={caseStudyHeroSrcSet(project)}
+            sizes={caseStudyHeroSrcSet(project) ? CASE_STUDY_HERO_SIZES : undefined}
             alt={project.imageAlt || `${project.title} preview`}
             width="1200"
             height="750"
@@ -60,8 +63,8 @@ export default function DeviceShowcase({ project, desktop, mobile }) {
         </div>
         <img
           src={desktop.src}
-          srcSet={desktop.srcSmall ? `${desktop.srcSmall} ${desktop.smallWidth}w, ${desktop.src} ${desktop.width}w` : undefined}
-          sizes="(min-width: 1100px) 640px, 92vw"
+          srcSet={caseStudyHeroSrcSet(project, desktop)}
+          sizes={CASE_STUDY_HERO_SIZES}
           alt={desktop.alt}
           width={desktop.width}
           height={desktop.height}

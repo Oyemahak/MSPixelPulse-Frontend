@@ -6,6 +6,7 @@ import {
   LuMapPin,
 } from "react-icons/lu";
 import { ButtonLink } from "@/components/ui/Button.jsx";
+import { CARD_COVER_SIZES, coverSrcSet } from "@/lib/coverImage.js";
 
 export default function BlogCard({ post, rank, featured = false }) {
   return (
@@ -18,6 +19,8 @@ export default function BlogCard({ post, rank, featured = false }) {
         >
           <img
             src={post.coverPreview || post.cover}
+            srcSet={coverSrcSet(post.coverPreview || post.cover)}
+            sizes={coverSrcSet(post.coverPreview || post.cover) ? CARD_COVER_SIZES : undefined}
             alt={post.coverAlt}
             className="blog-card-image"
             loading={rank === 1 ? "eager" : "lazy"}

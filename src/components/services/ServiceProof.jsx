@@ -3,6 +3,7 @@ import { LuArrowRight, LuCheck, LuFileText, LuMessageSquareText } from "react-ic
 import { ButtonLink } from "@/components/ui/Button.jsx";
 import { projectCardSummary } from "@/lib/projectCardSummary.js";
 import "@/styles/growth-services.css";
+import { CARD_IMAGE_SIZES, mockupImageProps } from "@/lib/projectImage.js";
 
 /**
  * Related-work row. Each card shows the project's own category label
@@ -16,7 +17,7 @@ export function RelatedWork({ projects = [], placement = "service_related_work" 
       {projects.map((project) => (
         <li key={project.slug}>
           <article className="svc-card svc-work-card">
-            <img src={project.thumb} alt={project.imageAlt} width="1200" height="750" loading="lazy" decoding="async" />
+            <img src={project.thumb} {...mockupImageProps(project.thumb, CARD_IMAGE_SIZES)} alt={project.imageAlt} width="1200" height="750" loading="lazy" decoding="async" />
             <div className="svc-work-body">
               <span className="svc-label">{project.label}</span>
               <h3>{project.title}</h3>

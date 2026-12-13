@@ -27,6 +27,7 @@ import { blogDemoPath } from "@/data/blogBlocks.js";
 import { serviceCtaLabels } from "@/data/serviceCtaLabels.js";
 import { publishedBlogPosts } from "@/data/blogPosts.js";
 import { blogPostSeo } from "@/data/seoPages.js";
+import { ARTICLE_COVER_SIZES, coverSrcSet } from "@/lib/coverImage.js";
 
 function sectionId(heading) {
   return heading
@@ -127,8 +128,12 @@ export default function BlogPost() {
             </div>
 
             <figure className="blog-article-cover">
+              {/* srcset/sizes must stay in step with the preload that
+                  generate-seo.mjs writes into this page's static HTML. */}
               <img
                 src={post.cover}
+                srcSet={coverSrcSet(post.cover)}
+                sizes={coverSrcSet(post.cover) ? ARTICLE_COVER_SIZES : undefined}
                 alt={post.coverAlt}
                 width="1200"
                 height="675"

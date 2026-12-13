@@ -1,10 +1,18 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { LuCaptions, LuMaximize, LuMinimize, LuPlay } from "react-icons/lu";
 import { trackEvent } from "@/lib/analytics.js";
+import { POSTER_SIZES, posterSrcSet } from "@/lib/videoPoster.js";
 
 // Click-to-play player for locally hosted marketing videos.
 // - Nothing but the poster (and, with captions on, the small captions file)
 //   downloads until the visitor presses play; sound never starts on its own.
+//   The <source> and <track> elements are not even in the page until the
+//   player comes within APPROACH_MARGIN of the viewport (or is pressed), so
+//   no browser can fetch video bytes or metadata for a player far down the
+//   page; with Save-Data on they are attached only when play is pressed.
+// - The poster is a responsive image (src/lib/videoPoster.js): a phone gets a
+//   480-960px copy instead of the 1280px desktop poster.
 // - The designed poster covers the player until the first frame is actually
 //   playing, so there is never a black or grey rectangle: not before the
 //   poster image arrives (the frame itself is a branded panel), not while the
@@ -35,6 +43,12 @@ import { trackEvent } from "@/lib/analytics.js";
 // - A transcript beside the player is kept as it is.
 const CAPTIONS_KEY = "mspixelpulse-video-captions";
 const PLAY_EVENT = "mspixelpulse:video-play";
+const APPROACH_MARGIN = "600px 0px";
+
+function saveData() {
+  const connection = typeof navigator === "undefined" ? null : navigator.connection;
+  return Boolean(connection?.saveData);
+}
 
 function storedCaptions() {
   try {
@@ -92,6 +106,29 @@ export default function VideoPlayer({
   const [iosFullscreen, setIosFullscreen] = useState(false);
   const posterRef = useRef(null);
   const [posterFailed, setPosterFailed] = useState(false);
+  // The poster copy the browser chose from the srcset; reused as the <video>
+  // poster once playback starts, so pressing play does not fetch another one.
+  const [posterShown, setPosterShown] = useState(poster);
+  // Whether the <source>/<track> elements are in the page yet (see above).
+  const [attached, setAttached] = useState(false);
+
+  // Attach the sources once the player approaches the viewport. preload="none"
+  // still means nothing downloads before play; this only lets the browser pick
+  // a source in advance. Save-Data visitors skip it (attached on play).
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (attached || !frame || saveData() || typeof IntersectionObserver === "undefined") return undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setAttached(true);
+        observer.disconnect();
+      },
+      { rootMargin: APPROACH_MARGIN },
+    );
+    observer.observe(frame);
+    return () => observer.disconnect();
+  }, [attached]);
 
   // One narrated video at a time: when this player starts, every other
   // VideoPlayer on the page pauses (the muted hero background is not a
@@ -153,7 +190,8 @@ export default function VideoPlayer({
     });
     setCaption(captionsOn ? cueText(tracks[0]) : "");
     return () => tracks.forEach((track) => track.removeEventListener("cuechange", update));
-  }, [captionsOn]);
+    // `attached`: the <track> only exists once the sources are attached.
+  }, [captionsOn, attached]);
 
   // The browser's own captions menu (Chrome's ⋮ > Captions, Safari's CC
   // button, also inside native fullscreen) is the same switch as the
@@ -241,7 +279,14 @@ export default function VideoPlayer({
     focusPending.current = fromError || document.activeElement === startRef.current;
     // The message is about to go; keep focus on the play button meanwhile.
     if (fromError) startRef.current?.focus({ preventScroll: true });
-    if (state === "error") video.load();
+    // Pressed before the player came near the viewport (or with Save-Data):
+    // put the sources in now, synchronously, and load() so the browser picks
+    // one at once (Safari otherwise leaves play() pending), all still inside
+    // the click (Safari only plays with sound from a user gesture).
+    if (!attached) {
+      flushSync(() => setAttached(true));
+      video.load();
+    } else if (state === "error") video.load();
     setState("loading");
     trackEvent("video_start", eventBase);
     video.muted = false;
@@ -329,7 +374,7 @@ export default function VideoPlayer({
             // The cover shows the poster until playback; the attribute (for a
             // native-controls fallback) is set only once the visitor presses
             // play, because a <video poster> downloads eagerly even off-screen.
-            poster={state === "idle" ? undefined : poster}
+            poster={state === "idle" ? undefined : posterShown}
             width={width}
             height={height}
             aria-label={title}
@@ -344,11 +389,11 @@ export default function VideoPlayer({
             onEnded={() => trackEvent("video_complete", eventBase)}
             onError={() => fail()}
           >
-            {sources.map((source, index) => (
+            {attached && sources.map((source, index) => (
               // A missing file fires "error" on its <source>, not on <video>.
               <source key={source.src} src={source.src} type={source.type} onError={index === sources.length - 1 ? () => fail() : undefined} />
             ))}
-            {captions && <track kind="captions" src={captionsDisplay || captions} srcLang="en" label="English" />}
+            {attached && captions && <track kind="captions" src={captionsDisplay || captions} srcLang="en" label="English" />}
           </video>
           <div className="hx-video-cover" aria-hidden={playing || undefined}>
             {/* Shown on the branded panel until the poster image (inside the
@@ -377,6 +422,8 @@ export default function VideoPlayer({
               <img
                 ref={posterRef}
                 src={poster}
+                srcSet={posterSrcSet(poster)}
+                sizes={posterSrcSet(poster) ? POSTER_SIZES : undefined}
                 alt={posterAlt}
                 loading={posterLoading}
                 decoding="async"
@@ -388,7 +435,10 @@ export default function VideoPlayer({
                 // while loading, so a good poster paints as soon as it arrives
                 // (it is the LCP element on some pages).
                 data-failed={posterFailed || undefined}
-                onLoad={() => setPosterFailed(false)}
+                onLoad={(event) => {
+                  setPosterFailed(false);
+                  setPosterShown(event.currentTarget.currentSrc || poster);
+                }}
                 onError={() => setPosterFailed(true)}
               />
               {/* Bottom-left, so it never covers the title designed into the poster. */}

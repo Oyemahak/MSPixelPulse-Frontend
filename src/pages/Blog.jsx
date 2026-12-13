@@ -1,5 +1,4 @@
-import { useDeferredValue, useEffect, useMemo, useState } from "react";
-import { AnimatePresence, motion as Motion, useReducedMotion } from "framer-motion";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   LuArrowRight,
@@ -19,6 +18,8 @@ import { publishedBlogPosts } from "@/data/blogPosts.js";
 import { blogPillarOrder, resolveTopicGroups } from "@/data/blogTopicGroups.js";
 import { seoPages } from "@/data/seoPages.js";
 import { PageEyebrow } from "@/components/public/PublicPageHeader.jsx";
+import { useScrollReveal } from "@/hooks/useScrollReveal.js";
+import { BLOG_HERO_COVER_SIZES, coverSrcSet } from "@/lib/coverImage.js";
 
 const INITIAL_LIBRARY_COUNT = 9;
 const LOAD_INCREMENT = 9;
@@ -30,8 +31,14 @@ const pillarRank = (pillar) => {
   return index === -1 ? blogPillarOrder.length : index;
 };
 
+// No animation library on this page: the hero is shown as soon as it renders
+// (its intro paragraph and cover image are the page's LCP candidates, and an
+// opacity entrance kept them from counting as painted), and sections further
+// down use the site's own CSS scroll reveal (useScrollReveal, which already
+// skips visitors who prefer reduced motion).
 export default function Blog() {
-  const prefersReducedMotion = useReducedMotion();
+  const pageRef = useRef(null);
+  useScrollReveal(pageRef);
   const [activePillar, setActivePillar] = useState("All");
   const [search, setSearch] = useState("");
   const deferredSearch = useDeferredValue(search);
@@ -95,7 +102,7 @@ export default function Blog() {
   const remainingCount = Math.max(filteredPosts.length - visiblePosts.length, 0);
 
   return (
-    <div className="blog-page">
+    <div ref={pageRef} className="blog-page">
       <Meta {...seoPages.blog} />
 
       <section className="blog-hero">
@@ -125,12 +132,7 @@ export default function Blog() {
           </nav>
 
           <div className="blog-hero-grid">
-            <Motion.div
-              className="blog-hero-copy"
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.35, ease: "easeOut" }}
-            >
+            <div className="blog-hero-copy">
               <PageEyebrow icon={LuBookOpen} className="blog-eyebrow">
                 MSPixelPulse insights
               </PageEyebrow>
@@ -158,16 +160,13 @@ export default function Blog() {
                 <li>{pillars.length - 1} clear categories</li>
                 <li>Made for Canadian businesses</li>
               </ul>
-            </Motion.div>
+            </div>
 
-            <Motion.div
-              className="blog-hero-visual"
-              initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.97 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.4, ease: "easeOut", delay: 0.06 }}
-            >
+            <div className="blog-hero-visual">
               <img
                 src={heroPost.cover}
+                srcSet={coverSrcSet(heroPost.cover)}
+                sizes={coverSrcSet(heroPost.cover) ? BLOG_HERO_COVER_SIZES : undefined}
                 alt={heroPost.coverAlt}
                 width="1200"
                 height="675"
@@ -184,7 +183,7 @@ export default function Blog() {
                   <LuArrowRight aria-hidden="true" />
                 </Link>
               </div>
-            </Motion.div>
+            </div>
           </div>
         </Container>
       </section>
@@ -213,6 +212,7 @@ export default function Blog() {
 
       <section
         id="popular-guides"
+        data-reveal
         className="blog-popular-section"
         aria-labelledby="popular-guides-heading"
       >
@@ -230,16 +230,9 @@ export default function Blog() {
 
           <div className="blog-popular-grid">
             {popularPosts.map((post, index) => (
-              <Motion.div
-                key={post.slug}
-                className={index === 0 ? "blog-popular-lead" : ""}
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.12 }}
-                transition={{ duration: 0.28, delay: prefersReducedMotion ? 0 : Math.min(index * 0.035, 0.2) }}
-              >
+              <div key={post.slug} className={index === 0 ? "blog-popular-lead" : ""}>
                 <BlogCard post={post} rank={post.popularRank} featured={index === 0} />
-              </Motion.div>
+              </div>
             ))}
           </div>
         </Container>
@@ -335,22 +328,13 @@ export default function Blog() {
           </p>
 
           {visiblePosts.length > 0 ? (
-            <Motion.div layout className="blog-library-grid">
-              <AnimatePresence mode="popLayout" initial={false}>
-                {visiblePosts.map((post) => (
-                  <Motion.div
-                    layout
-                    key={post.slug}
-                    initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
-                    transition={{ duration: 0.24 }}
-                  >
-                    <BlogCard post={post} />
-                  </Motion.div>
-                ))}
-              </AnimatePresence>
-            </Motion.div>
+            <div className="blog-library-grid">
+              {visiblePosts.map((post) => (
+                <div key={post.slug}>
+                  <BlogCard post={post} />
+                </div>
+              ))}
+            </div>
           ) : (
             <div className="blog-empty-state">
               <LuSearch aria-hidden="true" />

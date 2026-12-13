@@ -1,0 +1,28 @@
+/* Loaded last (src/main.jsx). Cosmetic savings for low-power devices only:
+   <html data-low-power> is set by src/lib/lowPower.js (Save-Data, or little
+   memory / few CPU cores). Everyone else sees the design unchanged.
+
+   - Live backdrop blur is recomputed on every scroll frame under fixed and
+     sticky glass (header, cookie banner, floating buttons), which is costly on
+     weak GPUs; it is switched off, and the header uses the same opaque surface
+     as the no-blur fallback in premium-refinement.css.
+   - The hero devices' gentle float (the only continuous animation on public
+     pages) stops; the background video keeps its own pause control. */
+html[data-low-power] *,
+html[data-low-power] *::before,
+html[data-low-power] *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+html[data-low-power][data-theme="light"] body .public-site-header .site-glass-header {
+  background: rgba(248, 250, 252, 0.97) !important;
+}
+
+html[data-low-power][data-theme="dark"] body .public-site-header .site-glass-header {
+  background: rgba(11, 18, 34, 0.97) !important;
+}
+
+html[data-low-power] .hx-hero-showcase-item {
+  animation: none !important;
+}

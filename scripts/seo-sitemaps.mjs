@@ -9,6 +9,7 @@
 // `lastModified` and case-study `verifiedOn`), so two builds of the same
 // content produce byte-identical sitemaps.
 import { publishedBlogPosts } from "../src/data/blogPosts.js";
+import { caseStudyFor } from "../src/data/caseStudies/index.js";
 import { projectScreens } from "../src/data/caseStudies/screens.js";
 import { faqSeo, locationSeoEntries, serviceSeoEntries } from "../src/data/discoverabilitySeo.js";
 import { legalPages } from "../src/data/legalPages.js";
@@ -50,7 +51,7 @@ export function allSeoEntries() {
     ...locationSeoEntries,
     ...serviceSeoEntries,
     portalShellSeo,
-    ...publishedProjects.map((project) => projectSeo(project, projectPageVideosFor(project))),
+    ...publishedProjects.map((project) => projectSeo(project, projectPageVideosFor(project), { verifiedOn: caseStudyFor(project.slug)?.verifiedOn })),
     ...publishedBlogPosts.map(blogPostSeo),
     ...Object.entries(legalPages).map(([page, content]) => legalSeo(page, content)),
   ];
@@ -92,7 +93,7 @@ export function sitemapGroups() {
 
   const serviceEntries = serviceSeoEntries.filter((entry) => !isNoindex(entry));
   const projectEntries = publishedProjects.map((project) => ({
-    ...projectSeo(project, projectPageVideosFor(project)),
+    ...projectSeo(project, projectPageVideosFor(project), { verifiedOn: caseStudyFor(project.slug)?.verifiedOn }),
     sitemapImages: projectSitemapImages(project),
   }));
   const blogEntries = publishedBlogPosts.map((post) => ({

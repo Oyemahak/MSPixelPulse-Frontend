@@ -41,6 +41,7 @@ import { freeDemoIncluded, freeDemoPath } from "@/data/freeDemo.js";
 import { growthConsultCard, growthPackagesIntro, growthPricingNote, growthServices } from "@/data/growthServices.js";
 import { projectCardSummary } from "@/lib/projectCardSummary.js";
 import { useScrollReveal } from "@/hooks/useScrollReveal.js";
+import { mockupImageProps } from "@/lib/projectImage.js";
 
 // Hero device mockups: loaded on demand so the capture catalogue stays out of
 // the main bundle. Laptops and up fetch the chunk straight away; phones and
@@ -434,6 +435,7 @@ export default function Home() {
                   <img
                     key={active.thumb}
                     src={active.thumb}
+                    {...mockupImageProps(active.thumb, "(min-width: 960px) 46vw, 92vw")}
                     alt={active.imageAlt || `${active.title} website preview`}
                     loading="lazy"
                     decoding="async"
@@ -587,6 +589,7 @@ export default function Home() {
               <Link to={`/projects/${lmsProject.slug || lmsProject.id}`} className="hx-media-card">
                 <img
                   src={lmsProject.thumb}
+                  {...mockupImageProps(lmsProject.thumb, "(min-width: 960px) 46vw, 92vw")}
                   alt={lmsProject.imageAlt || `${lmsProject.title} preview`}
                   loading="lazy"
                   decoding="async"

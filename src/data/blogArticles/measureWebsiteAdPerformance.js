@@ -160,8 +160,7 @@ export const measureWebsiteAdPerformancePost = {
     sources.ga4Pii,
     sources.opcPipedaBrief,
   ],
-  // TODO(NS): consider the Google Ads management service page here once it exists (this guide covers ad conversion tracking).
-  relatedService: { to: "/services/website-seo" },
+  relatedService: { to: "/services/google-ads-management" },
   related: [
     "seo-measurement-small-business-ga4-search-console",
     "google-ads-cost-small-business-canada",

@@ -1,7 +1,7 @@
 import { publishedProjects } from "@/data/projects.js";
 
 // Names that keep their capital when a service is mentioned mid-sentence.
-const properFirstWords = new Set(["WordPress", "React", "Moodle", "UX/UI", "AODA"]);
+const properFirstWords = new Set(["WordPress", "React", "Moodle", "UX/UI", "AODA", "Google"]);
 
 export function inSentence(label = "") {
   const [first = ""] = label.split(" ");

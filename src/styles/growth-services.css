@@ -1,0 +1,774 @@
+/* Digital growth services: the homepage growth section, the website and
+   marketing package cards, the marketing cards on /pricing and /services,
+   pricing on request on service pages, and the marketing fields on the
+   contact and free-demo forms.
+
+   Kept out of the render-blocking stylesheet (main.jsx): it loads with the
+   lazy route chunks that use it, and on the homepage with the lazily loaded
+   package cards, so it never delays the first paint. */
+
+/* ── More than websites: digital growth services (homepage) ────────────── */
+/* Light cards on the existing light band: no dark panel in light mode.
+   Type sizes come from the typography.css scale. */
+
+.hx-growth-grid {
+  display: grid;
+  gap: clamp(0.85rem, 0.6rem + 0.8vw, 1.15rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 600px) {
+  .hx-growth-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .hx-growth-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.hx-growth-grid > li {
+  display: flex;
+  min-width: 0;
+}
+
+.hx-growth-card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: clamp(1.2rem, 1rem + 0.6vw, 1.5rem);
+  border: 1px solid var(--surface-border);
+  border-radius: 1.25rem;
+  background: var(--hx-card);
+  box-shadow: var(--surface-shadow);
+  color: var(--ink);
+}
+
+.hx-growth-card:focus-visible {
+  outline: 3px solid var(--hx-accent);
+  outline-offset: 3px;
+}
+
+.hx-growth-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.hx-growth-icon {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: none;
+  place-items: center;
+  border-radius: 0.85rem;
+  background: var(--hx-accent-soft);
+  color: var(--hx-accent);
+}
+
+.hx-growth-icon svg {
+  width: 1.3rem;
+  height: 1.3rem;
+}
+
+html[data-theme] body .public-main .hx-growth-card h3 {
+  margin: 1rem 0 0;
+  color: var(--ink-strong);
+  font-size: var(--type-h3);
+  font-weight: var(--weight-heading);
+  line-height: var(--leading-h3);
+  letter-spacing: var(--tracking-h3);
+}
+
+.hx-growth-card p {
+  flex: 1;
+  margin: 0.5rem 0 0;
+  color: var(--ink-muted);
+  font-size: var(--type-small);
+  line-height: 1.6;
+}
+
+.hx-growth-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 1rem;
+  color: var(--hx-accent);
+  font-size: var(--type-note);
+  font-weight: var(--weight-button);
+  line-height: 1.35;
+}
+
+.hx-growth-more svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  transition: transform 200ms var(--ease-out);
+}
+
+.hx-growth-card:hover .hx-growth-more {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+/* Eighth cell: a consultation for visitors who are not sure what they need.
+   Not a link itself, so it has no hover lift. */
+.hx-growth-card--consult {
+  border-color: color-mix(in srgb, var(--hx-accent) 34%, transparent);
+  background: var(--hx-accent-soft);
+  box-shadow: none;
+}
+
+.hx-growth-card--consult .hx-growth-consult-button {
+  align-self: flex-start;
+  margin-top: 1rem;
+}
+
+.hx-growth-card--consult .hx-text-link {
+  margin-top: 0.75rem;
+}
+
+/* Website and marketing packages under the service cards. */
+.hx-packages {
+  margin-top: clamp(2.25rem, 1.6rem + 2vw, 3.25rem);
+}
+
+.hx-packages-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-bottom: clamp(1rem, 0.8rem + 0.6vw, 1.35rem);
+}
+
+.hx-packages-head > div {
+  max-width: 44rem;
+}
+
+html[data-theme] body .public-main .hx-packages-head h3 {
+  margin: 0;
+  color: var(--ink-strong);
+  font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+  font-weight: var(--weight-heading);
+  line-height: 1.2;
+}
+
+.hx-packages-head p {
+  margin: 0.45rem 0 0;
+  color: var(--ink-muted);
+  font-size: var(--type-small);
+  line-height: 1.6;
+}
+
+.hx-growth-note {
+  max-width: 46rem;
+  margin: 1.1rem auto 0;
+  color: var(--ink-muted);
+  font-size: var(--type-note);
+  line-height: 1.55;
+  text-align: center;
+  text-wrap: pretty;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hx-growth-card {
+    transition:
+      transform 300ms var(--ease-out),
+      box-shadow 300ms var(--ease-out),
+      border-color 200ms ease;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .hx-growth-card:not(.hx-growth-card--consult):hover {
+    border-color: color-mix(in srgb, var(--hx-accent) 40%, var(--surface-border));
+    box-shadow: var(--surface-shadow-hover);
+    transform: translateY(-3px);
+  }
+
+  .hx-growth-card:hover .hx-growth-more svg {
+    transform: translateX(3px);
+  }
+}
+
+/* Free-demo form: optional marketing interests (checkboxes). */
+.hx-interest {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.hx-interest legend {
+  margin-bottom: 0.5rem;
+  padding: 0;
+  color: var(--ink);
+  font-size: var(--type-note);
+  font-weight: var(--weight-strong);
+}
+
+.hx-interest legend small {
+  color: var(--ink-muted);
+  font-weight: 400;
+}
+
+.hx-interest-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+}
+
+.hx-interest-options .consent-field label {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: flex-start;
+  color: var(--ink);
+  font-size: var(--type-small);
+}
+
+/* Keyboard focus: the global "input:focus { outline: none }" and the light
+   #main-content field shadow would otherwise hide focus on these checkboxes.
+   --focus-ring is set per theme. */
+#main-content .hx-interest .consent-field input[type="checkbox"]:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* Contact form: the marketing budget hint makes one field taller; keep both
+   selects on the same line instead of stretching the timeline field. */
+.contact-budget-row {
+  align-items: start;
+}
+
+.hx-interest-note {
+  margin: 0.15rem 0 0;
+  color: var(--ink-muted);
+  font-size: var(--type-note);
+  line-height: 1.5;
+}
+
+/* Phones: icon and title share one row so the service cards stay compact. */
+@media (max-width: 599px) {
+  .hx-growth-card:not(.hx-growth-card--consult) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "icon title"
+      "body body"
+      "more more";
+    align-items: center;
+    column-gap: 0.8rem;
+    padding: 1.05rem 1.1rem;
+  }
+
+  .hx-growth-top {
+    display: contents;
+  }
+
+  .hx-growth-icon {
+    grid-area: icon;
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  html[data-theme] body .public-main .hx-growth-card h3 {
+    grid-area: title;
+    margin: 0;
+  }
+
+  .hx-growth-card p {
+    grid-area: body;
+    margin-top: 0.65rem;
+  }
+
+  .hx-growth-more {
+    grid-area: more;
+    margin-top: 0.7rem;
+  }
+}
+
+@media (max-width: 599px) {
+  .hx-growth-card--consult {
+    padding: 1.05rem 1.1rem;
+  }
+
+  html[data-theme] body .public-main .hx-growth-card--consult h3 {
+    margin-top: 0.75rem;
+  }
+}
+
+/* ── Website and marketing packages (shared) ─────────────────────────────
+   Used on the homepage growth section, /services, /pricing and the bundles
+   service page. Global theme tokens only, so it works on every page. The
+   accent bar and format pill give the hierarchy; there are no badges. */
+
+.pkg-grid {
+  display: grid;
+  gap: clamp(0.9rem, 0.7rem + 0.8vw, 1.25rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 960px) {
+  .pkg-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* The detailed cards are long: three columns only on wide screens. */
+@media (min-width: 960px) and (max-width: 1199px) {
+  .pkg-grid--detailed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.pkg-grid > li {
+  display: flex;
+  min-width: 0;
+}
+
+.pkg-card {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  padding: clamp(1.35rem, 1.1rem + 0.8vw, 1.85rem);
+  border: 1px solid var(--surface-border);
+  border-radius: 1.25rem;
+  background: var(--hx-card);
+  box-shadow: var(--surface-shadow);
+  color: var(--ink);
+}
+
+.pkg-card::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: linear-gradient(90deg, var(--hx-accent), color-mix(in srgb, var(--hx-accent) 25%, transparent));
+  content: "";
+}
+
+.pkg-format {
+  align-self: flex-start;
+  margin: 0;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  background: var(--hx-accent-soft);
+  color: var(--hx-accent);
+  font-size: var(--type-note);
+  font-weight: var(--weight-strong);
+  line-height: 1.35;
+}
+
+html[data-theme] body .public-main .pkg-card .pkg-name {
+  margin: 0.85rem 0 0;
+  color: var(--ink-strong);
+  font-size: clamp(1.2rem, 1.1rem + 0.35vw, 1.375rem);
+  font-weight: var(--weight-heading);
+  line-height: 1.25;
+  letter-spacing: 0;
+}
+
+.pkg-card .pkg-audience {
+  margin: 0.45rem 0 0;
+  color: var(--ink-muted);
+  font-size: var(--type-small);
+  line-height: 1.55;
+}
+
+.pkg-card .pkg-list-title {
+  margin: 1.1rem 0 0.5rem;
+  color: var(--ink-strong);
+  font-size: var(--type-note);
+  font-weight: var(--weight-strong);
+  letter-spacing: 0.01em;
+}
+
+.pkg-list {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink);
+  font-size: var(--type-small);
+  line-height: 1.5;
+}
+
+.pkg-list li {
+  display: flex;
+  gap: 0.55rem;
+  align-items: flex-start;
+}
+
+.pkg-list svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  margin-top: 0.22rem;
+  color: var(--hx-accent);
+}
+
+.pkg-list--detailed strong {
+  color: var(--ink-strong);
+  font-weight: var(--weight-strong);
+}
+
+.pkg-list--muted {
+  color: var(--ink-muted);
+}
+
+.pkg-list--muted svg {
+  color: var(--ink-soft);
+}
+
+/* Stacked cards (tablets): spread the short list into two columns. */
+@media (min-width: 600px) and (max-width: 959px) {
+  .pkg-grid:not(.pkg-grid--detailed) .pkg-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.25rem;
+  }
+}
+
+.pkg-card .pkg-limit {
+  display: flex;
+  gap: 0.55rem;
+  align-items: flex-start;
+  margin: 1rem 0 0;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--surface-border);
+  color: var(--ink-muted);
+  font-size: var(--type-note);
+  line-height: 1.5;
+}
+
+.pkg-limit svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  margin-top: 0.15rem;
+}
+
+.pkg-spacer {
+  flex: 1;
+}
+
+.pkg-card .pkg-cta {
+  align-self: flex-start;
+  margin-top: 1.25rem;
+}
+
+/* Ground rules under the detailed cards (bundles page). */
+.pkg-rules {
+  display: grid;
+  gap: 0.6rem 1.5rem;
+  margin: 1.25rem 0 0;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--surface-border);
+  border-radius: 1rem;
+  background: var(--band-tint);
+  list-style: none;
+  color: var(--ink);
+  font-size: var(--type-small);
+  line-height: 1.5;
+}
+
+@media (min-width: 760px) {
+  .pkg-rules {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.pkg-rules li {
+  display: flex;
+  gap: 0.55rem;
+  align-items: flex-start;
+}
+
+.pkg-rules svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  margin-top: 0.22rem;
+  color: var(--hx-accent);
+}
+
+
+/* ── /pricing: digital marketing services (pricing on request) ─────────── */
+
+/* Two service cards (Google Ads, social media), then the three packages. */
+.pricing-specialized-grid.pricing-marketing-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 820px) {
+  .pricing-specialized-grid.pricing-marketing-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.pricing-marketing-card .pricing-specialized-copy {
+  display: flex;
+  flex-direction: column;
+}
+
+.pricing-specialized-copy .pricing-marketing-list-title {
+  margin: 1rem 0 0.45rem;
+  color: var(--textMain);
+  font-size: var(--type-note);
+  font-weight: var(--weight-strong);
+}
+
+.pricing-marketing-list {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--textMain);
+  font-size: var(--type-small);
+  line-height: 1.5;
+}
+
+.pricing-marketing-list li {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+
+.pricing-marketing-list svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  margin-top: 0.22rem;
+  color: var(--primary);
+}
+
+.pricing-specialized-copy .pricing-marketing-adnote {
+  margin: 0.9rem 0 0;
+  color: var(--textSub);
+  font-size: var(--type-note);
+  line-height: 1.5;
+}
+
+.pricing-packages {
+  margin-top: clamp(2rem, 1.5rem + 1.6vw, 3rem);
+}
+
+.pricing-packages-head {
+  max-width: 46rem;
+  margin-bottom: 1.1rem;
+}
+
+html[data-theme] body .public-main .pricing-packages-head h3,
+html[data-theme] body .public-main .pricing-plan-explainer h3,
+html[data-theme] body .public-main .svc-packages-head h3 {
+  margin: 0;
+  color: var(--textMain);
+  font-size: clamp(1.2rem, 1.1rem + 0.4vw, 1.4rem);
+  font-weight: var(--weight-heading);
+  line-height: 1.25;
+}
+
+.pricing-packages-head p,
+.svc-packages-head p {
+  margin: 0.45rem 0 0;
+  color: var(--textSub);
+  font-size: var(--type-small);
+  line-height: 1.6;
+}
+
+.pricing-packages-head a {
+  color: color-mix(in srgb, var(--primary) 70%, var(--textMain));
+  font-weight: var(--weight-strong);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* What every written plan states, and why the consultation comes first. */
+.pricing-plan-explainer {
+  display: grid;
+  gap: 1rem;
+  margin-top: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+}
+
+@media (min-width: 820px) {
+  .pricing-plan-explainer {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.pricing-plan-explainer article {
+  padding: clamp(1.2rem, 1rem + 0.6vw, 1.5rem);
+  border: 1px solid var(--surface-border);
+  border-radius: 1.1rem;
+  background: var(--band-tint);
+}
+
+.pricing-plan-explainer ul {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--textMain);
+  font-size: var(--type-small);
+  line-height: 1.5;
+}
+
+.pricing-plan-explainer li {
+  display: flex;
+  gap: 0.55rem;
+  align-items: flex-start;
+}
+
+.pricing-plan-explainer svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  margin-top: 0.22rem;
+  color: var(--primary);
+}
+
+/* /services: the three packages inside the digital marketing group. */
+.svc-packages-block {
+  margin-top: clamp(1.5rem, 1.2rem + 1vw, 2.25rem);
+}
+
+.svc-packages-head {
+  max-width: 46rem;
+  margin-bottom: 1rem;
+}
+
+.pricing-marketing-grid .pricing-specialized-card {
+  height: 100%;
+}
+
+.pricing-marketing-grid .pricing-specialized-copy {
+  height: 100%;
+}
+
+.pricing-marketing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: auto;
+  padding-top: 1rem;
+}
+
+.pricing-marketing-actions .pricing-plan-button {
+  margin-top: 0;
+}
+
+.pricing-marketing-contact {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.4rem;
+  color: color-mix(in srgb, var(--primary) 65%, var(--textMain));
+  font-size: var(--type-note);
+  font-weight: var(--weight-button);
+}
+
+.pricing-marketing-contact:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.pricing-marketing-contact svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+
+/* One hero image (the marketing pages' labelled illustration): no room is
+   reserved for the overlapping second capture. */
+.svc-showcase.svc-showcase--single {
+  padding: 0;
+}
+
+.svc-showcase--single::before {
+  inset: 6% -2% 8% 4%;
+}
+
+.svc-showcase--single .svc-shot--main figcaption {
+  padding-left: 0;
+}
+
+/* Pricing guidance on consultation services (Google Ads, social media,
+   bundles): the consultation leads, and the on-request card lists what the
+   written plan states so it balances the text column beside it. */
+.svc-pricing--consultation .svc-pricing-actions {
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
+@media (min-width: 1024px) {
+  .svc-pricing--consultation {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .svc-pricing--consultation .svc-prices,
+  .svc-pricing--consultation .svc-price {
+    height: 100%;
+  }
+
+  .svc-pricing--consultation .svc-price {
+    align-content: start;
+  }
+}
+
+.svc-price-plan {
+  grid-column: 1 / -1;
+  margin-top: 0.85rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--svc-line);
+}
+
+.svc-price .svc-price-plan-title {
+  margin: 0 0 0.5rem;
+  color: var(--textMain);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.svc-price-plan ul {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--textSub);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.svc-price-plan li {
+  display: flex;
+  gap: 0.55rem;
+  align-items: flex-start;
+}
+
+.svc-price-plan.svc-price-plan--written svg {
+  color: var(--textSub);
+}
+
+.svc-price-plan svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  margin-top: 0.2rem;
+  color: var(--primary);
+}

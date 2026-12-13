@@ -161,7 +161,7 @@ export const googleAdsCostCanadaPost = {
     },
     {
       question: "Does MSPixelPulse publish a Google Ads management price?",
-      answer: "No. Our published prices are on the [pricing page](/pricing) and cover websites and maintenance. Ask us about a Google Ads question and we will tell you plainly whether it is something we can help with.",
+      answer: "No. [Google Ads management](/services/google-ads-management) is priced on request after a free consultation, and the written plan states the fee before anything starts. The published prices on our [pricing page](/pricing) cover websites and maintenance, and the ad budget you pay Google is always separate.",
     },
     {
       question: "Can Google Ads guarantee leads?",
@@ -183,16 +183,14 @@ export const googleAdsCostCanadaPost = {
     sources.marketMarketingFlow,
     sources.localiqBenchmarks,
   ],
-  // TODO(NS): link the dedicated Google Ads management service page once it exists and its
-  // prices are approved by the owner; until then the related service stays Website SEO.
-  relatedService: { to: "/services/website-seo" },
+  // Google Ads management is priced on request: never add a figure for it here.
+  relatedService: { to: "/services/google-ads-management" },
   related: [
     "how-google-ads-works-local-business",
     "google-ads-vs-seo-small-business",
     "measure-website-and-ad-performance",
   ],
-  // TODO(NS): switch this CTA to the Google Ads management service when that page and Contact option exist.
-  finalCta: contactCta(slug, "website-seo", {
+  finalCta: contactCta(slug, "google-ads-management", {
     heading: "Want a second opinion on your Google Ads budget?",
     body: "Tell us your trade, your service area and what you are spending or planning to spend. You will get a plain-language reply on whether the budget and landing page make sense, with no obligation and no promise of results.",
   }),

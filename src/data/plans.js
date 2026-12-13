@@ -88,7 +88,7 @@ export const pricingPlans = [
     accent: "amber",
     summary: "Pay for actual approved maintenance or small update time at $25 CAD per hour. Larger development work is quoted separately.",
     boundary: "Hosting, domains, paid plugins, subscriptions, and other third-party costs are not included unless written into the quote.",
-    cta: "Request an Update",
+    cta: "Request a Personalized Quote",
   },
   {
     key: "ecommerce",

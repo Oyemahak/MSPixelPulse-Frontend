@@ -1,4 +1,6 @@
+import { serviceCtaLabels } from "./serviceCtaLabels.js";
 import { planBuilderServices, pricingPlans } from "./plans.js";
+import { growthPackages, packageCtaLabel } from "./growthPackages.js";
 
 // Service landing pages. One entry = one permanent `/services/<slug>` page with
 // one search intent (see docs/non-branded-seo-release-2026-09-17.md).
@@ -12,12 +14,24 @@ import { planBuilderServices, pricingPlans } from "./plans.js";
 // - Timelines are confirmed in the written quote; no typical ranges are published.
 // - `video` is optional: { mp4, webm, poster, captions, title }. Leave it unset
 //   until a real, captioned video exists.
+// - `engagement: "consultation"` marks a service with no approved price (Google
+//   Ads, social media, bundles). Its page leads with a free consultation, says
+//   "pricing on request" and never shows a figure. Ad spend is always described
+//   as paid by the client directly to Google or Meta, separate from our fee.
+//   No guarantees, and no Google Partner or Meta partner claim.
+// - `ctaLabel` is the primary action on a consultation page. Primary actions for
+//   every page come from serviceActions() below (owner decision, 13 Dec 2026).
 
 export const serviceGroups = [
   {
     id: "websites",
     title: "Websites",
     description: "New, redesigned and content-managed websites for businesses and organizations.",
+  },
+  {
+    id: "marketing",
+    title: "Digital marketing",
+    description: "Google Ads, social media and website-and-marketing packages planned alongside your website. Pricing on request after a free consultation; ad budgets are paid directly to Google or Meta.",
   },
   {
     id: "education",
@@ -1854,7 +1868,522 @@ export const servicePages = [
       { question: "Can you fix a site you did not build?", answer: "Usually, yes. Most fixes are made in templates, styles, and content. If the platform or theme prevents a proper fix, that is reported with the options, which may include a focused redesign of the affected templates." },
     ],
   },
+  {
+    slug: "google-ads-management",
+    group: "marketing",
+    engagement: "consultation",
+    secondaryCta: "audit",
+    ctaLabel: "Request a Free Consultation",
+    name: "Google Ads Management",
+    shortName: "Google Ads management",
+    category: "Marketing",
+    platforms: ["Google Ads", "Google Analytics 4"],
+    iconKey: "ads",
+    image: "/services/google-ads-management.webp",
+    imageAlt: "Illustration for Google Ads management: the service name beside a target icon",
+    heroProjects: [],
+    catalogueDescription: "Professional campaign setup, management, monitoring and optimization for local businesses, in your own Google Ads account, with monthly reports that show exactly what Google charged.",
+    tags: ["Search campaigns", "Local advertising", "Conversion tracking"],
+    keywords: ["Google Ads", "PPC management", "search ads", "local advertising", "conversion tracking"],
+    lastModified: "2026-12-13",
+    primaryIntent: "Google Ads management Toronto",
+    seoTitle: "Google Ads Management Toronto | Small Business PPC | MSPixelPulse",
+    metaDescription:
+      "Google Ads management for Toronto and GTA small businesses: campaign setup, management, monitoring and optimization in your own account, with honest reports. Pricing on request.",
+    eyebrow: "Google Ads management",
+    headline: "Google Ads management for small businesses in Toronto and the GTA.",
+    summary:
+      "When people search for what you offer, Google Ads can put your business in front of them. MSPixelPulse provides professional campaign setup, management, monitoring and optimization: focused Search campaigns for local businesses, proper conversion tracking, and every dollar explained in plain language.",
+    intro:
+      "The same person who builds websites runs your ads, so your ads and your landing pages work together. You own the account and pay Google directly; our management fee is separate and agreed in writing before anything starts.",
+    deliverablesLead:
+      "Your written plan confirms which items apply. The ad budget is paid by you directly to Google and is never part of our fee.",
+    audience: [
+      "Local service businesses that want to appear when nearby customers search for them",
+      "Businesses with a website that can turn a click into a call, a form or a booking",
+      "Owners who want the cost and the work explained in plain language every month",
+    ],
+    problems: [
+      { title: "Money goes out, but nobody can say what it bought", body: "Clicks are counted but calls, forms and bookings are not, so the account cannot tell a useful keyword from an expensive one." },
+      { title: "Ads show for searches you never wanted", body: "Broad keywords without negative keywords spend the budget on job seekers, do-it-yourselfers and people outside your service area." },
+      { title: "The ad promises one thing and the page shows another", body: "Clicks land on a general homepage that does not match the search, so visitors leave before they contact you." },
+      { title: "Someone else owns the account", body: "When the account sits under another company's login, you can lose its history and data the day you stop working together." },
+    ],
+    deliverables: [
+      { title: "Account setup", body: "Google Ads account and campaign setup in your own account, linked to our manager account only with your approval." },
+      { title: "Search campaign management", body: "Focused Search campaigns built around the services people already search for, managed week by week." },
+      { title: "Local business advertising", body: "Location targeting for your service area, ad schedules around your opening hours, and call and location details where they fit." },
+      { title: "Keyword and competitor research", body: "The searches people really use for your services and area, and a review of how competitors advertise for them." },
+      { title: "Ad copy", body: "Ads written around your real services, service area and offer, with no claim you cannot back up." },
+      { title: "Negative keyword management", body: "Regular search-term reviews that add negative keywords, so the budget is not spent on searches you never wanted." },
+      { title: "Conversion tracking", body: "Calls, forms and bookings measured with Google Analytics 4 and Google Tag Manager, set up to respect visitor consent." },
+      { title: "Budget monitoring", body: "Spend checked regularly against the budget you approved, and any change proposed to you before it is made." },
+      { title: "Campaign optimization", body: "Keywords, ads, bids and targeting adjusted from real search and conversion data, with each change explained." },
+      { title: "Landing page recommendations", body: "Specific changes to the page each ad sends people to, and a landing page build if you want one, quoted separately." },
+      { title: "Performance reporting", body: "A clear monthly report: what Google charged, which searches showed your ads, and which calls and forms were tracked." },
+      { title: "Your approval first", body: "New campaigns, new ads and budget changes go live only after your written approval." },
+    ],
+    sections: [
+      {
+        heading: "You stay in control",
+        body: "Your account, your billing and your data stay with you from the first day.",
+        bullets: [
+          "You own your Google Ads account and pay Google directly with your own payment method",
+          "Your ad budget is separate from our management fee, and both are agreed in writing",
+          "You can see the account at any time and get your customer ID whenever you ask",
+          "If you stop working with us, you keep the account, the campaigns and their history",
+        ],
+        links: [
+          { href: "https://support.google.com/adspolicy/answer/9457109", label: "Google's Advertiser guide: Working with third parties" },
+        ],
+      },
+      {
+        heading: "What we do not do",
+        body: "We do not promise a number of leads, sales or a return on ad spend. Results depend on your market, budget, offer and website. We focus on doing the work carefully and reporting it honestly.",
+        bullets: [
+          "No guaranteed leads, sales, rankings or return on ad spend",
+          "No launch, new ad or budget change without your written approval",
+          "No Google Partner claim: MSPixelPulse does not hold that status",
+          "No campaign type we cannot manage properly; Search campaigns come first",
+        ],
+      },
+      {
+        heading: "How reporting works",
+        body: "Each month you receive a short report in plain language: what Google charged, which searches showed your ads, which calls and forms were tracked, and what we changed and why. The figures come from your own Google Ads and Analytics accounts, so you can check every number yourself.",
+        links: [
+          { to: "/blog/measure-website-and-ad-performance", label: "Measuring website and ad performance" },
+        ],
+      },
+      {
+        heading: "Honest limitations",
+        body: "Google Ads is not the right first step for every business or every budget, and we will say so.",
+        bullets: [
+          "A small budget in an expensive trade may buy too few clicks to learn from; we tell you before you spend it",
+          "Ads cannot fix an unclear offer or a page that does not explain your service",
+          "The cost of each click is set by Google's auction and changes with competition",
+          "New campaigns need time and data before optimisation decisions are reliable",
+        ],
+        links: [
+          { to: "/blog/how-google-ads-works-local-business", label: "How Google Ads works for local businesses" },
+          { to: "/blog/google-ads-vs-seo-small-business", label: "Google Ads vs SEO" },
+        ],
+      },
+    ],
+    process: [
+      { title: "Free consultation", body: "A free call to understand your services, service area, goals and the website your ads would send people to." },
+      { title: "Written plan", body: "A written plan with the campaigns, a recommended ad budget and our management fee, before any work begins." },
+      { title: "Setup and approval", body: "Campaigns and tracking are built in your account. Nothing goes live until you approve it in writing." },
+      { title: "Manage, monitor and report", body: "Search-term reviews, budget monitoring, optimization, a monthly report and regular check-ins while the campaigns run." },
+    ],
+    clientProvides: [
+      "Admin access to your Google Ads account, or approval to create one in your business's name",
+      "Your own payment method on the account, so Google bills you directly",
+      "An ad budget, paid to Google and separate from our fee",
+      "Access to Google Analytics 4, Google Tag Manager and your website, or approval to set them up",
+      "Your services, service area and the kind of inquiries you want more of",
+      "Written approval before campaigns launch and before budget changes",
+    ],
+    timeline: "Setup is scheduled in your written plan and starts only after you approve it. Results build gradually and depend on your market, budget and website, so no date for leads or sales is promised.",
+    pricing: {
+      onRequest: true,
+      lead: "Pricing for Google Ads management is available on request after a free consultation. Your written plan states the monthly management fee, any setup work and exactly what is included before anything starts.",
+      note: "Ad spend is paid by you directly to Google and is never part of our fee. Google's own invoices show what Google charged.",
+      adPayee: "Google",
+      highlightsTitle: "Included in management",
+      highlights: [
+        "Account setup and conversion tracking",
+        "Search campaigns for your service area",
+        "Keyword, negative keyword and budget monitoring",
+        "Ongoing optimization and landing page advice",
+        "Monthly performance reporting",
+      ],
+      planPoints: [
+        "The monthly management fee",
+        "Any one-time setup or conversion tracking work",
+        "Which campaigns we run, and what is not included",
+        "How often you get a report and a review call",
+        "That the account, campaigns and data stay yours if you stop",
+      ],
+    },
+    technologies: ["Google Ads", "Search campaigns", "Google Analytics 4", "Google Tag Manager", "Conversion tracking", "Search Console"],
+    relatedProjects: [],
+    relatedServices: ["social-media-management", "website-seo", "digital-growth-bundles", "website-redesign"],
+    guideSlug: "how-google-ads-works-local-business",
+    guides: [
+      { slug: "how-google-ads-works-local-business", label: "How Google Ads works for local businesses" },
+      { slug: "google-ads-cost-small-business-canada", label: "What Google Ads costs a small business in Canada" },
+      { slug: "google-ads-vs-seo-small-business", label: "Google Ads vs SEO for a small business" },
+    ],
+    faq: [
+      { question: "Is the ad budget included in the management fee?", answer: "No. You pay Google directly for your ads with your own payment method. Our management fee is separate, agreed in writing before work starts and shown on every invoice." },
+      { question: "Who owns the Google Ads account?", answer: "You do. Campaigns are built in your own account and linked to our manager account only with your approval. You can see the account at any time, get your customer ID whenever you ask, and keep everything if you leave." },
+      { question: "How much should I spend on Google Ads?", answer: "We recommend a budget after looking at your services, area and competition. If a budget is too small to be useful in your market, we will tell you before you spend it." },
+      { question: "Do you guarantee leads or a return on ad spend?", answer: "No, and be wary of anyone who does. Results depend on your market, budget, offer and website. We focus on careful work and honest reporting, including when something is not working." },
+      { question: "Which campaign types do you manage?", answer: "Search campaigns, set up for local businesses: location targeting for your service area, ad schedules around your opening hours, and call and location details where they fit. Any other campaign type is discussed only if it clearly suits your business, and is agreed in writing first." },
+      { question: "How much does Google Ads management cost?", answer: "Pricing is available on request after a free consultation. Your written plan states the management fee and what it includes before anything starts, and the ad budget you pay Google is always separate." },
+      { question: "Are you a Google Partner?", answer: "No. MSPixelPulse does not hold Google Partner status and does not claim it. You work directly with the founder, and every change to your account is explained in plain language." },
+      { question: "Will ads go live without my approval?", answer: "No. New campaigns, new ads and budget changes go live only after your written approval." },
+    ],
+  },
+  {
+    slug: "social-media-management",
+    group: "marketing",
+    engagement: "consultation",
+    secondaryCta: "demo",
+    ctaLabel: "Request a Free Consultation",
+    name: "Social Media Management",
+    shortName: "Social media management",
+    category: "Marketing",
+    platforms: ["Facebook & Instagram", "LinkedIn", "TikTok", "YouTube"],
+    iconKey: "social",
+    image: "/services/social-media-management.webp",
+    imageAlt: "Illustration for social media management: the service name beside a share icon",
+    heroProjects: [],
+    catalogueDescription: "Organic content on the platforms your customers use, and optional Facebook and Instagram ads through Meta Ads, published only after you approve.",
+    tags: ["Organic content", "Branded video", "Approval first"],
+    keywords: ["social media management", "Instagram", "Facebook", "LinkedIn", "TikTok", "content calendar"],
+    lastModified: "2026-12-13",
+    primaryIntent: "social media management Toronto",
+    seoTitle: "Social Media Management for Small Businesses | MSPixelPulse",
+    metaDescription:
+      "Social media management for Toronto and GTA small businesses: monthly content calendars, branded posts and short videos, captions and scheduling after your approval.",
+    eyebrow: "Social media management",
+    headline: "Social media management for small businesses.",
+    summary:
+      "Keep your social profiles active, consistent and on-brand without doing it all yourself. MSPixelPulse plans your content, designs branded graphics and short videos, writes captions and supports scheduling, publishing only what you have approved. Paid social, if you want it, runs on Facebook and Instagram through Meta Ads.",
+    intro:
+      "Your website and your social profiles should look and sound like the same business. Because one studio designs both, posts reuse your real brand colours, type and photography, and link people to pages that answer their questions.",
+    deliverablesLead:
+      "Organic management and paid social are planned separately. Your written plan fixes the platforms and the number of posts and videos; shoots, influencer fees and ad budgets are never assumed.",
+    audience: [
+      "Small businesses whose profiles have gone quiet or no longer match their website",
+      "Owners who know they should post regularly but do not have the time",
+      "Businesses that want to approve every post before it goes live",
+    ],
+    problems: [
+      { title: "Profiles go quiet for weeks", body: "Posting happens when someone has a spare hour, so the last update is months old when a customer checks." },
+      { title: "Every post looks different", body: "Colours, fonts and tone change from post to post, so the profile does not feel like the business behind the website." },
+      { title: "Posts do not lead anywhere", body: "Links point to a general homepage, or nowhere, so interested people have no clear next step." },
+      { title: "Nobody can say what is working", body: "There is no simple monthly view of what was posted and how people responded." },
+    ],
+    deliverables: [
+      { title: "Profile branding", body: "Profile images, cover art, bios and links that match your website, on the platforms agreed in your plan." },
+      { title: "Content strategy", body: "Which platforms to use, what to post about and how often, based on your customers and services." },
+      { title: "Content calendars", body: "Topics, formats and dates planned a month ahead around your services, seasons and events." },
+      { title: "Branded graphics", body: "Posts and carousels designed to match your brand, made from your photos and properly licensed stock." },
+      { title: "Promotional and short-form video", body: "Short videos and reels for your services and offers, edited from your footage with licensed music." },
+      { title: "Captions", body: "Written in your voice, with hashtags chosen for relevance rather than volume." },
+      { title: "Scheduling support", body: "Approved posts scheduled for the agreed dates, using each platform's official tools." },
+      { title: "Reporting where it helps", body: "A short report on what was published and how people responded, where the platform provides useful data." },
+      { title: "Paid social through Meta Ads", body: "Optional Facebook and Instagram campaigns in your own Meta ad account, with the ad budget paid directly to Meta." },
+    ],
+    sections: [
+      {
+        heading: "Organic social media management",
+        body: "Organic means the profiles, posts and videos people see without you paying the platform. We manage it on Instagram, Facebook, LinkedIn, TikTok and YouTube, and on other platforms when your customers are there.",
+        bullets: [
+          "Usually one or two platforms where your customers already are, rather than all of them",
+          "Profile branding, content strategy, branded graphics and short-form video",
+          "Captions, content calendars and scheduling support",
+          "Reporting where the platform provides useful data",
+        ],
+      },
+      {
+        heading: "Paid social: Meta Ads only",
+        body: "Paid social campaigns run only on Facebook and Instagram, through Meta Ads. We do not manage paid campaigns on LinkedIn, TikTok, YouTube or any other platform.",
+        bullets: [
+          "Campaigns run in your own Meta ad account",
+          "The ad budget is paid directly to Meta and is separate from our fee",
+          "No campaign launch or budget change without your written approval",
+          "No guaranteed conversions, sales or return on ad spend",
+        ],
+      },
+      {
+        heading: "How approval works",
+        body: "You see every post before it goes live. Nothing is published without your written approval, and you can ask for changes before anything is scheduled.",
+        bullets: [
+          "The calendar is shared before the month begins",
+          "Each post is approved in writing before it is scheduled",
+          "Changes or removals are handled during business hours",
+        ],
+      },
+      {
+        heading: "You stay in control",
+        body: "Your accounts stay yours. We work through the official partner and manager roles each platform provides, and our access is removed when the engagement ends.",
+        bullets: [
+          "Facebook and Instagram: you keep full control; we receive partner or task access",
+          "LinkedIn: you stay Super admin; we work as Content admin",
+          "YouTube: you stay Owner; we work as Manager or Editor",
+          "Google Business Profile: you stay Primary owner; we work as Manager",
+        ],
+      },
+      {
+        heading: "Good to know",
+        bullets: [
+          "Photo and video shoots, influencer fees and ad budgets are separate",
+          "Music in videos comes only from licensed or commercial-use libraries",
+        ],
+      },
+      {
+        heading: "What we do not do",
+        body: "We do not promise follower growth, reach or viral posts. We focus on consistent, on-brand content that represents your business well.",
+        bullets: [
+          "No guaranteed followers, likes, reach or sales",
+          "No publishing or ad launches without your written approval",
+          "No bought followers, engagement schemes or invented reviews",
+          "No open-ended posting: post and video volumes are fixed in your written plan",
+        ],
+        links: [
+          { to: "/blog/website-and-social-media-work-together", label: "How your website and social media work together" },
+          { to: "/blog/professional-brand-identity-small-business", label: "Building a professional brand identity" },
+        ],
+      },
+    ],
+    process: [
+      { title: "Free consultation", body: "A free call about your business, your customers and the platforms worth your time." },
+      { title: "Plan the month", body: "A written plan and a content calendar for the month ahead, with the platforms, posts and videos agreed." },
+      { title: "Create and approve", body: "Posts, carousels and short videos are designed and written, then sent to you for written approval." },
+      { title: "Publish and report", body: "Approved posts are scheduled, and a short monthly report shows what was published and how people responded." },
+    ],
+    clientProvides: [
+      "Access to each profile through the platform's official partner or manager roles",
+      "Your logo, brand colours, photos and any footage you want used",
+      "The services, offers and events you want to promote",
+      "One person who approves posts in writing",
+      "An ad budget paid directly to Meta, only if you choose paid social on Facebook or Instagram",
+    ],
+    timeline: "The first calendar is scheduled after your consultation and written plan. Audience growth depends on your market, content and consistency, so no follower or reach number is promised.",
+    pricing: {
+      onRequest: true,
+      lead: "Pricing for social media management is available on request after a free consultation. Your written plan states the platforms, the number of posts and videos, revisions and the monthly fee before anything starts.",
+      note: "Any paid social budget is paid directly to Meta and is separate from our fee. Shoots and influencer fees are not included.",
+      adPayee: "Meta",
+      highlightsTitle: "Included in management",
+      highlights: [
+        "Profile branding and content strategy",
+        "Branded graphics and short-form video",
+        "Captions, calendars and scheduling support",
+        "Reporting where it helps",
+        "Optional Meta Ads on Facebook and Instagram",
+      ],
+      planPoints: [
+        "The platforms we manage",
+        "How many posts and short videos you get each month",
+        "How approvals and revisions work",
+        "The monthly fee",
+      ],
+    },
+    technologies: ["Meta Business Suite", "Meta Ads", "Instagram", "Facebook", "LinkedIn", "TikTok", "YouTube", "Google Business Profile"],
+    relatedProjects: [],
+    relatedServices: ["google-ads-management", "website-design", "digital-growth-bundles", "website-seo"],
+    guideSlug: "website-and-social-media-work-together",
+    guides: [
+      { slug: "website-and-social-media-work-together", label: "How your website and social media work together" },
+      { slug: "professional-brand-identity-small-business", label: "A professional brand identity for a small business" },
+      { slug: "measure-website-and-ad-performance", label: "Measuring website and ad performance" },
+    ],
+    faq: [
+      { question: "Will you post anything without my approval?", answer: "No. You see every post before it goes live, and nothing is published without your written approval." },
+      { question: "Who owns my social media accounts?", answer: "You do. We work through the official partner and manager roles each platform provides, you keep the owner or full-control role, and our access is removed when the engagement ends." },
+      { question: "Which platforms do you manage?", answer: "For organic content: Instagram, Facebook, LinkedIn, TikTok and YouTube, and other platforms when your customers are there. We usually recommend the one or two platforms where your customers already are, rather than all of them. Paid advertising is offered on Facebook and Instagram only, through Meta Ads." },
+      { question: "Do you run paid ads on TikTok, LinkedIn or YouTube?", answer: "No. Paid social campaigns are managed only on Facebook and Instagram, through Meta Ads. On other platforms we manage organic content only." },
+      { question: "Do you guarantee more followers or sales?", answer: "No. Follower growth, reach and sales depend on your market, your offer and many things outside our control. We focus on consistent, on-brand content and report honestly on how it performs." },
+      { question: "Do you reply to comments and messages?", answer: "Replying to comments and messages is not part of the standard service." },
+      { question: "Is advertising spend included?", answer: "No. If you choose paid social on Facebook or Instagram, the ad budget is paid directly to Meta from your own ad account and is separate from our fee." },
+      { question: "How much does social media management cost?", answer: "Pricing is available on request after a free consultation. Your written plan states the platforms, posts, videos and monthly fee before anything starts." },
+      { question: "Do you photograph or film my business?", answer: "Shoots are not part of the standard service. Content is made from your own photos and footage and properly licensed stock. If you need a shoot, we will discuss the options separately." },
+    ],
+  },
+  {
+    slug: "digital-growth-bundles",
+    group: "marketing",
+    engagement: "consultation",
+    secondaryCta: "demo",
+    ctaLabel: packageCtaLabel,
+    name: "Website & Digital Marketing Bundles",
+    shortName: "Website and marketing bundles",
+    category: "Marketing",
+    platforms: ["Platform-independent"],
+    iconKey: "bundle",
+    image: "/services/digital-growth-bundles.webp",
+    imageAlt: "Illustration for website and marketing bundles: the title beside a layers icon",
+    heroProjects: [],
+    catalogueDescription: "Three packages, Digital Launch, Business Growth and Complete Digital Partnership, that combine your website and marketing under one written plan.",
+    tags: ["Three packages", "One proposal", "One point of contact"],
+    keywords: ["digital marketing packages", "website and marketing bundle", "small business marketing", "Google Ads", "social media"],
+    lastModified: "2026-12-13",
+    primaryIntent: "website and digital marketing bundles",
+    seoTitle: "Website and Digital Marketing Bundles | MSPixelPulse",
+    metaDescription:
+      "Website and digital marketing bundles for small businesses: a website, Google Ads, social media and local SEO planned together by one founder-led studio. Pricing on request.",
+    eyebrow: "Website and digital marketing bundles",
+    headline: "Website and digital marketing bundles for small businesses.",
+    summary:
+      "Get your website, social media and Google Ads planned together and handled by one founder-led studio. A bundle combines website work with marketing set-up or ongoing marketing, so your pages, profiles, posts and ads support each other instead of being run by three different suppliers.",
+    intro:
+      "A package is one plan, one written proposal and one point of contact for work that is often split between a web designer, an ads freelancer and a social media agency. There are three packages, each tailored after a free consultation and scoped to what one founder-led studio can deliver well.",
+    deliverablesLead:
+      "Every package shares the same ground rules. Your written proposal confirms the exact contents, and ad budgets are paid directly to Google or Meta, never as part of a package.",
+    audience: [
+      "New businesses that need a website, profiles and analytics set up properly from the start",
+      "Established businesses ready to add advertising and social content to a new or redesigned website",
+      "Owners who would rather work with one studio than coordinate several suppliers",
+    ],
+    problems: [
+      { title: "Three suppliers, three plans", body: "The website, the ads and the social posts are each handled by someone different, and none of them sees the whole picture." },
+      { title: "Ads and posts send people to the wrong page", body: "Campaigns point at a homepage that was never designed for them, so interested visitors do not find what they came for." },
+      { title: "Nobody measures the whole journey", body: "Each supplier reports its own numbers, so it is hard to see which work actually led to inquiries." },
+      { title: "Accounts are scattered", body: "Logins for the domain, the website, the ad account and the profiles sit with different people, which makes changes slow and risky." },
+    ],
+    packages: growthPackages,
+    deliverables: [
+      { title: "One written proposal", body: "What is included, what is not, the timeline and the price, confirmed in writing before any work starts." },
+      { title: "One point of contact", body: "You work with the founder who plans the website and the marketing, so nothing is lost between suppliers." },
+      { title: "Accounts in your name", body: "Your domain, website, Google Ads account and social profiles stay in your name throughout." },
+      { title: "Your approval first", body: "Pages, posts and campaigns go live only after you approve them in writing." },
+      { title: "Joined-up measurement", body: "Tracking set up once and shared by your website, ads and social media, so the reports tell one story." },
+      { title: "Ad budgets kept separate", body: "Any ad budget is paid by you directly to Google or Meta and is never part of a package fee." },
+    ],
+    sections: [
+      {
+        heading: "How a package is put together",
+        body: "Every package starts from what your business needs now. The consultation looks at your current website, your customers and your budget, and the proposal recommends only the parts that make sense, even if that means a smaller package or a single service.",
+        bullets: [
+          "A website first when the current one cannot support ads or social traffic",
+          "Google Ads when people already search for what you offer",
+          "Social content when your customers choose businesses through those platforms",
+          "Maintenance and reporting when you want the whole system looked after",
+        ],
+      },
+      {
+        heading: "Good to know",
+        bullets: [
+          "Ad budgets are paid directly to Google or Meta and are not part of any bundle",
+          "You own all your accounts, and you keep everything if you leave",
+          "Nothing is published and no campaign launches without your written approval",
+          "No bundle guarantees leads, sales, followers or rankings",
+        ],
+      },
+      {
+        heading: "When a package is not the right fit",
+        body: "If you only need a website, the published website plans are simpler. If you only need ads or social content, the individual services can be arranged on their own.",
+        links: [
+          { to: "/pricing", label: "Published website plans" },
+          { to: "/services/google-ads-management", label: "Google Ads management" },
+          { to: "/services/social-media-management", label: "Social media management" },
+        ],
+      },
+    ],
+    process: [
+      { title: "Free consultation", body: "A free call about your business, your current website and accounts, and what you want to improve first." },
+      { title: "Written proposal", body: "A proposal that names the bundle contents, the timeline and the price, with ad budgets listed separately." },
+      { title: "Build and set up", body: "Website work, tracking, profiles and campaigns are prepared, and each goes live only after your approval." },
+      { title: "Run, report and review (monthly packages)", body: "On Business Growth and Complete Digital Partnership: ongoing marketing and care, one combined monthly report and a regular call to agree what comes next. Digital Launch is a one-time project and ends at launch." },
+    ],
+    clientProvides: [
+      "Access to your domain, current website, analytics and social profiles, or approval to set them up in your name",
+      "Your logo, brand colours, photos and the services you want to promote",
+      "An ad budget paid directly to Google or Meta, if the bundle includes advertising",
+      "One person who approves pages, posts and campaigns in writing",
+    ],
+    timeline: quoteTimeline,
+    pricing: {
+      onRequest: true,
+      title: "What a website and marketing bundle costs",
+      lead: "Bundle pricing is available on request after a free consultation. Your written proposal states what is included, the one-time and monthly fees, and the timeline before anything starts.",
+      note: "Ad budgets are paid directly to Google or Meta and are never part of a bundle. Website plans keep their published starting prices on the pricing page.",
+      adPayee: "Google or Meta",
+      highlightsTitle: "Three packages",
+      highlights: [
+        "Digital Launch: website, foundational SEO, analytics and profile setup for a new online presence",
+        "Business Growth: website, SEO, Google Ads and social media for established businesses",
+        "Complete Digital Partnership: ongoing monthly website care, SEO, marketing and reporting",
+      ],
+      planPoints: [
+        "Which services the bundle includes, and what each covers",
+        "Any one-time fee and the monthly fee",
+        "The timeline for the website and the first campaigns or posts",
+        "Who approves pages, posts and campaigns",
+        "That every account stays in your name",
+      ],
+    },
+    technologies: ["Website design and development", "Google Ads", "Social media", "Local SEO", "Google Analytics 4", "Client portal"],
+    relatedProjects: [],
+    relatedServices: ["google-ads-management", "social-media-management", "small-business-websites", "website-maintenance"],
+    guideSlug: "google-ads-vs-seo-small-business",
+    guides: [
+      { slug: "google-ads-vs-seo-small-business", label: "Google Ads vs SEO for a small business" },
+      { slug: "website-and-social-media-work-together", label: "How your website and social media work together" },
+      { slug: "measure-website-and-ad-performance", label: "Measuring website and ad performance" },
+    ],
+    faq: [
+      { question: "What is included in a website and marketing bundle?", answer: "It depends on the package and on your business. Digital Launch covers website development, brand identity support, foundational SEO, analytics setup and social media profile setup. Business Growth covers website improvements, SEO, Google Ads management, social media marketing and conversion optimization. Complete Digital Partnership is an ongoing monthly partnership covering website maintenance, ongoing SEO, digital marketing, content creation, performance reporting, client portal access and regular communication. Your written proposal confirms the exact contents." },
+      { question: "Is ad spend included in a bundle?", answer: "No. Ad budgets are paid by you directly to Google or Meta and are never part of a bundle fee." },
+      { question: "How much does a bundle cost?", answer: "Bundle pricing is available on request after a free consultation. The written proposal states every fee before work starts. Website plans on their own keep their published starting prices." },
+      { question: "Do bundles guarantee more leads?", answer: "No. No bundle guarantees leads, sales, followers or rankings. Results depend on your market, offer and budget; we focus on careful work and honest reporting." },
+      { question: "Who owns the website and the accounts?", answer: "You do. The domain, website, Google Ads account and social profiles stay in your name, and you keep everything if you stop working with us." },
+      { question: "Can I start with a website and add marketing later?", answer: "Yes. Many businesses start with a website and add Google Ads or social media once the site is ready to turn visitors into inquiries." },
+      { question: "Can I try the website part before committing?", answer: "Yes. The free website demo shows a personalized home-page concept before you pay for anything, and there is no obligation to continue." },
+    ],
+  },
 ];
+
+// Services without an approved price (engagement: "consultation").
+export function isConsultationService(service) {
+  return service?.engagement === "consultation";
+}
+
+// The card shown instead of a price on those pages. No figure is ever shown
+// for these services. Each page's pricing note says who the ad budget is paid
+// to; pricing.adPayee names that platform for the contact form hint.
+export function onRequestPricingFor(service) {
+  return {
+    name: "Pricing on request",
+    priceLine: "Free consultation first",
+    summary: "After a free consultation we send a written plan with the price. Nothing starts until you approve it.",
+    highlightsTitle: service?.pricing?.highlightsTitle || "Included",
+    highlights: service?.pricing?.highlights || [],
+    pointsTitle: "Your written plan states",
+    points: service?.pricing?.planPoints || [],
+  };
+}
+
+// Primary and secondary actions on each service page (owner decision, 13 Dec
+// 2026). Shared by ServiceDetail.jsx and the prerendered snapshot so both show
+// the same buttons in the same order.
+// - Website development and design services lead with the free website demo.
+// - Search and accessibility work lead with the free website audit.
+// - Website maintenance leads with a personalized quote.
+// - Services priced on request lead with their own consultation label.
+export { serviceCtaLabels };
+
+const auditFirstServices = new Set(["website-seo", "website-accessibility"]);
+const quoteFirstServices = new Set(["website-maintenance"]);
+
+export function serviceActions(service) {
+  if (isConsultationService(service)) {
+    const secondary = service.secondaryCta === "demo" ? "demo" : "audit";
+    return {
+      primary: "contact",
+      contactLabel: service.ctaLabel || serviceCtaLabels.consultation,
+      hero: ["contact", secondary],
+      band: ["contact", secondary],
+    };
+  }
+  if (quoteFirstServices.has(service?.slug)) {
+    return {
+      primary: "contact",
+      contactLabel: serviceCtaLabels.quote,
+      hero: ["contact", "audit"],
+      band: ["contact", "audit", "demo"],
+    };
+  }
+  if (auditFirstServices.has(service?.slug)) {
+    return { primary: "audit", contactLabel: serviceCtaLabels.discuss, hero: ["audit", "demo"], band: ["audit", "demo", "contact"] };
+  }
+  return { primary: "demo", contactLabel: serviceCtaLabels.discuss, hero: ["demo", "audit"], band: ["demo", "audit", "contact"] };
+}
+export const marketingPricingPath = "/pricing#digital-marketing-pricing";
 
 export function getServicePage(slug) {
   return servicePages.find((service) => service.slug === slug);
@@ -1913,6 +2442,8 @@ export function servicesByGroup(items = servicePages) {
 
 const labelRoutes = [
   [/e-?commerce|online store|shopping|storefront|woocommerce/i, "ecommerce-development"],
+  [/google ads|\bppc\b|pay[- ]per[- ]click|paid search|search ads/i, "google-ads-management"],
+  [/social media|instagram|facebook|tiktok|linkedin posts/i, "social-media-management"],
   [/local seo|technical seo|search readiness|seo support|seo-ready|search optimization|structured data/i, "website-seo"],
   [/moodle|lms/i, "moodle-lms-development"],
   [/school|course catalogue|education website/i, "school-websites"],

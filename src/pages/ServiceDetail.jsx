@@ -2,9 +2,11 @@ import { Link, useParams } from "react-router-dom";
 import {
   LuArrowRight,
   LuCheck,
+  LuMessageSquareText,
   LuCircleHelp,
   LuCirclePlay,
   LuFolderOpen,
+  LuLayers,
   LuListChecks,
   LuPackageCheck,
   LuRoute,
@@ -23,6 +25,7 @@ import {
   SectionHead,
   TopicPanels,
 } from "@/components/services/ServiceBlocks.jsx";
+import PackageCards from "@/components/services/PackageCards.jsx";
 import ServiceCtaBand from "@/components/services/ServiceCtaBand.jsx";
 import { FaqAccordion, ResearchLinks } from "@/components/services/ServiceFaq.jsx";
 import { PricingGuidance, RelatedWork } from "@/components/services/ServiceProof.jsx";
@@ -39,26 +42,41 @@ import {
 import { servicePageSeo } from "@/data/discoverabilitySeo.js";
 import {
   getServicePage,
+  isConsultationService,
+  marketingPricingPath,
+  onRequestPricingFor,
+  serviceActions,
+  serviceCtaLabels,
   servicePages,
   servicePath,
   servicePricingItems,
 } from "@/data/servicePages.js";
-
-// Services where a review of the existing site is the natural first step lead
-// with the free audit; the others lead with the free demo.
-const auditFirst = new Set([
-  "website-redesign",
-  "website-maintenance",
-  "website-seo",
-  "website-accessibility",
-  "ui-ux-design",
-]);
+import { packageRules } from "@/data/growthPackages.js";
+import "@/styles/growth-services.css";
 
 const assurances = [
   "Founder-led: you brief the person who plans and builds the work",
   "Published starting prices, and a written quote before anything starts",
   "Serving Toronto, Brampton, Mississauga, the GTA, and remote clients across Canada",
 ];
+
+// Services priced on request (Google Ads, social media, bundles).
+const consultationAssurances = [
+  "Founder-led: you work with the person who plans and runs the work",
+  "Pricing on request after a free consultation, confirmed in writing first",
+  "Your accounts stay in your name, and nothing goes live without your approval",
+];
+
+const defaultDeliverablesLead =
+  "Your statement of work confirms which items apply. Third-party fees, content volume, custom integrations, and ongoing support are never assumed.";
+
+const bookingUrl = "https://calendly.com/mspixelpulse/30min";
+
+// Marketing services have no published project of their own, so the hero shows
+// the page's labelled illustration instead of unrelated website captures.
+function illustrationShot(service) {
+  return [{ src: service.image, alt: service.imageAlt, label: "Illustration", title: service.name }];
+}
 
 export default function ServiceDetail({ slug: slugOverride }) {
   const params = useParams();
@@ -87,7 +105,8 @@ export default function ServiceDetail({ slug: slugOverride }) {
 
   const meta = servicePageSeo(service);
   const sentenceName = inSentence(service.shortName);
-  const shots = service.heroShots || heroShots(service.heroProjects);
+  const consultation = isConsultationService(service);
+  const shots = service.heroShots || (service.heroProjects?.length ? heroShots(service.heroProjects) : illustrationShot(service));
   const relatedProjects = projectsBySlug(service.relatedProjects).slice(0, 3);
   const relatedServices = service.relatedServices
     .map((serviceSlug) => servicePages.find((item) => item.slug === serviceSlug))
@@ -95,8 +114,11 @@ export default function ServiceDetail({ slug: slugOverride }) {
   const guides = service.guides?.length
     ? service.guides
     : [{ slug: service.guideSlug, label: "Read the related guide" }];
-  const leadWithAudit = auditFirst.has(service.slug);
+  // Which button leads, and in what order, comes from serviceActions() so the
+  // hydrated page and the prerendered snapshot always agree.
+  const actions = serviceActions(service);
   const contactTo = `/contact?service=${encodeURIComponent(service.name)}`;
+  const contactCta = consultation ? "request_consultation" : actions.primary === "contact" ? "request_quote" : "discuss_service";
 
   const demoButton = (variant) => (
     <Link
@@ -106,7 +128,7 @@ export default function ServiceDetail({ slug: slugOverride }) {
       data-analytics-cta="request_free_demo"
       data-analytics-placement="service_hero"
     >
-      Get your free website demo <LuArrowRight aria-hidden="true" />
+      {serviceCtaLabels.demo} <LuArrowRight aria-hidden="true" />
     </Link>
   );
   const auditButton = (variant) => (
@@ -120,6 +142,20 @@ export default function ServiceDetail({ slug: slugOverride }) {
       <LuScanSearch aria-hidden="true" /> Run a free website audit
     </Link>
   );
+
+  const contactButton = (variant) => (
+    <Link
+      key="contact"
+      className={`btn ${variant}`}
+      to={contactTo}
+      data-analytics-cta={contactCta}
+      data-analytics-placement="service_hero"
+    >
+      <LuMessageSquareText aria-hidden="true" /> {actions.contactLabel}
+    </Link>
+  );
+  const heroButtonFor = { demo: demoButton, audit: auditButton, contact: contactButton };
+  const heroButtons = actions.hero.map((key, index) => heroButtonFor[key](index === 0 ? "btn-primary" : "btn-glass"));
 
   return (
     <section className="section overflow-x-hidden svc-page">
@@ -139,22 +175,31 @@ export default function ServiceDetail({ slug: slugOverride }) {
             <h1 className="public-page-title">{service.headline}</h1>
             <p className="public-page-description">{service.summary}</p>
             <div className="public-page-actions">
-              {leadWithAudit
-                ? [auditButton("btn-primary"), demoButton("btn-glass")]
-                : [demoButton("btn-primary"), auditButton("btn-glass")]}
+              {heroButtons}
             </div>
             <p className="svc-hero-note">
-              Ready to talk?{" "}
-              <Link to={contactTo} data-analytics-cta="discuss_service" data-analytics-placement="service_hero">
-                Discuss {sentenceName}
-              </Link>{" "}
+              {consultation ? (
+                <>
+                  Prefer a call?{" "}
+                  <a href={bookingUrl} target="_blank" rel="noreferrer" data-analytics-cta="book_call" data-analytics-placement="service_hero">
+                    Book a 30-minute call
+                  </a>{" "}
+                </>
+              ) : (
+                <>
+                  Ready to talk?{" "}
+                  <Link to={contactTo} data-analytics-cta="discuss_service" data-analytics-placement="service_hero">
+                    Discuss {sentenceName}
+                  </Link>{" "}
+                </>
+              )}
               or{" "}
               <Link to="#service-pricing-title" data-analytics-cta="review_pricing" data-analytics-placement="service_hero">
                 jump to pricing guidance
               </Link>.
             </p>
             <ul className="svc-assurances">
-              {assurances.map((item) => (
+              {(consultation ? consultationAssurances : assurances).map((item) => (
                 <li key={item}><LuCheck aria-hidden="true" /><span>{item}</span></li>
               ))}
             </ul>
@@ -180,13 +225,31 @@ export default function ServiceDetail({ slug: slugOverride }) {
           <ProblemList items={service.problems} />
         </section>
 
+        {service.packages?.length ? (
+          <section className="svc-section" aria-labelledby="service-packages-title">
+            <SectionHead
+              eyebrow="Packages"
+              icon={LuLayers}
+              title="Three packages, scoped to what one studio can deliver well"
+              titleId="service-packages-title"
+              lead="Each package lists what is included, what is not and its limits. Pricing is on request: your written proposal states the fee before anything starts."
+            />
+            <PackageCards packages={service.packages} detailed placement="service_packages" />
+            <ul className="pkg-rules" aria-label="Ground rules for every package">
+              {packageRules.map((rule) => (
+                <li key={rule}><LuCheck aria-hidden="true" /><span>{rule}</span></li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
         <section className="svc-section" aria-labelledby="service-deliverables-title">
           <SectionHead
             eyebrow="What you get"
             icon={LuPackageCheck}
             title={`What ${sentenceName} can include`}
             titleId="service-deliverables-title"
-            lead="Your statement of work confirms which items apply. Third-party fees, content volume, custom integrations, and ongoing support are never assumed."
+            lead={service.deliverablesLead || defaultDeliverablesLead}
           />
           <DeliverablesGrid items={service.deliverables} />
         </section>
@@ -260,10 +323,18 @@ export default function ServiceDetail({ slug: slugOverride }) {
         <section className="svc-section" aria-labelledby="service-pricing-title">
           <PricingGuidance
             titleId="service-pricing-title"
-            title={`What ${sentenceName} costs`}
+            title={service.pricing?.title || `What ${sentenceName} costs`}
             lead={service.pricing?.lead}
             note={service.pricing?.note}
             items={servicePricingItems(service)}
+            {...(consultation
+              ? {
+                  emptyItem: onRequestPricingFor(service),
+                  pricingTo: marketingPricingPath,
+                  consultTo: contactTo,
+                  consultLabel: actions.contactLabel,
+                }
+              : {})}
           />
         </section>
 
@@ -296,12 +367,17 @@ export default function ServiceDetail({ slug: slugOverride }) {
 
         <ServiceCtaBand
           title={`Ready to move forward with ${sentenceName}?`}
-          body="See a direction for your website before you pay, run a free audit of the site you have, or tell us what you need and we will reply with a practical next step."
+          body={consultation
+            ? "Start with a free consultation. We will look at your business and your current setup, tell you honestly whether this service makes sense, and send a written plan with the price before anything starts."
+            : "See a direction for your website before you pay, run a free audit of the site you have, or tell us what you need and we will reply with a practical next step."}
           serviceSlug={service.slug}
           contactTo={contactTo}
-          contactLabel="Discuss this service"
+          contactLabel={actions.contactLabel}
+          contactCta={contactCta}
           whatsappMessage={`Hi MSPixelPulse, I would like to discuss ${sentenceName}.`}
-          primary={leadWithAudit ? "audit" : "demo"}
+          primary={actions.primary}
+          order={actions.band}
+          demoLabel={serviceCtaLabels.demo}
         />
       </Container>
     </section>

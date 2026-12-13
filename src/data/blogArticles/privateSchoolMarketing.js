@@ -98,7 +98,7 @@ export const privateSchoolMarketingPost = {
       heading: "Paid ads: small, seasonal and careful",
       blocks: [
         "Admissions has seasons. A modest Google Search campaign around open houses and application deadlines, aimed at the area families actually commute from, can put the school in front of parents who are actively looking. Send each ad to the matching program or open-house page, not the home page.",
-        "Keep it honest: the ad text should match what the page says, and the claims rules above apply equally to ads. Track tour bookings and enquiries as conversions so you can see cost per enquiry. How the auction, keywords and location settings work is explained in [how Google Ads works for local businesses](/blog/how-google-ads-works-local-business), and realistic costs in [how much Google Ads cost in Canada](/blog/google-ads-cost-small-business-canada).",
+        "Keep it honest: the ad text should match what the page says, and the claims rules above apply equally to ads. Track tour bookings and enquiries as conversions so you can see cost per enquiry. How the auction, keywords and location settings work is explained in [how Google Ads works for local businesses](/blog/how-google-ads-works-local-business), and realistic costs in [how much Google Ads cost in Canada](/blog/google-ads-cost-small-business-canada). If you would rather someone else ran the campaign, see [Google Ads management](/services/google-ads-management): the school keeps its own account and pays Google directly.",
         callout(
           "Children's data stays out of ad tools",
           "Target ads at parents' searches and your area, not at students. Do not upload student or family lists to ad platforms without clear consent and advice, and keep forms on ad landing pages to what you need to reply.",
@@ -109,7 +109,7 @@ export const privateSchoolMarketingPost = {
       heading: "Social media and email, with consent",
       blocks: [
         h3("Social: show school life, protect students"),
-        "Short posts showing real classes, events, teachers and student work show parents what the school is actually like. They also involve children. Get written consent from parents before posting identifiable students, respect opt-outs, avoid names with faces, and turn off location tags on posts from the campus. The Privacy Commissioner of Canada's consent guidelines take the position that, in all but exceptional cases, consent for children under 13 should come from a parent or guardian.",
+        "Short posts showing real classes, events, teachers and student work show parents what the school is actually like. They also involve children. Get written consent from parents before posting identifiable students, respect opt-outs, avoid names with faces, and turn off location tags on posts from the campus. The Privacy Commissioner of Canada's consent guidelines take the position that, in all but exceptional cases, consent for children under 13 should come from a parent or guardian. If you want help planning and scheduling posts, [social media management](/services/social-media-management) works the same way: nothing is published without the school's written approval.",
         h3("Email: only to families who agreed"),
         "Open-house invitations and enrolment reminders are commercial electronic messages under Canada's anti-spam law (CASL) when they promote enrolment. Send them only with express consent, such as a tick-box on the enquiry form that the parent selects themselves, or within the time-limited implied consent CASL allows after an enquiry. The government's guidance gives 6 months for inquiries and up to 2 years for existing business relationships. Every email needs the school's identity, contact details and a working unsubscribe.",
       ],
@@ -161,7 +161,6 @@ export const privateSchoolMarketingPost = {
     "online-enrolment-systems-private-schools",
     "school-website-accessibility-performance-ontario",
   ],
-  // TODO(NS): add links to the Google Ads and social media management service pages once they exist.
   finalCta: contactCta(slug, "school-websites", {
     heading: "Want a second opinion on your school's admissions pages?",
     body: "Tell us about your school, your programs and where admissions enquiries come from today. You will get a plain-language reply on what parents may be missing on your website, with no obligation and no promised enrolment numbers.",

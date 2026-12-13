@@ -142,14 +142,14 @@ export const googleAdsVsSeoPost = {
     sources.competitionMisleading,
     sources.searchConsolePerformance,
   ],
-  // TODO(NS): link the dedicated Google Ads management service page once it exists.
-  relatedService: { to: "/services/website-seo" },
+  // Both options are offered: the related service is Google Ads management and
+  // the closing Contact CTA is Website SEO, because the article stays neutral.
+  relatedService: { to: "/services/google-ads-management" },
   related: [
     "google-ads-cost-small-business-canada",
     "how-google-ads-works-local-business",
     "local-seo-audit-gta-small-business",
   ],
-  // TODO(NS): offer the Google Ads management service as a second Contact option when that page exists.
   finalCta: contactCta(slug, "website-seo", {
     heading: "Not sure whether to start with ads or SEO?",
     body: "Tell us what you sell, where, and what you can spend each month. You will get a plain-language view of which to start with and what to fix on the website first. No obligation, and no promised rankings or leads.",

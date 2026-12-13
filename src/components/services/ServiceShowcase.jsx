@@ -11,7 +11,7 @@ export default function ServiceShowcase({ shots = [] }) {
   if (!main) return null;
 
   return (
-    <div className="svc-showcase">
+    <div className={`svc-showcase${side ? "" : " svc-showcase--single"}`}>
       <figure className="svc-shot svc-shot--main">
         <span className="svc-shot-frame">
           <img src={main.src} alt={main.alt} width="1200" height="750" decoding="async" fetchPriority="high" />

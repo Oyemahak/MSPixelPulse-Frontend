@@ -224,6 +224,16 @@ export default function Growth() {
               <p className="crm-note">The first page each visitor opened. Sample: {plural(report.landingPageSample, "inquiry", "inquiries")} with a recorded landing page.</p>
             </section>
 
+            <section className="card card-pad growth-card" aria-labelledby="growth-area-title">
+              <h3 id="growth-area-title" className="card-title">Inquiries by service area</h3>
+              <BarList rows={report.byServiceArea} label="Inquiries by service area" emptyText="No inquiries yet." />
+              <p className="crm-note">
+                Grouped from the form that was sent and the service the visitor chose. Sample: {plural(report.total, "inquiry", "inquiries")}.
+                {" "}Also ticked on free-demo requests:{" "}
+                {report.marketingInterestOnDemos.map((item) => `${item.label} ${item.count}`).join(", ")}.
+              </p>
+            </section>
+
             <section className="card card-pad growth-card" aria-labelledby="growth-service-title">
               <h3 id="growth-service-title" className="card-title">Most requested services</h3>
               <BarList rows={report.topServices} label="Most requested services" emptyText="No inquiry named a service yet." />

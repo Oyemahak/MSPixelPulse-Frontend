@@ -1,12 +1,17 @@
 import { Link } from "react-router-dom";
 import { LuArrowRight, LuMail, LuScanSearch } from "react-icons/lu";
 import { site, whatsappUrl } from "@/data/site.js";
+import { serviceCtaLabels } from "@/data/serviceCtaLabels.js";
 import { freeAuditPath, freeDemoPath } from "./serviceText.js";
 
 
 /**
  * Closing band with the two main actions (free demo, free audit) and contact.
- * `primary` chooses which of the two is the solid button.
+ * `primary` chooses the solid button: "demo", "audit" or "contact". With
+ * "contact" (services priced on request), the band shows the contact button
+ * first and only the `secondary` free action ("audit" or "demo") after it.
+ * `order` (a list of "demo", "audit", "contact") overrides both; service pages
+ * pass it from serviceActions() so the band matches the hero.
  */
 export default function ServiceCtaBand({
   titleId = "service-cta-title",
@@ -18,6 +23,10 @@ export default function ServiceCtaBand({
   contactLabel = "Contact MSPixelPulse",
   whatsappMessage,
   primary = "demo",
+  secondary = "audit",
+  order,
+  demoLabel = serviceCtaLabels.demo,
+  contactCta,
   placement = "service_cta_band",
 }) {
   const demo = (
@@ -28,7 +37,7 @@ export default function ServiceCtaBand({
       data-analytics-cta="request_free_demo"
       data-analytics-placement={placement}
     >
-      Get your free website demo <LuArrowRight aria-hidden="true" />
+      {demoLabel} <LuArrowRight aria-hidden="true" />
     </Link>
   );
   const audit = (
@@ -43,6 +52,24 @@ export default function ServiceCtaBand({
     </Link>
   );
 
+  const contact = (
+    <Link
+      key="contact"
+      className={`svc-cta-button${primary === "contact" ? " svc-cta-button--solid" : ""}`}
+      to={contactTo}
+      data-analytics-cta={contactCta || (primary === "contact" ? "request_consultation" : "discuss_service")}
+      data-analytics-placement={placement}
+    >
+      <LuMail aria-hidden="true" /> {contactLabel}
+    </Link>
+  );
+  const byKey = { demo, audit, contact };
+  const buttons = order?.length
+    ? order.map((key) => byKey[key]).filter(Boolean)
+    : primary === "contact"
+      ? [contact, secondary === "demo" ? demo : audit]
+      : [...(primary === "audit" ? [audit, demo] : [demo, audit]), contact];
+
   return (
     <section className="svc-section svc-cta" aria-labelledby={titleId}>
       <div>
@@ -50,15 +77,7 @@ export default function ServiceCtaBand({
         <p>{body}</p>
       </div>
       <div className="svc-cta-actions">
-        {primary === "audit" ? [audit, demo] : [demo, audit]}
-        <Link
-          className="svc-cta-button"
-          to={contactTo}
-          data-analytics-cta="discuss_service"
-          data-analytics-placement={placement}
-        >
-          <LuMail aria-hidden="true" /> {contactLabel}
-        </Link>
+        {buttons}
         <p className="svc-cta-contact">
           Prefer to message?{" "}
           <a

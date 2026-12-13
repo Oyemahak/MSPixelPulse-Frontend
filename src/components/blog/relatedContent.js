@@ -2,6 +2,7 @@
 // the same related guides, service and case study for a post.
 import { publishedProjects } from "../../data/projects.js";
 import {
+  isConsultationService,
   servicePages,
   servicePath,
   servicePathForEditorialTopic,
@@ -33,7 +34,13 @@ export function relatedServiceFor(post) {
   };
 }
 
+// A case study is shown only when it is honestly connected to the post.
+// Consultation services (Google Ads, social media, bundles) have no client
+// work to show yet, so posts that point at them get no case study rather than
+// an unrelated website project.
 export function relatedProjectFor(post, servicePathValue) {
+  const service = servicePages.find((item) => servicePath(item.slug) === servicePathValue);
+  if (isConsultationService(service)) return null;
   if (post.relatedProject) {
     const chosen = publishedProjects.find((project) => project.slug === post.relatedProject);
     if (chosen) return chosen;

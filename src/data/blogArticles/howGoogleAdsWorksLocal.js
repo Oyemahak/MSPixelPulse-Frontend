@@ -160,8 +160,7 @@ export const howGoogleAdsWorksLocalPost = {
     sources.adsDailyBudget,
     sources.adsOnSearch,
   ],
-  // TODO(NS): link the dedicated Google Ads management service page once it exists.
-  relatedService: { to: "/services/website-seo" },
+  relatedService: { to: "/services/google-ads-management" },
   related: [
     "google-ads-cost-small-business-canada",
     "google-ads-vs-seo-small-business",

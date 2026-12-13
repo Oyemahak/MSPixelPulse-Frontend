@@ -91,7 +91,7 @@ export const seoPages = {
     component: "src/pages/Home.jsx",
     jsonLd: [organizationJsonLd, websiteJsonLd],
     // Homepage redesign and free-demo promotion shipped 2026-12-12.
-    lastModified: "2026-12-12",
+    lastModified: "2026-12-13",
   },
   projects: {
     path: "/projects",
@@ -114,7 +114,7 @@ export const seoPages = {
     path: "/services",
     title: "Website Services Toronto | Design, Development & SEO",
     description:
-      "Explore Toronto website services for design, development, WordPress, React, e-commerce, SEO, redesigns, maintenance, Moodle LMS, and education platforms.",
+      "Explore Toronto website services for design, development, WordPress, React, e-commerce, SEO, Google Ads, social media, maintenance, Moodle LMS and education platforms.",
     canonical: "/services",
     component: "src/pages/Services.jsx",
     jsonLd: [
@@ -132,7 +132,7 @@ export const seoPages = {
         { name: "Services", path: "/services" },
       ]),
     ],
-    lastModified: "2026-08-27",
+    lastModified: "2026-12-13",
   },
   pricing: {
     path: "/pricing",
@@ -161,7 +161,7 @@ export const seoPages = {
         })),
       },
     ],
-    lastModified: seoReleaseDate,
+    lastModified: "2026-12-13",
   },
   contact: {
     path: "/contact",
@@ -178,7 +178,7 @@ export const seoPages = {
         { name: "Contact", path: "/contact" },
       ]),
     ],
-    lastModified: seoReleaseDate,
+    lastModified: "2026-12-13",
   },
   freeWebsiteDemo: {
     path: "/free-website-demo",
@@ -207,7 +207,7 @@ export const seoPages = {
         })),
       },
     ],
-    lastModified: "2026-12-12",
+    lastModified: "2026-12-13",
   },
   blog: {
     path: "/blog",

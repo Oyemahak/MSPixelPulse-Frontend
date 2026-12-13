@@ -5,6 +5,7 @@ import PortalExperience from "@/components/public/PortalExperience.jsx";
 import Meta from "@/components/Meta.jsx";
 import ContactActions from "@/components/ContactActions.jsx";
 import SearchField from "@/components/ui/SearchField.jsx";
+import PackageCards from "@/components/services/PackageCards.jsx";
 import ServiceCtaBand from "@/components/services/ServiceCtaBand.jsx";
 import { seoPages } from "@/data/seoPages.js";
 import {
@@ -22,10 +23,13 @@ import {
   LuCodeXml,
   LuGraduationCap,
   LuLayoutDashboard,
+  LuLayers,
   LuLayoutTemplate,
   LuLibrary,
   LuLifeBuoy,
   LuMousePointer2,
+  LuShare2,
+  LuTarget,
   LuPanelsTopLeft,
   LuRefreshCw,
   LuRotateCcw,
@@ -36,11 +40,15 @@ import {
   LuStore,
   LuWorkflow,
 } from "react-icons/lu";
+import "@/styles/growth-services.css";
 
 const allOption = "All";
 
 const serviceIcons = {
   accessibility: LuAccessibility,
+  ads: LuTarget,
+  bundle: LuLayers,
+  social: LuShare2,
   automation: LuWorkflow,
   business: LuStore,
   design: LuLayoutTemplate,
@@ -117,7 +125,7 @@ export default function Services() {
           align="center"
           eyebrow="Services"
           title="Web design and development that supports a real business."
-          description="MSPixelPulse builds websites for Toronto, Brampton, and Canadian businesses, and also offers education technology for schools and custom systems such as client portals and process automation."
+          description="MSPixelPulse builds websites for Toronto, Brampton, and Canadian businesses, manages Google Ads and social media alongside them, and also offers education technology for schools and custom systems such as client portals and process automation."
           contentClassName="max-w-5xl"
         />
 
@@ -204,6 +212,18 @@ export default function Services() {
                   <ServiceCard key={service.slug} service={service} />
                 ))}
               </div>
+              {item.id === "marketing" ? (
+                <div className="svc-packages-block">
+                  <div className="svc-packages-head">
+                    <h3 id="services-packages-title">Website and marketing packages</h3>
+                    <p>
+                      Three ways to combine your website and marketing under one written plan. Pricing on request; ad
+                      budgets are paid directly to Google or Meta.
+                    </p>
+                  </div>
+                  <PackageCards placement="services_packages" headingLevel={4} />
+                </div>
+              ) : null}
             </section>
           ))
         ) : (

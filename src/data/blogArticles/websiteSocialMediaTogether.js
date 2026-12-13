@@ -157,8 +157,7 @@ export const websiteSocialMediaTogetherPost = {
     sources.competitionInfluencers,
     sources.tiktokMusic,
   ],
-  // TODO(NS): link the dedicated social media management service page once it exists.
-  relatedService: { to: "/services/website-design" },
+  relatedService: { to: "/services/social-media-management" },
   related: [
     "professional-brand-identity-small-business",
     "improve-customer-trust-online-small-business",

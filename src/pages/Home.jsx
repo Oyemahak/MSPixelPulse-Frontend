@@ -6,12 +6,18 @@ import {
   LuBriefcaseBusiness,
   LuCheck,
   LuChevronDown,
+  LuCodeXml,
   LuGraduationCap,
   LuLayoutDashboard,
   LuLifeBuoy,
+  LuMessageSquareText,
+  LuPalette,
   LuPlay,
+  LuPuzzle,
   LuSearchCheck,
+  LuShare2,
   LuSparkles,
+  LuTarget,
   LuX,
 } from "react-icons/lu";
 import Container from "../components/layout/Container.jsx";
@@ -27,11 +33,12 @@ import { seoPages } from "@/data/seoPages.js";
 import { applyProjectImageFallback } from "@/lib/projectImageFallback.js";
 import { publishedProjects } from "@/data/projects.js";
 import { isLiveClientWebsite, portfolioStats } from "@/lib/portfolioStats.js";
-import { servicePages } from "@/data/servicePages.js";
+import { hasService, serviceCount, serviceUrl } from "@/data/serviceSlugs.js";
 import { pricingPlans } from "@/data/plans.js";
 import { allFaqs } from "@/data/faqs.js";
 import { agencyPromoVideo, heroMedia } from "@/data/media.js";
 import { freeDemoIncluded, freeDemoPath } from "@/data/freeDemo.js";
+import { growthConsultCard, growthPackagesIntro, growthPricingNote, growthServices } from "@/data/growthServices.js";
 import { projectCardSummary } from "@/lib/projectCardSummary.js";
 import { useScrollReveal } from "@/hooks/useScrollReveal.js";
 
@@ -55,15 +62,17 @@ function afterPageLoad() {
     else window.addEventListener("load", later, { once: true });
   });
 }
+// The package cards, and the growth section's styles (growth-services.css),
+// arrive in their own chunk, outside the render-blocking stylesheet.
+const PackageCards = lazy(() => import("@/components/services/PackageCards.jsx"));
 const HeroShowcase = lazy(() =>
   afterPageLoad()
     .then(() => import("@/components/public/HeroShowcase.jsx"))
     .catch(() => ({ default: () => null })),
 );
 
-const serviceSlugs = new Set(servicePages.map((service) => service.slug));
 // Link to a dedicated service page when it exists, otherwise to its closest parent.
-const servicePath = (slug, fallback) => `/services/${serviceSlugs.has(slug) ? slug : fallback}`;
+const servicePath = (slug, fallback) => serviceUrl(hasService(slug) ? slug : fallback);
 
 const pillars = [
   {
@@ -103,6 +112,16 @@ const pillars = [
     ],
   },
 ];
+
+const growthIcons = {
+  development: LuCodeXml,
+  brand: LuPalette,
+  seo: LuSearchCheck,
+  ads: LuTarget,
+  social: LuShare2,
+  support: LuLifeBuoy,
+  custom: LuPuzzle,
+};
 
 const industries = [
   { name: "Restaurants and cafés", slug: "savora-kitchen-table" },
@@ -186,7 +205,7 @@ export default function Home() {
     { value: publishedProjects.filter(isLiveClientWebsite).length, label: "Live client websites" },
     { value: portfolio.demo + portfolio.concept, label: "Industry demos and concepts" },
     { value: portfolio.total, label: "Published case studies" },
-    { value: servicePages.length, label: "Specialist service areas" },
+    { value: serviceCount, label: "Specialist service areas" },
   ];
 
   const corePlans = pricingPlans.filter((plan) => plan.group === "core");
@@ -305,7 +324,7 @@ export default function Home() {
             })}
           </div>
           <p className="hx-center-link">
-            <Link to="/services">Browse all {servicePages.length} services <LuArrowRight aria-hidden="true" /></Link>
+            <Link to="/services">Browse all {serviceCount} services <LuArrowRight aria-hidden="true" /></Link>
           </p>
         </Container>
       </section>
@@ -445,6 +464,80 @@ export default function Home() {
           </Container>
         </section>
       )}
+
+      {/* ── More than websites: digital growth services ──────── */}
+      <section data-reveal className="hx-section hx-section--band" aria-labelledby="home-growth-title">
+        <Container>
+          <header className="hx-heading hx-heading--center">
+            <p className="hx-eyebrow">Digital growth</p>
+            <h2 id="home-growth-title">More than websites. Complete digital growth solutions.</h2>
+            <p>
+              Your website, search, ads, social media and ongoing care, planned together by one founder-led studio
+              so every part points customers to the same next step.
+            </p>
+          </header>
+          <ul className="hx-growth-grid">
+            {growthServices.map((item) => {
+              const Icon = growthIcons[item.icon] || LuSparkles;
+              return (
+                <li key={item.key}>
+                  <Link
+                    className="hx-growth-card"
+                    to={item.to}
+                    data-analytics-cta="view_service"
+                    data-analytics-placement="home_growth"
+                  >
+                    <span className="hx-growth-top">
+                      <span className="hx-growth-icon" aria-hidden="true"><Icon /></span>
+                    </span>
+                    <h3>{item.title}</h3>
+                    <p>{item.body}</p>
+                    <span className="hx-growth-more">
+                      View service
+                      <LuArrowRight aria-hidden="true" />
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+            <li>
+              <div className="hx-growth-card hx-growth-card--consult">
+                <span className="hx-growth-top">
+                  <span className="hx-growth-icon" aria-hidden="true"><LuMessageSquareText /></span>
+                </span>
+                <h3>{growthConsultCard.title}</h3>
+                <p>{growthConsultCard.body}</p>
+                <ButtonLink
+                  className="hx-growth-consult-button"
+                  to={growthConsultCard.to}
+                  data-analytics-cta="request_consultation"
+                  data-analytics-placement="home_growth"
+                >
+                  {growthConsultCard.ctaLabel}
+                </ButtonLink>
+                <Link className="hx-text-link" to="/services">
+                  Browse all services <LuArrowRight aria-hidden="true" />
+                </Link>
+              </div>
+            </li>
+          </ul>
+          <div className="hx-packages">
+            <div className="hx-packages-head">
+              <div>
+                <h3 id="home-packages-title">{growthPackagesIntro.title}</h3>
+                <p>{growthPackagesIntro.body}</p>
+              </div>
+              <Link className="hx-text-link" to={growthPackagesIntro.to}>
+                {growthPackagesIntro.linkLabel} <LuArrowRight aria-hidden="true" />
+              </Link>
+            </div>
+            <Suspense fallback={null}>
+              <PackageCards headingLevel={4} placement="home_packages" />
+            </Suspense>
+          </div>
+          <p className="hx-growth-note">{growthPricingNote}</p>
+        </Container>
+      </section>
 
       {/* ── Education technology ─────────────────────────────── */}
       <section data-reveal className="hx-section" aria-labelledby="home-edtech-title">

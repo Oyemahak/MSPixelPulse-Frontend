@@ -668,6 +668,29 @@ html[data-theme] body .public-main .cs-hero h1 {
   margin-top: 1.1rem;
 }
 
+/* Walkthrough section: heading with the project's honesty label beside it,
+   one short line, then the player(s), stacked at the article width. */
+.cs-video-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.cs-video-head h2 {
+  margin: 0;
+}
+
+.cs-video-list {
+  display: grid;
+  gap: clamp(1.5rem, 1.1rem + 1.2vw, 2.25rem);
+  margin-top: 1.1rem;
+}
+
+.cs-video-list .cs-video {
+  margin-top: 0;
+}
+
 /* ── Gallery and lightbox ──────────────────────────────────────────────── */
 
 .cs-gallery {

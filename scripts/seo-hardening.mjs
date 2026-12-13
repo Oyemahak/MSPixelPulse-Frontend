@@ -18,6 +18,7 @@ import { projectCardSummary } from "../src/lib/projectCardSummary.js";
 import { PORTFOLIO_CATEGORIES, categoryInfo, portfolioStats, projectCategory } from "../src/lib/portfolioStats.js";
 import { caseStudyFor } from "../src/data/caseStudies/index.js";
 import { screensFor } from "../src/data/caseStudies/screens.js";
+import { projectVideosFor } from "../src/data/showcaseVideos.js";
 import { similarProjectPath } from "../src/components/projects/projectLinks.js";
 import {
   servicePages,
@@ -334,6 +335,19 @@ function categoryBadge(project) {
 const listItems = (items = []) => items.map((item) => `<li>${escapeHtml(item)}</li>`).join("");
 const paragraphs = (items = []) => items.map((item) => `<p>${escapeHtml(item)}</p>`).join("");
 
+// Walkthrough videos in the no-JS snapshot: a plain <video preload="none">
+// with no poster attribute, so nothing (not even the poster) is requested
+// before a visitor presses play. The React page replaces it on load.
+function renderProjectVideos(project) {
+  const videos = projectVideosFor(project);
+  if (!videos.length) return "";
+  const figures = videos.map((video) => {
+    const file = video.sources.find((source) => source.type === "video/mp4") || video.sources[0];
+    return `<figure><video controls preload="none" width="1280" height="720" aria-label="${escapeHtml(video.title)}"><source src="${escapeHtml(file.src)}" type="${escapeHtml(file.type)}"></video><figcaption><strong>${escapeHtml(video.title)}</strong> (${escapeHtml(video.duration || "")}). ${escapeHtml(video.label || "")}. ${escapeHtml(video.note || "")}</figcaption>${video.transcript?.length ? `<details><summary>Read the transcript</summary>${paragraphs(video.transcript)}</details>` : ""}</figure>`;
+  });
+  return `<section id="project-video"><h2>${videos.length > 1 ? "Video walkthroughs" : "Video walkthrough"}</h2>${figures.join("")}</section>`;
+}
+
 function renderProjectSnapshot(project) {
   const study = caseStudyFor(project.slug);
   const category = projectCategory(project);
@@ -357,6 +371,7 @@ function renderProjectSnapshot(project) {
   const body = study
     ? `
     <section><h2>Overview</h2>${paragraphs(study.overview)}</section>
+    ${renderProjectVideos(project)}
     <section><h2>${fictional ? "What a business like this needs" : "The business problem"}</h2>${paragraphs(study.problem)}</section>
     <section><h2>Who it serves</h2><ul>${study.audience.map((item) => `<li><strong>${escapeHtml(item.who)}</strong>: ${escapeHtml(item.need)}</li>`).join("")}</ul></section>
     <section><h2>Objectives</h2><ul>${listItems(study.objectives)}</ul></section>
@@ -367,7 +382,7 @@ function renderProjectSnapshot(project) {
     <section><h2>Accessibility considerations</h2><ul>${listItems(study.accessibility)}</ul></section>
     <section><h2>Challenges and solutions</h2><ul>${study.challenges.map((item) => `<li><strong>Challenge:</strong> ${escapeHtml(item.challenge)} <strong>Solution:</strong> ${escapeHtml(item.solution)}</li>`).join("")}</ul></section>
     <section><h2>Outcome</h2><ul>${listItems(study.outcome)}</ul><p>Checked against ${escapeHtml(study.verifiedAgainst || "the live site or project source")} on ${escapeHtml(study.verifiedOn)}. No traffic, ranking or revenue results are claimed.</p></section>`
-    : `<section><h2>Overview</h2><p>${escapeHtml(project.overview || "")}</p><p>${escapeHtml(project.result || "")}</p></section>`;
+    : `<section><h2>Overview</h2><p>${escapeHtml(project.overview || "")}</p><p>${escapeHtml(project.result || "")}</p></section>${renderProjectVideos(project)}`;
   const operations = project.operationsUrl
     ? `<section><h2>One platform, two connected experiences</h2><h3>Customer experience</h3><ul>${listItems(project.customerExperience)}</ul><h3>Operations experience</h3><ul>${listItems(project.operationsExperience)}</ul><p><a href="${escapeHtml(project.live)}">Restaurant demo</a> · <a href="${escapeHtml(project.operationsUrl)}">Operations dashboard demo</a></p><p>Owner-protected dashboard. Public demo access uses an isolated workspace. No real payments or food delivery.</p></section>`
     : "";

@@ -2,6 +2,7 @@ import { site } from "./site.js";
 import { pricingFaqs } from "./plans.js";
 import { freeDemoFaqs } from "./freeDemo.js";
 import { caseStudyFor } from "./caseStudies/index.js";
+import { latestVideoDate, projectVideosFor, videoObjectJsonLd } from "./showcaseVideos.js";
 
 const absolute = (path = "/") => (path.startsWith("http") ? path : `${site.url}${path}`);
 export const organizationId = `${site.url}/#organization`;
@@ -357,7 +358,11 @@ export function projectSeo(project) {
     canonical: path,
     image: project.thumb,
     component: "src/pages/ProjectDetail.jsx",
-    lastModified: [project.lastModified || seoReleaseDate, caseStudyFor(project.slug)?.verifiedOn].filter(Boolean).sort().at(-1),
+    // A walkthrough video added to the page is a real content change.
+    lastModified: [project.lastModified || seoReleaseDate, caseStudyFor(project.slug)?.verifiedOn, latestVideoDate(project)]
+      .filter(Boolean)
+      .sort()
+      .at(-1),
     jsonLd: [
       {
         "@context": "https://schema.org",
@@ -383,6 +388,16 @@ export function projectSeo(project) {
         { name: "Website projects", path: "/projects" },
         { name: project.title, path },
       ]),
+      ...projectVideosFor(project)
+        .map((video) =>
+          videoObjectJsonLd(video, {
+            pageUrl: absolute(path),
+            absolute,
+            about: { "@id": projectId },
+            publisher: { "@id": organizationId },
+          }),
+        )
+        .filter(Boolean),
     ],
   };
 }

@@ -8,6 +8,9 @@ import {
   THEME_SOURCE_EXPLICIT,
   isTheme,
   readDeviceTheme,
+  safeGet,
+  safeRemove,
+  safeSet,
   themeFromStorageEvent,
   writeDeviceTheme,
 } from "./themePreference.js";
@@ -23,22 +26,19 @@ const PENDING_ACCOUNT_THEME_KEY = "mspixelpulse-account-theme-pending";
 
 const validTheme = isTheme;
 
+// The pending entry is a convenience for retries; storage that throws
+// (private mode, blocked or full) must never break a theme choice. The save
+// queue attempts the save once from memory when this cannot be stored.
 export function rememberPendingAccountTheme(userId, theme) {
-  if (typeof window === "undefined" || !userId || !validTheme(theme)) return;
-
-  window.localStorage.setItem(
-    PENDING_ACCOUNT_THEME_KEY,
-    JSON.stringify({ userId: String(userId), theme }),
-  );
+  if (!userId || !validTheme(theme)) return;
+  safeSet(browserStorage(), PENDING_ACCOUNT_THEME_KEY, JSON.stringify({ userId: String(userId), theme }));
 }
 
 export function getPendingAccountTheme(userId) {
-  if (typeof window === "undefined" || !userId) return "";
+  if (!userId) return "";
 
   try {
-    const pending = JSON.parse(
-      window.localStorage.getItem(PENDING_ACCOUNT_THEME_KEY) || "null",
-    );
+    const pending = JSON.parse(safeGet(browserStorage(), PENDING_ACCOUNT_THEME_KEY) || "null");
 
     if (String(pending?.userId || "") !== String(userId)) return "";
     return validTheme(pending?.theme) ? pending.theme : "";
@@ -48,12 +48,10 @@ export function getPendingAccountTheme(userId) {
 }
 
 export function clearPendingAccountTheme(userId, theme) {
-  if (typeof window === "undefined") return;
-
   const pending = getPendingAccountTheme(userId);
   if (!pending || (theme && pending !== theme)) return;
 
-  window.localStorage.removeItem(PENDING_ACCOUNT_THEME_KEY);
+  safeRemove(browserStorage(), PENDING_ACCOUNT_THEME_KEY);
 }
 
 // Crossfades the page between themes where the View Transitions API exists.

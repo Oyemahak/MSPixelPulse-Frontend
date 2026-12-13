@@ -47,7 +47,7 @@ export function isTheme(value) {
   return value === "light" || value === "dark";
 }
 
-function safeGet(storage, key) {
+export function safeGet(storage, key) {
   try {
     return storage?.getItem(key) ?? null;
   } catch {
@@ -55,11 +55,19 @@ function safeGet(storage, key) {
   }
 }
 
-function safeSet(storage, key, value) {
+export function safeSet(storage, key, value) {
   try {
     storage?.setItem(key, value);
   } catch {
     // Private mode or blocked storage: the in-memory theme still applies.
+  }
+}
+
+export function safeRemove(storage, key) {
+  try {
+    storage?.removeItem(key);
+  } catch {
+    // Blocked storage: nothing to remove.
   }
 }
 

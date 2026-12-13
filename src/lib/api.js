@@ -29,7 +29,7 @@ function apiRoot() {
   return API_BASE.replace(/\/api$/, "");
 }
 
-function getToken() {
+export function getToken() {
   try {
     const raw = localStorage.getItem("auth");
 

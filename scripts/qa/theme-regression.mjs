@@ -132,6 +132,7 @@ async function makeContext({ width = 1440, stored = null, source = null, user = 
     colorScheme,
   });
   const saves = [];
+  const patches = []; // every PATCH /users/me body, in order
 
   await context.addInitScript(
     ([themeKey, sourceKey, consentKey, storedTheme, storedSource, signedIn]) => {
@@ -176,7 +177,8 @@ async function makeContext({ width = 1440, stored = null, source = null, user = 
       if (/\/users\/me\/?(\?|$)/.test(url)) {
         if (request.method() === "PATCH" || request.method() === "PUT") {
           const body = request.postDataJSON() || {};
-          saves.push(body.themePreference);
+          patches.push(body);
+          if ("themePreference" in body) saves.push(body.themePreference);
           Object.assign(user, body);
           // Mirrors the API: a saved theme records that it was chosen.
           if (body.themePreference) user.themePreferenceSetAt = new Date().toISOString();
@@ -192,7 +194,7 @@ async function makeContext({ width = 1440, stored = null, source = null, user = 
     return json({ message: "mocked offline" }, 503);
   });
 
-  return { context, saves };
+  return { context, saves, patches };
 }
 
 async function settle(page) {
@@ -512,7 +514,7 @@ for (const theme of runs(5) ? ["light", "dark"] : []) {
 if (runs(6)) {
   console.log("\n[portal] shell toggle and profile picker");
   const user = clientUser("light");
-  const { context, saves } = await makeContext({ stored: "light", source: "explicit", user });
+  const { context, saves, patches } = await makeContext({ stored: "light", source: "explicit", user });
   const page = await context.newPage();
   page.on("pageerror", (error) => check(false, `portal page error: ${error.message.slice(0, 160)}`));
   await page.goto(BASE + "/client/profile", { waitUntil: "domcontentloaded" });
@@ -535,6 +537,20 @@ if (runs(6)) {
     check(saves.at(-1) === "light", "profile picker saves light");
   } else {
     check(false, "profile theme picker not found on /client/profile");
+  }
+
+  // Saving the profile form must not send the theme (it would stamp
+  // themePreferenceSetAt with whatever the device shows).
+  const saveButton = page.locator('.portal-sticky-actions button[type="submit"]').first();
+  if (await saveButton.count()) {
+    const before = patches.length;
+    await saveButton.click();
+    await page.waitForTimeout(1000);
+    const sent = patches.slice(before);
+    check(sent.length > 0, "profile save sent a PATCH /users/me");
+    check(sent.every((body) => !("themePreference" in body)), `profile save sends no themePreference (${JSON.stringify(sent.map((b) => Object.keys(b)))})`);
+  } else {
+    check(false, "profile save button not found");
   }
 
   if (await shellToggle.count()) {

@@ -23,6 +23,7 @@ import {
 import { useAuth } from "@/context/AuthContext.jsx";
 import { users } from "@/lib/api.js";
 import { useThemeChoice } from "@/lib/useThemeChoice.js";
+import { profilePayload } from "@/lib/profilePayload.js";
 import PresenceIndicator from "@/components/portal/PresenceIndicator.jsx";
 import { formatLocalDateTime } from "@/lib/messageTime.js";
 
@@ -75,15 +76,6 @@ function asTextList(value) {
   return Array.isArray(value)
     ? value.join(", ")
     : "";
-}
-
-function fromTextList(value) {
-  return String(value || "")
-    .split(",")
-    .map((item) =>
-      item.trim(),
-    )
-    .filter(Boolean);
 }
 
 function normalizeProfile(user = {}) {
@@ -144,50 +136,6 @@ function normalizeProfile(user = {}) {
         {}
       ),
     },
-  };
-}
-
-function profilePayload(
-  form,
-  themePreference,
-) {
-  return {
-    ...form,
-
-    specialties:
-      fromTextList(
-        form.specialties,
-      ),
-
-    technologies:
-      fromTextList(
-        form.technologies,
-      ),
-
-    notificationPreferences: {
-      portalUpdates:
-        Boolean(
-          form
-            .notificationPreferences
-            .portalUpdates,
-        ),
-
-      emailUpdates:
-        Boolean(
-          form
-            .notificationPreferences
-            .emailUpdates,
-        ),
-
-      billingAlerts:
-        Boolean(
-          form
-            .notificationPreferences
-            .billingAlerts,
-        ),
-    },
-
-    themePreference,
   };
 }
 
@@ -468,7 +416,6 @@ export default function ProfilePage() {
         await users.updateMe(
           profilePayload(
             form,
-            theme,
           ),
         );
 

@@ -766,6 +766,76 @@ html[data-theme] body .public-main :is(.hx-final, .hx-demo) .btn-glass:hover {
   border-top: 1px solid rgba(255, 255, 255, 0.14);
 }
 
+/* Light theme: the same two panels as light, brand-tinted surfaces. A page in
+   light mode never shows a dark band, so nothing looks like the theme
+   switched on its own (owner brief §4). Dark mode keeps the rules above.
+   Colours only; layout and type stay with the rules above. */
+html[data-theme="light"] :is(.hx-demo, .hx-final) {
+  border-color: rgba(37, 99, 235, 0.14);
+  background:
+    radial-gradient(90% 120% at 100% 0%, rgba(59, 130, 246, 0.14), transparent 58%),
+    radial-gradient(70% 90% at 0% 100%, rgba(99, 102, 241, 0.09), transparent 60%),
+    linear-gradient(150deg, #ffffff, #eef3fc);
+  color: var(--ink-strong);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 30px 70px -44px rgba(31, 54, 88, 0.45);
+}
+
+html[data-theme="light"] body .public-main :is(.hx-demo, .hx-final) h2 {
+  color: var(--ink-strong);
+}
+
+html[data-theme="light"] :is(.hx-demo-copy > p:not(.hx-eyebrow), .hx-final > p:not(.hx-eyebrow)) {
+  color: var(--ink-muted);
+}
+
+html[data-theme="light"] :is(.hx-demo, .hx-final) .hx-eyebrow--light {
+  color: var(--hx-accent);
+}
+
+html[data-theme="light"] .hx-demo-link {
+  color: var(--hx-accent);
+  text-decoration-color: rgba(29, 78, 216, 0.4);
+}
+
+html[data-theme="light"] .hx-demo-link:hover {
+  text-decoration-color: currentColor;
+}
+
+html[data-theme="light"] .hx-demo-list {
+  border-color: rgba(15, 23, 42, 0.08);
+  background: rgba(255, 255, 255, 0.78);
+}
+
+html[data-theme="light"] .hx-demo-list li {
+  border-bottom-color: rgba(15, 23, 42, 0.08);
+  color: var(--ink-strong);
+}
+
+html[data-theme="light"] .hx-demo-list svg {
+  color: var(--hx-accent);
+}
+
+html[data-theme="light"] body .public-main :is(.hx-final, .hx-demo) .btn-glass {
+  border-color: rgba(15, 23, 42, 0.12);
+  background: rgba(255, 255, 255, 0.82);
+  color: var(--ink-strong);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 6px 16px -10px rgba(15, 23, 42, 0.28);
+}
+
+html[data-theme="light"] body .public-main :is(.hx-final, .hx-demo) .btn-glass:hover {
+  border-color: rgba(37, 99, 235, 0.36);
+  background: rgba(239, 246, 255, 0.95);
+  color: var(--brand-700, #1d4ed8);
+}
+
+html[data-theme="light"] .hx-final-contact {
+  border-top-color: rgba(15, 23, 42, 0.1);
+}
+
 /* ── Featured work showcase ────────────────────────────────────────────── */
 
 .hx-showcase {

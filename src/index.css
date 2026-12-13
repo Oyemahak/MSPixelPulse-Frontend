@@ -5108,6 +5108,12 @@ html:not([data-theme="dark"]) body::after {
   line-height: 1.15;
 }
 
+/* Theme the copy from the page theme. An inline white heading made it
+   invisible on the light card, and the dark card kept the light-theme grey
+   paragraph (about 2.6:1 on near-black). */
+[data-theme="dark"] .contact-project-copy h2 {
+  color: #ffffff;
+}
 
 .contact-project-copy p {
   margin-top: 0.45rem;
@@ -5117,6 +5123,9 @@ html:not([data-theme="dark"]) body::after {
   line-height: 1.65;
 }
 
+[data-theme="dark"] .contact-project-copy p {
+  color: #c7ced8;
+}
 
 .contact-project-actions {
   display: grid;

@@ -15,6 +15,7 @@ import {
   projectVideosFor,
 } from "../data/showcaseVideos.js";
 import { projectCategory } from "./portfolioStats.js";
+import { posterVariants } from "./videoPoster.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const publicFile = (src) => path.join(root, "public", src.replace(/^\//, ""));
@@ -74,7 +75,14 @@ test("only the web MP4, poster and captions ship, and each MP4 is small and fast
     }
   }
   const referenced = new Set(
-    allVideos.flatMap((video) => [video.sources[0].src, video.poster, video.captions, video.captionsDisplay].filter(Boolean)),
+    allVideos.flatMap((video) => [
+      video.sources[0].src,
+      video.poster,
+      // The poster's smaller responsive copies (src/lib/videoPoster.js).
+      ...posterVariants(video.poster).map((variant) => variant.src),
+      video.captions,
+      video.captionsDisplay,
+    ].filter(Boolean)),
   );
   const dir = path.join(root, "public/media/showcase");
   for (const media of readdirSync(dir)) {

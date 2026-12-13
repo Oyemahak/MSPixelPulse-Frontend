@@ -37,6 +37,7 @@ import {
 } from "@/data/freeDemo.js";
 import { useScrollReveal } from "@/hooks/useScrollReveal.js";
 import "@/styles/growth-services.css";
+import { mockupImageProps } from "@/lib/projectImage.js";
 
 const exampleSlugs = [
   "wedding-and-events",
@@ -271,6 +272,7 @@ export default function FreeWebsiteDemo() {
               <Link key={project.slug || project.id} to={`/projects/${project.slug || project.id}`} className="hx-example">
                 <img
                   src={project.thumb}
+                  {...mockupImageProps(project.thumb, "(min-width: 960px) 25vw, (min-width: 600px) 46vw, 92vw")}
                   alt={project.imageAlt || `${project.title} concept website preview`}
                   loading="lazy"
                   decoding="async"

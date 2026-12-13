@@ -3,6 +3,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { site } from "../src/data/site.js";
 import { heroMedia, heroMediaQueries } from "../src/data/media.js";
+import { publishedBlogPosts } from "../src/data/blogPosts.js";
+import { ARTICLE_COVER_SIZES, coverSrcSet } from "../src/lib/coverImage.js";
 import { allSeoEntries, buildSitemapFiles, isNoindex } from "./seo-sitemaps.mjs";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -77,6 +79,11 @@ function renderHead(baseHtml, entry, manifest) {
   }
 
   const additions = [];
+  // An article's cover is its LCP image, and like the homepage hero poster it is only
+  // in the page once React renders the article; preload the same responsive
+  // candidates the <img> in BlogPost.jsx uses (same srcset and sizes).
+  const article = blogPostsByPath.get(entry.path);
+  if (article?.cover) additions.push(...coverPreloads(article.cover));
   const routeManifest = manifest[entry.component];
   if (routeManifest) {
     const mainChunk = manifest["index.html"]?.file;
@@ -108,6 +115,21 @@ function renderHead(baseHtml, entry, manifest) {
   }
 
   return html;
+}
+
+const blogPostsByPath = new Map(publishedBlogPosts.map((post) => [`/blog/${post.slug}`, post]));
+
+function coverPreloads(cover) {
+  const tags = [];
+  const origin = /^https:\/\/[^/]+/.exec(cover)?.[0];
+  if (origin) tags.push(`<link rel="preconnect" href="${escapeAttribute(origin)}" />`);
+  const srcset = coverSrcSet(cover);
+  tags.push(
+    srcset
+      ? `<link rel="preload" as="image" href="${escapeAttribute(cover)}" imagesrcset="${escapeAttribute(srcset)}" imagesizes="${escapeAttribute(ARTICLE_COVER_SIZES)}" fetchpriority="high" />`
+      : `<link rel="preload" as="image" href="${escapeAttribute(cover)}" fetchpriority="high" />`,
+  );
+  return tags;
 }
 
 function indexableEntries() {

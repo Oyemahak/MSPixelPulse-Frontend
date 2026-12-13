@@ -1,7 +1,6 @@
 import { site } from "./site.js";
 import { pricingFaqs } from "./plans.js";
 import { freeDemoFaqs } from "./freeDemo.js";
-import { caseStudyFor } from "./caseStudies/index.js";
 
 const absolute = (path = "/") => (path.startsWith("http") ? path : `${site.url}${path}`);
 export const organizationId = `${site.url}/#organization`;
@@ -374,9 +373,11 @@ export function videoObjectJsonLd(video, { pageUrl, about } = {}) {
 }
 
 // `videos`: the page's walkthroughs (projectVideosFor in showcaseVideos.js).
-// They are passed in rather than imported here, so the video catalogue (with
-// its transcripts) stays out of the main bundle that every page loads.
-export function projectSeo(project, videos = []) {
+// `verifiedOn`: the case study's verifiedOn date (caseStudyFor in
+// caseStudies/index.js). Both are passed in rather than imported here, so the
+// video catalogue and the case-study copy stay out of the main bundle that
+// every page loads (this module is part of it).
+export function projectSeo(project, videos = [], { verifiedOn } = {}) {
   const path = `/projects/${project.slug}`;
   const projectId = `${absolute(path)}#project`;
   return {
@@ -391,7 +392,7 @@ export function projectSeo(project, videos = []) {
     // A walkthrough video added to the page is a real content change.
     lastModified: [
       project.lastModified || seoReleaseDate,
-      caseStudyFor(project.slug)?.verifiedOn,
+      verifiedOn,
       ...videos.map((video) => String(video.uploadDate || "").slice(0, 10)),
     ]
       .filter(Boolean)

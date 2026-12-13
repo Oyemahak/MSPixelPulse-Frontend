@@ -227,7 +227,7 @@ export default function ProjectDetail() {
 
   return (
     <div className="cs-page">
-      <Meta {...projectSeo(project, [...videos, ...projectFeatureVideosFor(project)])} />
+      <Meta {...projectSeo(project, [...videos, ...projectFeatureVideosFor(project)], { verifiedOn: study?.verifiedOn })} />
 
       <Container>
         <nav aria-label="Breadcrumb" className="cs-breadcrumb">

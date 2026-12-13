@@ -173,6 +173,13 @@ async function toWebp(inputPng, outputWebp, quality = 82) {
   await execFileAsync(cwebpPath, ["-quiet", "-q", String(quality), inputPng, "-o", outputWebp]);
 }
 
+// Project mockups also ship a 640px copy (<slug>-640.webp) for cards and
+// phones; src/lib/projectImage.js builds the srcset from it.
+async function toMockupWebp(inputPng, outputWebp) {
+  await toWebp(inputPng, outputWebp);
+  await execFileAsync(cwebpPath, ["-quiet", "-q", "80", "-m", "6", "-sharp_yuv", "-resize", "640", "0", inputPng, "-o", outputWebp.replace(/\.webp$/, "-640.webp")]);
+}
+
 async function projectMockup(slug, desktop, mobile, output) {
   const bg = slug.includes("canstem") ? "#f8fbff" : slug.includes("aimze") ? "#fff8fb" : slug.includes("brightpath") ? "#f7fcff" : "#f7f8ff";
   const html = `<!doctype html><html><head><meta charset="utf-8"/><style>
@@ -192,7 +199,7 @@ async function projectMockup(slug, desktop, mobile, output) {
   </style></head><body><div class="scene"><div class="grid"></div><div class="desktop"><div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="url"></span></div><img src="file://${desktop}" alt=""></div><div class="phone"><img src="file://${mobile}" alt=""></div><div class="chip">Desktop + real mobile capture</div></div></body></html>`;
   const png = path.join(tmp, `${slug}-mockup.png`);
   await renderHtml(html, png);
-  await toWebp(png, output);
+  await toMockupWebp(png, output);
 }
 
 async function fallbackMockup(output) {
@@ -206,7 +213,7 @@ async function fallbackMockup(output) {
   </style></head><body><div class="scene"><div class="desktop"><div class="hero"></div><div class="lines"><div class="line"></div><div class="line"></div></div><div class="cards"><div class="card"></div><div class="card"></div><div class="card"></div></div></div><div class="phone"><div class="hero"></div><div class="lines"><div class="line"></div><div class="line"></div></div><div class="cards"><div class="card"></div><div class="card"></div></div></div><div class="note">Fallback preview while public link is unavailable</div></div></body></html>`;
   const png = path.join(tmp, `${fallbackProject}-mockup.png`);
   await renderHtml(html, png);
-  await toWebp(png, output);
+  await toMockupWebp(png, output);
 }
 
 async function blogCover(slug, title, kicker, subtitle, chips) {

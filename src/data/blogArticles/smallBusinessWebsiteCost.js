@@ -205,6 +205,5 @@ export const smallBusinessWebsiteCostPost = {
   finalCta: demoCta(slug, {
     heading: "See your website direction before you commit a budget",
     body: "Tell us what your business does and what the site needs to achieve. MSPixelPulse prepares a free personalised demo, so the quote that follows is for something you have already seen.",
-    label: "Request my free demo",
   }),
 };

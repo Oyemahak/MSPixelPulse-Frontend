@@ -191,6 +191,5 @@ export const privateSchoolWebsiteCostPost = {
   finalCta: demoCta(slug, {
     heading: "See your school's homepage before you set a budget",
     body: "Tell us about your programs, your admissions steps and the site you have today. MSPixelPulse prepares a free personalised demo so you can react to something real before any paid work begins.",
-    label: "Request a free school website demo",
   }),
 };

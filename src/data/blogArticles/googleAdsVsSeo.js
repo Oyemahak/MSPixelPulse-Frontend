@@ -1,5 +1,5 @@
 import { callout, h3, table, ul } from "../blogBlocks.js";
-import { BATCH_DATE, contactCta, founderByline, illustrationCaption, sources } from "./sources.js";
+import { BATCH_DATE, consultationCta, founderByline, illustrationCaption, sources } from "./sources.js";
 
 const slug = "google-ads-vs-seo-small-business";
 
@@ -150,7 +150,7 @@ export const googleAdsVsSeoPost = {
     "how-google-ads-works-local-business",
     "local-seo-audit-gta-small-business",
   ],
-  finalCta: contactCta(slug, "website-seo", {
+  finalCta: consultationCta(slug, "google-ads-management", {
     heading: "Not sure whether to start with ads or SEO?",
     body: "Tell us what you sell, where, and what you can spend each month. You will get a plain-language view of which to start with and what to fix on the website first. No obligation, and no promised rankings or leads.",
   }),

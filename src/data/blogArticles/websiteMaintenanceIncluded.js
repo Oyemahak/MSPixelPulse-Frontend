@@ -1,5 +1,5 @@
 import { callout, checklist, figure, table, ul } from "../blogBlocks.js";
-import { BATCH_DATE, auditCta, founderByline, sources } from "./sources.js";
+import { BATCH_DATE, founderByline, maintenanceQuoteCta, sources } from "./sources.js";
 
 // Existing URL, rewritten on 12 December 2026 to answer "what is included in
 // professional website maintenance" in full instead of adding a third
@@ -167,6 +167,10 @@ export const websiteMaintenancePost = {
       answer: "Less, but not none. A custom-coded site still needs working forms, a valid security certificate, accurate content, occasional library updates and someone who knows how to deploy a change.",
     },
     {
+      question: "Who can maintain my website in Toronto, Mississauga or elsewhere in the GTA?",
+      answer: "Any provider who can show you a recent report and a tested restore. MSPixelPulse is an online-first Canadian agency that maintains websites for businesses across Toronto, Mississauga, Brampton and the rest of the GTA remotely, including sites it did not build. See [website maintenance and support](/services/website-maintenance) for what is covered and how the hourly rate works.",
+    },
+    {
       question: "Can I do it myself?",
       answer: "Often, yes, for a simple site. Use the thirty-minute routine above. Bring in help for updates you are unsure about, for anything involving payments, and for restoring a backup.",
     },
@@ -184,8 +188,5 @@ export const websiteMaintenancePost = {
     "website-backup-recovery-plan-small-business",
     "wordpress-plugin-audit-small-business",
   ],
-  finalCta: auditCta(slug, {
-    heading: "See what your site needs before you buy a plan",
-    label: "Run a free website audit",
-  }),
+  finalCta: maintenanceQuoteCta(slug),
 };

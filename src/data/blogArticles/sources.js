@@ -1,4 +1,5 @@
 import { blogDemoPath } from "../blogBlocks.js";
+import { serviceCtaLabels } from "../serviceCtaLabels.js";
 import { servicePages } from "../servicePages.js";
 
 // Reference sources for the long-form guides. Every entry was fetched and read
@@ -392,7 +393,7 @@ export const demoCta = (slug, overrides = {}) => ({
   kicker: "Free personalised demo",
   heading: "See a direction for your website before you choose a plan",
   body: "Tell us about your organization and what the website needs to do. MSPixelPulse prepares a free personalised demo so you can react to something real before any paid work begins.",
-  label: "Request my free demo",
+  label: serviceCtaLabels.demo,
   to: blogDemoPath(slug),
   analytics: "request_free_demo",
   ...overrides,
@@ -423,3 +424,25 @@ export const contactCta = (slug, serviceSlug, overrides = {}) => {
     ...overrides,
   };
 };
+
+// Google Ads and digital-marketing articles lead to a free consultation (owner
+// CTA rule, 13 Dec 2026).
+export const consultationCta = (slug, serviceSlug, overrides = {}) =>
+  contactCta(slug, serviceSlug, {
+    kicker: "Free consultation",
+    label: serviceCtaLabels.consultation,
+    analytics: "request_consultation",
+    ...overrides,
+  });
+
+// Maintenance articles lead to a personalized maintenance quote (owner CTA
+// rule, 13 Dec 2026), not to a free website demo.
+export const maintenanceQuoteCta = (slug, overrides = {}) =>
+  contactCta(slug, "website-maintenance", {
+    kicker: "Website maintenance",
+    heading: "Get a maintenance quote for the website you already have",
+    body: "Tell us what your website runs on and what needs doing. You will get a personalized estimate at the published $25 CAD hourly rate, with no monthly contract, and nothing starts until you approve it.",
+    label: serviceCtaLabels.quote,
+    analytics: "request_quote",
+    ...overrides,
+  });

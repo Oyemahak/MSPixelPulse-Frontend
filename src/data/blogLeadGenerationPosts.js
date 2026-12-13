@@ -1,4 +1,6 @@
-import { blogDemoPath, ul } from "./blogBlocks.js";
+import { blogDemoPath, table, ul } from "./blogBlocks.js";
+import { maintenanceQuoteCta } from "./blogArticles/sources.js";
+import { serviceCtaLabels } from "./serviceCtaLabels.js";
 
 const resources = {
   helpfulContent: {
@@ -168,14 +170,15 @@ const makePost = (post) => {
       {
         heading: "Connect the insight to the customer journey",
         paragraphs: [post.nextStep],
-        links: internalLinks,
+        links: post.journeyLinks || internalLinks,
       },
     ],
-    finalCta: {
+    finalCta: post.finalCta || {
       heading: settings.ctaHeading,
       body: settings.ctaBody,
-      label: "Request a free personalized demo",
+      label: serviceCtaLabels.demo,
       to: blogDemoPath(post.slug),
+      analytics: "request_free_demo",
     },
   };
 };
@@ -216,6 +219,22 @@ const localSeoPosts = [
     measurement: "Review whether each page earns relevant impressions, engaged visits, and qualified inquiries. Consolidate pages that overlap heavily or receive no distinct customer use instead of keeping them for URL count alone.",
     nextStep: "Connect every legitimate service-area page to the matching service, project evidence, and contact flow so visitors can act without returning to the home page.",
     resourceKeys: ["helpfulContent", "seoStarter", "businessProfile"],
+    updatedAt: "2026-12-13",
+    extraSections: [
+      {
+        heading: "Our own example: one hub instead of a page per city",
+        blocks: [
+          "MSPixelPulse is an online-first agency with no customer-facing office, and it works with clients across Toronto, Brampton, Mississauga and the rest of the GTA. Creating a near-identical page for each of those cities would have been easy, and it would have been exactly the doorway pattern this guide warns against.",
+          "Instead there is a single [web design page for Brampton businesses](/web-design-brampton), the city where search demand was clearly highest. It was written to stand on its own:",
+          ul([
+            "It says plainly that there is no Brampton office or storefront and that work runs remotely.",
+            "It answers questions Brampton owners actually search for, such as cost, affordable options, e-commerce and how remote projects work.",
+            "It links to the full service pages instead of repeating them, and labels every project example honestly.",
+          ]),
+          "Toronto and Mississauga are covered on the service pages themselves, such as [website maintenance and support](/services/website-maintenance), rather than on thin city copies. If a second city ever earns its own page, it will be because it has different questions to answer, not because it is another name on a list.",
+        ],
+      },
+    ],
   },
   {
     slug: "local-seo-audit-gta-small-business",
@@ -234,6 +253,27 @@ const localSeoPosts = [
     measurement: "Track qualified calls, forms, bookings, landing-page engagement, profile actions, and relevant query groups. Record limitations: local results vary by location, device, language, and competition.",
     nextStep: "Turn the audit into a short roadmap with owners, evidence, and deadlines instead of a long scorecard that no one maintains.",
     resourceKeys: ["localRanking", "searchConsole", "pageSpeed"],
+    updatedAt: "2026-12-13",
+    extraSections: [
+      {
+        heading: "Extra checks for service-area businesses in the GTA",
+        blocks: [
+          "Many GTA businesses travel to their customers: trades, cleaners, movers, tutors, mobile salons and online-first agencies. Their audit has a few extra checks, because the address and service-area rules differ from a shop with a front door.",
+          table({
+            caption: "Service-area audit checks",
+            columns: ["Check", "Where", "What good looks like"],
+            rows: [
+              ["Address visibility", "Google Business Profile", "If customers do not visit you, the address is hidden and service areas are listed instead, as Google's guidelines expect"],
+              ["Service areas", "Business Profile and website", "The same short list in both places, limited to areas you really serve, such as Brampton, Mississauga and Etobicoke"],
+              ["Website footer and contact page", "Your website", "No street address unless customers visit it, and a clear statement of the area you serve"],
+              ["Location pages", "Your website", "A page for a city only when it has genuinely different information; otherwise one strong service page"],
+              ["Consistency", "Directories and social profiles", "The same business name, phone number and website everywhere"],
+            ],
+          }),
+          "For measuring the result, the [SEO measurement guide](/blog/seo-measurement-small-business-ga4-search-console) sets out a monthly routine in Search Console and Analytics. If you would like someone to run the audit with you, see [website SEO](/services/website-seo), or start with a [free website audit](/free-website-audit) of one page.",
+        ],
+      },
+    ],
   },
   {
     slug: "google-business-profile-landing-page-conversion",
@@ -953,6 +993,33 @@ const platformPosts = [
     measurement: "Track failed transactions, checkout errors, update incidents, vulnerabilities, recovery time, page speed, email delivery, support volume, and maintenance effort.",
     nextStep: "Assign one accountable owner for platform care and document what the hosting provider, developer, business team, and payment vendors each handle.",
     resourceKeys: ["webSecurity", "pageSpeed", "ecommerce"],
+    updatedAt: "2026-12-13",
+    extraSections: [
+      {
+        heading: "A monthly WooCommerce care routine",
+        blocks: [
+          "Most small stores do not need daily attention, but they do need the same checks every month, done in the same order, by someone who writes down what they found. This routine fits in one or two hours for a typical catalogue of a few hundred products.",
+          table({
+            caption: "One month of WooCommerce maintenance",
+            columns: ["Check", "How", "Why it matters"],
+            rows: [
+              ["Backup before anything else", "Confirm last night's backup finished and includes the database and uploads", "Orders and customer accounts live in the database, not in the theme files"],
+              ["Updates on a staging copy", "Update WordPress, WooCommerce, the theme and plugins on a copy first", "Payment and shipping extensions often depend on a specific WooCommerce version"],
+              ["A real test order", "Place an order with a test payment method, then refund it", "Proves cart, checkout, emails and the payment connection still work together"],
+              ["Order and stock emails", "Check that customer receipts and admin notifications arrive and are not in spam", "A store can take orders for days before anyone notices nobody was told"],
+              ["Speed on a phone", "Load the home page, a category and a product page on a mobile connection", "Plugins and large product photos add weight month by month"],
+              ["Unused extensions", "Deactivate and remove plugins nobody can explain", "Every extra plugin is another update and another way in"],
+            ],
+          }),
+          "If you would rather hand this to someone, MSPixelPulse [maintains WooCommerce and WordPress stores](/services/website-maintenance) for businesses across Toronto, Mississauga, Brampton, the GTA and Canada remotely, at a published hourly rate and with a short written report after each session. Larger store changes, such as a new payment provider or a redesign, belong under [e-commerce development](/services/ecommerce-development) and are quoted separately.",
+        ],
+      },
+    ],
+    journeyLinks: [
+      { label: "Website maintenance and support from MSPixelPulse", to: "/services/website-maintenance" },
+      { label: "See the published maintenance rate", to: "/pricing" },
+    ],
+    finalCta: maintenanceQuoteCta("woocommerce-maintenance-small-business-store"),
   },
 ];
 const performancePosts = [
@@ -1081,6 +1148,11 @@ const performancePosts = [
     measurement: "Track successful backups, failed jobs, restore test results, recovery time, recovery point, access changes, retention, and unresolved dependencies. Do not label a plan tested based only on a dashboard checkmark.",
     nextStep: "Store the recovery runbook and emergency contacts where authorized staff can reach them even if the website or primary account is unavailable.",
     resourceKeys: ["webSecurity", "privacyCanada"],
+    journeyLinks: [
+      { label: "Website maintenance and support from MSPixelPulse", to: "/services/website-maintenance" },
+      { label: "See the published maintenance rate", to: "/pricing" },
+    ],
+    finalCta: maintenanceQuoteCta("website-backup-recovery-plan-small-business"),
   },
   {
     slug: "domain-dns-email-ownership-checklist",
@@ -1135,6 +1207,31 @@ const performancePosts = [
     measurement: "Review incidents prevented or resolved, backup tests, update success, response time, content turnaround, Core Web Vitals, errors, security findings, and business satisfaction. Avoid fake uptime guarantees.",
     nextStep: "Choose a plan that can explain what was checked, what changed, what remains risky, and what the business should prioritize next.",
     resourceKeys: ["webSecurity", "coreWebVitals", "wcag"],
+    updatedAt: "2026-12-13",
+    extraSections: [
+      {
+        heading: "Monthly plan or pay by the hour?",
+        blocks: [
+          "Maintenance is usually sold in one of two ways. Neither is better in general; the right one depends on how often your site changes and how much risk it carries.",
+          table({
+            caption: "Two common ways to buy website maintenance",
+            columns: ["", "Monthly plan", "Pay for approved hours"],
+            rows: [
+              ["You pay", "A fixed fee every month, whether or not anything was done", "Only for the time you approve, request by request"],
+              ["Best for", "Busy online stores, booking sites and sites that change weekly", "Brochure and service sites that change a few times a year"],
+              ["Watch for", "Vague inclusions, unused content hours and long cancellation terms", "No scheduled checks unless you ask for them"],
+              ["Ask for", "Last month's report and a restored backup", "A written estimate before each piece of work"],
+            ],
+          }),
+          "MSPixelPulse uses the second model: routine maintenance is billed at $25 CAD per approved hour, with no monthly contract, and recurring checks can be scheduled on request. It works with businesses in Toronto, Mississauga, Brampton and across the GTA remotely. The [website maintenance service page](/services/website-maintenance) lists what is and is not included.",
+        ],
+      },
+    ],
+    journeyLinks: [
+      { label: "Website maintenance and support from MSPixelPulse", to: "/services/website-maintenance" },
+      { label: "See the published maintenance rate", to: "/pricing" },
+    ],
+    finalCta: maintenanceQuoteCta("website-maintenance-plan-buying-guide"),
   },
 ];
 const trustPosts = [

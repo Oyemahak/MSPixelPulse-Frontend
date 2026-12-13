@@ -1,5 +1,5 @@
 import { callout, checklist, h3, table, ul } from "../blogBlocks.js";
-import { BATCH_DATE, contactCta, founderByline, illustrationCaption, sources } from "./sources.js";
+import { BATCH_DATE, consultationCta, founderByline, illustrationCaption, sources } from "./sources.js";
 
 const slug = "google-ads-cost-small-business-canada";
 
@@ -190,7 +190,7 @@ export const googleAdsCostCanadaPost = {
     "google-ads-vs-seo-small-business",
     "measure-website-and-ad-performance",
   ],
-  finalCta: contactCta(slug, "google-ads-management", {
+  finalCta: consultationCta(slug, "google-ads-management", {
     heading: "Want a second opinion on your Google Ads budget?",
     body: "Tell us your trade, your service area and what you are spending or planning to spend. You will get a plain-language reply on whether the budget and landing page make sense, with no obligation and no promise of results.",
   }),

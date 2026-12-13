@@ -1,5 +1,5 @@
 import { callout, checklist, h3, table, ul } from "../blogBlocks.js";
-import { BATCH_DATE, contactCta, founderByline, illustrationCaption, sources } from "./sources.js";
+import { BATCH_DATE, consultationCta, founderByline, illustrationCaption, sources } from "./sources.js";
 
 const slug = "digital-marketing-private-schools-ontario";
 
@@ -161,7 +161,7 @@ export const privateSchoolMarketingPost = {
     "online-enrolment-systems-private-schools",
     "school-website-accessibility-performance-ontario",
   ],
-  finalCta: contactCta(slug, "school-websites", {
+  finalCta: consultationCta(slug, "school-websites", {
     heading: "Want a second opinion on your school's admissions pages?",
     body: "Tell us about your school, your programs and where admissions enquiries come from today. You will get a plain-language reply on what parents may be missing on your website, with no obligation and no promised enrolment numbers.",
   }),

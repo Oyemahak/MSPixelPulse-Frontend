@@ -1,5 +1,5 @@
 import { callout, checklist, h3, steps, table, ul } from "../blogBlocks.js";
-import { BATCH_DATE, auditCta, founderByline, illustrationCaption, sources } from "./sources.js";
+import { BATCH_DATE, consultationCta, founderByline, illustrationCaption, sources } from "./sources.js";
 
 const slug = "how-google-ads-works-local-business";
 
@@ -166,8 +166,8 @@ export const howGoogleAdsWorksLocalPost = {
     "google-ads-vs-seo-small-business",
     "landing-page-conversion-small-business",
   ],
-  finalCta: auditCta(slug, {
-    heading: "Is your landing page ready for paid clicks?",
-    body: "Before you spend on ads, check the page they will land on. Enter its address for a free first-pass check of search basics, mobile and accessibility markup, security and speed signals, explained in plain language. No account or email is needed to see the results.",
+  finalCta: consultationCta(slug, "google-ads-management", {
+    heading: "Is your business ready for paid clicks?",
+    body: "Tell us what you sell, where you work and the page your ads would land on. In a free consultation you will get a plain-language view of whether Google Ads makes sense yet and what to fix first. Ad budgets are paid directly to Google, and no leads or results are promised.",
   }),
 };

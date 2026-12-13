@@ -548,6 +548,7 @@ export default function Contact() {
                   <li>We review your project details and reply by email.</li>
                   <li>We clarify the scope before recommending a plan.</li>
                   <li>If the project moves forward, we explain the next steps clearly.</li>
+                  <li>We work online-first with clients in Toronto, Brampton, Mississauga, the GTA and across Canada, so there is no office visit to arrange.</li>
                 </>
               )}
             </ul>

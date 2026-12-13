@@ -125,7 +125,7 @@ export default function Services() {
           align="center"
           eyebrow="Services"
           title="Web design and development that supports a real business."
-          description="MSPixelPulse builds websites for Toronto, Brampton, and Canadian businesses, manages Google Ads and social media alongside them, and also offers education technology for schools and custom systems such as client portals and process automation."
+          description="MSPixelPulse is an online-first Canadian agency. It builds websites for businesses in Toronto, Brampton, Mississauga and across Canada, manages Google Ads and social media alongside them, and offers education technology for schools and custom systems such as client portals and process automation."
           contentClassName="max-w-5xl"
         />
 

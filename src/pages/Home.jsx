@@ -243,7 +243,7 @@ export default function Home() {
           <div className="hx-hero-copy">
             <p className="hx-hero-eyebrow">Canadian web design and development agency</p>
             <h1 id="home-hero-title">
-              <span>Build your brand.</span> <span>Make your business stand out.</span>
+              <span>Build your brand.</span> <span>Make your business stand{"\u00a0"}out.</span>
             </h1>
             <p className="hx-hero-lead">
               Professional websites, memorable brand experiences and powerful digital solutions designed to help your

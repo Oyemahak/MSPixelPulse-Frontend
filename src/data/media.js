@@ -13,11 +13,32 @@ export const heroMedia = {
     mp4: "/media/hero/hero-desktop.mp4",
     webm: "/media/hero/hero-desktop.webm",
   },
+  // Phones held upright: a 540x578 cut of the vertical edit, framed for the
+  // phone hero's footage window (faces in its upper half; the last scene
+  // tilts up so its subject clears the headline). About half the size of the
+  // full vertical file.
   mobile: {
-    poster: "/media/hero/hero-poster-mobile-720.webp",
-    mp4: "/media/hero/hero-mobile-720.mp4",
-    webm: "/media/hero/hero-mobile-720.webm",
+    poster: "/media/hero/mobile/hero-poster-mobile-720x770.webp",
+    posterWidth: 720,
+    posterHeight: 770,
+    mp4: "/media/hero/mobile/hero-mobile-540.mp4",
+    webm: "/media/hero/mobile/hero-mobile-540.webm",
   },
+  // Phones held sideways: the 16:9 edit at 960x540.
+  landscape: {
+    poster: "/media/hero/mobile/hero-poster-landscape-960.webp",
+    posterWidth: 960,
+    posterHeight: 540,
+    mp4: "/media/hero/mobile/hero-landscape-960.mp4",
+    webm: "/media/hero/mobile/hero-landscape-960.webm",
+  },
+};
+
+// Media queries for the hero variants; they match the hero layouts in
+// home-experience.css.
+export const heroMediaQueries = {
+  mobile: "(max-width: 767px) and (orientation: portrait)",
+  landscape: "(orientation: landscape) and (min-width: 560px) and (max-width: 1023px) and (max-height: 560px)",
 };
 
 // Narrated videos use synthetic (text-to-speech) narration and licensed stock

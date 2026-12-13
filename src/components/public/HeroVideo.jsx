@@ -1,19 +1,31 @@
 import { useEffect, useRef, useState } from "react";
 import { LuPause, LuPlay } from "react-icons/lu";
 import { trackEvent } from "@/lib/analytics.js";
+import { heroMediaQueries } from "@/data/media.js";
 
 // Decorative hero background. The poster image is always rendered first (it is
-// the LCP element); the muted loop is attached only after the page has loaded,
-// and never for visitors who prefer reduced motion, use Save-Data or are on a
-// very slow connection. The video carries no audio track and no meaning that
-// is not already in the hero text.
+// the LCP element, never lazy, high fetch priority); the muted loop is
+// attached only after the page has loaded, and never for visitors who prefer
+// reduced motion, use Save-Data, are on a very slow connection or a
+// low-memory device: they keep the still poster. Each layout gets its own
+// light cut (phone upright, phone sideways, larger screens), and only one
+// video is ever attached. The video carries no audio track and no meaning
+// that is not already in the hero text.
 function allowsMotion() {
   if (typeof window === "undefined") return false;
   if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return false;
   const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
   if (connection?.saveData) return false;
   if (/(^|-)2g$/.test(connection?.effectiveType || "")) return false;
+  if (navigator.deviceMemory && navigator.deviceMemory <= 1) return false;
   return true;
+}
+
+function pickVariant(media) {
+  const matches = (query) => window.matchMedia?.(query).matches;
+  if (media.mobile?.mp4 && matches(heroMediaQueries.mobile)) return "mobile";
+  if (media.landscape?.mp4 && matches(heroMediaQueries.landscape)) return "landscape";
+  return "desktop";
 }
 
 export default function HeroVideo({ media, className = "" }) {
@@ -32,8 +44,7 @@ export default function HeroVideo({ media, className = "" }) {
     let idleId;
     const attach = () => {
       if (cancelled) return;
-      const mobile = window.matchMedia("(max-width: 767px)").matches && media.mobile?.mp4;
-      setVariant(mobile ? "mobile" : "desktop");
+      setVariant(pickVariant(media));
     };
     const schedule = () => {
       if ("requestIdleCallback" in window) idleId = window.requestIdleCallback(attach, { timeout: 2500 });
@@ -115,7 +126,22 @@ export default function HeroVideo({ media, className = "" }) {
     <>
       <div ref={wrapRef} className={`hx-hero-media ${className}`.trim()}>
         <picture>
-          {media?.mobile?.poster && <source media="(max-width: 767px)" srcSet={media.mobile.poster} />}
+          {media?.mobile?.poster && (
+            <source
+              media={heroMediaQueries.mobile}
+              srcSet={media.mobile.poster}
+              width={media.mobile.posterWidth}
+              height={media.mobile.posterHeight}
+            />
+          )}
+          {media?.landscape?.poster && (
+            <source
+              media={heroMediaQueries.landscape}
+              srcSet={media.landscape.poster}
+              width={media.landscape.posterWidth}
+              height={media.landscape.posterHeight}
+            />
+          )}
           <img
             className="hx-hero-poster"
             src={media?.desktop?.poster}

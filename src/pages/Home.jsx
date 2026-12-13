@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   LuArrowRight,
@@ -34,27 +34,14 @@ import { freeDemoIncluded, freeDemoPath } from "@/data/freeDemo.js";
 import { projectCardSummary } from "@/lib/projectCardSummary.js";
 import { useScrollReveal } from "@/hooks/useScrollReveal.js";
 
-// Desktop-only decoration: loaded on demand so phones never download it and
-// the capture catalogue stays out of the main bundle. If its chunk fails to
-// load (e.g. an old page after a deploy), it renders nothing, so the hero copy
-// and buttons always stay up.
+// Hero device mockups: loaded on demand so the capture catalogue stays out of
+// the main bundle. Until the chunk arrives an empty stage of the same size
+// holds the space, so the page below never shifts. If the chunk fails to load
+// (e.g. an old page after a deploy), it renders nothing, so the hero copy and
+// buttons always stay up.
 const HeroShowcase = lazy(() =>
   import("@/components/public/HeroShowcase.jsx").catch(() => ({ default: () => null })),
 );
-const SHOWCASE_QUERY = "(min-width: 1024px)";
-
-function useMediaQuery(query) {
-  const [matches, setMatches] = useState(false);
-  useEffect(() => {
-    const media = window.matchMedia?.(query);
-    if (!media) return undefined;
-    const update = () => setMatches(media.matches);
-    update();
-    media.addEventListener?.("change", update);
-    return () => media.removeEventListener?.("change", update);
-  }, [query]);
-  return matches;
-}
 
 const serviceSlugs = new Set(servicePages.map((service) => service.slug));
 // Link to a dedicated service page when it exists, otherwise to its closest parent.
@@ -159,7 +146,6 @@ const portfolio = portfolioStats(publishedProjects);
 export default function Home() {
   const rootRef = useRef(null);
   useScrollReveal(rootRef);
-  const showShowcase = useMediaQuery(SHOWCASE_QUERY);
   const { projects: portfolioProjects } = usePublicPortfolio();
   const bySlug = (slug) =>
     portfolioProjects.find((project) => (project.slug || project.id) === slug) ||
@@ -241,11 +227,9 @@ export default function Home() {
               )}
             </p>
           </div>
-          {showShowcase && (
-            <Suspense fallback={null}>
-              <HeroShowcase />
-            </Suspense>
-          )}
+          <Suspense fallback={<div className="hx-hero-showcase-stage" aria-hidden="true" />}>
+            <HeroShowcase />
+          </Suspense>
         </Container>
         <p className="hx-hero-credit">Background footage: stock actors</p>
       </section>

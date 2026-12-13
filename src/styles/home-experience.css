@@ -310,59 +310,65 @@ html[data-theme] body .public-main .hx-hero .hx-hero-secondary:hover {
   height: 0.95rem;
 }
 
-/* Showcase: real captures of published projects in a small card, frameless
-   until the device artwork ships (see HeroShowcase.jsx). Laptops and up only.
+/* Showcase: a laptop and a phone showing real captures of published projects,
+   floating over the footage with no card, caption or blur behind them (see
+   HeroShowcase.jsx). Both devices are drawn in CSS.
 
-   The card sits below the people in the footage, never beside or over a
-   face: the footage is height-fitted (see .hx-hero-media), so every face in
-   the poster and the loop ends above 56% of the hero's height. The stage is
-   the grid's right column stretched to the hero minus the inner padding
-   (8.5rem top, 6.5rem bottom), so 56% of the hero is 56cqh + 0.56 × 15rem −
-   8.5rem = 56cqh − 0.1rem in stage units; the card never reaches above
-   1rem below that. It sits just above the pause control and the
-   stock-footage credit, which clear the proof strip that overlaps the
-   hero's bottom edge. */
+   Geometry: every size is a multiple of --lw, the laptop lid's width. The
+   composition is 1.25 × 0.725 --lw: the laptop (1.14 wide with its base) on
+   the left, raised 0.03, and the phone (0.27 wide) standing in front of its
+   right corner. Each screen takes the capture's own aspect ratio (16:10 and
+   390:844), so a capture is never stretched or cropped.
+
+   Phones and tablets: under the hero copy, clear of the footage band and the
+   buttons. The stage has a fixed aspect ratio, so its space is held before
+   the devices load (Home.jsx renders the same empty stage meanwhile). */
 .hx-hero-showcase-stage {
-  display: none;
+  position: relative;
+  width: 100%;
+  max-width: 24rem;
+  aspect-ratio: 1.25 / 0.725;
+  margin-top: 2.25rem;
+  container-type: inline-size;
 }
 
+@media (min-width: 640px) {
+  .hx-hero-showcase-stage {
+    max-width: 28rem;
+  }
+}
+
+.hx-hero-showcase-devices {
+  --lw: calc(100cqw / 1.25);
+  position: absolute;
+  inset: 0;
+}
+
+/* Laptops and up: bottom right of the hero, below every face in the
+   footage. The footage is height-fitted (see .hx-hero-media), so every face
+   in the poster and the loop ends above 56% of the hero's height. The stage
+   is the grid's right column stretched to the hero minus the inner padding
+   (8.5rem top, 6.5rem bottom), so 56% of the hero is 56cqh − 0.1rem in stage
+   units. The devices sit 0.25rem above the stage's bottom (just above the
+   pause control and the stock-footage credit, which clear the proof strip
+   that overlaps the hero's bottom edge), and their height is capped so their
+   top stays 1rem below that line at rest (0.6rem at the top of the float):
+   100cqh − 0.25rem − (56cqh − 0.1rem + 1rem) = 44cqh − 1.15rem. */
 @media (min-width: 1024px) {
   .hx-hero-showcase-stage {
-    position: relative;
-    display: block;
+    max-width: none;
+    margin-top: 0;
+    aspect-ratio: auto;
     align-self: stretch;
     container: hx-stage / size;
   }
 
-  .hx-hero-showcase-panel {
-    /* Capture height: what is left of the stage below the faces (down to
-       just above the credit), or what the column width allows beside the
-       caption. */
-    --hx-shot: min(calc(44cqh - 2.7rem), calc((100cqw - 13.3rem) / 1.88), 14rem);
-    position: absolute;
-    right: 0;
-    /* Just above the pause control and credit (hero bottom − 6.75rem); at
-       its tallest the card reaches up to 56cqh + 0.9rem, 1rem below the
-       faces. */
-    bottom: 0.25rem;
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    padding: 0.7rem 0.7rem 0.7rem 1rem;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    border-radius: 1.15rem;
-    background: rgba(6, 11, 24, 0.66);
-    box-shadow: 0 30px 60px -28px rgba(0, 0, 0, 0.75);
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
+  .hx-hero-showcase-devices {
+    --lw: calc(min(44cqh - 1.15rem, 58cqw) / 0.725);
+    inset: auto 0 0.25rem auto;
+    width: calc(var(--lw) * 1.25);
+    height: calc(var(--lw) * 0.725);
   }
-}
-
-.hx-hero-showcase-visual {
-  position: relative;
-  width: calc(var(--hx-shot) * 1.88);
-  height: var(--hx-shot);
-  flex: none;
 }
 
 .hx-hero-showcase-item {
@@ -371,39 +377,189 @@ html[data-theme] body .public-main .hx-hero .hx-hero-secondary:hover {
 }
 
 .hx-hero-showcase-item--desktop {
-  top: 0;
+  bottom: calc(var(--lw) * 0.03);
   left: 0;
-  width: calc(var(--hx-shot) * 1.6);
+  width: calc(var(--lw) * 1.14);
 }
 
 .hx-hero-showcase-item--phone {
   right: 0;
   bottom: 0;
-  width: calc(var(--hx-shot) * 0.46);
+  z-index: 1;
+  width: calc(var(--lw) * 0.27);
 }
 
-.hx-hero-showcase-screen,
+.hx-hero-showcase-link {
+  display: block;
+  border-radius: calc(var(--lw) * 0.03);
+  color: inherit;
+}
+
+.hx-hero-showcase-item--phone .hx-hero-showcase-link {
+  border-radius: calc(var(--lw) * 0.046);
+}
+
+.hx-hero-showcase-link:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 4px;
+}
+
+/* Laptop: black glass lid in a thin aluminium rim, then the base's front
+   edge (wider, with the opening notch) and a soft contact shadow. */
+.hx-hero-showcase-laptop {
+  position: relative;
+  display: block;
+  isolation: isolate;
+}
+
+.hx-hero-showcase-laptop::after {
+  position: absolute;
+  right: 3%;
+  bottom: calc(var(--lw) * -0.035);
+  left: 3%;
+  z-index: -1;
+  height: calc(var(--lw) * 0.06);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0));
+  content: "";
+}
+
+.hx-hero-showcase-laptop-lid {
+  position: relative;
+  display: block;
+  width: var(--lw);
+  margin-inline: auto;
+  padding: calc(var(--lw) * 0.03) calc(var(--lw) * 0.026) calc(var(--lw) * 0.04);
+  border-radius: calc(var(--lw) * 0.034) calc(var(--lw) * 0.034) calc(var(--lw) * 0.006) calc(var(--lw) * 0.006);
+  background: linear-gradient(180deg, #161b26 0%, #07090e 24%, #05070b 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.07),
+    0 0 0 1px #4b5466,
+    0 0 0 2px rgba(5, 8, 14, 0.55),
+    0 calc(var(--lw) * 0.1) calc(var(--lw) * 0.16) calc(var(--lw) * -0.1) rgba(0, 0, 0, 0.75);
+}
+
+/* Camera. */
+.hx-hero-showcase-laptop-lid::before {
+  position: absolute;
+  top: calc(var(--lw) * 0.0115);
+  left: 50%;
+  width: calc(var(--lw) * 0.009);
+  height: calc(var(--lw) * 0.009);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #3b5272, #0b1220 70%);
+  transform: translateX(-50%);
+  content: "";
+}
+
+.hx-hero-showcase-laptop-base {
+  position: relative;
+  display: block;
+  height: calc(var(--lw) * 0.032);
+  border-radius: 0 0 calc(var(--lw) * 0.06) calc(var(--lw) * 0.06) / 0 0 calc(var(--lw) * 0.026) calc(var(--lw) * 0.026);
+  background: linear-gradient(180deg, #e1e6ee 0%, #abb3c0 20%, #7f8796 58%, #4c5361 100%);
+  box-shadow:
+    0 calc(var(--lw) * 0.024) calc(var(--lw) * 0.05) calc(var(--lw) * -0.014) rgba(0, 0, 0, 0.7),
+    0 calc(var(--lw) * 0.006) calc(var(--lw) * 0.012) rgba(0, 0, 0, 0.4);
+}
+
+.hx-hero-showcase-laptop-base::before {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: calc(var(--lw) * 0.15);
+  height: 42%;
+  border-radius: 0 0 calc(var(--lw) * 0.02) calc(var(--lw) * 0.02);
+  background: linear-gradient(180deg, #6f7685, #9ca3b0);
+  transform: translateX(-50%);
+  content: "";
+}
+
+/* Phone: dark blue metal-style band with a lit edge, slim even bezels and
+   one side button. */
+.hx-hero-showcase-phone {
+  position: relative;
+  display: block;
+  padding: calc(var(--lw) * 0.0115);
+  border-radius: calc(var(--lw) * 0.046);
+  background: linear-gradient(150deg, #4a556c 0%, #1a2232 22%, #0c111b 62%, #1c2434 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.2),
+    inset 0 0 0 calc(var(--lw) * 0.0045) rgba(9, 13, 21, 0.9),
+    0 0 0 1px rgba(4, 7, 12, 0.7),
+    0 calc(var(--lw) * 0.05) calc(var(--lw) * 0.07) calc(var(--lw) * -0.03) rgba(0, 0, 0, 0.75),
+    0 calc(var(--lw) * 0.012) calc(var(--lw) * 0.02) rgba(0, 0, 0, 0.4);
+}
+
+.hx-hero-showcase-phone::after {
+  position: absolute;
+  top: 24%;
+  right: -1px;
+  width: 2px;
+  height: 11%;
+  border-radius: 0 2px 2px 0;
+  background: #3a4458;
+  content: "";
+}
+
+.hx-hero-showcase-laptop-screen,
+.hx-hero-showcase-phone-screen,
 .hx-hero-showcase-device-screen {
   overflow: hidden;
   background: #0b1424;
 }
 
-.hx-hero-showcase-screen {
-  border-radius: 0.6rem;
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.14),
-    0 18px 36px -18px rgba(0, 0, 0, 0.7);
+.hx-hero-showcase-laptop-screen,
+.hx-hero-showcase-phone-screen {
+  position: relative;
+  display: block;
 }
 
-.hx-hero-showcase-item--phone .hx-hero-showcase-screen {
-  border-radius: 0.85rem;
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.22),
-    0 0 0 4px rgba(6, 11, 24, 0.7),
-    0 18px 36px -14px rgba(0, 0, 0, 0.75);
+.hx-hero-showcase-laptop-screen {
+  border-radius: calc(var(--lw) * 0.006);
 }
 
-.hx-hero-showcase-screen img,
+.hx-hero-showcase-phone-screen {
+  border-radius: calc(var(--lw) * 0.0345);
+}
+
+/* Status strip above the page (0.1 of the screen's width), with the camera
+   in it, as in a mobile browser: the capture below keeps its full height. */
+.hx-hero-showcase-phone-bar {
+  position: relative;
+  display: block;
+  height: calc(var(--lw) * 0.0247);
+  background: #ffffff;
+}
+
+.hx-hero-showcase-phone-bar::before {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--lw) * 0.012);
+  height: calc(var(--lw) * 0.012);
+  border-radius: 50%;
+  background: #05070b;
+  transform: translate(-50%, -50%);
+  content: "";
+}
+
+.hx-hero-showcase-phone-page {
+  display: block;
+}
+
+/* Glass: a faint diagonal sheen over each screen. */
+.hx-hero-showcase-laptop-screen::after,
+.hx-hero-showcase-phone-screen::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(118deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.025) 40%, rgba(255, 255, 255, 0) 40.5%);
+  content: "";
+  pointer-events: none;
+}
+
+.hx-hero-showcase-laptop-screen img,
+.hx-hero-showcase-phone-page img,
 .hx-hero-showcase-device-screen img {
   display: block;
   width: 100%;
@@ -412,17 +568,10 @@ html[data-theme] body .public-main .hx-hero .hx-hero-secondary:hover {
   object-position: top;
 }
 
-.hx-hero-showcase-item--desktop .hx-hero-showcase-screen {
-  aspect-ratio: 16 / 10;
-}
-
-.hx-hero-showcase-item--phone .hx-hero-showcase-screen {
-  aspect-ratio: 9 / 18;
-}
-
 /* Device artwork slot: the capture sits in the screen rect, the frame on top. */
 .hx-hero-showcase-device {
   position: relative;
+  display: block;
 }
 
 .hx-hero-showcase-device-screen {
@@ -435,64 +584,6 @@ html[data-theme] body .public-main .hx-hero .hx-hero-secondary:hover {
   width: 100%;
   height: auto;
   pointer-events: none;
-}
-
-/* "Client projects" with one link per project. */
-.hx-hero-showcase-caption {
-  width: 10.5rem;
-  flex: none;
-  font-size: 0.8125rem;
-  line-height: 1.4;
-}
-
-.hx-hero-showcase-kind {
-  margin: 0 0 0.45rem;
-  color: #bcd3ff;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.hx-hero-showcase-caption ul {
-  display: grid;
-  gap: 0.45rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.hx-hero-showcase-link {
-  color: #ffffff;
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-color: rgba(255, 255, 255, 0.35);
-  text-underline-offset: 0.2em;
-}
-
-.hx-hero-showcase-link small {
-  display: block;
-  color: #bcd3ff;
-  font-size: 0.75rem;
-  font-weight: 500;
-}
-
-.hx-hero-showcase-link svg {
-  display: inline;
-  width: 0.8rem;
-  height: 0.8rem;
-  margin-left: 0.2rem;
-  vertical-align: -0.1em;
-}
-
-.hx-hero-showcase-link:hover {
-  text-decoration-color: currentColor;
-}
-
-.hx-hero-showcase-link:focus-visible {
-  border-radius: 0.25rem;
-  outline: 3px solid #93c5fd;
-  outline-offset: 2px;
 }
 
 /* Stock-footage credit: always shown with the footage (or its poster). */
@@ -2576,13 +2667,16 @@ html[data-theme] body .public-main .hx-lp-hero h1 {
     animation: hx-fade 420ms ease both;
   }
 
+  /* A slow, small float (transform only), out of step between the two
+     devices. At its top it is 0.4rem up; the face clearance above allows
+     for it. */
   @keyframes hx-hero-float {
     from {
       transform: translateY(0);
     }
 
     to {
-      transform: translateY(-0.5rem);
+      transform: translateY(-0.4rem);
     }
   }
 
@@ -2593,7 +2687,16 @@ html[data-theme] body .public-main .hx-lp-hero h1 {
   }
 
   .hx-hero-showcase-item--phone {
+    animation-duration: 900ms, 8.5s;
     animation-delay: 420ms, 2.6s;
+  }
+
+  .hx-hero-showcase-link {
+    transition: transform 300ms var(--ease-out);
+  }
+
+  .hx-hero-showcase-link:hover {
+    transform: translateY(-0.2rem);
   }
 
   /* The float runs only while the background video plays, so the hero's

@@ -2108,6 +2108,30 @@ html[data-theme="light"] .hx-final-contact {
 .hx-video-start img {
   position: relative;
   object-fit: cover;
+  /* A failed request leaves only the branded placeholder: no alt text
+     (transparent, so it never shows even before the script runs) and no
+     broken-image icon (hidden once the request fails). */
+  color: transparent;
+}
+
+.hx-video-start img[data-failed] {
+  visibility: hidden;
+}
+
+/* Captions on means the track is "showing" (so the browser's own captions
+   menu stays in step), but outside native video fullscreen the cues appear
+   only in the caption bar: the browser's own rendering over the picture is
+   hidden. Separate rules, so an engine that doesn't know one pseudo-element
+   still applies the other. */
+.hx-video-frame[data-captions="bar"] video::-webkit-media-text-track-container {
+  display: none !important;
+}
+
+.hx-video-frame[data-captions="bar"] video::cue {
+  visibility: hidden;
+  color: transparent;
+  background: transparent;
+  text-shadow: none;
 }
 
 .hx-video-placeholder {

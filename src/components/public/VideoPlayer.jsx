@@ -18,12 +18,16 @@ import { trackEvent } from "@/lib/analytics.js";
 // Video caption standard (every video on the site):
 // - Captions are off by default; the Captions button turns them on, and the
 //   choice is remembered for the session.
-// - The browser never draws captions over the picture. Tracks stay "hidden"
-//   and the active cue is shown in a caption bar below the picture, inside
-//   the player frame: at most two lines, never over the video or its controls.
+// - The browser never draws captions over the picture. With captions on, the
+//   track is "showing" (so the browser's own captions menu shows the real
+//   state and can turn them off), but its native rendering is hidden with
+//   CSS; the active cue is shown in a caption bar below the picture, inside
+//   the player frame: at most two lines, never over the video or controls.
+// - The Captions button and the browser's menu (Chrome ⋮ > Captions,
+//   Safari CC) are the same switch: either one turns captions on or off.
 // - Full screen fullscreens the whole frame (picture plus caption bar). Only
-//   where that is impossible (iPhone native video fullscreen) is the track
-//   shown natively, and only while that fullscreen lasts.
+//   in native video fullscreen (iPhone, or the browser's own fullscreen of
+//   the video), where the bar can't be seen, are cues drawn natively.
 // - Point `captions` at the original .vtt (linked as the text alternative);
 //   if any cue needs more than two lines at a 320px viewport, add a
 //   *.display.vtt copy with those cues split and pass it as
@@ -85,6 +89,14 @@ export default function VideoPlayer({
   const [frameFullscreen, setFrameFullscreen] = useState(false);
   const [videoFullscreen, setVideoFullscreen] = useState(false);
   const [iosFullscreen, setIosFullscreen] = useState(false);
+  const posterRef = useRef(null);
+  const [posterFailed, setPosterFailed] = useState(false);
+
+  // In case the poster request failed before React attached onError.
+  useEffect(() => {
+    const img = posterRef.current;
+    if (img?.complete && img.naturalWidth === 0) setPosterFailed(true);
+  }, []);
 
   function setCaptions(next) {
     setCaptionsOn(next);
@@ -100,20 +112,20 @@ export default function VideoPlayer({
     setCaptionsOn(storedCaptions());
   }, []);
 
-  // Tracks are never drawn by the browser over the picture ("hidden"), except
-  // in native video fullscreen (iPhone, or a browser's own fullscreen button),
-  // where the caption bar can't be seen: then, and only then, "showing".
+  // Captions on = the track is "showing", in every state. Outside native
+  // video fullscreen the frame carries data-captions="bar", which hides the
+  // browser's own cue rendering (home-experience.css) while cuechange feeds
+  // the caption bar; in native fullscreen the attribute goes, so the cues are
+  // drawn natively there and only there.
   const nativeFullscreen = videoFullscreen || iosFullscreen;
   // The mode this player last wrote, so the "change" listener below can tell
   // its own writes from the browser's captions menu.
   const expectedMode = useRef("disabled");
-  const nativeFullscreenRef = useRef(false);
-  nativeFullscreenRef.current = nativeFullscreen;
   useEffect(() => {
     const video = videoRef.current;
     if (!video?.textTracks) return undefined;
     const tracks = Array.from(video.textTracks).filter((track) => track.kind === "captions" || track.kind === "subtitles");
-    const mode = !captionsOn ? "disabled" : nativeFullscreen ? "showing" : "hidden";
+    const mode = captionsOn ? "showing" : "disabled";
     expectedMode.current = mode;
     const update = (event) => setCaption(cueText(event.currentTarget));
     tracks.forEach((track, index) => {
@@ -122,34 +134,29 @@ export default function VideoPlayer({
     });
     setCaption(captionsOn ? cueText(tracks[0]) : "");
     return () => tracks.forEach((track) => track.removeEventListener("cuechange", update));
-  }, [captionsOn, nativeFullscreen]);
+  }, [captionsOn]);
 
   // The browser's own captions menu (Chrome's ⋮ > Captions, Safari's CC
-  // button) sets a track to "showing", which would draw cues over the picture
-  // (and twice with the bar on). Outside native fullscreen, take that as the
-  // visitor's choice: put the track back to "hidden" and switch the bar on;
-  // the menu's Off switches the bar off. Writes that match what this player
-  // set are its own and are ignored, so this can't loop.
+  // button, also inside native fullscreen) is the same switch as the
+  // Captions button: a track turned "showing" switches captions on, Off
+  // ("disabled") switches them off, and the choice is stored. Changes that
+  // match the player's own last write are ignored, so this can't loop.
   useEffect(() => {
     const list = videoRef.current?.textTracks;
     if (!list?.addEventListener) return undefined;
     const onChange = () => {
-      if (nativeFullscreenRef.current) return;
       const tracks = Array.from(list).filter((track) => track.kind === "captions" || track.kind === "subtitles");
       const showing = tracks.find((track) => track.mode === "showing");
-      if (showing) {
-        expectedMode.current = "hidden";
+      const next = showing ? "showing" : "disabled";
+      if (next === expectedMode.current) return;
+      if (showing && showing !== tracks[0]) {
+        // Only the first track feeds the bar; keep the choice on that one.
         tracks.forEach((track, index) => {
-          track.mode = index === 0 ? "hidden" : "disabled";
+          track.mode = index === 0 ? "showing" : "disabled";
         });
-        setCaptions(true);
-        return;
       }
-      const mode = tracks[0]?.mode;
-      if (mode && mode !== expectedMode.current && mode === "disabled") {
-        expectedMode.current = "disabled";
-        setCaptions(false);
-      }
+      expectedMode.current = next;
+      setCaptions(Boolean(showing));
     };
     list.addEventListener("change", onChange);
     return () => list.removeEventListener("change", onChange);
@@ -287,7 +294,13 @@ export default function VideoPlayer({
 
   return (
     <figure className={`hx-video${vertical ? " hx-video--portrait" : ""} ${className}`.trim()}>
-      <div ref={frameRef} className="hx-video-frame" data-state={state} data-fullscreen={frameFullscreen || undefined}>
+      <div
+        ref={frameRef}
+        className="hx-video-frame"
+        data-state={state}
+        data-fullscreen={frameFullscreen || undefined}
+        data-captions={nativeFullscreen ? undefined : "bar"}
+      >
         <div className="hx-video-screen">
           <video
             ref={videoRef}
@@ -337,18 +350,27 @@ export default function VideoPlayer({
               aria-label={
                 state === "error"
                   ? `Try again: play video: ${title}`
-                  : `Play video${duration ? `, ${duration}` : ""}: ${title}`
+                  : `Play video${duration ? ` ${duration}` : ""}: ${title}`
               }
               aria-busy={state === "loading" || undefined}
               data-analytics-ignore
             >
               <img
+                ref={posterRef}
                 src={poster}
                 alt={posterAlt}
                 loading={posterLoading}
                 decoding="async"
                 width={width}
                 height={height}
+                // A failed request must never draw alt text or a broken-image
+                // icon over the branded placeholder: the alt text is transparent
+                // (CSS) and the image is hidden once it fails. It is not hidden
+                // while loading, so a good poster paints as soon as it arrives
+                // (it is the LCP element on some pages).
+                data-failed={posterFailed || undefined}
+                onLoad={() => setPosterFailed(false)}
+                onError={() => setPosterFailed(true)}
               />
               {/* Bottom-left, so it never covers the title designed into the poster. */}
               <span className="hx-video-cta" aria-hidden="true">

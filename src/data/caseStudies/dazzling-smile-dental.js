@@ -2,7 +2,7 @@ export default {
   slug: "dazzling-smile-dental",
   category: "freelance",
   tagline:
-    "A founder freelance project: a WordPress home page for a Toronto dental hygiene clinic, organised around services, hours, hygienists and appointment requests.",
+    "A WordPress website for a Toronto dental hygiene clinic, with a home page organised around services, hours, hygienists and appointment requests.",
   overview: [
     "Dazzling Smile presented itself as a dental hygiene clinic on Wilson Avenue in Toronto. This case study describes its WordPress website as preserved in an Internet Archive snapshot of the home page from April 2025, the most recent copy available.",
     "Mahak Patel, who later founded MSPixelPulse, built the site as his own freelance work before the agency existed, and the archived footer credits him personally. It was not contracted through MSPixelPulse. The original domain no longer serves the website, and only the home page was archived, so this summary is limited to what that one page shows.",

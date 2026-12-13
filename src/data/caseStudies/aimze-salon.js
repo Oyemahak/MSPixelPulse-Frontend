@@ -2,7 +2,7 @@ export default {
   slug: "aimze-salon",
   category: "freelance",
   tagline:
-    "A founder freelance project: a WordPress website for a Brampton salon and spa, built around a full price list, current offers, certificate courses and WhatsApp booking.",
+    "A WordPress website for a Brampton salon and spa, built around a full price list, current offers, certificate courses and WhatsApp booking.",
   overview: [
     "Aimze Studio is a salon and spa in Brampton, Ontario, offering hair, aesthetics, laser, massage and wellness services along with beauty certificate courses. Its live website introduces the newly renovated studio, lists services with prices and gives visitors several ways to book.",
     "Mahak Patel, the founder of MSPixelPulse, built the site as his own freelance work: the repository starts in July 2025, before MSPixelPulse launched, and the live footer credits the design and development to him personally. It was not contracted through MSPixelPulse.",

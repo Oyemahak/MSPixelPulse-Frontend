@@ -197,6 +197,179 @@ export const sources = {
     url: "https://suitedash.com/pricing/",
     note: `Example of flat-rate client portal software pricing (${CHECKED}).`,
   },
+  // Google Ads (platform documentation), read 12 December 2026.
+  adsAdRank: {
+    label: "Google Ads Help: About Ad Rank",
+    url: "https://support.google.com/google-ads/answer/1722122?hl=en",
+    note: "How the ad auction decides whether an ad shows and where: bid, ad quality and other factors.",
+  },
+  adsQualityScore: {
+    label: "Google Ads Help: About Quality Score for Search campaigns",
+    url: "https://support.google.com/google-ads/answer/6167118?hl=en",
+    note: "The 1–10 diagnostic built from expected clickthrough rate, ad relevance and landing page experience.",
+  },
+  adsActualCpc: {
+    label: "Google Ads Help: Actual cost-per-click (CPC)",
+    url: "https://support.google.com/google-ads/answer/6297?hl=en",
+    note: "Why the price of a click is often less than the maximum bid.",
+  },
+  adsDailyBudget: {
+    label: "Google Ads Help: About average daily budgets",
+    url: "https://support.google.com/google-ads/answer/6385083?hl=en",
+    note: "Daily spend can reach twice the average daily budget; monthly charges are capped at 30.4 times it.",
+  },
+  adsMatchTypes: {
+    label: "Google Ads Help: About keyword matching options",
+    url: "https://support.google.com/google-ads/answer/7478529?hl=en",
+    note: "Broad, phrase and exact match, and why broad match is the default.",
+  },
+  adsNegativeKeywords: {
+    label: "Google Ads Help: About negative keywords",
+    url: "https://support.google.com/google-ads/answer/2453972?hl=en",
+    note: "How to stop ads showing for searches that are not relevant to the business.",
+  },
+  adsLocations: {
+    label: "Google Ads Help: About targeting geographic locations",
+    url: "https://support.google.com/google-ads/answer/2453995?hl=en",
+    note: "Targeting people in, regularly in, or interested in an area, and how location is detected.",
+  },
+  adsConversions: {
+    label: "Google Ads Help: About conversion measurement",
+    url: "https://support.google.com/google-ads/answer/1722022?hl=en",
+    note: "How Google Ads records the actions that matter, such as calls, forms and bookings.",
+  },
+  adsTaxCanada: {
+    label: "Google Ads Help: GST/HST for Canadian billing addresses",
+    url: "https://support.google.com/google-ads/answer/2375370?hl=en",
+    note: "When Google charges GST/HST on Google Ads costs in Canada.",
+  },
+  adsThirdPartyGuide: {
+    label: "Google: Advertiser guide, working with third parties",
+    url: "https://support.google.com/adspolicy/answer/9457109?hl=en",
+    note: "Google's own guide to what an advertiser should expect from an agency or consultant.",
+  },
+  adsTransparency: {
+    label: "Google Advertising Policies: Transparency requirements for third parties",
+    url: "https://support.google.com/adspolicy/answer/16489093?hl=en",
+    note: "Management fees disclosed in advance, cost reports, and customer IDs on request.",
+  },
+  adsThirdPartyPolicy: {
+    label: "Google Advertising Policies: About third-party policies",
+    url: "https://support.google.com/adspolicy/answer/6086450?hl=en",
+    note: "Agencies must be honest about their services, costs and the results advertisers can expect.",
+  },
+  adsOnSearch: {
+    label: "How Google Search Works: Ads on Search",
+    url: "https://www.google.com/intl/en_us/search/howsearchworks/our-approach/ads-on-search/",
+    note: "Ads are labelled, and no one can buy better placement in organic results.",
+  },
+  googleSeoStarter: {
+    label: "Google Search Central: SEO Starter Guide",
+    url: "https://developers.google.com/search/docs/fundamentals/seo-starter-guide",
+    note: "Google's introduction to helping search engines find and understand a website.",
+  },
+  gbpGuidelines: {
+    label: "Google Business Profile Help: Guidelines for representing your business",
+    url: "https://support.google.com/business/answer/3038177?hl=en",
+    note: "Use the real-world business name and accurate details, as on your storefront and website.",
+  },
+  gbpReviewTips: {
+    label: "Google Business Profile Help: Tips to get more reviews",
+    url: "https://support.google.com/business/answer/3474122?hl=en",
+    note: "Incentives for reviews are prohibited; how to ask for and reply to reviews.",
+  },
+  mapsContentPolicy: {
+    label: "Google Maps: Prohibited and restricted content",
+    url: "https://support.google.com/contributionpolicy/answer/7400114?hl=en",
+    note: "Fake engagement rules: no incentives, no discouraging negative reviews, no selective asking.",
+  },
+  // Market evidence (third-party published prices), read 12 December 2026.
+  marketCasaMedia: {
+    label: "Casa Media House (Toronto): Google Ads management",
+    url: "https://casamediahouse.com/google-ads/",
+    note: "Published monthly management packages and setup fees. Third-party prices, not MSPixelPulse's.",
+  },
+  marketDigitalShift: {
+    label: "Digital Shift (Calgary): Google Ads management pricing",
+    url: "https://digitalshiftmedia.com/ppc/google-ads-management-pricing",
+    note: "Published monthly fees for Search and Display management. Third-party prices.",
+  },
+  marketSocialShepherd: {
+    label: "The Social Shepherd (Toronto): Google Ads management",
+    url: "https://thesocialshepherd.ca/services/google-ads-management/",
+    note: "Fees in bands by ad spend, and a recommended spend range. Third-party prices.",
+  },
+  marketChoiceOmg: {
+    label: "Choice OMG (Edmonton): Pricing",
+    url: "https://choice.marketing/pricing/",
+    note: "Published CAD management tiers. Third-party prices.",
+  },
+  marketCanopy: {
+    label: "Canopy Media (Toronto): Google Ads agency",
+    url: "https://canopymedia.com/google-ads-agency-toronto/",
+    note: "Percentage-of-spend fees and Toronto cost-per-click examples republished from Semrush. Third-party figures.",
+  },
+  marketMarketingFlow: {
+    label: "MarketingFlow: How much does Google Ads cost?",
+    url: "https://marketingflow.ca/how-much-does-google-ads-cost/",
+    note: "A Canadian blog estimate of management fees and a practical spend floor. Unsourced estimate.",
+  },
+  localiqBenchmarks: {
+    label: "LocaliQ: Search advertising benchmarks",
+    url: "https://www.localiq.com/blog/search-advertising-benchmarks/",
+    note: "Average cost-per-click by industry from LocaliQ customer data. US data, USD.",
+  },
+  // Trust, claims and branding, read 12 December 2026.
+  competitionMisleading: {
+    label: "Competition Bureau Canada: False or misleading representations",
+    url: "https://competition-bureau.canada.ca/en/deceptive-marketing-practices/types-deceptive-marketing-practices/false-or-misleading-representations",
+    note: "The general impression test, and the penalties for misleading marketing.",
+  },
+  competitionDosDonts: {
+    label: "Competition Bureau Canada: Advertising dos and don'ts",
+    url: "https://competition-bureau.canada.ca/en/deceptive-marketing-practices/types-deceptive-marketing-practices/advertising-dos-and-donts",
+    note: "Plain rules on photos, prices, performance claims, testimonials and guarantees.",
+  },
+  competitionInfluencers: {
+    label: "Competition Bureau Canada: Influencer marketing and the Competition Act",
+    url: "https://competition-bureau.canada.ca/en/deceptive-marketing-practices/types-deceptive-marketing-practices/influencer-marketing-and-competition-act",
+    note: "Disclose material connections; base reviews and testimonials on real experience.",
+  },
+  caslConsent: {
+    label: "Government of Canada: Getting consent to send email (CASL)",
+    url: "https://ised-isde.canada.ca/site/canada-anti-spam-legislation/en/getting-consent-send-email",
+    note: "Express and implied consent, required sender details, and the 10-business-day unsubscribe rule.",
+  },
+  wcagContrast: {
+    label: "W3C: Understanding contrast (minimum)",
+    url: "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html",
+    note: "The 4.5:1 contrast ratio for body text and 3:1 for large text.",
+  },
+  cipoTrademarks: {
+    label: "Canadian Intellectual Property Office: Trademarks guide",
+    url: "https://ised-isde.canada.ca/site/canadian-intellectual-property-office/en/trademarks/trademarks-guide",
+    note: "What a trademark is, how registration works, and common errors.",
+  },
+  gbpUsers: {
+    label: "Google Business Profile Help: Manage profile users",
+    url: "https://support.google.com/business/answer/3403100?hl=en",
+    note: "Owners and managers, and how to add or remove people safely.",
+  },
+  linkedinRoles: {
+    label: "LinkedIn Help: Page admin roles",
+    url: "https://www.linkedin.com/help/linkedin/answer/a541981",
+    note: "Super admin, Content admin and Analyst roles for a company Page.",
+  },
+  youtubePermissions: {
+    label: "YouTube Help: Channel permissions",
+    url: "https://support.google.com/youtube/answer/9481328?hl=en",
+    note: "Owner, Manager and Editor roles, so a helper never needs your password.",
+  },
+  tiktokMusic: {
+    label: "TikTok: About the Commercial Music Library",
+    url: "https://ads.tiktok.com/resources/help/article/commercial-music-library?lang=en",
+    note: "Pre-cleared music for business accounts.",
+  },
 };
 
 // Shared article defaults for the December 2026 long-form batch.

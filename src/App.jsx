@@ -18,13 +18,14 @@ import { decideAccountTheme } from "@/lib/themePreference.js";
 import { isThemeSessionUser, queueAccountThemeSave, setThemeSessionUser } from "@/lib/accountTheme.js";
 
 import { isPortalPath, portalPathForRole } from "@/lib/portalRoutes.js";
+import { homeFactory } from "./pages/homeLoader.js";
 
 /** Public pages */
 // Home is code-split like every other page: the static HTML for "/" preloads
 // its chunk (generate-seo.mjs adds a modulepreload per route), so the homepage
 // still fetches it in parallel with the main bundle, and other pages no longer
 // download the homepage, its data and its video components up front.
-const Home = lazy(() => import("./pages/Home.jsx"));
+const Home = lazy(homeFactory);
 const Projects = lazy(() => import("./pages/Projects.jsx"));
 const ProjectDetail = lazy(() => import("./pages/ProjectDetail.jsx"));
 const Services = lazy(() => import("./pages/Services.jsx"));

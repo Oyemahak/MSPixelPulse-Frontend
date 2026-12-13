@@ -55,6 +55,7 @@ import { freeDemoFaqs, freeDemoIncluded, freeDemoNotIncluded, freeDemoSteps } fr
 import { site } from "../src/data/site.js";
 import { serviceAreaLinksFor } from "../src/data/serviceAreaLinks.js";
 import { buildSitemapFiles } from "./seo-sitemaps.mjs";
+import { renderStaticHomeHero } from "./static-home-hero.mjs";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const distDir = path.join(rootDir, "dist");
@@ -122,9 +123,16 @@ function staticShell(kind, content) {
   return `<div data-static-seo-fallback="${escapeHtml(kind)}" class="seo-static-shell"><main>${content}</main></div>`;
 }
 
+// The home snapshot draws the real hero (same markup and classes as the React
+// hero) so its poster, the page's largest element, paints before the
+// JavaScript runs; the rest of the snapshot stays a plain text fallback.
+function staticHomeShell(content) {
+  return `<div data-static-seo-fallback="home" class="app-shell min-h-screen flex flex-col bg-transparent"><main id="main-content" class="public-main flex-1 pt-20 md:pt-24"><div class="hx-home relative">${renderStaticHomeHero()}<div class="seo-static-shell seo-static-shell--after-hero">${content}</div></div></main></div>`;
+}
+
 function renderHomeSnapshot() {
-  return staticShell("home", `
-    <header><p>Canadian web design and development agency</p><h1>Build your brand. Make your business stand out.</h1><p>Professional websites, memorable brand experiences and powerful digital solutions designed to help your business make a lasting impression.</p><p>Online-first, serving businesses and organizations in Toronto, Brampton, Mississauga, the GTA and across Canada.</p><p><a href="/free-website-demo">Get Your Free Website Demo</a> · <a href="/projects">Explore Our Work</a> · <a href="/contact">Request a quote</a> · <a href="/services/small-business-websites">Small-business web design</a> · <a href="/web-design-brampton">Web design for Brampton businesses</a></p></header>
+  return staticHomeShell(`
+    <p><a href="/free-website-demo">Get Your Free Website Demo</a> · <a href="/projects">Explore Our Work</a> · <a href="/contact">Request a quote</a> · <a href="/services/small-business-websites">Small-business web design</a> · <a href="/web-design-brampton">Web design for Brampton businesses</a></p>
     <section><h2>Website services</h2><ul>${servicePages.map((service) => `<li><a href="${servicePath(service.slug)}">${escapeHtml(service.name)}</a> — ${escapeHtml(service.summary)}</li>`).join("")}</ul></section>
     <section><h2>More than websites. Complete digital growth solutions.</h2><p>Your website, search, ads, social media and ongoing care, planned together by one founder-led studio so every part points customers to the same next step.</p><ul>${growthServices.map((item) => `<li><a href="${item.to}">${escapeHtml(item.title)}</a> — ${escapeHtml(item.body)}</li>`).join("")}</ul><p><strong>${escapeHtml(growthConsultCard.title)}</strong> ${escapeHtml(growthConsultCard.body)} <a href="${growthConsultCard.to}">${escapeHtml(growthConsultCard.ctaLabel)}</a></p><h3>${escapeHtml(growthPackagesIntro.title)}</h3><p>${escapeHtml(growthPackagesIntro.body)} <a href="${growthPackagesIntro.to}">${escapeHtml(growthPackagesIntro.linkLabel)}</a></p>${renderPackages({ detailed: false, level: 4 })}<p>${escapeHtml(growthPricingNote)}</p></section>
     <section><h2>See your website idea before you pay for anything</h2><p>Tell us about your business and we will design a personalized home-page concept you can open on your phone and computer. It is a planning concept, not a finished website, and there is no obligation to continue.</p><ul>${freeDemoIncluded.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul><p><a href="/free-website-demo">${escapeHtml(serviceCtaLabels.demo)}</a></p></section>
@@ -499,7 +507,7 @@ function renderProjectSnapshot(project) {
 }
 
 function fallbackStyle() {
-  return `<style id="seo-static-fallback-style">.seo-static-shell{max-width:1180px;margin:0 auto;padding:7rem 1.25rem 3rem;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.65}.seo-static-shell main{max-width:900px}.seo-static-shell h1{font-size:clamp(2rem,5vw,3.6rem);line-height:1.08;margin:.5rem 0 1rem}.seo-static-shell h2{font-size:1.5rem;margin:2rem 0 .65rem}.seo-static-shell h3{font-size:1.05rem;margin:1.15rem 0 .25rem}.seo-static-shell a{text-decoration:underline;text-underline-offset:3px}.seo-static-shell ul,.seo-static-shell ol{padding-left:1.25rem}.seo-static-shell nav{font-size:.9rem;opacity:.78;margin-bottom:1rem}</style>`;
+  return `<style id="seo-static-fallback-style">.seo-static-shell{max-width:1180px;margin:0 auto;padding:7rem 1.25rem 3rem;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.65}.seo-static-shell main{max-width:900px}.seo-static-shell h1{font-size:clamp(2rem,5vw,3.6rem);line-height:1.08;margin:.5rem 0 1rem}.seo-static-shell h2{font-size:1.5rem;margin:2rem 0 .65rem}.seo-static-shell h3{font-size:1.05rem;margin:1.15rem 0 .25rem}.seo-static-shell a{text-decoration:underline;text-underline-offset:3px}.seo-static-shell ul,.seo-static-shell ol{padding-left:1.25rem}.seo-static-shell nav{font-size:.9rem;opacity:.78;margin-bottom:1rem}.seo-static-shell--after-hero{padding-top:3rem}.seo-static-shell--after-hero>*{max-width:900px}</style>`;
 }
 
 async function injectSnapshot(routePath, markup) {

@@ -272,9 +272,7 @@ export default function ServiceDetail({ slug: slugOverride }) {
               <Checklist items={service.audience} />
             </div>
             <WhenNearViewport>
-              <Suspense fallback={null}>
-                <ServicePhoto slug={service.slug} />
-              </Suspense>
+              <ServicePhoto slug={service.slug} />
             </WhenNearViewport>
           </div>
           <ProblemList items={service.problems} />

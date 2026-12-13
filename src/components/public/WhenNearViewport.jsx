@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 
-// Renders its children only once this spot comes within `margin` of the
-// viewport. Use it for optional, below-the-fold extras loaded with
-// React.lazy, so their code, styles and images are never fetched while the
-// page is still painting. The wrapper is a plain block with no styling.
-export default function WhenNearViewport({ children, margin = "600px 0px" }) {
+// Renders its children (typically a React.lazy component) only once this spot
+// comes within `margin` of the viewport, so optional below-the-fold extras
+// never fetch their code, styles or images while the page is still painting.
+// `reserve` is an inline style for the space to hold until they appear (for
+// example { aspectRatio: "3 / 2" }), so a spot that is already on screen does
+// not shift the content around it.
+export default function WhenNearViewport({ children, margin = "200px 0px", reserve }) {
   const ref = useRef(null);
   const [near, setNear] = useState(() => typeof window !== "undefined" && !("IntersectionObserver" in window));
 
@@ -23,5 +25,6 @@ export default function WhenNearViewport({ children, margin = "600px 0px" }) {
     return () => observer.disconnect();
   }, [near, margin]);
 
-  return <div ref={ref}>{near ? children : null}</div>;
+  const placeholder = reserve ? <div style={reserve} aria-hidden="true" /> : null;
+  return <div ref={ref}>{near ? <Suspense fallback={placeholder}>{children}</Suspense> : placeholder}</div>;
 }

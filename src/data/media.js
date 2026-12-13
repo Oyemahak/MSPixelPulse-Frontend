@@ -34,6 +34,8 @@ export const agencyPromoVideo = {
   poster: "/media/video/mspixelpulse-agency-promo-poster-1280x720.webp",
   posterAlt: "Stock footage of a café owner (an actor) at a coffee bar beside the MSPixelPulse logo and the line “Your vision. Our creativity. Your next chapter.”",
   captions: "/media/video/mspixelpulse-agency-promo.vtt",
+  // Same words, cue 12 split so the caption bar never needs a third line.
+  captionsDisplay: "/media/video/mspixelpulse-agency-promo.display.vtt",
   transcript: [
     "Every great business starts with an idea. A passion. A dream to build something meaningful.",
     "But today, your customers often meet your business long before they walk through your door. Your website is your first impression. Your digital storefront. Your opportunity to earn their trust.",

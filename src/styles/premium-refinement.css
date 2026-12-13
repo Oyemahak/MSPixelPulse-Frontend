@@ -386,7 +386,8 @@ html[data-theme] body .public-site-header .site-header-button svg {
 
 html[data-theme] body .public-site-header .site-header-button--primary {
   border: 1px solid rgba(29, 78, 216, 0.9);
-  background: linear-gradient(180deg, #3b82f6 0%, #2563eb 55%, #1d4ed8 100%);
+  /* Top stop #2f6fe4: white text keeps at least 4.65:1 across the whole gradient. */
+  background: linear-gradient(180deg, #2f6fe4 0%, #2563eb 55%, #1d4ed8 100%);
   color: #ffffff;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.26),
@@ -692,7 +693,8 @@ html[data-theme] body :is(.public-main, .app-footer) .btn.btn-lg {
 /* Primary */
 html[data-theme] body :is(.public-main, .app-footer) .btn-primary {
   border: 1px solid rgba(29, 78, 216, 0.9);
-  background: linear-gradient(180deg, #3b82f6 0%, #2563eb 55%, #1d4ed8 100%);
+  /* Top stop #2f6fe4: white text keeps at least 4.65:1 across the whole gradient. */
+  background: linear-gradient(180deg, #2f6fe4 0%, #2563eb 55%, #1d4ed8 100%);
   color: #ffffff;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.24),

@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   LuArrowRight,
@@ -33,6 +33,28 @@ import { agencyPromoVideo, heroMedia } from "@/data/media.js";
 import { freeDemoIncluded, freeDemoPath } from "@/data/freeDemo.js";
 import { projectCardSummary } from "@/lib/projectCardSummary.js";
 import { useScrollReveal } from "@/hooks/useScrollReveal.js";
+
+// Desktop-only decoration: loaded on demand so phones never download it and
+// the capture catalogue stays out of the main bundle. If its chunk fails to
+// load (e.g. an old page after a deploy), it renders nothing, so the hero copy
+// and buttons always stay up.
+const HeroShowcase = lazy(() =>
+  import("@/components/public/HeroShowcase.jsx").catch(() => ({ default: () => null })),
+);
+const SHOWCASE_QUERY = "(min-width: 1024px)";
+
+function useMediaQuery(query) {
+  const [matches, setMatches] = useState(false);
+  useEffect(() => {
+    const media = window.matchMedia?.(query);
+    if (!media) return undefined;
+    const update = () => setMatches(media.matches);
+    update();
+    media.addEventListener?.("change", update);
+    return () => media.removeEventListener?.("change", update);
+  }, [query]);
+  return matches;
+}
 
 const serviceSlugs = new Set(servicePages.map((service) => service.slug));
 // Link to a dedicated service page when it exists, otherwise to its closest parent.
@@ -137,6 +159,7 @@ const portfolio = portfolioStats(publishedProjects);
 export default function Home() {
   const rootRef = useRef(null);
   useScrollReveal(rootRef);
+  const showShowcase = useMediaQuery(SHOWCASE_QUERY);
   const { projects: portfolioProjects } = usePublicPortfolio();
   const bySlug = (slug) =>
     portfolioProjects.find((project) => (project.slug || project.id) === slug) ||
@@ -180,11 +203,14 @@ export default function Home() {
           <div className="hx-hero-copy">
             <p className="hx-hero-eyebrow">Toronto web design and development agency</p>
             <h1 id="home-hero-title">
-              Web design and development that helps your business get seen, trusted and chosen.
+              <span>Build your brand.</span> <span>Make your business stand out.</span>
             </h1>
             <p className="hx-hero-lead">
-              MSPixelPulse designs, builds and looks after websites, school platforms and custom business systems for
-              small businesses and organizations across Toronto, Brampton, the GTA and Canada.
+              Professional websites, memorable brand experiences and powerful digital solutions designed to help your
+              business make a lasting impression.
+            </p>
+            <p className="hx-hero-sub">
+              Web design and development for small businesses and organizations across Toronto, Brampton and the GTA.
             </p>
             <div className="hx-hero-actions">
               <Link
@@ -194,7 +220,7 @@ export default function Home() {
                 data-analytics-placement="home_hero"
               >
                 <LuSparkles aria-hidden="true" />
-                Get your free website demo
+                Get Your Free Website Demo
               </Link>
               <Link
                 className="btn btn-lg hx-hero-secondary"
@@ -202,7 +228,7 @@ export default function Home() {
                 data-analytics-cta="view_work"
                 data-analytics-placement="home_hero"
               >
-                See our work
+                Explore Our Work
                 <LuArrowRight aria-hidden="true" />
               </Link>
             </div>
@@ -215,7 +241,13 @@ export default function Home() {
               )}
             </p>
           </div>
+          {showShowcase && (
+            <Suspense fallback={null}>
+              <HeroShowcase />
+            </Suspense>
+          )}
         </Container>
+        <p className="hx-hero-credit">Background footage: stock actors</p>
       </section>
 
       {/* ── Proof strip ──────────────────────────────────────── */}
@@ -395,7 +427,7 @@ export default function Home() {
 
       {/* ── Agency video ─────────────────────────────────────── */}
       {agencyPromoVideo && (
-        <section data-reveal className="hx-section" id="agency-video" aria-labelledby="home-video-title">
+        <section data-reveal className="hx-section hx-section--video" id="agency-video" aria-labelledby="home-video-title">
           <Container>
             <div className="hx-split hx-split--video">
               <header className="hx-heading">

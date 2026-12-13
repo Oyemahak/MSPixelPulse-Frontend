@@ -1,3 +1,5 @@
+import defaultTheme from "tailwindcss/defaultTheme";
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ["./index.html", "./src/**/*.{js,jsx}"],
@@ -6,6 +8,12 @@ export default {
   darkMode: ["selector", '[data-theme="dark"]'],
   theme: {
     extend: {
+      // One self-hosted family for the whole site (see src/styles/typography.css).
+      // "Geist Fallback" is local Arial scaled to Geist's metrics (see typography.css),
+      // so the font swap reflows text very little.
+      fontFamily: {
+        sans: ["Geist", "Geist Fallback", ...defaultTheme.fontFamily.sans],
+      },
       colors: {
         ink: "#0A0A0A",
         surface: "#111114",

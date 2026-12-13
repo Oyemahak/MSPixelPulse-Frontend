@@ -16,6 +16,8 @@ import "./styles/home-experience.css";
 import "./styles/service-pages.css";
 import "./styles/case-studies.css";
 import "./styles/blog-editorial.css";
+// Loaded last: the site-wide type scale (font, sizes, weights, measures).
+import "./styles/typography.css";
 
 import { AuthProvider } from "@/context/AuthContext.jsx";
 import { installApiReliability } from "./lib/apiReliability.js";

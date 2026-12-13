@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { site } from "../src/data/site.js";
+import { heroMedia, heroMediaQueries } from "../src/data/media.js";
 import { allSeoEntries, buildSitemapFiles, isNoindex } from "./seo-sitemaps.mjs";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -84,6 +85,18 @@ function renderHead(baseHtml, entry, manifest) {
       .filter((file) => file && file !== mainChunk);
     for (const file of new Set(routeChunks)) {
       additions.push(`<link rel="modulepreload" href="/${file}" />`);
+    }
+  }
+  // Homepage: the hero poster is the LCP element but is rendered by React, so
+  // let the browser fetch it with the HTML. Only the two layouts whose poster
+  // is certain are preloaded (phones upright, and laptops and up), each with
+  // the same media query as the <picture> source, so nothing downloads twice.
+  if (entry.path === "/") {
+    for (const [href, media] of [
+      [heroMedia.mobile.poster, heroMediaQueries.mobile],
+      [heroMedia.desktop.poster, "(min-width: 1024px)"],
+    ]) {
+      additions.push(`<link rel="preload" as="image" type="image/webp" href="${escapeAttribute(href)}" media="${escapeAttribute(media)}" fetchpriority="high" />`);
     }
   }
   if (entry.jsonLd) {

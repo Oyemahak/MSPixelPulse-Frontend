@@ -225,7 +225,8 @@ html[data-theme] body .public-main .hx-hero h1 {
 }
 
 /* Two statements, one per line; the second wraps greedily so it reads
-   "Make your business / stand out." rather than splitting "Make your". */
+   "Make your business / stand out." rather than splitting "Make your"
+   ("stand out." is joined by a no-break space in Home.jsx). */
 html[data-theme] body .public-main .hx-hero h1 span {
   display: block;
   text-wrap: wrap;
@@ -491,11 +492,6 @@ html[data-theme] body .public-main .hx-hero .hx-hero-secondary:hover {
     line-height: 1.05;
   }
 
-  /* "Build your brand." / "Make your business" / "stand out." */
-  html[data-theme] body .public-main .hx-hero h1 span {
-    text-wrap: balance;
-  }
-
   .hx-hero-lead {
     margin-top: 0.85rem;
     font-size: 1rem;
@@ -533,6 +529,16 @@ html[data-theme] body .public-main .hx-hero .hx-hero-secondary:hover {
   .hx-hero-toggle {
     top: 5.25rem;
     right: 0.875rem;
+  }
+}
+
+/* The eyebrow stays on one line down to 360px wide; below that it is
+   slightly smaller and tighter. */
+@media (max-width: 359px) {
+  .hx-hero-eyebrow {
+    padding-inline: 0.55rem;
+    font-size: 0.6rem;
+    letter-spacing: 0.03em;
   }
 }
 

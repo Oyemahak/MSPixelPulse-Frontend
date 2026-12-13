@@ -29,6 +29,8 @@ import {
 } from "@/data/plans.js";
 import { usePublicContent } from "@/hooks/usePublicContent.js";
 import { isConsultationService, servicePages, servicePath } from "@/data/servicePages.js";
+import { consultationBenefits, writtenPlanContents } from "@/data/growthPackages.js";
+import PackageCards from "@/components/services/PackageCards.jsx";
 import { PageHero } from "@/components/public/PublicPageHeader.jsx";
 
 const includedIcons = [LuSparkles, LuBadgeCheck, LuSearchCheck, LuClock3];
@@ -41,7 +43,9 @@ const specializedIcons = {
 
 const marketingIcons = { ads: LuTarget, social: LuShare2, bundle: LuLayers };
 // Google Ads, social media and bundles: no approved price, so no figure here.
-const marketingServices = servicePages.filter(isConsultationService);
+// Google Ads and social media get their own cards; the bundles service is shown
+// as its three packages below them.
+const marketingServices = servicePages.filter((service) => isConsultationService(service) && !service.packages?.length);
 
 const presets = {
   "one-page": { serviceId: "new-website", pageSizeId: "single" },
@@ -160,36 +164,75 @@ export default function Pricing() {
 
         <section className="pricing-section-block" id="digital-marketing-pricing" aria-labelledby="marketing-pricing-title">
           <div className="pricing-section-heading">
-            <div><p className="demo-eyebrow">Digital marketing</p><h2 id="marketing-pricing-title">Google Ads, social media and bundles</h2></div>
+            <div><p className="demo-eyebrow">Digital marketing</p><h2 id="marketing-pricing-title">Google Ads, social media and packages</h2></div>
             <p>Pricing for these services is available on request after a free consultation. Ad budgets are paid directly to Google or Meta and are never part of our fee.</p>
           </div>
           <div className="pricing-specialized-grid pricing-marketing-grid">
             {marketingServices.map((service) => {
               const Icon = marketingIcons[service.iconKey] || LuSparkles;
               return (
-                <article key={service.slug} className="pricing-specialized-card">
+                <article key={service.slug} className="pricing-specialized-card pricing-marketing-card">
                   <div className="pricing-specialized-icon"><Icon aria-hidden="true" /></div>
                   <div className="pricing-specialized-copy">
                     <span>Pricing on request</span>
                     <h3>{service.name}</h3>
                     <p>{service.catalogueDescription}</p>
+                    <p className="pricing-marketing-list-title">{service.pricing.highlightsTitle}</p>
+                    <ul className="pricing-marketing-list">
+                      {service.pricing.highlights.map((item) => (
+                        <li key={item}><LuCircleCheck aria-hidden="true" />{item}</li>
+                      ))}
+                    </ul>
+                    <p className="pricing-marketing-adnote">
+                      Ad spend is paid directly to {service.pricing.adPayee}, separate from our fee.
+                    </p>
                     <div className="pricing-marketing-actions">
-                      <Link className="pricing-plan-button" to={servicePath(service.slug)}>
-                        View service <LuArrowRight aria-hidden="true" />
-                      </Link>
-                      <Link
-                        className="pricing-marketing-contact"
+                      <ButtonLink
+                        size="compact"
                         to={`/contact?service=${encodeURIComponent(service.name)}`}
                         data-analytics-cta="request_consultation"
                         data-analytics-placement="pricing_marketing"
                       >
-                        <LuMessageSquareText aria-hidden="true" /> Free consultation
+                        <LuMessageSquareText aria-hidden="true" /> {service.ctaLabel}
+                      </ButtonLink>
+                      <Link className="pricing-marketing-contact" to={servicePath(service.slug)}>
+                        View service <LuArrowRight aria-hidden="true" />
                       </Link>
                     </div>
                   </div>
                 </article>
               );
             })}
+          </div>
+
+          <div className="pricing-packages">
+            <div className="pricing-packages-head">
+              <h3 id="pricing-packages-title">Website and marketing packages</h3>
+              <p>
+                Three ways to combine your website and marketing, each scoped in writing to what one founder-led studio
+                can deliver well. <Link to={servicePath("digital-growth-bundles")}>Compare the packages in detail</Link>.
+              </p>
+            </div>
+            <PackageCards headingLevel={4} placement="pricing_packages" />
+          </div>
+
+          <div className="pricing-plan-explainer">
+            <article>
+              <h3>Every written plan states</h3>
+              <ul>
+                {writtenPlanContents.map((item) => (
+                  <li key={item}><LuCircleCheck aria-hidden="true" /><span>{item}</span></li>
+                ))}
+              </ul>
+            </article>
+            <article>
+              <h3>Why start with a free consultation</h3>
+              <ul>
+                {consultationBenefits.map((item) => (
+                  <li key={item}><LuCircleCheck aria-hidden="true" /><span>{item}</span></li>
+                ))}
+              </ul>
+            </article>
           </div>
         </section>
 

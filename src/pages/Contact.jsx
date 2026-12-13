@@ -8,6 +8,7 @@ import { API_BASE } from "@/lib/api.js";
 import Meta from "@/components/Meta.jsx";
 import { seoPages } from "@/data/seoPages.js";
 import { getServicePage, isConsultationService, servicePages } from "@/data/servicePages.js";
+import { getGrowthPackage } from "@/data/growthPackages.js";
 import ContactActions from "@/components/ContactActions.jsx";
 import SocialContactLinks from "@/components/SocialContactLinks.jsx";
 import { PageHero } from "@/components/public/PublicPageHeader.jsx";
@@ -61,6 +62,8 @@ export default function Contact() {
   // ?service= accepts a service page slug or a service name.
   const serviceParam = searchParams.get("service") || "";
   const selectedService = getServicePage(serviceParam)?.name || serviceParam;
+  // Package cards link with ?package=<key>; only known package names are sent.
+  const selectedPackage = getGrowthPackage(searchParams.get("package") || "")?.name || "";
   const builderSelection = useMemo(() => {
     if (!builderMode) return null;
     const querySelection = readPlanSearchParams(searchParams);
@@ -159,6 +162,7 @@ export default function Contact() {
       ...(builderSummary ? ["", "Pricing builder summary:", ...builderSummary.lines, ""] : []),
       `Business type: ${form.industry || "Not specified"}`,
       `Service or request: ${form.service || "Not specified"}`,
+      ...(selectedPackage && marketingInquiry ? [`Package of interest: ${selectedPackage}`] : []),
       `Business description: ${form.businessDescription.trim()}`,
       `${marketingInquiry ? "Main goal" : "Main website goal"}: ${form.websiteGoal.trim()}`,
       `Services or products: ${form.offerings || "Not provided"}`,
@@ -364,6 +368,9 @@ export default function Contact() {
                     ))}
                   </optgroup>
                 </select>
+                {selectedPackage && marketingInquiry ? (
+                  <p className="form-hint">Package of interest: {selectedPackage}</p>
+                ) : null}
               </div>
             </div>
 

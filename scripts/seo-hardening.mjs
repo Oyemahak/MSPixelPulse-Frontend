@@ -27,11 +27,21 @@ import {
   servicePages,
   servicePath,
   servicePathForLabel,
+  serviceActions,
+  serviceCtaLabels,
   servicePricingItems,
   servicesByGroup,
 } from "../src/data/servicePages.js";
+import {
+  consultationBenefits,
+  growthPackages,
+  packageContactHref,
+  packageCtaLabel,
+  packageRules,
+  writtenPlanContents,
+} from "../src/data/growthPackages.js";
 import { seoPages } from "../src/data/seoPages.js";
-import { growthBundle, growthPricingNote, growthServices } from "../src/data/growthServices.js";
+import { growthConsultCard, growthPackagesIntro, growthPricingNote, growthServices } from "../src/data/growthServices.js";
 import { freeDemoFaqs, freeDemoIncluded, freeDemoNotIncluded, freeDemoSteps } from "../src/data/freeDemo.js";
 import { site } from "../src/data/site.js";
 import { buildSitemapFiles } from "./seo-sitemaps.mjs";
@@ -106,7 +116,7 @@ function renderHomeSnapshot() {
   return staticShell("home", `
     <header><p>Toronto web design and development agency</p><h1>Build your brand. Make your business stand out.</h1><p>Professional websites, memorable brand experiences and powerful digital solutions designed to help your business make a lasting impression.</p><p>Web design and development for small businesses and organizations across Toronto, Brampton and the GTA.</p><p><a href="/free-website-demo">Get Your Free Website Demo</a> · <a href="/projects">Explore Our Work</a> · <a href="/contact">Request a quote</a> · <a href="/services/small-business-websites">Small-business web design</a> · <a href="/web-design-brampton">Web design for Brampton businesses</a></p></header>
     <section><h2>Website services</h2><ul>${servicePages.map((service) => `<li><a href="${servicePath(service.slug)}">${escapeHtml(service.name)}</a> — ${escapeHtml(service.summary)}</li>`).join("")}</ul></section>
-    <section><h2>More than websites. Complete digital growth solutions.</h2><p>Your website, search, ads, social media and ongoing care, planned together by one founder-led studio so every part points customers to the same next step.</p><ul>${growthServices.map((item) => `<li><a href="${item.to}">${escapeHtml(item.title)}</a> — ${escapeHtml(item.body)}</li>`).join("")}<li><a href="${growthBundle.to}">${escapeHtml(growthBundle.title)}</a> — ${escapeHtml(growthBundle.body)}</li></ul><p>${escapeHtml(growthPricingNote)}</p></section>
+    <section><h2>More than websites. Complete digital growth solutions.</h2><p>Your website, search, ads, social media and ongoing care, planned together by one founder-led studio so every part points customers to the same next step.</p><ul>${growthServices.map((item) => `<li><a href="${item.to}">${escapeHtml(item.title)}</a> — ${escapeHtml(item.body)}</li>`).join("")}</ul><p><strong>${escapeHtml(growthConsultCard.title)}</strong> ${escapeHtml(growthConsultCard.body)} <a href="${growthConsultCard.to}">${escapeHtml(growthConsultCard.ctaLabel)}</a></p><h3>${escapeHtml(growthPackagesIntro.title)}</h3><p>${escapeHtml(growthPackagesIntro.body)} <a href="${growthPackagesIntro.to}">${escapeHtml(growthPackagesIntro.linkLabel)}</a></p>${renderPackages({ detailed: false, level: 4 })}<p>${escapeHtml(growthPricingNote)}</p></section>
     <section><h2>See your website idea before you pay for anything</h2><p>Tell us about your business and we will design a personalized home-page concept you can open on your phone and computer. It is a planning concept, not a finished website, and there is no obligation to continue.</p><ul>${freeDemoIncluded.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul><p><a href="/free-website-demo">Request a free website demo</a></p></section>
     <section><h2>Education technology is where we go deeper</h2><p>School and private-school websites, Moodle LMS setup and customization, and student, tutor and administrator portals built as custom web applications.</p></section>
     <section><h2>How MSPixelPulse works</h2><p>Projects begin with the audience, service, content, required actions, and technical boundaries. The agreed solution is designed responsively, built with reusable components or templates, and checked before launch.</p></section>
@@ -139,7 +149,7 @@ function renderServicesSnapshot() {
   return staticShell("services", `
     <nav aria-label="Breadcrumb"><a href="/">Home</a> / <span>Services</span></nav>
     <header><h1>Web design and development that supports a real business.</h1><p>MSPixelPulse builds websites for Toronto, Brampton, and Canadian businesses, manages Google Ads and social media alongside them, and also offers education technology for schools and custom systems such as client portals and process automation.</p><p><a href="/web-design-brampton">Explore web design for Brampton businesses</a></p></header>
-    ${servicesByGroup().map((group) => `<section><h2>${escapeHtml(group.title)}</h2><p>${escapeHtml(group.description)}</p>${group.services.map((service) => `<article><h3><a href="${servicePath(service.slug)}">${escapeHtml(service.name)}</a></h3><p>${escapeHtml(service.summary)}</p></article>`).join("")}</section>`).join("")}
+    ${servicesByGroup().map((group) => `<section><h2>${escapeHtml(group.title)}</h2><p>${escapeHtml(group.description)}</p>${group.services.map((service) => `<article><h3><a href="${servicePath(service.slug)}">${escapeHtml(service.name)}</a></h3><p>${escapeHtml(service.summary)}</p></article>`).join("")}${group.id === "marketing" ? `<h3>Website and marketing packages</h3>${renderPackages({ detailed: false, level: 4 })}` : ""}</section>`).join("")}
     <p><a href="${freeDemoHref()}">Get your free website demo</a> · <a href="${freeAuditHref}">Run a free website audit</a> · <a href="/projects">View related projects</a> · <a href="/faq">Read service FAQs</a> · <a href="/pricing">Review pricing</a> · <a href="/contact">Discuss a project</a></p>
   `);
 }
@@ -175,15 +185,24 @@ function renderPricingGuidance(heading, source) {
       ? renderOnRequestPricing(onRequestPricingFor(source))
       : "<p>Quoted after a scope call. There is no published package for this work; the written quote states the deliverables, exclusions, and price before anything starts.</p>";
   return `<section><h2>${escapeHtml(heading)}</h2>${source.pricing?.lead ? `<p>${escapeHtml(source.pricing.lead)}</p>` : ""}${list}${source.pricing?.note ? `<p>${escapeHtml(source.pricing.note)}</p>` : ""}${consultation
-    ? `<p><a href="/contact?service=${encodeURIComponent(source.name)}">Request a free consultation</a> · <a href="${marketingPricingPath}">See how pricing works</a></p>`
+    ? `<p><a href="/contact?service=${encodeURIComponent(source.name)}">${escapeHtml(serviceActions(source).contactLabel)}</a> · <a href="${marketingPricingPath}">See how pricing works</a></p>`
     : `<p><a href="/pricing">See full pricing</a></p>`}</section>`;
 }
 
 function renderOnRequestPricing(item) {
-  const points = item.points.length
-    ? `<p>${escapeHtml(item.pointsTitle)}:</p><ul>${item.points.map((point) => `<li>${escapeHtml(point)}</li>`).join("")}</ul>`
-    : "";
-  return `<p><strong>${escapeHtml(item.name)}</strong>: ${escapeHtml(item.priceLine)}. ${escapeHtml(item.summary)}</p>${points}`;
+  const list = (title, entries) => (entries.length
+    ? `<p>${escapeHtml(title)}:</p><ul>${entries.map((entry) => `<li>${escapeHtml(entry)}</li>`).join("")}</ul>`
+    : "");
+  return `<p><strong>${escapeHtml(item.name)}</strong>: ${escapeHtml(item.priceLine)}. ${escapeHtml(item.summary)}</p>${list(item.highlightsTitle, item.highlights)}${list(item.pointsTitle, item.points)}`;
+}
+
+// The three website-and-marketing packages, as on the homepage, /services,
+// /pricing (compact) and the bundles service page (detailed).
+function renderPackages({ detailed = false, level = 3 } = {}) {
+  const items = (entries) => `<ul>${entries.map((entry) => `<li>${escapeHtml(entry)}</li>`).join("")}</ul>`;
+  return growthPackages.map((pkg) => `<article><p>${escapeHtml(pkg.format)}</p><h${level}>${escapeHtml(pkg.name)}</h${level}><p>${escapeHtml(pkg.audience)}</p><p>Included:</p>${detailed
+    ? `<ul>${pkg.includes.map((item) => `<li><strong>${escapeHtml(item.title)}.</strong> ${escapeHtml(item.body)}</li>`).join("")}</ul><p>Not included:</p>${items(pkg.notIncluded)}<p>Limits:</p>${items(pkg.limits)}`
+    : `${items(pkg.highlights)}<p>${escapeHtml(pkg.limitLine)}</p>`}<p><a href="${escapeHtml(packageContactHref(pkg))}">${escapeHtml(packageCtaLabel)}</a></p></article>`).join("");
 }
 
 function renderFaq(heading, items = []) {
@@ -222,14 +241,19 @@ function renderServiceSnapshot(service) {
     .filter(Boolean);
   const guides = service.guides?.length ? service.guides : [{ slug: service.guideSlug, label: "Read the related guide" }];
   const contactHref = `/contact?service=${encodeURIComponent(service.name)}`;
-  const heroLinks = isConsultationService(service)
-    ? `<a href="${contactHref}">Request a free consultation</a> · ${service.secondaryCta === "demo" ? `<a href="${freeDemoHref(service.slug)}">Get your free website demo</a>` : `<a href="${freeAuditHref}">Run a free website audit</a>`}`
-    : `<a href="${freeDemoHref(service.slug)}">Get your free website demo</a> · <a href="${freeAuditHref}">Run a free website audit</a> · <a href="${contactHref}">Discuss this service</a>`;
+  const actions = serviceActions(service);
+  const actionLink = {
+    demo: `<a href="${freeDemoHref(service.slug)}">${escapeHtml(serviceCtaLabels.demo)}</a>`,
+    audit: `<a href="${freeAuditHref}">${escapeHtml(serviceCtaLabels.audit)}</a>`,
+    contact: `<a href="${contactHref}">${escapeHtml(actions.contactLabel)}</a>`,
+  };
+  const heroLinks = actions.band.map((key) => actionLink[key]).join(" · ");
   const deliverablesLead = service.deliverablesLead || "Your statement of work confirms which items apply. Third-party fees, content volume, custom integrations, and ongoing support are never assumed.";
   return staticShell("service", `
     <nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/services">Services</a> / <span>${escapeHtml(service.name)}</span></nav>
     <article><header><p>${escapeHtml(service.eyebrow)}</p><h1>${escapeHtml(service.headline)}</h1><p>${escapeHtml(service.summary)}</p><p>${heroLinks}</p></header>
     <section><h2>The problems this service solves</h2><p>${escapeHtml(service.intro)}</p><h3>Who it is for</h3><ul>${service.audience.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>${renderTitledItems(service.problems)}</section>
+    ${service.packages?.length ? `<section><h2>Three packages, scoped to what one studio can deliver well</h2><p>Each package lists what is included, what is not and its limits. Pricing is on request: your written proposal states the fee before anything starts.</p>${renderPackages({ detailed: true, level: 3 })}<h3>Ground rules for every package</h3><ul>${packageRules.map((rule) => `<li>${escapeHtml(rule)}</li>`).join("")}</ul></section>` : ""}
     <section><h2>What you get</h2><p>${escapeHtml(deliverablesLead)}</p>${renderTitledItems(service.deliverables)}</section>
     ${service.sections?.length ? `<section><h2>What to know before you start</h2>${renderTopicSections(service.sections)}</section>` : ""}
     <section><h2>How it works</h2><ol>${service.process.map((step) => `<li><strong>${escapeHtml(step.title)}</strong><p>${escapeHtml(step.body)}</p></li>`).join("")}</ol>${service.clientProvides?.length ? `<h3>What we need from you</h3><ul>${service.clientProvides.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : ""}${service.timeline ? `<h3>Timeline</h3><p>${escapeHtml(service.timeline)}</p>` : ""}</section>
@@ -248,7 +272,7 @@ function renderPricingSnapshot() {
     <nav aria-label="Breadcrumb"><a href="/">Home</a> / <span>Website pricing</span></nav>
     <header><h1>Website Pricing Made Simple</h1><p>Choose a starting package or build your own custom website plan. Every final scope is reviewed and confirmed in writing before work begins.</p><p><a href="#plan-builder">Build My Plan</a> · <a href="/contact">Talk to MSPixelPulse</a></p></header>
     <section><h2>Website plans and specialized services</h2>${pricingPlans.map((plan) => `<article><h3>${escapeHtml(plan.name)}</h3><p><strong>${escapeHtml(priceLine(plan))}</strong>. ${escapeHtml(plan.summary)}</p>${plan.bestFor ? `<p><strong>Best for:</strong> ${escapeHtml(plan.bestFor)}</p>` : ""}${plan.boundary ? `<p>${escapeHtml(plan.boundary)}</p>` : ""}</article>`).join("")}</section>
-    <section id="digital-marketing-pricing"><h2>Google Ads, social media and bundles</h2><p>Pricing for these services is available on request after a free consultation. Ad budgets are paid directly to Google or Meta and are never part of our fee.</p><ul>${servicePages.filter(isConsultationService).map((service) => `<li><a href="${servicePath(service.slug)}">${escapeHtml(service.name)}</a>: pricing on request. ${escapeHtml(service.catalogueDescription)}</li>`).join("")}</ul></section>
+    <section id="digital-marketing-pricing"><h2>Google Ads, social media and packages</h2><p>Pricing for these services is available on request after a free consultation. Ad budgets are paid directly to Google or Meta and are never part of our fee.</p>${servicePages.filter((service) => isConsultationService(service) && !service.packages?.length).map((service) => `<article><h3><a href="${servicePath(service.slug)}">${escapeHtml(service.name)}</a></h3><p>Pricing on request. ${escapeHtml(service.catalogueDescription)}</p><p>${escapeHtml(service.pricing.highlightsTitle)}:</p><ul>${service.pricing.highlights.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul><p>Ad spend is paid directly to ${escapeHtml(service.pricing.adPayee)}, separate from our fee.</p><p><a href="/contact?service=${encodeURIComponent(service.name)}">${escapeHtml(service.ctaLabel)}</a></p></article>`).join("")}<h3>Website and marketing packages</h3><p>Three ways to combine your website and marketing, each scoped in writing to what one founder-led studio can deliver well. <a href="${servicePath("digital-growth-bundles")}">Compare the packages in detail</a>.</p>${renderPackages({ detailed: false, level: 4 })}<h3>Every written plan states</h3><ul>${writtenPlanContents.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul><h3>Why start with a free consultation</h3><ul>${consultationBenefits.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul></section>
     <section id="plan-builder"><h2>Build a practical website plan</h2><p>The four-step pricing builder helps visitors choose a service, page count, real add-ons, and a transparent estimate before carrying the summary into the contact form.</p><ol><li>Choose a service type</li><li>Select a page count</li><li>Add optional project work</li><li>Review the estimate and request a written quote</li></ol><p><a href="/contact?inquiry=builder">Start a website quote request</a></p></section>
     <section><h2>What affects website pricing?</h2><p>Page count, content readiness, custom design, products, integrations, user roles, migration, accessibility requirements, and launch support can change the final scope.</p><p><a href="/services/website-redesign">Website redesign</a> · <a href="/services/wordpress-development">WordPress development</a> · <a href="/services/ecommerce-development">E-commerce development</a> · <a href="/services/moodle-lms-development">Moodle LMS development</a> · <a href="/services/website-maintenance">Website maintenance</a></p></section>
     <section><h2>Website pricing questions</h2>${pricingFaqs.map((item) => `<h3>${escapeHtml(item.question)}</h3><p>${escapeHtml(item.answer)}</p>`).join("")}</section>

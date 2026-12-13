@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { LuArrowRight, LuCheck, LuMessageSquareText } from "react-icons/lu";
+import { LuArrowRight, LuCheck, LuFileText, LuMessageSquareText } from "react-icons/lu";
 import { ButtonLink } from "@/components/ui/Button.jsx";
 import { projectCardSummary } from "@/lib/projectCardSummary.js";
 
@@ -59,6 +59,7 @@ export function PricingGuidance({
   emptyItem = quotedAfterCall,
   pricingTo = "/pricing",
   consultTo = "",
+  consultLabel = "Request a Free Consultation",
   placement = "service_pricing",
 }) {
   // Services priced on request lead with the consultation; the pricing page
@@ -78,7 +79,7 @@ export function PricingGuidance({
                 data-analytics-cta="request_consultation"
                 data-analytics-placement={placement}
               >
-                <LuMessageSquareText aria-hidden="true" /> Request a free consultation
+                <LuMessageSquareText aria-hidden="true" /> {consultLabel}
               </Link>
               <Link
                 className="svc-text-link"
@@ -115,12 +116,22 @@ export function PricingGuidance({
             <h3>{emptyItem.name}</h3>
             <strong>{emptyItem.priceLine}</strong>
             <p>{emptyItem.summary}</p>
-            {emptyItem.points?.length ? (
+            {emptyItem.highlights?.length ? (
               <div className="svc-price-plan">
+                <p className="svc-price-plan-title">{emptyItem.highlightsTitle}</p>
+                <ul>
+                  {emptyItem.highlights.map((item) => (
+                    <li key={item}><LuCheck aria-hidden="true" /> {item}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+            {emptyItem.points?.length ? (
+              <div className="svc-price-plan svc-price-plan--written">
                 <p className="svc-price-plan-title">{emptyItem.pointsTitle}</p>
                 <ul>
                   {emptyItem.points.map((point) => (
-                    <li key={point}><LuCheck aria-hidden="true" /> {point}</li>
+                    <li key={point}><LuFileText aria-hidden="true" /> {point}</li>
                   ))}
                 </ul>
               </div>

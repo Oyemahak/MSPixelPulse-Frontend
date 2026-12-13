@@ -1,0 +1,88 @@
+import { Link } from "react-router-dom";
+import { LuArrowRight, LuCheck, LuInfo, LuMinus } from "react-icons/lu";
+import {
+  growthPackages,
+  packageContactHref,
+  packageCtaLabel,
+} from "@/data/growthPackages.js";
+
+/**
+ * The three website-and-marketing packages (Digital Launch, Business Growth,
+ * Complete Digital Partnership). Compact cards show the audience, the main
+ * inclusions, one limit line and the call to action; `detailed` cards (on the
+ * bundles service page) add what each item covers, what is not included and
+ * the limits. No prices: every package is priced on request.
+ */
+export default function PackageCards({
+  packages = growthPackages,
+  detailed = false,
+  headingLevel = 3,
+  placement = "packages",
+  className = "",
+}) {
+  const Heading = `h${headingLevel}`;
+  return (
+    <ul className={`pkg-grid${detailed ? " pkg-grid--detailed" : ""} ${className}`.trim()}>
+      {packages.map((pkg) => {
+        const titleId = `pkg-${placement}-${pkg.key}`;
+        return (
+          <li key={pkg.key}>
+            <article className="pkg-card" aria-labelledby={titleId}>
+              <p className="pkg-format">{pkg.format}</p>
+              <Heading id={titleId} className="pkg-name">{pkg.name}</Heading>
+              <p className="pkg-audience">{pkg.audience}</p>
+
+              <p className="pkg-list-title">Included</p>
+              {detailed ? (
+                <ul className="pkg-list pkg-list--detailed">
+                  {pkg.includes.map((item) => (
+                    <li key={item.title}>
+                      <LuCheck aria-hidden="true" />
+                      <span><strong>{item.title}.</strong> {item.body}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <ul className="pkg-list">
+                  {pkg.highlights.map((item) => (
+                    <li key={item}><LuCheck aria-hidden="true" /><span>{item}</span></li>
+                  ))}
+                </ul>
+              )}
+
+              {detailed ? (
+                <>
+                  <p className="pkg-list-title">Not included</p>
+                  <ul className="pkg-list pkg-list--muted">
+                    {pkg.notIncluded.map((item) => (
+                      <li key={item}><LuMinus aria-hidden="true" /><span>{item}</span></li>
+                    ))}
+                  </ul>
+                  <p className="pkg-list-title">Limits</p>
+                  <ul className="pkg-list pkg-list--muted">
+                    {pkg.limits.map((item) => (
+                      <li key={item}><LuInfo aria-hidden="true" /><span>{item}</span></li>
+                    ))}
+                  </ul>
+                </>
+              ) : (
+                <p className="pkg-limit"><LuInfo aria-hidden="true" /><span>{pkg.limitLine}</span></p>
+              )}
+
+              <span className="pkg-spacer" aria-hidden="true" />
+              <Link
+                className="btn btn-primary pkg-cta"
+                to={packageContactHref(pkg)}
+                aria-label={`${packageCtaLabel}: ${pkg.name}`}
+                data-analytics-cta="discuss_business_goals"
+                data-analytics-placement={placement}
+              >
+                {packageCtaLabel} <LuArrowRight aria-hidden="true" />
+              </Link>
+            </article>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}

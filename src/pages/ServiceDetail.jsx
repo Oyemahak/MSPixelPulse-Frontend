@@ -6,6 +6,7 @@ import {
   LuCircleHelp,
   LuCirclePlay,
   LuFolderOpen,
+  LuLayers,
   LuListChecks,
   LuPackageCheck,
   LuRoute,
@@ -24,6 +25,7 @@ import {
   SectionHead,
   TopicPanels,
 } from "@/components/services/ServiceBlocks.jsx";
+import PackageCards from "@/components/services/PackageCards.jsx";
 import ServiceCtaBand from "@/components/services/ServiceCtaBand.jsx";
 import { FaqAccordion, ResearchLinks } from "@/components/services/ServiceFaq.jsx";
 import { PricingGuidance, RelatedWork } from "@/components/services/ServiceProof.jsx";
@@ -43,20 +45,13 @@ import {
   isConsultationService,
   marketingPricingPath,
   onRequestPricingFor,
+  serviceActions,
+  serviceCtaLabels,
   servicePages,
   servicePath,
   servicePricingItems,
 } from "@/data/servicePages.js";
-
-// Services where a review of the existing site is the natural first step lead
-// with the free audit; the others lead with the free demo.
-const auditFirst = new Set([
-  "website-redesign",
-  "website-maintenance",
-  "website-seo",
-  "website-accessibility",
-  "ui-ux-design",
-]);
+import { packageRules } from "@/data/growthPackages.js";
 
 const assurances = [
   "Founder-led: you brief the person who plans and builds the work",
@@ -118,8 +113,11 @@ export default function ServiceDetail({ slug: slugOverride }) {
   const guides = service.guides?.length
     ? service.guides
     : [{ slug: service.guideSlug, label: "Read the related guide" }];
-  const leadWithAudit = auditFirst.has(service.slug);
+  // Which button leads, and in what order, comes from serviceActions() so the
+  // hydrated page and the prerendered snapshot always agree.
+  const actions = serviceActions(service);
   const contactTo = `/contact?service=${encodeURIComponent(service.name)}`;
+  const contactCta = consultation ? "request_consultation" : actions.primary === "contact" ? "request_quote" : "discuss_service";
 
   const demoButton = (variant) => (
     <Link
@@ -129,7 +127,7 @@ export default function ServiceDetail({ slug: slugOverride }) {
       data-analytics-cta="request_free_demo"
       data-analytics-placement="service_hero"
     >
-      Get your free website demo <LuArrowRight aria-hidden="true" />
+      {serviceCtaLabels.demo} <LuArrowRight aria-hidden="true" />
     </Link>
   );
   const auditButton = (variant) => (
@@ -144,22 +142,19 @@ export default function ServiceDetail({ slug: slugOverride }) {
     </Link>
   );
 
-  const consultButton = (variant) => (
+  const contactButton = (variant) => (
     <Link
-      key="consult"
+      key="contact"
       className={`btn ${variant}`}
       to={contactTo}
-      data-analytics-cta="request_consultation"
+      data-analytics-cta={contactCta}
       data-analytics-placement="service_hero"
     >
-      <LuMessageSquareText aria-hidden="true" /> Request a free consultation
+      <LuMessageSquareText aria-hidden="true" /> {actions.contactLabel}
     </Link>
   );
-  const heroButtons = consultation
-    ? [consultButton("btn-primary"), service.secondaryCta === "demo" ? demoButton("btn-glass") : auditButton("btn-glass")]
-    : leadWithAudit
-      ? [auditButton("btn-primary"), demoButton("btn-glass")]
-      : [demoButton("btn-primary"), auditButton("btn-glass")];
+  const heroButtonFor = { demo: demoButton, audit: auditButton, contact: contactButton };
+  const heroButtons = actions.hero.map((key, index) => heroButtonFor[key](index === 0 ? "btn-primary" : "btn-glass"));
 
   return (
     <section className="section overflow-x-hidden svc-page">
@@ -228,6 +223,24 @@ export default function ServiceDetail({ slug: slugOverride }) {
           </div>
           <ProblemList items={service.problems} />
         </section>
+
+        {service.packages?.length ? (
+          <section className="svc-section" aria-labelledby="service-packages-title">
+            <SectionHead
+              eyebrow="Packages"
+              icon={LuLayers}
+              title="Three packages, scoped to what one studio can deliver well"
+              titleId="service-packages-title"
+              lead="Each package lists what is included, what is not and its limits. Pricing is on request: your written proposal states the fee before anything starts."
+            />
+            <PackageCards packages={service.packages} detailed placement="service_packages" />
+            <ul className="pkg-rules" aria-label="Ground rules for every package">
+              {packageRules.map((rule) => (
+                <li key={rule}><LuCheck aria-hidden="true" /><span>{rule}</span></li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
 
         <section className="svc-section" aria-labelledby="service-deliverables-title">
           <SectionHead
@@ -314,7 +327,12 @@ export default function ServiceDetail({ slug: slugOverride }) {
             note={service.pricing?.note}
             items={servicePricingItems(service)}
             {...(consultation
-              ? { emptyItem: onRequestPricingFor(service), pricingTo: marketingPricingPath, consultTo: contactTo }
+              ? {
+                  emptyItem: onRequestPricingFor(service),
+                  pricingTo: marketingPricingPath,
+                  consultTo: contactTo,
+                  consultLabel: actions.contactLabel,
+                }
               : {})}
           />
         </section>
@@ -353,10 +371,12 @@ export default function ServiceDetail({ slug: slugOverride }) {
             : "See a direction for your website before you pay, run a free audit of the site you have, or tell us what you need and we will reply with a practical next step."}
           serviceSlug={service.slug}
           contactTo={contactTo}
-          contactLabel={consultation ? "Request a free consultation" : "Discuss this service"}
+          contactLabel={actions.contactLabel}
+          contactCta={contactCta}
           whatsappMessage={`Hi MSPixelPulse, I would like to discuss ${sentenceName}.`}
-          primary={consultation ? "contact" : leadWithAudit ? "audit" : "demo"}
-          secondary={service.secondaryCta === "demo" ? "demo" : "audit"}
+          primary={actions.primary}
+          order={actions.band}
+          demoLabel={serviceCtaLabels.demo}
         />
       </Container>
     </section>

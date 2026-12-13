@@ -30,17 +30,15 @@ export const growthServices = [
     key: "ads",
     icon: "ads",
     title: "Google Ads",
-    body: "Search campaigns in your own account, with your ad budget paid directly to Google.",
+    body: "Campaign setup, management and optimization in your own account, with your ad budget paid directly to Google.",
     to: servicePath("google-ads-management"),
-    badge: "New",
   },
   {
     key: "social",
     icon: "social",
     title: "Social media",
-    body: "Monthly calendars, branded posts and short videos, published only after you approve them.",
+    body: "Organic content on the platforms your customers use, and Meta Ads on Facebook and Instagram, published only after you approve.",
     to: servicePath("social-media-management"),
-    badge: "New",
   },
   {
     key: "maintenance",
@@ -58,12 +56,21 @@ export const growthServices = [
   },
 ];
 
-export const growthBundle = {
-  title: "Plan it all together",
-  body: "Website and marketing bundles combine what you need in one written proposal, with one point of contact.",
+// The eighth card in the grid: a consultation for visitors who are not sure
+// which service they need.
+export const growthConsultCard = {
+  title: "Not sure where to start?",
+  body: "Tell us about your business and we will suggest the right mix, in writing, before anything starts.",
+  ctaLabel: "Request a Free Consultation",
+  to: "/contact",
+};
+
+export const growthPackagesIntro = {
+  title: "Website and marketing packages",
+  body: "Three ways to combine the work, each scoped in writing to what one founder-led studio can deliver well.",
   to: servicePath("digital-growth-bundles"),
-  linkLabel: "See bundles",
+  linkLabel: "Compare the packages in detail",
 };
 
 export const growthPricingNote =
-  "Google Ads, social media and bundles are priced on request after a free consultation. Ad budgets are paid directly to Google or Meta and are never part of our fee.";
+  "Google Ads, social media and the packages are priced on request after a free consultation. Ad budgets are paid directly to Google or Meta and are never part of our fee.";

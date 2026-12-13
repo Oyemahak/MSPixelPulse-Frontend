@@ -4,7 +4,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { servicePages, servicePath } from "../data/servicePages.js";
-import { growthBundle, growthServices } from "../data/growthServices.js";
+import { growthPackagesIntro, growthServices } from "../data/growthServices.js";
 import { hasService, serviceCount, serviceSlugs, serviceUrl } from "../data/serviceSlugs.js";
 
 test("serviceSlugs matches the service catalogue in order", () => {
@@ -21,7 +21,7 @@ test("serviceSlugs builds the same paths as the catalogue", () => {
 });
 
 test("every homepage growth link points at a real service", () => {
-  for (const item of [...growthServices, growthBundle]) {
+  for (const item of [...growthServices, growthPackagesIntro]) {
     assert.match(item.to, /^\/services\//);
     assert.equal(hasService(item.to.replace("/services/", "")), true, item.to);
   }

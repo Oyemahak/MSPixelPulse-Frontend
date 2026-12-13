@@ -8,7 +8,6 @@ import {
   LuChevronDown,
   LuCodeXml,
   LuGraduationCap,
-  LuLayers,
   LuLayoutDashboard,
   LuLifeBuoy,
   LuMessageSquareText,
@@ -39,7 +38,8 @@ import { pricingPlans } from "@/data/plans.js";
 import { allFaqs } from "@/data/faqs.js";
 import { agencyPromoVideo, heroMedia } from "@/data/media.js";
 import { freeDemoIncluded, freeDemoPath } from "@/data/freeDemo.js";
-import { growthBundle, growthPricingNote, growthServices } from "@/data/growthServices.js";
+import { growthConsultCard, growthPackagesIntro, growthPricingNote, growthServices } from "@/data/growthServices.js";
+import PackageCards from "@/components/services/PackageCards.jsx";
 import { projectCardSummary } from "@/lib/projectCardSummary.js";
 import { useScrollReveal } from "@/hooks/useScrollReveal.js";
 
@@ -487,7 +487,6 @@ export default function Home() {
                   >
                     <span className="hx-growth-top">
                       <span className="hx-growth-icon" aria-hidden="true"><Icon /></span>
-                      {item.badge ? <span className="hx-badge">{item.badge}</span> : null}
                     </span>
                     <h3>{item.title}</h3>
                     <p>{item.body}</p>
@@ -500,37 +499,37 @@ export default function Home() {
               );
             })}
             <li>
-              <Link
-                className="hx-growth-card hx-growth-card--bundle"
-                to={growthBundle.to}
-                data-analytics-cta="view_service"
-                data-analytics-placement="home_growth"
-              >
+              <div className="hx-growth-card hx-growth-card--consult">
                 <span className="hx-growth-top">
-                  <span className="hx-growth-icon" aria-hidden="true"><LuLayers /></span>
+                  <span className="hx-growth-icon" aria-hidden="true"><LuMessageSquareText /></span>
                 </span>
-                <h3>{growthBundle.title}</h3>
-                <p>{growthBundle.body}</p>
-                <span className="hx-growth-more">
-                  {growthBundle.linkLabel}
-                  <LuArrowRight aria-hidden="true" />
-                </span>
-              </Link>
+                <h3>{growthConsultCard.title}</h3>
+                <p>{growthConsultCard.body}</p>
+                <ButtonLink
+                  className="hx-growth-consult-button"
+                  to={growthConsultCard.to}
+                  data-analytics-cta="request_consultation"
+                  data-analytics-placement="home_growth"
+                >
+                  {growthConsultCard.ctaLabel}
+                </ButtonLink>
+                <Link className="hx-text-link" to="/services">
+                  Browse all services <LuArrowRight aria-hidden="true" />
+                </Link>
+              </div>
             </li>
           </ul>
-          <div className="hx-inline-actions hx-inline-actions--center">
-            <ButtonLink
-              variant="glass"
-              to="/contact"
-              data-analytics-cta="request_consultation"
-              data-analytics-placement="home_growth"
-            >
-              <LuMessageSquareText aria-hidden="true" />
-              Request a free consultation
-            </ButtonLink>
-            <Link className="hx-text-link" to="/services">
-              Browse all services <LuArrowRight aria-hidden="true" />
-            </Link>
+          <div className="hx-packages">
+            <div className="hx-packages-head">
+              <div>
+                <h3 id="home-packages-title">{growthPackagesIntro.title}</h3>
+                <p>{growthPackagesIntro.body}</p>
+              </div>
+              <Link className="hx-text-link" to={growthPackagesIntro.to}>
+                {growthPackagesIntro.linkLabel} <LuArrowRight aria-hidden="true" />
+              </Link>
+            </div>
+            <PackageCards headingLevel={4} placement="home_packages" />
           </div>
           <p className="hx-growth-note">{growthPricingNote}</p>
         </Container>

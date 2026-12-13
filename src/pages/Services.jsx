@@ -5,6 +5,7 @@ import PortalExperience from "@/components/public/PortalExperience.jsx";
 import Meta from "@/components/Meta.jsx";
 import ContactActions from "@/components/ContactActions.jsx";
 import SearchField from "@/components/ui/SearchField.jsx";
+import PackageCards from "@/components/services/PackageCards.jsx";
 import ServiceCtaBand from "@/components/services/ServiceCtaBand.jsx";
 import { seoPages } from "@/data/seoPages.js";
 import {
@@ -210,6 +211,18 @@ export default function Services() {
                   <ServiceCard key={service.slug} service={service} />
                 ))}
               </div>
+              {item.id === "marketing" ? (
+                <div className="svc-packages-block">
+                  <div className="svc-packages-head">
+                    <h3 id="services-packages-title">Website and marketing packages</h3>
+                    <p>
+                      Three ways to combine your website and marketing under one written plan. Pricing on request; ad
+                      budgets are paid directly to Google or Meta.
+                    </p>
+                  </div>
+                  <PackageCards placement="services_packages" headingLevel={4} />
+                </div>
+              ) : null}
             </section>
           ))
         ) : (

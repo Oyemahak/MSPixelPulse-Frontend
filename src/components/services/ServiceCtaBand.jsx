@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { LuArrowRight, LuMail, LuScanSearch } from "react-icons/lu";
 import { site, whatsappUrl } from "@/data/site.js";
+import { serviceCtaLabels } from "@/data/serviceCtaLabels.js";
 import { freeAuditPath, freeDemoPath } from "./serviceText.js";
 
 
@@ -24,7 +25,7 @@ export default function ServiceCtaBand({
   primary = "demo",
   secondary = "audit",
   order,
-  demoLabel = "Get your free website demo",
+  demoLabel = serviceCtaLabels.demo,
   contactCta,
   placement = "service_cta_band",
 }) {

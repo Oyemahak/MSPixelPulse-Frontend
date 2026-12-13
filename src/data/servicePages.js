@@ -1,3 +1,4 @@
+import { serviceCtaLabels } from "./serviceCtaLabels.js";
 import { planBuilderServices, pricingPlans } from "./plans.js";
 import { growthPackages, packageCtaLabel } from "./growthPackages.js";
 
@@ -2119,7 +2120,6 @@ export const servicePages = [
       {
         heading: "Good to know",
         bullets: [
-          "Comments and messages are answered during set business-day hours on selected plans, not around the clock",
           "Photo and video shoots, influencer fees and ad budgets are separate",
           "Music in videos comes only from licensed or commercial-use libraries",
         ],
@@ -2131,7 +2131,7 @@ export const servicePages = [
           "No guaranteed followers, likes, reach or sales",
           "No publishing or ad launches without your written approval",
           "No bought followers, engagement schemes or invented reviews",
-          "No unlimited posting and no round-the-clock replies; volumes are fixed in your written plan",
+          "No open-ended posting: post and video volumes are fixed in your written plan",
         ],
         links: [
           { to: "/blog/website-and-social-media-work-together", label: "How your website and social media work together" },
@@ -2155,7 +2155,7 @@ export const servicePages = [
     timeline: "The first calendar is scheduled after your consultation and written plan. Audience growth depends on your market, content and consistency, so no follower or reach number is promised.",
     pricing: {
       onRequest: true,
-      lead: "Pricing for social media management is available on request after a free consultation. Your written plan states the platforms, the number of posts and videos, revisions, any comment support and the monthly fee before anything starts.",
+      lead: "Pricing for social media management is available on request after a free consultation. Your written plan states the platforms, the number of posts and videos, revisions and the monthly fee before anything starts.",
       note: "Any paid social budget is paid directly to Meta and is separate from our fee. Shoots and influencer fees are not included.",
       adPayee: "Meta",
       highlightsTitle: "Included in management",
@@ -2170,7 +2170,6 @@ export const servicePages = [
         "The platforms we manage",
         "How many posts and short videos you get each month",
         "How approvals and revisions work",
-        "Whether comment support is included",
         "The monthly fee",
       ],
     },
@@ -2189,7 +2188,7 @@ export const servicePages = [
       { question: "Which platforms do you manage?", answer: "For organic content: Instagram, Facebook, LinkedIn, TikTok and YouTube, and other platforms when your customers are there. We usually recommend the one or two platforms where your customers already are, rather than all of them. Paid advertising is offered on Facebook and Instagram only, through Meta Ads." },
       { question: "Do you run paid ads on TikTok, LinkedIn or YouTube?", answer: "No. Paid social campaigns are managed only on Facebook and Instagram, through Meta Ads. On other platforms we manage organic content only." },
       { question: "Do you guarantee more followers or sales?", answer: "No. Follower growth, reach and sales depend on your market, your offer and many things outside our control. We focus on consistent, on-brand content and report honestly on how it performs." },
-      { question: "Do you reply to comments and messages?", answer: "On selected plans, during set business-day hours, not around the clock. Anything sensitive or urgent is passed to you to answer." },
+      { question: "Do you reply to comments and messages?", answer: "Replying to comments and messages is not part of the standard service." },
       { question: "Is advertising spend included?", answer: "No. If you choose paid social on Facebook or Instagram, the ad budget is paid directly to Meta from your own ad account and is separate from our fee." },
       { question: "How much does social media management cost?", answer: "Pricing is available on request after a free consultation. Your written plan states the platforms, posts, videos and monthly fee before anything starts." },
       { question: "Do you photograph or film my business?", answer: "Shoots are not part of the standard service. Content is made from your own photos and footage and properly licensed stock. If you need a shoot, we will discuss the options separately." },
@@ -2220,7 +2219,7 @@ export const servicePages = [
     eyebrow: "Website and digital marketing bundles",
     headline: "Website and digital marketing bundles for small businesses.",
     summary:
-      "Get your website, social media and Google Ads planned together and handled by one founder-led studio. A bundle combines website work with ongoing marketing, so your pages, posts and ads support each other instead of being run by three different suppliers.",
+      "Get your website, social media and Google Ads planned together and handled by one founder-led studio. A bundle combines website work with marketing set-up or ongoing marketing, so your pages, profiles, posts and ads support each other instead of being run by three different suppliers.",
     intro:
       "A package is one plan, one written proposal and one point of contact for work that is often split between a web designer, an ads freelancer and a social media agency. There are three packages, each tailored after a free consultation and scoped to what one founder-led studio can deliver well.",
     deliverablesLead:
@@ -2279,7 +2278,7 @@ export const servicePages = [
       { title: "Free consultation", body: "A free call about your business, your current website and accounts, and what you want to improve first." },
       { title: "Written proposal", body: "A proposal that names the bundle contents, the timeline and the price, with ad budgets listed separately." },
       { title: "Build and set up", body: "Website work, tracking, profiles and campaigns are prepared, and each goes live only after your approval." },
-      { title: "Run, report and review", body: "Ongoing marketing and care, one combined monthly report and a regular call to agree what comes next." },
+      { title: "Run, report and review (monthly packages)", body: "On Business Growth and Complete Digital Partnership: ongoing marketing and care, one combined monthly report and a regular call to agree what comes next. Digital Launch is a one-time project and ends at launch." },
     ],
     clientProvides: [
       "Access to your domain, current website, analytics and social profiles, or approval to set them up in your name",
@@ -2290,14 +2289,15 @@ export const servicePages = [
     timeline: quoteTimeline,
     pricing: {
       onRequest: true,
+      title: "What a website and marketing bundle costs",
       lead: "Bundle pricing is available on request after a free consultation. Your written proposal states what is included, the one-time and monthly fees, and the timeline before anything starts.",
       note: "Ad budgets are paid directly to Google or Meta and are never part of a bundle. Website plans keep their published starting prices on the pricing page.",
       adPayee: "Google or Meta",
       highlightsTitle: "Three packages",
       highlights: [
-        "Digital Launch: a professional online presence",
-        "Business Growth: more visibility and inquiries",
-        "Complete Digital Partnership: an ongoing monthly partner",
+        "Digital Launch: website, foundational SEO, analytics and profile setup for a new online presence",
+        "Business Growth: website, SEO, Google Ads and social media for established businesses",
+        "Complete Digital Partnership: ongoing monthly website care, SEO, marketing and reporting",
       ],
       planPoints: [
         "Which services the bundle includes, and what each covers",
@@ -2355,13 +2355,7 @@ export function onRequestPricingFor(service) {
 // - Search and accessibility work lead with the free website audit.
 // - Website maintenance leads with a personalized quote.
 // - Services priced on request lead with their own consultation label.
-export const serviceCtaLabels = {
-  demo: "Get Your Free Website Demo",
-  audit: "Run a free website audit",
-  consultation: "Request a Free Consultation",
-  quote: "Request a Personalized Quote",
-  discuss: "Discuss this service",
-};
+export { serviceCtaLabels };
 
 const auditFirstServices = new Set(["website-seo", "website-accessibility"]);
 const quoteFirstServices = new Set(["website-maintenance"]);

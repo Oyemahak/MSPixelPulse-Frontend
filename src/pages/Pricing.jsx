@@ -32,6 +32,7 @@ import { isConsultationService, servicePages, servicePath } from "@/data/service
 import { consultationBenefits, writtenPlanContents } from "@/data/growthPackages.js";
 import PackageCards from "@/components/services/PackageCards.jsx";
 import { PageHero } from "@/components/public/PublicPageHeader.jsx";
+import "@/styles/growth-services.css";
 
 const includedIcons = [LuSparkles, LuBadgeCheck, LuSearchCheck, LuClock3];
 const specializedIcons = {

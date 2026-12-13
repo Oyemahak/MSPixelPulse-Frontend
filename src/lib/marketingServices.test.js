@@ -176,3 +176,32 @@ test("website maintenance keeps the approved hourly rate", async () => {
   const maintenance = servicePages.find((service) => service.slug === "website-maintenance");
   assert.match(servicePricingItems(maintenance).map((item) => item.priceLine).join(" "), /\$25 CAD \/ hour/);
 });
+
+test("the maintenance plan button matches the service page's quote action", async () => {
+  const { pricingPlans } = await import("../data/plans.js");
+  const maintenance = pricingPlans.find((plan) => plan.key === "maintenance");
+  assert.equal(maintenance.cta, "Request a Personalized Quote");
+  assert.equal(maintenance.price, 25);
+});
+
+test("social media management promises no comment or message replies", () => {
+  const social = servicePages.find((service) => service.slug === "social-media-management");
+  const withoutScopeFaq = {
+    ...social,
+    faq: social.faq.filter((item) => item.question !== "Do you reply to comments and messages?"),
+  };
+  assert.doesNotMatch(JSON.stringify(withoutScopeFaq), /comment support|comments and messages|replies/i);
+  const scopeFaq = social.faq.find((item) => item.question === "Do you reply to comments and messages?");
+  if (scopeFaq) assert.equal(scopeFaq.answer, "Replying to comments and messages is not part of the standard service.");
+});
+
+test("bundle copy keeps Digital Launch one-time and describes work, not results", async () => {
+  const { getGrowthPackage } = await import("../data/growthPackages.js");
+  const bundles = servicePages.find((service) => service.slug === "digital-growth-bundles");
+  assert.match(bundles.summary, /marketing set-up or ongoing marketing/);
+  assert.equal(bundles.pricing.title, "What a website and marketing bundle costs");
+  assert.match(bundles.process.at(-1).title, /monthly packages/);
+  assert.doesNotMatch(bundles.pricing.highlights.join(" "), /more visibility|more inquiries|more leads|growth in/i);
+  assert.equal(getGrowthPackage("digital-launch").oneTime, true);
+  assert.equal(Boolean(getGrowthPackage("business-growth").oneTime), false);
+});

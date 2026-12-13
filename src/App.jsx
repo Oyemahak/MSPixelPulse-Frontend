@@ -77,17 +77,25 @@ function prefersReducedMotion() {
 // never longer than the hard cap.
 const HASH_SETTLE_QUIET_MS = 2000;
 const HASH_SETTLE_MAX_MS = 8000;
+const HASH_FIND_MAX_MS = 6000;
 const USER_SCROLL_EVENTS = ["wheel", "touchstart", "keydown", "pointerdown"];
 
 // True when the target is not where scrollIntoView would put it (CSS
-// scroll-padding plus the target's scroll-margin), and the page can still move.
+// scroll-padding plus the target's scroll-margin), and the page can still move
+// towards that spot. A target near the top of the page (such as the skip link's
+// #main-content) or near the bottom may never reach it; once the page is
+// scrolled as far as it can go in that direction, the target counts as aligned.
 function targetIsOffPosition(target) {
   const root = document.documentElement;
   const offset = (parseFloat(getComputedStyle(root).scrollPaddingTop) || 0)
     + (parseFloat(getComputedStyle(target).scrollMarginTop) || 0);
   const top = target.getBoundingClientRect().top;
+  const atTop = window.scrollY <= 1;
   const atBottom = window.scrollY >= root.scrollHeight - window.innerHeight - 1;
-  return Math.abs(top - offset) > 2 && !(top > offset && atBottom);
+  if (Math.abs(top - offset) <= 2) return false;
+  if (top < offset && atTop) return false;
+  if (top > offset && atBottom) return false;
+  return true;
 }
 
 function scrollInstantlyTo(target) {
@@ -109,7 +117,9 @@ function ScrollManager() {
   useEffect(() => {
     if (hash) {
       let frame = 0;
-      let attempts = 0;
+      // A lazy route (its script and stylesheet) can take a while on a slow
+      // connection, so look for the target for a few seconds, not a few frames.
+      const findUntil = performance.now() + HASH_FIND_MAX_MS;
       let observer = null;
       let quietTimer = 0;
       let capTimer = 0;
@@ -144,26 +154,43 @@ function ScrollManager() {
           restartQuietTimer();
         });
         observer.observe(document.body);
+        // Once the target is in place, a scroll that moves it away without any
+        // layout change is the visitor (for example dragging the scrollbar).
+        // A target that is already in place (such as #main-content from the
+        // skip link) starts aligned, because no scroll event will say so.
+        // The page height is compared too: a browser that moves the scroll
+        // position while the page is still growing is not the visitor.
+        let aligned = false;
+        let alignedTop = 0;
+        let alignedHeight = 0;
+        const noteAlignment = (off) => {
+          aligned = !off;
+          if (!aligned) return;
+          alignedTop = target.getBoundingClientRect().top + window.scrollY;
+          alignedHeight = document.documentElement.scrollHeight;
+        };
+        noteAlignment(targetIsOffPosition(target));
+        onScroll = () => {
+          const top = target.getBoundingClientRect().top + window.scrollY;
+          const off = targetIsOffPosition(target);
+          const sameLayout = Math.abs(top - alignedTop) <= 2
+            && document.documentElement.scrollHeight === alignedHeight;
+          if (aligned && off && sameLayout) return stopSettling();
+          noteAlignment(off);
+        };
         // Safari finishes a smooth scroll at its original destination even if
         // the page grew meanwhile, so re-check whenever scrolling has stopped.
         let previousY = window.scrollY;
         idleCheck = window.setInterval(() => {
           if (!target.isConnected) return stopSettling();
           const y = window.scrollY;
-          if (y === previousY && targetIsOffPosition(target)) scrollInstantlyTo(target);
+          if (y === previousY) {
+            const off = targetIsOffPosition(target);
+            if (off) scrollInstantlyTo(target);
+            else noteAlignment(false);
+          }
           previousY = window.scrollY;
         }, 200);
-        // Once the target is in place, a scroll that moves it away without any
-        // layout change is the visitor (for example dragging the scrollbar).
-        let aligned = false;
-        let alignedTop = 0;
-        onScroll = () => {
-          const top = target.getBoundingClientRect().top + window.scrollY;
-          const off = targetIsOffPosition(target);
-          if (aligned && off && Math.abs(top - alignedTop) <= 2) return stopSettling();
-          aligned = !off;
-          if (aligned) alignedTop = top;
-        };
         window.addEventListener("scroll", onScroll, { passive: true });
         USER_SCROLL_EVENTS.forEach((type) => window.addEventListener(type, stopSettling, { capture: true, passive: true }));
         restartQuietTimer();
@@ -177,7 +204,7 @@ function ScrollManager() {
           keepTargetInPlace(target);
           return;
         }
-        if (attempts++ < 60) frame = window.requestAnimationFrame(scrollToTarget);
+        if (performance.now() < findUntil) frame = window.requestAnimationFrame(scrollToTarget);
       };
       scrollToTarget();
       return () => {

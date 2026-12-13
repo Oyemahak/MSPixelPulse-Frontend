@@ -52,6 +52,7 @@ import {
   servicePricingItems,
 } from "@/data/servicePages.js";
 import { packageRules } from "@/data/growthPackages.js";
+import "@/styles/growth-services.css";
 
 const assurances = [
   "Founder-led: you brief the person who plans and builds the work",
@@ -322,7 +323,7 @@ export default function ServiceDetail({ slug: slugOverride }) {
         <section className="svc-section" aria-labelledby="service-pricing-title">
           <PricingGuidance
             titleId="service-pricing-title"
-            title={`What ${sentenceName} costs`}
+            title={service.pricing?.title || `What ${sentenceName} costs`}
             lead={service.pricing?.lead}
             note={service.pricing?.note}
             items={servicePricingItems(service)}

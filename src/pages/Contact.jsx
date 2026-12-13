@@ -21,9 +21,11 @@ import {
   readPlanSearchParams,
   sanitizeBuilderSelection,
 } from "@/lib/planBuilder.js";
+import "@/styles/growth-services.css";
 
 // Google Ads, social media and bundles: the inquiry is about marketing, not a website build.
 const marketingServiceNames = new Set(servicePages.filter(isConsultationService).map((service) => service.name));
+const bundlesServiceName = getServicePage("digital-growth-bundles")?.name;
 
 // Website builds show price bands. Marketing services have no published price,
 // so their budget field offers no figures that could read as our prices.
@@ -62,8 +64,8 @@ export default function Contact() {
   // ?service= accepts a service page slug or a service name.
   const serviceParam = searchParams.get("service") || "";
   const selectedService = getServicePage(serviceParam)?.name || serviceParam;
-  // Package cards link with ?package=<key>; only known package names are sent.
-  const selectedPackage = getGrowthPackage(searchParams.get("package") || "")?.name || "";
+  // Package cards link with ?package=<key>; only known packages are used.
+  const packageParam = getGrowthPackage(searchParams.get("package") || "");
   const builderSelection = useMemo(() => {
     if (!builderMode) return null;
     const querySelection = readPlanSearchParams(searchParams);
@@ -90,8 +92,12 @@ export default function Contact() {
   const [submitting, setSubmitting] = useState(false);
   const [status, setStatus] = useState({ type: "", message: "" });
   const marketingInquiry = !demoMode && marketingServiceNames.has(form.service);
+  // The package is shown and sent only while the bundles service is selected.
+  const selectedPackage = !demoMode && form.service === bundlesServiceName ? packageParam : null;
+  // Digital Launch is a one-time project: its budget is not a monthly marketing budget.
+  const monthlyMarketingBudget = marketingInquiry && !selectedPackage?.oneTime;
   const budgetOptions = marketingInquiry ? marketingBudgetOptions : websiteBudgetOptions;
-  const budgetLabel = marketingInquiry ? "Monthly marketing budget" : "Estimated budget";
+  const budgetLabel = monthlyMarketingBudget ? "Monthly marketing budget" : "Estimated budget";
   const budget = budgetOptions.includes(form.budget) ? form.budget : "";
 
   const pageCopy = useMemo(
@@ -162,11 +168,11 @@ export default function Contact() {
       ...(builderSummary ? ["", "Pricing builder summary:", ...builderSummary.lines, ""] : []),
       `Business type: ${form.industry || "Not specified"}`,
       `Service or request: ${form.service || "Not specified"}`,
-      ...(selectedPackage && marketingInquiry ? [`Package of interest: ${selectedPackage}`] : []),
+      ...(selectedPackage ? [`Package of interest: ${selectedPackage.name}`] : []),
       `Business description: ${form.businessDescription.trim()}`,
       `${marketingInquiry ? "Main goal" : "Main website goal"}: ${form.websiteGoal.trim()}`,
       `Services or products: ${form.offerings || "Not provided"}`,
-      `${marketingInquiry ? "Monthly marketing budget (excluding ad spend)" : budgetLabel}: ${budget || "Not specified"}`,
+      `${monthlyMarketingBudget ? "Monthly marketing budget (excluding ad spend)" : budgetLabel}: ${budget || "Not specified"}`,
       `Preferred timeline: ${form.timeline || "Not specified"}`,
       `Existing website: ${form.currentUrl || "Not provided"}`,
       `Preferred style or examples: ${form.styleReferences || "Not provided"}`,
@@ -368,8 +374,8 @@ export default function Contact() {
                     ))}
                   </optgroup>
                 </select>
-                {selectedPackage && marketingInquiry ? (
-                  <p className="form-hint">Package of interest: {selectedPackage}</p>
+                {selectedPackage ? (
+                  <p className="form-hint">Package of interest: {selectedPackage.name}</p>
                 ) : null}
               </div>
             </div>
@@ -439,7 +445,7 @@ export default function Contact() {
                     id="contact-budget"
                     label={budgetLabel}
                     optional
-                    hint={marketingInquiry ? adSpendHint(form.service) : undefined}
+                    hint={monthlyMarketingBudget ? adSpendHint(form.service) : undefined}
                   >
                     {(id, aria) => (
                       <select

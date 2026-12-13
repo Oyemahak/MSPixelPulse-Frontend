@@ -5,6 +5,7 @@ import {
   packageContactHref,
   packageCtaLabel,
 } from "@/data/growthPackages.js";
+import "@/styles/growth-services.css";
 
 /**
  * The three website-and-marketing packages (Digital Launch, Business Growth,

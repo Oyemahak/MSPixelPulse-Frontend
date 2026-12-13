@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { LuArrowRight, LuCheck, LuFileText, LuMessageSquareText } from "react-icons/lu";
 import { ButtonLink } from "@/components/ui/Button.jsx";
 import { projectCardSummary } from "@/lib/projectCardSummary.js";
+import "@/styles/growth-services.css";
 
 /**
  * Related-work row. Each card shows the project's own category label

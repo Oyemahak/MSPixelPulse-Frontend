@@ -33,6 +33,7 @@ import {
   freeDemoStyles,
 } from "@/data/freeDemo.js";
 import { useScrollReveal } from "@/hooks/useScrollReveal.js";
+import "@/styles/growth-services.css";
 
 const exampleSlugs = [
   "wedding-and-events",

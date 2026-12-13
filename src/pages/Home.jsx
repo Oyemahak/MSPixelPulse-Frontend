@@ -39,7 +39,6 @@ import { allFaqs } from "@/data/faqs.js";
 import { agencyPromoVideo, heroMedia } from "@/data/media.js";
 import { freeDemoIncluded, freeDemoPath } from "@/data/freeDemo.js";
 import { growthConsultCard, growthPackagesIntro, growthPricingNote, growthServices } from "@/data/growthServices.js";
-import PackageCards from "@/components/services/PackageCards.jsx";
 import { projectCardSummary } from "@/lib/projectCardSummary.js";
 import { useScrollReveal } from "@/hooks/useScrollReveal.js";
 
@@ -63,6 +62,9 @@ function afterPageLoad() {
     else window.addEventListener("load", later, { once: true });
   });
 }
+// The package cards, and the growth section's styles (growth-services.css),
+// arrive in their own chunk, outside the render-blocking stylesheet.
+const PackageCards = lazy(() => import("@/components/services/PackageCards.jsx"));
 const HeroShowcase = lazy(() =>
   afterPageLoad()
     .then(() => import("@/components/public/HeroShowcase.jsx"))
@@ -529,7 +531,9 @@ export default function Home() {
                 {growthPackagesIntro.linkLabel} <LuArrowRight aria-hidden="true" />
               </Link>
             </div>
-            <PackageCards headingLevel={4} placement="home_packages" />
+            <Suspense fallback={null}>
+              <PackageCards headingLevel={4} placement="home_packages" />
+            </Suspense>
           </div>
           <p className="hx-growth-note">{growthPricingNote}</p>
         </Container>

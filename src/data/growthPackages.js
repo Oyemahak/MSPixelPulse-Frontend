@@ -23,6 +23,7 @@ export const growthPackages = [
     name: "Digital Launch",
     audience: "For businesses establishing a professional online presence.",
     format: "One-time launch project",
+    oneTime: true,
     highlights: [
       "Website development",
       "Brand identity support",

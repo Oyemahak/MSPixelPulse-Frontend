@@ -150,7 +150,7 @@ function renderServicesSnapshot() {
     <nav aria-label="Breadcrumb"><a href="/">Home</a> / <span>Services</span></nav>
     <header><h1>Web design and development that supports a real business.</h1><p>MSPixelPulse builds websites for Toronto, Brampton, and Canadian businesses, manages Google Ads and social media alongside them, and also offers education technology for schools and custom systems such as client portals and process automation.</p><p><a href="/web-design-brampton">Explore web design for Brampton businesses</a></p></header>
     ${servicesByGroup().map((group) => `<section><h2>${escapeHtml(group.title)}</h2><p>${escapeHtml(group.description)}</p>${group.services.map((service) => `<article><h3><a href="${servicePath(service.slug)}">${escapeHtml(service.name)}</a></h3><p>${escapeHtml(service.summary)}</p></article>`).join("")}${group.id === "marketing" ? `<h3>Website and marketing packages</h3>${renderPackages({ detailed: false, level: 4 })}` : ""}</section>`).join("")}
-    <p><a href="${freeDemoHref()}">Get your free website demo</a> · <a href="${freeAuditHref}">Run a free website audit</a> · <a href="/projects">View related projects</a> · <a href="/faq">Read service FAQs</a> · <a href="/pricing">Review pricing</a> · <a href="/contact">Discuss a project</a></p>
+    <p><a href="${freeDemoHref()}">${escapeHtml(serviceCtaLabels.demo)}</a> · <a href="${freeAuditHref}">Run a free website audit</a> · <a href="/projects">View related projects</a> · <a href="/faq">Read service FAQs</a> · <a href="/pricing">Review pricing</a> · <a href="/contact">Discuss a project</a></p>
   `);
 }
 

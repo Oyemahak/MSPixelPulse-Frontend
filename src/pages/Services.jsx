@@ -40,6 +40,7 @@ import {
   LuStore,
   LuWorkflow,
 } from "react-icons/lu";
+import "@/styles/growth-services.css";
 
 const allOption = "All";
 

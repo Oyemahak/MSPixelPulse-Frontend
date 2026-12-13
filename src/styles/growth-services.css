@@ -772,3 +772,574 @@ html[data-theme] body .public-main .svc-packages-head h3 {
   margin-top: 0.2rem;
   color: var(--primary);
 }
+
+/* ── Published package prices on the bundle cards ───────────────────── */
+
+.pkg-card .pkg-price {
+  margin: 1rem 0 0;
+  padding: 0.85rem 0.95rem;
+  border: 1px solid var(--surface-border);
+  border-radius: 0.9rem;
+  background: var(--hx-accent-soft);
+}
+
+.pkg-card .pkg-price p {
+  margin: 0;
+}
+
+.pkg-card .pkg-price-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.6rem;
+}
+
+.pkg-card .pkg-price-main strong {
+  color: var(--ink-strong);
+  font-size: clamp(1.15rem, 1.05rem + 0.35vw, 1.35rem);
+  font-weight: var(--weight-heading);
+  line-height: 1.25;
+}
+
+.pkg-card .pkg-price-main span,
+.pkg-card .pkg-price-tax {
+  color: var(--ink-muted);
+  font-size: var(--type-note);
+  line-height: 1.45;
+}
+
+.pkg-card .pkg-price-detail {
+  margin-top: 0.45rem;
+  color: var(--ink);
+  font-size: var(--type-note);
+  line-height: 1.5;
+}
+
+.pkg-card .pkg-price-adspend {
+  margin-top: 0.55rem;
+  color: var(--ink-strong);
+  font-size: var(--type-note);
+  font-weight: var(--weight-strong);
+  line-height: 1.45;
+}
+
+/* ── Service pages: published marketing prices ─────────────────────── */
+
+.mkt-prices {
+  padding: clamp(1.35rem, 1rem + 1.5vw, 2.25rem);
+  border: 1px solid var(--svc-line);
+  border-radius: var(--svc-radius);
+  background: var(--svc-panel);
+  box-shadow: var(--svc-shadow);
+}
+
+.mkt-prices-head {
+  max-width: 50rem;
+}
+
+.mkt-price-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 760px) {
+  .mkt-price-grid,
+  .mkt-price-grid--four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .mkt-price-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1380px) {
+  .mkt-price-grid--four {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.mkt-price-grid > li {
+  display: flex;
+  min-width: 0;
+}
+
+.mkt-price-card {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  padding: 1.25rem 1.2rem 1.3rem;
+  border: 1px solid var(--surface-border);
+  border-radius: 1.1rem;
+  background: var(--hx-card);
+  color: var(--ink);
+}
+
+.mkt-price-card::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, var(--hx-accent), color-mix(in srgb, var(--hx-accent) 25%, transparent));
+  content: "";
+}
+
+html[data-theme] body .public-main .mkt-price-card h3 {
+  margin: 0;
+  color: var(--ink-strong);
+  font-size: 1.08rem;
+  font-weight: var(--weight-heading);
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+
+.mkt-price-card .mkt-price-amount {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.1rem 0.55rem;
+  margin: 0.7rem 0 0;
+}
+
+.mkt-price-amount strong {
+  color: var(--ink-strong);
+  font-size: clamp(1.35rem, 1.2rem + 0.5vw, 1.6rem);
+  font-weight: var(--weight-heading);
+  line-height: 1.2;
+}
+
+.mkt-price-amount span,
+.mkt-price-card .mkt-price-tax {
+  color: var(--ink-muted);
+  font-size: var(--type-note);
+  line-height: 1.45;
+}
+
+.mkt-price-card .mkt-price-tax {
+  margin: 0.2rem 0 0;
+}
+
+.mkt-price-card .mkt-price-budget {
+  margin: 0.55rem 0 0;
+  color: var(--ink);
+  font-size: var(--type-note);
+  line-height: 1.5;
+}
+
+.mkt-price-list {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0.9rem 0 0;
+  padding: 0.9rem 0 0;
+  border-top: 1px solid var(--surface-border);
+  list-style: none;
+  color: var(--ink);
+  font-size: var(--type-small);
+  line-height: 1.5;
+}
+
+.mkt-price-list li,
+.mkt-price-card .mkt-price-adspend {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+
+.mkt-price-list svg,
+.mkt-price-adspend svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  margin-top: 0.22rem;
+  color: var(--hx-accent);
+}
+
+.mkt-price-card .mkt-price-adspend {
+  margin: 1rem 0 0;
+  padding: 0.65rem 0.75rem;
+  border-radius: 0.75rem;
+  background: var(--hx-accent-soft);
+  color: var(--ink-strong);
+  font-size: var(--type-note);
+  font-weight: var(--weight-strong);
+  line-height: 1.45;
+}
+
+.mkt-price-card .mkt-price-cta {
+  align-self: flex-start;
+  margin-top: 1.1rem;
+}
+
+.mkt-price-notes {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+@media (min-width: 900px) {
+  .mkt-price-notes:has(.mkt-price-extras) {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  }
+}
+
+.mkt-price-extras,
+.mkt-price-terms {
+  padding: 1.1rem 1.2rem;
+  border: 1px solid var(--surface-border);
+  border-radius: 1rem;
+  background: var(--hx-card);
+}
+
+html[data-theme] body .public-main .mkt-price-notes h3 {
+  margin: 0 0 0.6rem;
+  color: var(--ink-strong);
+  font-size: 1rem;
+  font-weight: var(--weight-heading);
+  letter-spacing: 0;
+}
+
+.mkt-price-notes ul {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink);
+  font-size: var(--type-small);
+  line-height: 1.55;
+}
+
+.mkt-price-extras li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.1rem 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--surface-border);
+}
+
+.mkt-price-extras li:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.mkt-price-extras strong {
+  color: var(--ink-strong);
+  font-weight: var(--weight-strong);
+}
+
+.mkt-price-terms li {
+  position: relative;
+  padding-left: 1rem;
+}
+
+.mkt-price-terms li::before {
+  position: absolute;
+  top: 0.62em;
+  left: 0;
+  width: 0.35rem;
+  height: 0.35rem;
+  border-radius: 50%;
+  background: var(--hx-accent);
+  content: "";
+}
+
+.mkt-price-terms .svc-text-link {
+  margin-top: 0.9rem;
+}
+
+/* ── /pricing: package lines on the marketing cards ─────────────────── */
+
+.pricing-marketing-tiers {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--type-small);
+  line-height: 1.45;
+}
+
+.pricing-marketing-tiers li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 0.75rem;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--surface-border);
+  border-radius: 0.7rem;
+}
+
+.pricing-marketing-tiers span {
+  color: var(--textMain);
+  font-weight: var(--weight-strong);
+}
+
+.pricing-marketing-tiers strong {
+  color: var(--textMain);
+  white-space: nowrap;
+}
+
+.pricing-marketing-tiers small {
+  grid-column: 1 / -1;
+  color: var(--textSub);
+  font-size: var(--type-note);
+}
+
+/* Three marketing cards: the odd one out spans the row on two columns. */
+@media (min-width: 820px) and (max-width: 1179px) {
+  .pricing-specialized-grid.pricing-marketing-grid > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1180px) {
+  .pricing-specialized-grid.pricing-marketing-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ── Service pages: bounded add-on (community management) ───────────── */
+
+.svc-addon-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 760px) {
+  .svc-addon-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.svc-addon-card {
+  padding: clamp(1.2rem, 1rem + 0.8vw, 1.6rem);
+}
+
+html[data-theme] body .public-main .svc-addon-card h3 {
+  margin: 0;
+  color: var(--textMain);
+  font-size: 1.08rem;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+
+.svc-addon-card--limits {
+  border-color: color-mix(in srgb, var(--hx-accent) 40%, var(--svc-line));
+}
+
+.svc-addon-note {
+  max-width: 52rem;
+  margin: 1rem 0 0;
+  color: var(--textSub);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+/* ── /services/video-production: our own videos ────────────────────── */
+
+.vp-promos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.25rem, 1rem + 1vw, 2rem);
+  margin: 1.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 1024px) {
+  .vp-promos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .vp-promos > li:first-child {
+    grid-column: 1 / -1;
+    width: min(100%, 52rem);
+    margin-inline: auto;
+  }
+}
+
+.vp-promo {
+  min-width: 0;
+}
+
+.vp-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0 0 0.65rem;
+}
+
+.vp-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.6rem;
+  border: 1px solid var(--surface-border);
+  border-radius: 999px;
+  background: var(--hx-card);
+  color: var(--ink);
+  font-size: var(--type-note);
+  font-weight: var(--weight-strong);
+  line-height: 1.35;
+}
+
+.vp-tag--kind,
+.vp-tag--live {
+  border-color: transparent;
+  background: var(--hx-accent-soft);
+  color: var(--hx-accent);
+}
+
+.vp-walkthroughs {
+  margin-top: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem);
+}
+
+html[data-theme] body .public-main .vp-walkthroughs h3 {
+  margin: 0;
+  color: var(--textMain);
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+
+.vp-walkthroughs > p {
+  max-width: 50rem;
+  margin: 0.5rem 0 0;
+  color: var(--textSub);
+  font-size: 0.96rem;
+  line-height: 1.65;
+}
+
+.vp-walk-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 600px) {
+  .vp-walk-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .vp-walk-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.vp-walk-grid > li {
+  display: flex;
+  min-width: 0;
+}
+
+.vp-walk-card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--surface-border);
+  border-radius: 1rem;
+  background: var(--hx-card);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.vp-walk-card:hover {
+  border-color: var(--hx-accent);
+}
+
+.vp-walk-card:focus-visible {
+  outline: 3px solid var(--hx-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vp-walk-card:hover {
+    transform: translateY(-2px);
+  }
+}
+
+.vp-walk-thumb {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  background: var(--hx-accent-soft);
+}
+
+.vp-walk-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.vp-walk-play {
+  position: absolute;
+  bottom: 0.6rem;
+  left: 0.6rem;
+  display: inline-flex;
+  padding: 0.35rem;
+  border-radius: 999px;
+  background: rgba(8, 13, 24, 0.72);
+  color: #fff;
+}
+
+.vp-walk-play svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.vp-walk-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+  padding: 0.9rem 1rem 1rem;
+}
+
+.vp-walk-body strong {
+  color: var(--ink-strong);
+  font-size: 1rem;
+  font-weight: var(--weight-heading);
+  line-height: 1.35;
+}
+
+.vp-walk-meta {
+  color: var(--ink-muted);
+  font-size: var(--type-note);
+}
+
+.vp-walk-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: auto;
+  padding-top: 0.25rem;
+  color: var(--hx-accent);
+  font-size: var(--type-small);
+  font-weight: var(--weight-strong);
+}
+
+.vp-walk-link svg {
+  width: 1rem;
+  height: 1rem;
+}

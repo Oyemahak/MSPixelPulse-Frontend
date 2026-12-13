@@ -29,6 +29,7 @@ import {
   LuLifeBuoy,
   LuMousePointer2,
   LuShare2,
+  LuClapperboard,
   LuTarget,
   LuPanelsTopLeft,
   LuRefreshCw,
@@ -49,6 +50,7 @@ const serviceIcons = {
   ads: LuTarget,
   bundle: LuLayers,
   social: LuShare2,
+  video: LuClapperboard,
   automation: LuWorkflow,
   business: LuStore,
   design: LuLayoutTemplate,
@@ -217,8 +219,8 @@ export default function Services() {
                   <div className="svc-packages-head">
                     <h3 id="services-packages-title">Website and marketing packages</h3>
                     <p>
-                      Three ways to combine your website and marketing under one written plan. Pricing on request; ad
-                      budgets are paid directly to Google or Meta.
+                      Three ways to combine your website and marketing under one written plan, at published prices in
+                      CAD. Ad budgets are paid directly to Google or Meta and are never part of the price.
                     </p>
                   </div>
                   <PackageCards placement="services_packages" headingLevel={4} />

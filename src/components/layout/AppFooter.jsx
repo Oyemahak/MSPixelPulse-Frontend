@@ -26,6 +26,7 @@ const serviceLinks = [
   ["Website SEO", "/services/website-seo"],
   ["Google Ads management", "/services/google-ads-management"],
   ["Social media management", "/services/social-media-management"],
+  ["Video production", "/services/video-production"],
   ["Moodle LMS development", "/services/moodle-lms-development"],
   ["Website maintenance", "/services/website-maintenance"],
   ["Web design in Brampton", "/web-design-brampton"],

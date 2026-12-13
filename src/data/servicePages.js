@@ -14,11 +14,19 @@ import { growthPackages, packageCtaLabel } from "./growthPackages.js";
 // - Timelines are confirmed in the written quote; no typical ranges are published.
 // - `video` is optional: { mp4, webm, poster, captions, title }. Leave it unset
 //   until a real, captioned video exists.
-// - `engagement: "consultation"` marks a service with no approved price (Google
-//   Ads, social media, bundles). Its page leads with a free consultation, says
-//   "pricing on request" and never shows a figure. Ad spend is always described
-//   as paid by the client directly to Google or Meta, separate from our fee.
-//   No guarantees, and no Google Partner or Meta partner claim.
+// - `engagement: "consultation"` marks a marketing service whose page leads with
+//   a free consultation (Google Ads, social media, video production, bundles).
+//   - `pricing.published: true` (Google Ads, social media, bundles; owner
+//     approval 13 Dec 2026): prices are shown, but they are never typed here.
+//     They come from src/data/marketingPricing.js; FAQ answers may quote them,
+//     and scripts/validate-seo-release.mjs checks every amount against it.
+//   - `pricing.onRequest: true` (video production): "pricing on request", and
+//     no figure is ever shown.
+//   Ad spend is always described as paid by the client directly to Google or
+//   Meta, separate from our fee. No guarantees, and no Google Partner or Meta
+//   partner claim.
+// - `addOn` (optional): a bounded extra service shown in its own section, with
+//   responsibilities, platforms, hours and limits (community management).
 // - `ctaLabel` is the primary action on a consultation page. Primary actions for
 //   every page come from serviceActions() below (owner decision, 13 Dec 2026).
 
@@ -31,7 +39,7 @@ export const serviceGroups = [
   {
     id: "marketing",
     title: "Digital marketing",
-    description: "Google Ads, social media and website-and-marketing packages planned alongside your website. Pricing on request after a free consultation; ad budgets are paid directly to Google or Meta.",
+    description: "Google Ads, social media, video production and website-and-marketing packages planned alongside your website. Google Ads, social media and the packages have published prices; video production is quoted. Ad budgets are paid directly to Google or Meta.",
   },
   {
     id: "education",
@@ -1926,15 +1934,15 @@ export const servicePages = [
     primaryIntent: "Google Ads management Toronto",
     seoTitle: "Google Ads Management Toronto | Small Business PPC | MSPixelPulse",
     metaDescription:
-      "Google Ads management for Toronto and GTA small businesses: campaign setup, management, monitoring and optimization in your own account, with honest reports. Pricing on request.",
+      "Google Ads management for Toronto and GTA small businesses, in your own account. Published packages from $450 CAD a month; your ad budget is paid directly to Google.",
     eyebrow: "Google Ads management",
     headline: "Google Ads management for small businesses in Toronto and the GTA.",
     summary:
       "When people search for what you offer, Google Ads can put your business in front of them. MSPixelPulse provides professional campaign setup, management, monitoring and optimization: focused Search campaigns for local businesses, proper conversion tracking, and every dollar explained in plain language.",
     intro:
-      "The same person who builds websites runs your ads, so your ads and your landing pages work together. You own the account and pay Google directly; our management fee is separate and agreed in writing before anything starts.",
+      "The same person who builds websites runs your ads, so your ads and your landing pages work together. You own the account and pay Google directly; our management fee is published below, separate from your ad spend, and confirmed in writing before anything starts.",
     deliverablesLead:
-      "Your written plan confirms which items apply. The ad budget is paid by you directly to Google and is never part of our fee.",
+      "Your package sets the number of campaigns, keywords and conversion actions. The ad budget is paid by you directly to Google and is never part of our fee.",
     audience: [
       "Local service businesses that want to appear when nearby customers search for them",
       "Businesses with a website that can turn a click into a call, a form or a booking",
@@ -2008,7 +2016,7 @@ export const servicePages = [
     ],
     process: [
       { title: "Free consultation", body: "A free call to understand your services, service area, goals and the website your ads would send people to." },
-      { title: "Written plan", body: "A written plan with the campaigns, a recommended ad budget and our management fee, before any work begins." },
+      { title: "Written plan", body: "A written plan with the package, its published fee, the campaigns and a recommended ad budget, before any work begins." },
       { title: "Setup and approval", body: "Campaigns and tracking are built in your account. Nothing goes live until you approve it in writing." },
       { title: "Manage, monitor and report", body: "Search-term reviews, budget monitoring, optimization, a monthly report and regular check-ins while the campaigns run." },
     ],
@@ -2022,8 +2030,9 @@ export const servicePages = [
     ],
     timeline: "Setup is scheduled in your written plan and starts only after you approve it. Results build gradually and depend on your market, budget and website, so no date for leads or sales is promised.",
     pricing: {
-      onRequest: true,
-      lead: "Pricing for Google Ads management is available on request after a free consultation. Your written plan states the monthly management fee, any setup work and exactly what is included before anything starts.",
+      published: true,
+      title: "What Google Ads management costs",
+      lead: "Three packages with a flat monthly management fee and a one-time setup fee. The fee does not change with your ad spend, so we have no reason to push you to spend more. Your ad budget is paid by you directly to Google and is never part of our fee.",
       note: "Ad spend is paid by you directly to Google and is never part of our fee. Google's own invoices show what Google charged.",
       adPayee: "Google",
       highlightsTitle: "Included in management",
@@ -2052,12 +2061,13 @@ export const servicePages = [
       { slug: "google-ads-vs-seo-small-business", label: "Google Ads vs SEO for a small business" },
     ],
     faq: [
-      { question: "Is the ad budget included in the management fee?", answer: "No. You pay Google directly for your ads with your own payment method. Our management fee is separate, agreed in writing before work starts and shown on every invoice." },
+      { question: "Is the ad budget included in the management fee?", answer: "No. You pay Google directly for your ads with your own payment method. Our management fee is separate, stated in writing before work starts and shown on every invoice." },
       { question: "Who owns the Google Ads account?", answer: "You do. Campaigns are built in your own account and linked to our manager account only with your approval. You can see the account at any time, get your customer ID whenever you ask, and keep everything if you leave." },
-      { question: "How much should I spend on Google Ads?", answer: "We recommend a budget after looking at your services, area and competition. If a budget is too small to be useful in your market, we will tell you before you spend it." },
+      { question: "How much should I spend on Google Ads?", answer: "The lowest Google ad budget we accept is $750 a month, and for competitive Toronto categories we usually advise $1,500 or more. Each package has a recommended range: Starter $1,000 to $2,500, Growth $2,500 to $6,000 and Advanced $6,000 to $10,000 a month, paid directly to Google. We check the numbers for your market before you spend, and tell you if a budget is too small to be useful." },
       { question: "Do you guarantee leads or a return on ad spend?", answer: "No, and be wary of anyone who does. Results depend on your market, budget, offer and website. We focus on careful work and honest reporting, including when something is not working." },
-      { question: "Which campaign types do you manage?", answer: "Search campaigns, set up for local businesses: location targeting for your service area, ad schedules around your opening hours, and call and location details where they fit. Any other campaign type is discussed only if it clearly suits your business, and is agreed in writing first." },
-      { question: "How much does Google Ads management cost?", answer: "Pricing is available on request after a free consultation. Your written plan states the management fee and what it includes before anything starts, and the ad budget you pay Google is always separate." },
+      { question: "Which campaign types do you manage?", answer: "Search campaigns on every package, set up for local businesses: location targeting for your service area, ad schedules around your opening hours, and call and location details where they fit. Growth adds call assets and call reporting. Advanced adds one remarketing campaign, or Local Services Ads where your business is eligible. Performance Max, Shopping and video campaigns are not offered at this stage." },
+      { question: "How much does Google Ads management cost?", answer: "Starter is $450 a month with a $450 setup fee, Growth is $750 a month with a $700 setup fee, and Advanced is $1,100 a month with a $950 setup fee, in CAD plus applicable taxes. Above $10,000 a month in ad spend, management is a custom quote. The ad budget you pay Google is never part of these fees." },
+      { question: "Is there a minimum term?", answer: "Yes. Every package has a minimum term of three months, then continues month to month with 30 days' notice. The first weeks are spent collecting search-term data, so judging results after one month is not fair to either side." },
       { question: "Are you a Google Partner?", answer: "No. MSPixelPulse does not hold Google Partner status and does not claim it. You work directly with the founder, and every change to your account is explained in plain language." },
       { question: "Will ads go live without my approval?", answer: "No. New campaigns, new ads and budget changes go live only after your written approval." },
     ],
@@ -2083,15 +2093,15 @@ export const servicePages = [
     primaryIntent: "social media management Toronto",
     seoTitle: "Social Media Management for Small Businesses | MSPixelPulse",
     metaDescription:
-      "Social media management for Toronto and GTA small businesses: monthly content calendars, branded posts and short videos, captions and scheduling after your approval.",
+      "Social media management for Toronto and GTA small businesses: content calendars, branded posts and short videos, published after your approval. Packages from $600 CAD a month.",
     eyebrow: "Social media management",
     headline: "Social media management for small businesses.",
     summary:
-      "Keep your social profiles active, consistent and on-brand without doing it all yourself. MSPixelPulse plans your content, designs branded graphics and short videos, writes captions and supports scheduling, publishing only what you have approved. Paid social, if you want it, runs on Facebook and Instagram through Meta Ads.",
+      "Keep your social profiles active, consistent and on-brand without doing it all yourself. MSPixelPulse plans your content, designs branded graphics and short videos, writes captions and supports scheduling, publishing only what you have approved. Replies to comments and messages are handled only in set weekday check-ins on the packages that include them, never around the clock. Paid social, if you want it, runs on Facebook and Instagram through Meta Ads.",
     intro:
       "Your website and your social profiles should look and sound like the same business. Because one studio designs both, posts reuse your real brand colours, type and photography, and link people to pages that answer their questions.",
     deliverablesLead:
-      "Organic management and paid social are planned separately. Your written plan fixes the platforms and the number of posts and videos; shoots, influencer fees and ad budgets are never assumed.",
+      "Organic management and paid social are priced separately. Your package fixes the platforms and the number of posts and videos; shoots, influencer fees and ad budgets are never assumed.",
     audience: [
       "Small businesses whose profiles have gone quiet or no longer match their website",
       "Owners who know they should post regularly but do not have the time",
@@ -2112,7 +2122,8 @@ export const servicePages = [
       { title: "Captions", body: "Written in your voice, with hashtags chosen for relevance rather than volume." },
       { title: "Scheduling support", body: "Approved posts scheduled for the agreed dates, using each platform's official tools." },
       { title: "Reporting where it helps", body: "A short report on what was published and how people responded, where the platform provides useful data." },
-      { title: "Paid social through Meta Ads", body: "Optional Facebook and Instagram campaigns in your own Meta ad account, with the ad budget paid directly to Meta." },
+      { title: "Community management", body: "Replies to comments and messages on your own accounts during set weekday check-ins, on Social Growth and Social Premium. Not 24/7, and not unlimited." },
+      { title: "Paid social through Meta Ads", body: "An optional add-on: Facebook and Instagram campaigns in your own Meta ad account, with the ad budget paid directly to Meta." },
     ],
     sections: [
       {
@@ -2157,8 +2168,13 @@ export const servicePages = [
       {
         heading: "Good to know",
         bullets: [
-          "Photo and video shoots, influencer fees and ad budgets are separate",
+          "Videos are made from your own footage, licensed stock, and screen and graphic animation",
+          "On-location photo or video shoots are available only by custom arrangement and quotation",
+          "Influencer fees and ad budgets are always separate",
           "Music in videos comes only from licensed or commercial-use libraries",
+        ],
+        links: [
+          { to: "/services/video-production", label: "Video production" },
         ],
       },
       {
@@ -2168,7 +2184,8 @@ export const servicePages = [
           "No guaranteed followers, likes, reach or sales",
           "No publishing or ad launches without your written approval",
           "No bought followers, engagement schemes or invented reviews",
-          "No open-ended posting: post and video volumes are fixed in your written plan",
+          "No open-ended posting: post and video volumes are fixed by your package",
+          "No round-the-clock replies: community management runs in set weekday check-ins only",
         ],
         links: [
           { to: "/blog/website-and-social-media-work-together", label: "How your website and social media work together" },
@@ -2182,17 +2199,69 @@ export const servicePages = [
       { title: "Create and approve", body: "Posts, carousels and short videos are designed and written, then sent to you for written approval." },
       { title: "Publish and report", body: "Approved posts are scheduled, and a short monthly report shows what was published and how people responded." },
     ],
+    addOn: {
+      id: "community-management",
+      eyebrow: "Community management",
+      title: "Community management, with clear limits",
+      lead: "Replying to comments and messages is a paid service with defined responsibilities, platforms, hours and limits. It is included in Social Growth and Social Premium at the levels below and is not part of Social Essentials. More frequent check-ins, or community management on its own, are quoted separately. It is never 24/7 and never unlimited.",
+      groups: [
+        {
+          key: "responsibilities",
+          heading: "What we do",
+          items: [
+            "Reply to comments and direct messages on your own business accounts, using a reply guide you approve at setup",
+            "Hide or flag spam and abusive comments, following a moderation policy agreed with you",
+            "Escalate complaints, reviews, refund requests and any legal, medical or safety matter to you the same business day it is seen",
+            "Send a short weekly summary of what was handled and what was escalated",
+          ],
+        },
+        {
+          key: "platforms",
+          heading: "Platforms",
+          items: [
+            "Only the platforms this service already supports: Instagram, Facebook, LinkedIn, TikTok and YouTube",
+            "Only the business accounts in your package, where the platform allows comments or messages",
+            "Through the official partner and manager roles each platform provides",
+          ],
+        },
+        {
+          key: "hours",
+          heading: "Hours and response times",
+          items: [
+            "Set check-in windows during Eastern-time business hours, Monday to Friday",
+            "Social Growth: Monday, Wednesday and Friday, up to 20 minutes per check; routine replies within 2 business days",
+            "Social Premium: every business day, up to 20 minutes per check; routine replies within 1 business day",
+            "Social Essentials: one check a week, with comments and messages flagged for you to answer",
+            "No evenings, weekends or statutory holidays unless separately quoted",
+          ],
+        },
+        {
+          key: "limits",
+          heading: "Limits",
+          items: [
+            "Not a 24/7 service, and not unlimited: check-ins are timed and fixed by your package",
+            "No crisis PR, legal or medical advice: those matters go straight to you",
+            "No buying followers, likes or fake engagement, ever",
+            "You approve replies on sensitive topics before they are sent",
+            "You keep ownership of your accounts and your own admin access",
+          ],
+        },
+      ],
+      note: "A new type of answer that the reply guide does not cover needs your approval first. Your written plan names the accounts, the check-in days and the person we escalate to.",
+    },
     clientProvides: [
       "Access to each profile through the platform's official partner or manager roles",
       "Your logo, brand colours, photos and any footage you want used",
       "The services, offers and events you want to promote",
       "One person who approves posts in writing",
+      "For community management: an approved reply guide and a contact for same-day escalations",
       "An ad budget paid directly to Meta, only if you choose paid social on Facebook or Instagram",
     ],
     timeline: "The first calendar is scheduled after your consultation and written plan. Audience growth depends on your market, content and consistency, so no follower or reach number is promised.",
     pricing: {
-      onRequest: true,
-      lead: "Pricing for social media management is available on request after a free consultation. Your written plan states the platforms, the number of posts and videos, revisions and the monthly fee before anything starts.",
+      published: true,
+      title: "What social media management costs",
+      lead: "Three organic packages with fixed platforms, post and video counts, plus a one-time setup fee that covers a profile audit, a brand template kit, content pillars, the reply guide and access setup. Meta Ads is a separate add-on, and its ad budget is paid by you directly to Meta.",
       note: "Any paid social budget is paid directly to Meta and is separate from our fee. Shoots and influencer fees are not included.",
       adPayee: "Meta",
       highlightsTitle: "Included in management",
@@ -2212,7 +2281,7 @@ export const servicePages = [
     },
     technologies: ["Meta Business Suite", "Meta Ads", "Instagram", "Facebook", "LinkedIn", "TikTok", "YouTube", "Google Business Profile"],
     relatedProjects: [],
-    relatedServices: ["google-ads-management", "website-design", "digital-growth-bundles", "website-seo"],
+    relatedServices: ["google-ads-management", "video-production", "digital-growth-bundles", "website-design", "website-seo"],
     guideSlug: "website-and-social-media-work-together",
     guides: [
       { slug: "website-and-social-media-work-together", label: "How your website and social media work together" },
@@ -2225,10 +2294,158 @@ export const servicePages = [
       { question: "Which platforms do you manage?", answer: "For organic content: Instagram, Facebook, LinkedIn, TikTok and YouTube, and other platforms when your customers are there. We usually recommend the one or two platforms where your customers already are, rather than all of them. Paid advertising is offered on Facebook and Instagram only, through Meta Ads." },
       { question: "Do you run paid ads on TikTok, LinkedIn or YouTube?", answer: "No. Paid social campaigns are managed only on Facebook and Instagram, through Meta Ads. On other platforms we manage organic content only." },
       { question: "Do you guarantee more followers or sales?", answer: "No. Follower growth, reach and sales depend on your market, your offer and many things outside our control. We focus on consistent, on-brand content and report honestly on how it performs." },
-      { question: "Do you reply to comments and messages?", answer: "Replying to comments and messages is not part of the standard service." },
+      { question: "Do you reply to comments and messages?", answer: "Yes, within set limits. Social Growth includes check-ins on Monday, Wednesday and Friday with routine replies within 2 business days, and Social Premium includes a check-in every business day with routine replies within 1 business day, during Eastern-time business hours. Social Essentials does not include replies: we check once a week and flag comments and messages for you. Replies follow a guide you approve, and it is never a 24/7 or unlimited service." },
+      { question: "What happens with complaints or sensitive messages?", answer: "We do not answer them ourselves. Complaints, reviews, refund requests and any legal, medical or safety matter are passed to you the same business day they are seen, and sensitive replies are sent only after you approve them. We do not provide crisis PR, legal or medical advice." },
+      { question: "Do you cover evenings, weekends or holidays?", answer: "No. Check-ins happen in set windows during Eastern-time business hours, Monday to Friday. Evenings, weekends and statutory holidays are not covered unless they are separately quoted." },
       { question: "Is advertising spend included?", answer: "No. If you choose paid social on Facebook or Instagram, the ad budget is paid directly to Meta from your own ad account and is separate from our fee." },
-      { question: "How much does social media management cost?", answer: "Pricing is available on request after a free consultation. Your written plan states the platforms, posts, videos and monthly fee before anything starts." },
-      { question: "Do you photograph or film my business?", answer: "Shoots are not part of the standard service. Content is made from your own photos and footage and properly licensed stock. If you need a shoot, we will discuss the options separately." },
+      { question: "How much does social media management cost?", answer: "Social Essentials is $600 a month, Social Growth $1,200 and Social Premium $1,700, each with a $400 one-time setup fee, in CAD plus applicable taxes. Meta Ads management is an add-on at $450 a month with a $350 setup fee, and the ad budget is paid directly to Meta. Every package has a minimum term of three months." },
+      { question: "Do you photograph or film my business?", answer: "Shoots are not part of the standard service. Content is made from your own photos and footage, properly licensed stock, and screen and graphic animation. On-location filming is available only by custom arrangement and quotation, where we have the resources to deliver it." },
+    ],
+  },
+  {
+    slug: "video-production",
+    group: "marketing",
+    engagement: "consultation",
+    secondaryCta: "demo",
+    ctaLabel: serviceCtaLabels.consultation,
+    name: "Video Production",
+    shortName: "Video production",
+    category: "Marketing",
+    platforms: ["Platform-independent", "YouTube", "TikTok", "Facebook & Instagram"],
+    iconKey: "video",
+    image: "/services/video-production.webp",
+    imageAlt: "Illustration for video production: the service name beside a clapperboard icon",
+    heroProjects: [],
+    catalogueDescription: "Promotional videos, website walkthroughs, branded social media cuts, voice-over and motion graphics, produced remotely from screen recordings, your footage and licensed stock.",
+    tags: ["Remote production", "Website walkthroughs", "Honest labels"],
+    keywords: ["video production", "promotional video", "website walkthrough video", "social media video", "voice-over", "motion graphics"],
+    lastModified: "2026-12-13",
+    primaryIntent: "video production for small businesses Toronto",
+    seoTitle: "Video Production for Small Businesses | MSPixelPulse",
+    metaDescription:
+      "Remote video production for Toronto and GTA small businesses: promotional videos, website walkthroughs, social media cuts, voice-over and motion graphics. Pricing on request.",
+    eyebrow: "Video production",
+    headline: "Video production for small businesses, produced remotely.",
+    summary:
+      "Short, branded videos that explain your business, show your website at work and give your social profiles something worth watching. MSPixelPulse produces promotional videos, website walkthroughs, vertical social media cuts, voice-over, motion graphics and captions, remotely, from screen recordings, your own footage and licensed stock. On-location filming is available only by custom arrangement and quotation.",
+    intro:
+      "The studio that designs your website can also explain it on video. Because the same person builds the pages and the video, a walkthrough shows the real site, and a promo uses the same colours, type and message as everything else your customers see.",
+    deliverablesLead:
+      "Your written plan fixes the number of videos, their length, the formats, the voice and the revision rounds. On-location filming, voice artists and ad budgets are never assumed.",
+    audience: [
+      "Businesses that want a short promo for their website, profiles or presentations",
+      "Owners who want a walkthrough that shows customers how to use their website, portal or booking flow",
+      "Teams that need vertical cuts for Reels, TikTok and Shorts made from the same message",
+    ],
+    problems: [
+      { title: "Your website has no video, or an outdated one", body: "Visitors who would rather watch than read get nothing that explains your service in under a minute." },
+      { title: "Customers do not know how your site works", body: "Booking, ordering or a client area gets the same questions again and again, because nobody has shown how it works." },
+      { title: "Social video looks different every time", body: "Clips are edited in different styles and lengths, so they do not feel like the business behind the website." },
+      { title: "Filming feels out of reach", body: "A crew and a shoot day can cost more than the message needs, when screen recordings, your own footage and licensed stock would do the job." },
+    ],
+    deliverables: [
+      { title: "Promotional videos", body: "Short brand or offer videos for your website, profiles and presentations, scripted around one clear message and ending with one next step." },
+      { title: "Website walkthrough videos", body: "Narrated tours of your website, portal or booking flow, recorded from the real pages on laptop and phone frames, with sample data where privacy needs it." },
+      { title: "Branded social media videos", body: "Vertical cuts for Reels, TikTok and YouTube Shorts, and square cuts where they fit, made from the same script so every version stays on message." },
+      { title: "Voice-over", body: "A synthetic (AI text-to-speech) voice, always described as synthetic, or a voice artist arranged and quoted separately." },
+      { title: "Motion graphics and captions", body: "Animated titles, logo reveals and on-screen labels, a captions file and a transcript, and on-screen captions for social cuts if you want them." },
+      { title: "Licensed music and stock", body: "Music and stock footage only from licensed or commercial-use libraries, with stock actors labelled as stock and never presented as your customers." },
+    ],
+    sections: [
+      {
+        heading: "Remote-first production",
+        body: "Most videos are produced without a film crew. Remote production can be part of a package, and it is built from material that already exists or can be recorded on screen.",
+        bullets: [
+          "Screen recordings of your website, portal or app, shown on laptop and phone frames",
+          "Photos and footage you own, and licensed stock footage",
+          "Motion graphics, captions and a voice-over chosen by you",
+          "Delivered in the formats your website and social profiles need",
+        ],
+      },
+      {
+        heading: "On-location filming: by custom arrangement only",
+        body: "On-location shoots are not a standard part of this service and are never promised. If your project needs filming at your premises, we will tell you honestly whether we have the resources to deliver it, and quote it separately before anything is booked.",
+      },
+      {
+        heading: "Voice-over: synthetic or human, always labelled",
+        body: "The videos on this page use synthetic (AI text-to-speech) narration, and they say so where they are shown.",
+        bullets: [
+          "A synthetic voice, clearly described as synthetic wherever the video is published",
+          "A professional voice artist, arranged and quoted separately",
+          "A synthetic voice is never presented as a human recording",
+        ],
+      },
+      {
+        heading: "What we do not do",
+        body: "We do not promise views, reach, followers or leads. A video helps explain your business; what it achieves depends on your offer, your audience and where it is shown.",
+        bullets: [
+          "No guaranteed views, reach, followers or leads",
+          "No on-location shoot unless it is agreed and quoted in writing",
+          "No stock actor presented as a customer, client or member of your team",
+          "No unlicensed music or footage",
+        ],
+      },
+      {
+        heading: "Our own videos, labelled honestly",
+        body: "Every video shown on this page was produced by MSPixelPulse for its own website. The narration is synthetic, people on screen are licensed stock footage of actors and never clients, and each project walkthrough is labelled as a live client website or a demo website.",
+        links: [
+          { to: "/projects/nexus-education-private-school#project-video", label: "Nexus Education walkthrough" },
+          { to: "/projects/unity-and-hope-home-care#project-video", label: "Unity & Hope walkthrough" },
+          { to: "/projects/savora-kitchen-table#project-video", label: "SAVORA walkthroughs" },
+        ],
+      },
+    ],
+    process: [
+      { title: "Free consultation", body: "A free call about what the video should explain, who will watch it and where it will be shown." },
+      { title: "Script and storyboard", body: "A written script and a simple storyboard, approved by you before any production starts." },
+      { title: "Produce", body: "Screen recordings, footage, motion graphics, voice-over and captions put together into a first cut." },
+      { title: "Review and deliver", body: "Changes within the agreed revision rounds, then the final files in the formats in your plan." },
+    ],
+    clientProvides: [
+      "The message, the offer and the one action you want viewers to take",
+      "Access to the website, portal or app to record, ideally a copy with sample data rather than real customer details",
+      "Your logo, colours, fonts and any photos or footage you own",
+      "Confirmation that anyone of yours who appears on screen has agreed to it",
+      "Written approval of the script, the voice and the final cut",
+    ],
+    timeline: quoteTimeline,
+    pricing: {
+      onRequest: true,
+      lead: "Pricing for video production is available on request after a free consultation. Your written plan states the videos, their length and formats, the voice, the revision rounds and the fee before anything starts.",
+      note: "On-location filming and voice artists are quoted separately, only when agreed. Video production involves no ad spend; if you later promote a video, the ad budget is paid directly to the platform and is not part of our fee.",
+      highlightsTitle: "What video production can cover",
+      highlights: [
+        "Promotional and website walkthrough videos",
+        "Vertical and square cuts for social media",
+        "Synthetic voice-over, or a voice artist quoted separately",
+        "Motion graphics, captions and a transcript",
+        "Remote production; on-location filming by custom quote only",
+      ],
+      planPoints: [
+        "The videos, their length and the formats you receive",
+        "Whether the voice is synthetic or a voice artist",
+        "How many revision rounds are included",
+        "The timeline and the fee",
+        "How you may use the finished files, and the licences for stock and music",
+      ],
+    },
+    technologies: ["Screen recording", "Motion graphics", "Text-to-speech voice-over", "Captions (WebVTT)", "Licensed stock footage", "Vertical video"],
+    relatedProjects: [],
+    relatedServices: ["social-media-management", "digital-growth-bundles", "website-design", "google-ads-management"],
+    guideSlug: "website-and-social-media-work-together",
+    guides: [
+      { slug: "website-and-social-media-work-together", label: "How your website and social media work together" },
+      { slug: "professional-brand-identity-small-business", label: "A professional brand identity for a small business" },
+    ],
+    faq: [
+      { question: "Do you film on location?", answer: "Not as a standard service. Videos are produced remotely from screen recordings, your own footage and licensed stock. On-location filming is available only by custom arrangement and quotation, where we have the resources to deliver it, and it is never assumed in a plan." },
+      { question: "Is the narration in your videos a real person?", answer: "No. The narration in our own videos is synthetic (AI text-to-speech), and each video says so. For your video you can choose a synthetic voice, clearly described as synthetic, or a voice artist arranged and quoted separately." },
+      { question: "Are the people in your videos your clients?", answer: "No. People in our promotional videos are licensed stock footage of actors, labelled as stock. They are not MSPixelPulse clients, and stock actors are never presented as your customers or staff either." },
+      { question: "Can video be part of a package?", answer: "Yes. Remote video production can be added to a website and marketing package as an optional add-on, scoped and priced in your written plan." },
+      { question: "Will a video get views or leads?", answer: "No one can promise that. Views, reach and leads depend on your offer, your audience and where the video is shown. We focus on a clear, honest video that represents your business well." },
+      { question: "How much does video production cost?", answer: "Pricing is available on request after a free consultation. Your written plan states the videos, formats, voice, revisions and fee before anything starts." },
+      { question: "Do you add captions?", answer: "Yes. Every video can come with a captions file and a transcript, and social cuts can have on-screen captions if you want them." },
+      { question: "Who can use the finished video?", answer: "Your written plan states the files you receive and how you may use them. Licensed stock footage and music stay under their own licence terms, which we explain before delivery." },
     ],
   },
   {
@@ -2252,13 +2469,13 @@ export const servicePages = [
     primaryIntent: "website and digital marketing bundles",
     seoTitle: "Website and Digital Marketing Bundles | MSPixelPulse",
     metaDescription:
-      "Website and digital marketing bundles for small businesses: a website, Google Ads, social media and local SEO planned together by one founder-led studio. Pricing on request.",
+      "Website and digital marketing bundles for small businesses: a website, Google Ads, social media and local SEO planned together by one founder-led studio, at published prices.",
     eyebrow: "Website and digital marketing bundles",
     headline: "Website and digital marketing bundles for small businesses.",
     summary:
       "Get your website, social media and Google Ads planned together and handled by one founder-led studio. A bundle combines website work with marketing set-up or ongoing marketing, so your pages, profiles, posts and ads support each other instead of being run by three different suppliers.",
     intro:
-      "A package is one plan, one written proposal and one point of contact for work that is often split between a web designer, an ads freelancer and a social media agency. There are three packages, each tailored after a free consultation and scoped to what one founder-led studio can deliver well.",
+      "A package is one plan, one written proposal and one point of contact for work that is often split between a web designer, an ads freelancer and a social media agency. There are three packages with published prices, each confirmed after a free consultation and scoped to what one founder-led studio can deliver well.",
     deliverablesLead:
       "Every package shares the same ground rules. Your written proposal confirms the exact contents, and ad budgets are paid directly to Google or Meta, never as part of a package.",
     audience: [
@@ -2302,6 +2519,18 @@ export const servicePages = [
         ],
       },
       {
+        heading: "Optional add-ons",
+        body: "Two services can be added to a package when they fit your plan. Each is agreed in writing before it starts.",
+        bullets: [
+          "Remote video production: a promotional video, a website walkthrough or short social media cuts, made from screen recordings, your footage and licensed stock, quoted separately",
+          "Community management beyond your package: more frequent weekday check-ins, with the same limits, quoted separately",
+        ],
+        links: [
+          { to: "/services/video-production", label: "Video production" },
+          { to: "/services/social-media-management#community-management", label: "Community management limits" },
+        ],
+      },
+      {
         heading: "When a package is not the right fit",
         body: "If you only need a website, the published website plans are simpler. If you only need ads or social content, the individual services can be arranged on their own.",
         links: [
@@ -2325,9 +2554,9 @@ export const servicePages = [
     ],
     timeline: quoteTimeline,
     pricing: {
-      onRequest: true,
+      published: true,
       title: "What a website and marketing bundle costs",
-      lead: "Bundle pricing is available on request after a free consultation. Your written proposal states what is included, the one-time and monthly fees, and the timeline before anything starts.",
+      lead: "Website work is charged at its published price. The bundle saving comes only from the marketing fees: setup fees are halved and the monthly fees are lower than buying each service separately. Prices are in CAD, plus applicable taxes.",
       note: "Ad budgets are paid directly to Google or Meta and are never part of a bundle. Website plans keep their published starting prices on the pricing page.",
       adPayee: "Google or Meta",
       highlightsTitle: "Three packages",
@@ -2354,9 +2583,10 @@ export const servicePages = [
       { slug: "measure-website-and-ad-performance", label: "Measuring website and ad performance" },
     ],
     faq: [
-      { question: "What is included in a website and marketing bundle?", answer: "It depends on the package and on your business. Digital Launch covers website development, brand identity support, foundational SEO, analytics setup and social media profile setup. Business Growth covers website improvements, SEO, Google Ads management, social media marketing and conversion optimization. Complete Digital Partnership is an ongoing monthly partnership covering website maintenance, ongoing SEO, digital marketing, content creation, performance reporting, client portal access and regular communication. Your written proposal confirms the exact contents." },
+      { question: "What is included in a website and marketing bundle?", answer: "Digital Launch is a one-time project: a website, analytics setup, expanded local SEO, a social template kit and up to 2 social profiles set up. Business Growth adds monthly marketing to a new or redesigned website: copywriting, expanded local SEO, Google Ads Starter, Social Essentials and conversion tracking. Complete Digital Partnership is ongoing: Google Ads Growth, Social Growth, 3 hours of website maintenance a month, one combined report and call, client portal access and a quarterly local SEO check." },
       { question: "Is ad spend included in a bundle?", answer: "No. Ad budgets are paid by you directly to Google or Meta and are never part of a bundle fee." },
-      { question: "How much does a bundle cost?", answer: "Bundle pricing is available on request after a free consultation. The written proposal states every fee before work starts. Website plans on their own keep their published starting prices." },
+      { question: "How much does a bundle cost?", answer: "Digital Launch is your website at its published price plus $650 one-time. Business Growth is $950 a month plus $425 one-time setup, with the website, copywriting and local SEO at their published prices. Complete Digital Partnership is $1,825 a month plus $550 one-time setup. All prices are in CAD, plus applicable taxes, and ad budgets are paid separately to Google or Meta." },
+      { question: "Where does the bundle saving come from?", answer: "Only from the marketing fees. Setup fees for Google Ads and social media are halved, and the monthly fees are lower than buying the same services separately. Website plans, add-ons and the $25 hourly maintenance rate are never discounted." },
       { question: "Do bundles guarantee more leads?", answer: "No. No bundle guarantees leads, sales, followers or rankings. Results depend on your market, offer and budget; we focus on careful work and honest reporting." },
       { question: "Who owns the website and the accounts?", answer: "You do. The domain, website, Google Ads account and social profiles stay in your name, and you keep everything if you stop working with us." },
       { question: "Can I start with a website and add marketing later?", answer: "Yes. Many businesses start with a website and add Google Ads or social media once the site is ready to turn visitors into inquiries." },
@@ -2365,9 +2595,14 @@ export const servicePages = [
   },
 ];
 
-// Services without an approved price (engagement: "consultation").
+// Marketing services that lead with a free consultation (engagement: "consultation").
 export function isConsultationService(service) {
   return service?.engagement === "consultation";
+}
+
+// Consultation services whose prices are published (from marketingPricing.js).
+export function hasPublishedPrices(service) {
+  return service?.pricing?.published === true;
 }
 
 // The card shown instead of a price on those pages. No figure is ever shown
@@ -2480,6 +2715,7 @@ export function servicesByGroup(items = servicePages) {
 const labelRoutes = [
   [/e-?commerce|online store|shopping|storefront|woocommerce/i, "ecommerce-development"],
   [/google ads|\bppc\b|pay[- ]per[- ]click|paid search|search ads/i, "google-ads-management"],
+  [/video production|promo(tional)? video|walkthrough video|voice-?over|motion graphics/i, "video-production"],
   [/social media|instagram|facebook|tiktok|linkedin posts/i, "social-media-management"],
   [/local seo|technical seo|search readiness|seo support|seo-ready|search optimization|structured data/i, "website-seo"],
   [/moodle|lms/i, "moodle-lms-development"],

@@ -1,7 +1,10 @@
-// Guards for the services that have no approved price (Google Ads, social
-// media, bundles). Their pages must never publish a figure, must say that ad
-// spend goes directly to Google or Meta, and must not promise results or claim
-// a platform partnership.
+// Guards for the marketing services that lead with a free consultation
+// (Google Ads, social media, video production, bundles). Google Ads, social
+// media and the bundles publish prices from marketingPricing.js (owner
+// approval, 13 Dec 2026; see marketingPricing.test.js); video production is
+// priced on request and never shows a figure. Every page says that ad spend
+// goes directly to Google or Meta, and none promises results or claims a
+// platform partnership.
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -13,21 +16,24 @@ import {
 } from "../data/servicePages.js";
 
 const consultation = servicePages.filter(isConsultationService);
+const onRequest = consultation.filter((service) => service.pricing.onRequest);
+const published = consultation.filter((service) => service.pricing.published);
 const text = (service) => JSON.stringify(service);
 // Statements only: FAQ questions ("Do you guarantee…?") are not claims.
 const statements = (service) =>
   JSON.stringify({ ...service, faq: service.faq.map((item) => item.answer) });
 
-test("the marketing services exist and are priced on request", () => {
+test("the marketing services exist; three publish prices and video is on request", () => {
   const slugs = consultation.map((service) => service.slug).sort();
-  assert.deepEqual(slugs, ["digital-growth-bundles", "google-ads-management", "social-media-management"]);
+  assert.deepEqual(slugs, ["digital-growth-bundles", "google-ads-management", "social-media-management", "video-production"]);
+  assert.deepEqual(published.map((service) => service.slug).sort(), ["digital-growth-bundles", "google-ads-management", "social-media-management"]);
+  assert.deepEqual(onRequest.map((service) => service.slug), ["video-production"]);
   for (const service of consultation) {
     assert.equal(service.group, "marketing", `${service.slug} belongs in the digital marketing group`);
-    assert.equal(service.pricing.onRequest, true, `${service.slug} must be marked pricing on request`);
-    assert.ok(!service.pricing.plans?.length && !service.pricing.builder?.length, `${service.slug} must not reuse a published plan price`);
-    assert.match(service.pricing.lead, /on request after a free consultation/i);
+    assert.ok(!service.pricing.plans?.length && !service.pricing.builder?.length, `${service.slug} must not reuse a website plan price card`);
   }
-  for (const service of consultation) {
+  for (const service of onRequest) {
+    assert.match(service.pricing.lead, /on request after a free consultation/i);
     const card = onRequestPricingFor(service);
     assert.doesNotMatch(JSON.stringify(card), /\d|\$/, `${service.slug} pricing card shows a figure`);
     assert.ok(card.points.length >= 3, `${service.slug} pricing card lists what the written plan states`);
@@ -47,15 +53,21 @@ test("each page names the platform its ad budget is paid to", () => {
   assert.match(bySlug["digital-growth-bundles"].pricing.note, /directly to Google or Meta/);
 });
 
-test("no figure, currency or percentage appears in marketing service copy", () => {
-  for (const service of consultation) {
+test("no figure, currency or percentage appears in copy priced on request", () => {
+  for (const service of onRequest) {
     const copy = text(service);
     assert.doesNotMatch(copy, /\$|\bCAD\b|\bUSD\b|\d+\s?%|per month|\/mo\b/i, `${service.slug} publishes a price-like figure`);
   }
 });
 
+test("video production says it involves no ad spend, and any later ad budget goes to the platform", () => {
+  const video = servicePages.find((service) => service.slug === "video-production");
+  assert.match(video.pricing.note, /no ad spend/i);
+  assert.match(video.pricing.note, /paid directly to the platform and is not part of our fee/);
+});
+
 test("ad spend is always described as paid directly to the platform", () => {
-  for (const service of consultation) {
+  for (const service of published) {
     const pricingCopy = `${service.pricing.lead} ${service.pricing.note}`;
     assert.match(pricingCopy, /directly to (Google|Meta)/i, `${service.slug} must say ad spend is paid directly to Google or Meta`);
     assert.match(pricingCopy, /separate|never part/i, `${service.slug} must say ad spend is separate from our fee`);
@@ -71,7 +83,11 @@ test("no guarantees and no platform partnership claims", () => {
     for (const match of copy.matchAll(/[^.!?"]*\b(Google Partner|Premier Partner|Meta (Business )?Partner|certified)\b[^.!?"]*/gi)) {
       assert.match(match[0], /\b(no|not|does not)\b/i, `${service.slug}: "${match[0].trim()}" reads like a partnership claim`);
     }
-    assert.doesNotMatch(copy, /\bunlimited\b(?![^"]*\bno\b)|24\/7|viral(?! posts\.)/i, `${service.slug} uses an unlimited, 24/7 or viral claim`);
+    // "unlimited" and "24/7" may appear only to rule them out ("not 24/7", "never unlimited").
+    for (const match of copy.matchAll(/[^.!?"]*\b(unlimited|24\/7)[^.!?"]*/gi)) {
+      assert.match(match[0], /\b(no|not|never)\b/i, `${service.slug}: "${match[0].trim()}" reads like an unlimited or 24/7 promise`);
+    }
+    assert.doesNotMatch(copy, /viral(?! posts\.)/i, `${service.slug} uses a viral claim`);
   }
 });
 
@@ -83,7 +99,8 @@ test("the Google Ads page links Google's third-party advertiser guide", () => {
 
 test("the digital marketing group is listed and labels route to the new pages", () => {
   const group = servicesByGroup().find((item) => item.id === "marketing");
-  assert.equal(group?.services.length, 3);
+  assert.equal(group?.services.length, 4);
+  assert.equal(servicePathForLabel("Video production"), "/services/video-production");
   assert.equal(servicePathForLabel("Google Ads"), "/services/google-ads-management");
   assert.equal(servicePathForLabel("Social media"), "/services/social-media-management");
   assert.equal(servicePathForLabel("Local SEO"), "/services/website-seo");
@@ -116,9 +133,14 @@ test("the three packages have the approved names and honest scope", async () => 
     assert.ok(pkg.highlights.length >= 4 && pkg.highlights.length <= 6, `${pkg.name} card lists 4 to 6 inclusions`);
     assert.ok(pkg.includes.length >= pkg.highlights.length - 1, `${pkg.name} explains each inclusion`);
     assert.ok(pkg.notIncluded.length && pkg.limits.length && pkg.limitLine, `${pkg.name} lists exclusions and limits`);
-    const copy = JSON.stringify(pkg);
-    assert.doesNotMatch(copy, /\$|\bCAD\b|\d|save|saving|discount|cheaper|lower combined/i, `${pkg.name} shows a figure or a saving`);
-    assert.doesNotMatch(copy, /unlimited|24\/7|within \w+ (hours|business days)|guarantee(?!d)/i, `${pkg.name} makes an unlimited, response-time or guarantee claim`);
+    // Figures live only in marketingPricing.js (pkg.pricing); the package
+    // copy itself types none.
+    const { pricing, ...copyOnly } = pkg;
+    const copy = JSON.stringify(copyOnly);
+    assert.ok(pricing?.adSpendNote, `${pkg.name} has a published price card`);
+    // The approved $25 hourly maintenance rate (plans.js) is the one exception.
+    assert.doesNotMatch(copy, /\$(?!25 an hour)|\bCAD\b|discount|cheaper/i, `${pkg.name} types a price outside marketingPricing.js`);
+    assert.doesNotMatch(copy, /unlimited|24\/7|within \w+ hours|guarantee(?!d)/i, `${pkg.name} makes an unlimited, response-time or guarantee claim`);
   }
   assert.match(growthPackages[2].format, /ongoing monthly/i, "Complete Digital Partnership is an ongoing monthly relationship");
 });
@@ -184,15 +206,57 @@ test("the maintenance plan button matches the service page's quote action", asyn
   assert.equal(maintenance.price, 25);
 });
 
-test("social media management promises no comment or message replies", () => {
+test("community management is a bounded service: responsibilities, platforms, hours and limits", () => {
   const social = servicePages.find((service) => service.slug === "social-media-management");
-  const withoutScopeFaq = {
-    ...social,
-    faq: social.faq.filter((item) => item.question !== "Do you reply to comments and messages?"),
-  };
-  assert.doesNotMatch(JSON.stringify(withoutScopeFaq), /comment support|comments and messages|replies/i);
-  const scopeFaq = social.faq.find((item) => item.question === "Do you reply to comments and messages?");
-  if (scopeFaq) assert.equal(scopeFaq.answer, "Replying to comments and messages is not part of the standard service.");
+  const addOn = social.addOn;
+  assert.equal(addOn.id, "community-management");
+  assert.deepEqual(addOn.groups.map((group) => group.key), ["responsibilities", "platforms", "hours", "limits"]);
+  const groupText = (key) => addOn.groups.find((group) => group.key === key).items.join(" ");
+  assert.match(groupText("responsibilities"), /approve/);
+  assert.match(groupText("responsibilities"), /spam/);
+  assert.match(groupText("responsibilities"), /complaints, reviews, refund requests and any legal, medical or safety matter to you the same business day/);
+  assert.match(groupText("responsibilities"), /weekly summary/);
+  // Only platforms the page already lists as supported.
+  for (const platform of ["Instagram", "Facebook", "LinkedIn", "TikTok", "YouTube"]) {
+    assert.match(groupText("platforms"), new RegExp(platform));
+    assert.match(social.sections[0].body, new RegExp(platform));
+  }
+  assert.match(groupText("hours"), /Eastern-time business hours, Monday to Friday/);
+  assert.match(groupText("hours"), /No evenings, weekends or statutory holidays unless separately quoted/);
+  assert.match(groupText("hours"), /within 1 business day/);
+  assert.match(groupText("limits"), /Not a 24\/7 service, and not unlimited/);
+  assert.match(groupText("limits"), /No crisis PR, legal or medical advice/);
+  assert.match(groupText("limits"), /No buying followers/);
+  assert.match(groupText("limits"), /approve replies on sensitive topics/);
+  assert.match(groupText("limits"), /ownership of your accounts and your own admin access/);
+  assert.match(addOn.lead, /never 24\/7 and never unlimited/);
+  // The FAQ and the summary (Service JSON-LD description) say the same thing.
+  const faq = social.faq.find((item) => item.question === "Do you reply to comments and messages?");
+  assert.match(faq.answer, /never a 24\/7 or unlimited service/);
+  assert.match(social.summary, /never around the clock/);
+  assert.doesNotMatch(JSON.stringify(social), /Replying to comments and messages is not part/, "the old 'no replies' line is gone");
+});
+
+test("video production: remote-first, honest voice-over, no promised shoots or results", () => {
+  const video = servicePages.find((service) => service.slug === "video-production");
+  const titles = video.deliverables.map((item) => item.title.toLowerCase()).join(" | ");
+  for (const item of ["promotional videos", "website walkthrough", "social media videos", "voice-over", "motion graphics and captions"]) {
+    assert.ok(titles.includes(item), `video deliverables cover "${item}"`);
+  }
+  const copy = text(video);
+  assert.match(copy, /synthetic \(AI text-to-speech\)/);
+  assert.match(copy, /never presented as a human recording/);
+  assert.match(copy, /only by custom arrangement and quotation/);
+  assert.doesNotMatch(copy, /we (will )?film on location|on-site shoot included/i);
+  assert.match(copy, /No guaranteed views, reach, followers or leads/);
+  assert.equal(video.ctaLabel, "Request a Free Consultation");
+  assert.deepEqual(video.relatedProjects, []);
+  const social = servicePages.find((service) => service.slug === "social-media-management");
+  const bundles = servicePages.find((service) => service.slug === "digital-growth-bundles");
+  for (const page of [social, bundles]) {
+    const links = page.sections.flatMap((section) => section.links || []).map((link) => link.to);
+    assert.ok(links.includes("/services/video-production"), `${page.slug} links to video production`);
+  }
 });
 
 test("bundle copy keeps Digital Launch one-time and describes work, not results", async () => {

@@ -576,6 +576,7 @@ test("every service on the contact form lands in a named service area, never Oth
 test("marketing services are reported in their own areas", () => {
   assert.equal(serviceAreaOf(lead({ service: "Google Ads Management", inquiryType: "Digital Marketing Inquiry" })), "google-ads");
   assert.equal(serviceAreaOf(lead({ service: "Social Media Management" })), "social");
+  assert.equal(serviceAreaOf(lead({ service: "Video Production" })), "video");
   assert.equal(serviceAreaOf(lead({ service: "Website & Digital Marketing Bundles" })), "bundles");
   assert.equal(serviceAreaOf(lead({ service: "Website SEO & Search Readiness" })), "seo");
   assert.equal(serviceAreaOf(lead({ service: "Website Redesign" })), "websites");
@@ -607,5 +608,5 @@ test("marketing interests ticked on the free-demo form are read from the message
   assert.equal(byKey["google-ads"], 1);
   assert.equal(byKey.social, 0, "test leads are left out");
   assert.equal(byKey["free-demo"], 1);
-  assert.deepEqual(report.marketingInterestOnDemos.map((row) => [row.key, row.count]), [["google-ads", 1], ["social", 1], ["bundles", 0]]);
+  assert.deepEqual(report.marketingInterestOnDemos.map((row) => [row.key, row.count]), [["google-ads", 1], ["social", 1], ["video", 0], ["bundles", 0]]);
 });

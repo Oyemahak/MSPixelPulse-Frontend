@@ -146,3 +146,23 @@ export function PreparationPanels({ clientProvides = [], timeline, technologies 
     </div>
   );
 }
+
+// A bounded extra service (community management): what it covers, where,
+// when, and what it never includes, side by side so the limits are as visible
+// as the promises.
+export function AddOnGroups({ addOn }) {
+  if (!addOn?.groups?.length) return null;
+  return (
+    <>
+      <ul className="svc-addon-grid">
+        {addOn.groups.map((group) => (
+          <li key={group.key} className={`svc-card svc-addon-card svc-addon-card--${group.key}`}>
+            <h3>{group.heading}</h3>
+            <Checklist items={group.items} />
+          </li>
+        ))}
+      </ul>
+      {addOn.note ? <p className="svc-addon-note">{addOn.note}</p> : null}
+    </>
+  );
+}

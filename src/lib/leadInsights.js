@@ -107,6 +107,7 @@ export const SERVICE_AREAS = Object.freeze([
   { key: "seo", label: "SEO" },
   { key: "google-ads", label: "Google Ads" },
   { key: "social", label: "Social media" },
+  { key: "video", label: "Video production" },
   { key: "bundles", label: "Website and marketing bundles" },
   { key: "custom", label: "Custom apps and portals" },
   { key: "edtech", label: "Education technology" },
@@ -117,7 +118,7 @@ export const SERVICE_AREAS = Object.freeze([
 ]);
 
 // Marketing services that are priced on request (shown together in filters).
-export const MARKETING_SERVICE_AREAS = Object.freeze(["google-ads", "social", "bundles"]);
+export const MARKETING_SERVICE_AREAS = Object.freeze(["google-ads", "social", "video", "bundles"]);
 
 const SERVICE_AREA_LABELS = new Map(SERVICE_AREAS.map((area) => [area.key, area.label]));
 
@@ -127,6 +128,7 @@ const SERVICE_AREA_PATTERNS = [
   ["free-audit", /\b(free )?(website )?audit\b/],
   ["bundles", /\bbundles?\b|digital marketing package/],
   ["google-ads", /google ads|\bppc\b|pay[- ]per[- ]click|paid search|search ads/],
+  ["video", /video production|promo(tional)? video|walkthrough video|voice-?over|motion graphics/],
   ["social", /social media|instagram|facebook|tiktok/],
   ["seo", /\bseo\b|search readiness/],
   ["edtech", /moodle|\blms\b|school|education|learning/],

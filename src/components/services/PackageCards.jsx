@@ -12,8 +12,32 @@ import "@/styles/growth-services.css";
  * Complete Digital Partnership). Compact cards show the audience, the main
  * inclusions, one limit line and the call to action; `detailed` cards (on the
  * bundles service page) add what each item covers, what is not included and
- * the limits. No prices: every package is priced on request.
+ * the limits. Prices come from src/data/marketingPricing.js through
+ * pkg.pricing; every card says that ad spend is paid to the platform and is
+ * not part of the price.
  */
+function PackagePrice({ pricing, detailed }) {
+  if (!pricing) return null;
+  return (
+    <div className="pkg-price">
+      <p className="pkg-price-main">
+        <strong>{pricing.price}</strong>
+        <span>{pricing.setup}</span>
+      </p>
+      <p className="pkg-price-tax">CAD, plus applicable taxes</p>
+      {detailed ? (
+        <>
+          <p className="pkg-price-detail">{pricing.breakdown}</p>
+          <p className="pkg-price-detail">{pricing.savingNote}</p>
+          {pricing.example ? <p className="pkg-price-detail">{pricing.example}</p> : null}
+          {pricing.budgetLine ? <p className="pkg-price-detail">{pricing.budgetLine}.</p> : null}
+        </>
+      ) : null}
+      <p className="pkg-price-adspend">{pricing.adSpendNote}</p>
+    </div>
+  );
+}
+
 export default function PackageCards({
   packages = growthPackages,
   detailed = false,
@@ -32,6 +56,7 @@ export default function PackageCards({
               <p className="pkg-format">{pkg.format}</p>
               <Heading id={titleId} className="pkg-name">{pkg.name}</Heading>
               <p className="pkg-audience">{pkg.audience}</p>
+              <PackagePrice pricing={pkg.pricing} detailed={detailed} />
 
               <p className="pkg-list-title">Included</p>
               {detailed ? (

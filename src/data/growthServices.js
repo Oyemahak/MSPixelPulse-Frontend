@@ -3,7 +3,7 @@ import { serviceUrl as servicePath } from "./serviceSlugs.js";
 // Homepage "More than websites" section. One honest line per service, each
 // linking to its permanent service page. Shared with the prerendered homepage
 // snapshot (scripts/seo-hardening.mjs) so both say the same thing.
-// Google Ads, social media and bundles have no approved price: never add one here.
+// Prices for Google Ads, social media and bundles live only in marketingPricing.js.
 export const growthServices = [
   {
     key: "web",
@@ -73,4 +73,4 @@ export const growthPackagesIntro = {
 };
 
 export const growthPricingNote =
-  "Google Ads, social media and the packages are priced on request after a free consultation. Ad budgets are paid directly to Google or Meta and are never part of our fee.";
+  "Google Ads, social media and the packages have published prices in CAD, plus applicable taxes, on the pricing page. Ad budgets are paid directly to Google or Meta and are never part of our fee.";

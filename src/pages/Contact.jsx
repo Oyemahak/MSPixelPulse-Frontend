@@ -9,7 +9,8 @@ import { API_BASE } from "@/lib/api.js";
 import Meta from "@/components/Meta.jsx";
 import { seoPages } from "@/data/seoPages.js";
 import { getServicePage, isConsultationService, servicePages } from "@/data/servicePages.js";
-import { getGrowthPackage } from "@/data/growthPackages.js";
+import { getGrowthPackage, growthPackages } from "@/data/growthPackages.js";
+import { marketingPriceCards } from "@/data/marketingPricing.js";
 import ContactActions from "@/components/ContactActions.jsx";
 import SocialContactLinks from "@/components/SocialContactLinks.jsx";
 import { PageHero } from "@/components/public/PublicPageHeader.jsx";
@@ -62,19 +63,36 @@ function ContactPhotoSlot() {
   );
 }
 
-// Google Ads, social media and bundles: the inquiry is about marketing, not a website build.
+// Google Ads, social media, video production and bundles: the inquiry is
+// about marketing, not a website build.
 const marketingServiceNames = new Set(servicePages.filter(isConsultationService).map((service) => service.name));
 const bundlesServiceName = getServicePage("digital-growth-bundles")?.name;
 
-// Website builds show price bands. Marketing services have no published price,
-// so their budget field offers no figures that could read as our prices.
+// Website builds show price bands. Google Ads, social media and the bundles
+// offer their published packages (the same figures as their pages, from
+// marketingPricing.js). Video production has no published price, so its field
+// offers no figures that could read as our prices.
 const websiteBudgetOptions = ["Under $2,000 CAD", "$2,000–$4,000 CAD", "$4,000–$8,000 CAD", "$8,000+ CAD", "Not sure yet"];
-const marketingBudgetOptions = ["Not sure yet", "Let's discuss it on the call"];
+const onRequestBudgetOptions = ["Not sure yet", "Let's discuss it on the call"];
+
+function packageOptionsFor(serviceName) {
+  const service = servicePages.find((item) => item.name === serviceName);
+  if (!service?.pricing?.published) return [];
+  if (service.packages?.length) {
+    return growthPackages
+      .filter((pkg) => pkg.pricing)
+      .map((pkg) => ({ key: pkg.key, label: `${pkg.name}: ${pkg.pricing.priceLine} (CAD)` }));
+  }
+  return marketingPriceCards(service.slug).map((card) => ({
+    key: card.key,
+    label: `${card.name}: ${card.price} + ${card.setup} (CAD)`,
+  }));
+}
 
 function adSpendHint(serviceName) {
   const service = servicePages.find((item) => item.name === serviceName);
   const platform = service?.pricing?.adPayee || "Google or Meta";
-  return `For our work only, not ad spend. Ad budgets are paid directly to ${platform}.`;
+  return `Our fees only. Ad budgets are paid directly to ${platform} and are not included.`;
 }
 
 const emptyForm = {
@@ -105,6 +123,8 @@ export default function Contact() {
   const selectedService = getServicePage(serviceParam)?.name || serviceParam;
   // Package cards link with ?package=<key>; only known packages are used.
   const packageParam = getGrowthPackage(searchParams.get("package") || "");
+  // Price cards link with ?tier=<card key> to preselect that package.
+  const tierParam = searchParams.get("tier") || searchParams.get("package") || "";
   const builderSelection = useMemo(() => {
     if (!builderMode) return null;
     const querySelection = readPlanSearchParams(searchParams);
@@ -121,22 +141,29 @@ export default function Contact() {
     () => builderSelection ? buildPlanSummary(builderSelection) : null,
     [builderSelection],
   );
-  const [form, setForm] = useState(() => ({
-    ...emptyForm,
-    service: demoMode
+  const [form, setForm] = useState(() => {
+    const service = demoMode
       ? "Free website demo"
-      : builderSummary?.service.label || selectedPlan || selectedService,
-  }));
+      : builderSummary?.service.label || selectedPlan || selectedService;
+    const preselected = demoMode ? null : packageOptionsFor(service).find((option) => option.key === tierParam);
+    return { ...emptyForm, service, budget: preselected?.label || "" };
+  });
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [status, setStatus] = useState({ type: "", message: "" });
   const marketingInquiry = !demoMode && marketingServiceNames.has(form.service);
   // The package is shown and sent only while the bundles service is selected.
   const selectedPackage = !demoMode && form.service === bundlesServiceName ? packageParam : null;
-  // Digital Launch is a one-time project: its budget is not a monthly marketing budget.
-  const monthlyMarketingBudget = marketingInquiry && !selectedPackage?.oneTime;
-  const budgetOptions = marketingInquiry ? marketingBudgetOptions : websiteBudgetOptions;
-  const budgetLabel = monthlyMarketingBudget ? "Monthly marketing budget" : "Estimated budget";
+  const packageOptions = marketingInquiry ? packageOptionsFor(form.service) : [];
+  const publishedPackages = packageOptions.length > 0;
+  // Services with ad spend (Google Ads, social, bundles) say it is not included.
+  const monthlyMarketingBudget = publishedPackages;
+  const budgetOptions = publishedPackages
+    ? [...packageOptions.map((option) => option.label), "Not sure yet"]
+    : marketingInquiry
+      ? onRequestBudgetOptions
+      : websiteBudgetOptions;
+  const budgetLabel = publishedPackages ? "Package you are considering" : "Estimated budget";
   const budget = budgetOptions.includes(form.budget) ? form.budget : "";
 
   const pageCopy = useMemo(
@@ -211,7 +238,7 @@ export default function Contact() {
       `Business description: ${form.businessDescription.trim()}`,
       `${marketingInquiry ? "Main goal" : "Main website goal"}: ${form.websiteGoal.trim()}`,
       `Services or products: ${form.offerings || "Not provided"}`,
-      `${monthlyMarketingBudget ? "Monthly marketing budget (excluding ad spend)" : budgetLabel}: ${budget || "Not specified"}`,
+      `${publishedPackages ? "Package considered (fees exclude ad spend)" : budgetLabel}: ${budget || "Not specified"}`,
       `Preferred timeline: ${form.timeline || "Not specified"}`,
       `Existing website: ${form.currentUrl || "Not provided"}`,
       `Preferred style or examples: ${form.styleReferences || "Not provided"}`,

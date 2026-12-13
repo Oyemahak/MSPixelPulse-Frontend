@@ -41,6 +41,15 @@ import {
   writtenPlanContents,
 } from "../src/data/growthPackages.js";
 import { seoPages } from "../src/data/seoPages.js";
+import {
+  adSpendNotes,
+  formatCad,
+  googleAdsHonestyNotes,
+  marketingFromLine,
+  marketingPriceCards,
+  marketingTerms,
+  socialAddOns,
+} from "../src/data/marketingPricing.js";
 import { growthConsultCard, growthPackagesIntro, growthPricingNote, growthServices } from "../src/data/growthServices.js";
 import { freeDemoFaqs, freeDemoIncluded, freeDemoNotIncluded, freeDemoSteps } from "../src/data/freeDemo.js";
 import { site } from "../src/data/site.js";
@@ -178,10 +187,29 @@ function renderTopicSections(sections = []) {
   }).join("");
 }
 
+// Published Google Ads and social media packages (marketingPricing.js), with
+// the ad-spend note on every card, as on the service page.
+function renderMarketingPriceCards(source) {
+  const cards = marketingPriceCards(source.slug);
+  if (!cards.length) return "";
+  const cardHtml = cards.map((card) => `<article><h3>${escapeHtml(card.name)}</h3><p><strong>${escapeHtml(card.price)}</strong> + ${escapeHtml(card.setup)}, CAD, plus applicable taxes.</p>${card.budgetLine ? `<p>${escapeHtml(card.budgetLine)}.</p>` : ""}${card.budgetNote ? `<p>${escapeHtml(card.budgetNote)}</p>` : ""}<ul>${card.includes.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul><p>${escapeHtml(card.adSpendNote)}</p></article>`).join("");
+  const extras = source.slug === "social-media-management"
+    ? `<h3>Add-ons</h3><ul>${socialAddOns.map((addOn) => `<li>${escapeHtml(addOn.name)}: ${escapeHtml(formatCad(addOn.price))} ${escapeHtml(addOn.unit)}</li>`).join("")}</ul>`
+    : "";
+  const notes = [marketingTerms.summary, ...(source.slug === "google-ads-management" ? googleAdsHonestyNotes : [])];
+  return `${cardHtml}${extras}<h3>Terms</h3><ul>${notes.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`;
+}
+
 function renderPricingGuidance(heading, source) {
   const items = servicePricingItems(source);
   const consultation = isConsultationService(source);
-  const list = items.length
+  const published = source.pricing?.published === true;
+  const bundleItems = published && source.packages?.length
+    ? `<ul>${growthPackages.filter((pkg) => pkg.pricing).map((pkg) => `<li><strong>${escapeHtml(pkg.name)}</strong>: ${escapeHtml(pkg.pricing.priceLine)}, CAD, plus applicable taxes. ${escapeHtml(pkg.pricing.adSpendNote)}</li>`).join("")}</ul>`
+    : "";
+  const list = published
+    ? bundleItems || renderMarketingPriceCards(source)
+    : items.length
     ? `<ul>${items.map((item) => `<li><strong>${escapeHtml(item.name)}</strong>: ${escapeHtml(item.priceLine)}. ${escapeHtml(item.summary)}</li>`).join("")}</ul>`
     : consultation
       ? renderOnRequestPricing(onRequestPricingFor(source))
@@ -189,6 +217,12 @@ function renderPricingGuidance(heading, source) {
   return `<section><h2>${escapeHtml(heading)}</h2>${source.pricing?.lead ? `<p>${escapeHtml(source.pricing.lead)}</p>` : ""}${list}${source.pricing?.note ? `<p>${escapeHtml(source.pricing.note)}</p>` : ""}${consultation
     ? `<p><a href="/contact?service=${encodeURIComponent(source.name)}">${escapeHtml(serviceActions(source).contactLabel)}</a> · <a href="${marketingPricingPath}">See how pricing works</a></p>`
     : `<p><a href="/pricing">See full pricing</a></p>`}</section>`;
+}
+
+// A bounded extra service (community management), with its limits.
+function renderAddOn(addOn) {
+  if (!addOn) return "";
+  return `<section id="${escapeHtml(addOn.id)}"><h2>${escapeHtml(addOn.title)}</h2><p>${escapeHtml(addOn.lead)}</p>${addOn.groups.map((group) => `<h3>${escapeHtml(group.heading)}</h3><ul>${group.items.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`).join("")}${addOn.note ? `<p>${escapeHtml(addOn.note)}</p>` : ""}</section>`;
 }
 
 function renderOnRequestPricing(item) {
@@ -202,7 +236,10 @@ function renderOnRequestPricing(item) {
 // /pricing (compact) and the bundles service page (detailed).
 function renderPackages({ detailed = false, level = 3 } = {}) {
   const items = (entries) => `<ul>${entries.map((entry) => `<li>${escapeHtml(entry)}</li>`).join("")}</ul>`;
-  return growthPackages.map((pkg) => `<article><p>${escapeHtml(pkg.format)}</p><h${level}>${escapeHtml(pkg.name)}</h${level}><p>${escapeHtml(pkg.audience)}</p><p>Included:</p>${detailed
+  const price = (pkg) => (pkg.pricing
+    ? `<p><strong>${escapeHtml(pkg.pricing.price)}</strong> · ${escapeHtml(pkg.pricing.setup)}, CAD, plus applicable taxes.${detailed ? ` ${escapeHtml(pkg.pricing.breakdown)} ${escapeHtml(pkg.pricing.savingNote)}${pkg.pricing.example ? ` ${escapeHtml(pkg.pricing.example)}` : ""}${pkg.pricing.budgetLine ? ` ${escapeHtml(pkg.pricing.budgetLine)}.` : ""}` : ""} ${escapeHtml(pkg.pricing.adSpendNote)}</p>`
+    : "");
+  return growthPackages.map((pkg) => `<article><p>${escapeHtml(pkg.format)}</p><h${level}>${escapeHtml(pkg.name)}</h${level}><p>${escapeHtml(pkg.audience)}</p>${price(pkg)}<p>Included:</p>${detailed
     ? `<ul>${pkg.includes.map((item) => `<li><strong>${escapeHtml(item.title)}.</strong> ${escapeHtml(item.body)}</li>`).join("")}</ul><p>Not included:</p>${items(pkg.notIncluded)}<p>Limits:</p>${items(pkg.limits)}`
     : `${items(pkg.highlights)}<p>${escapeHtml(pkg.limitLine)}</p>`}<p><a href="${escapeHtml(packageContactHref(pkg))}">${escapeHtml(packageCtaLabel)}</a></p></article>`).join("");
 }
@@ -258,6 +295,7 @@ function renderServiceSnapshot(service) {
     ${service.packages?.length ? `<section><h2>Three packages, scoped to what one studio can deliver well</h2><p>Each package lists what is included, what is not and its limits. Pricing is on request: your written proposal states the fee before anything starts.</p>${renderPackages({ detailed: true, level: 3 })}<h3>Ground rules for every package</h3><ul>${packageRules.map((rule) => `<li>${escapeHtml(rule)}</li>`).join("")}</ul></section>` : ""}
     <section><h2>What you get</h2><p>${escapeHtml(deliverablesLead)}</p>${renderTitledItems(service.deliverables)}</section>
     ${service.sections?.length ? `<section><h2>What to know before you start</h2>${renderTopicSections(service.sections)}</section>` : ""}
+    ${renderAddOn(service.addOn)}
     <section><h2>How it works</h2><ol>${service.process.map((step) => `<li><strong>${escapeHtml(step.title)}</strong><p>${escapeHtml(step.body)}</p></li>`).join("")}</ol>${service.clientProvides?.length ? `<h3>What we need from you</h3><ul>${service.clientProvides.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : ""}${service.timeline ? `<h3>Timeline</h3><p>${escapeHtml(service.timeline)}</p>` : ""}</section>
     ${renderRelatedWork(service.relatedProjects, "Published work connected to this service")}
     ${renderPricingGuidance("Pricing guidance", service)}
@@ -274,7 +312,13 @@ function renderPricingSnapshot() {
     <nav aria-label="Breadcrumb"><a href="/">Home</a> / <span>Website pricing</span></nav>
     <header><h1>Website Pricing Made Simple</h1><p>Choose a starting package or build your own custom website plan. Every final scope is reviewed and confirmed in writing before work begins.</p><p><a href="#plan-builder">Build My Plan</a> · <a href="/contact">Talk to MSPixelPulse</a></p></header>
     <section><h2>Website plans and specialized services</h2>${pricingPlans.map((plan) => `<article><h3>${escapeHtml(plan.name)}</h3><p><strong>${escapeHtml(priceLine(plan))}</strong>. ${escapeHtml(plan.summary)}</p>${plan.bestFor ? `<p><strong>Best for:</strong> ${escapeHtml(plan.bestFor)}</p>` : ""}${plan.boundary ? `<p>${escapeHtml(plan.boundary)}</p>` : ""}</article>`).join("")}</section>
-    <section id="digital-marketing-pricing"><h2>Google Ads, social media and packages</h2><p>Pricing for these services is available on request after a free consultation. Ad budgets are paid directly to Google or Meta and are never part of our fee.</p>${servicePages.filter((service) => isConsultationService(service) && !service.packages?.length).map((service) => `<article><h3><a href="${servicePath(service.slug)}">${escapeHtml(service.name)}</a></h3><p>Pricing on request. ${escapeHtml(service.catalogueDescription)}</p><p>${escapeHtml(service.pricing.highlightsTitle)}:</p><ul>${service.pricing.highlights.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul><p>Ad spend is paid directly to ${escapeHtml(service.pricing.adPayee)}, separate from our fee.</p><p><a href="/contact?service=${encodeURIComponent(service.name)}">${escapeHtml(service.ctaLabel)}</a></p></article>`).join("")}<h3>Website and marketing packages</h3><p>Three ways to combine your website and marketing, each scoped in writing to what one founder-led studio can deliver well. <a href="${servicePath("digital-growth-bundles")}">Compare the packages in detail</a>.</p>${renderPackages({ detailed: false, level: 4 })}<h3>Every written plan states</h3><ul>${writtenPlanContents.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul><h3>Why start with a free consultation</h3><ul>${consultationBenefits.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul></section>
+    <section id="digital-marketing-pricing"><h2>Google Ads, social media, video and packages</h2><p>Google Ads, social media and the packages have published monthly and setup fees in CAD, plus applicable taxes. Video production is quoted after a free consultation. Ad budgets are paid directly to Google or Meta and are never part of our fee.</p>${servicePages.filter((service) => isConsultationService(service) && !service.packages?.length).map((service) => {
+      const tiers = marketingPriceCards(service.slug);
+      const body = tiers.length
+        ? `<p>${escapeHtml(marketingFromLine(service.slug))}, CAD. ${escapeHtml(service.catalogueDescription)}</p><ul>${tiers.map((card) => `<li>${escapeHtml(card.name)}: ${escapeHtml(card.price)} + ${escapeHtml(card.setup)}</li>`).join("")}</ul><p>${escapeHtml(tiers[0].adSpendNote)}</p>`
+        : `<p>Pricing on request. ${escapeHtml(service.catalogueDescription)}</p><p>${escapeHtml(service.pricing.highlightsTitle)}:</p><ul>${service.pricing.highlights.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul><p>${escapeHtml(adSpendNotes.none)}</p>`;
+      return `<article><h3><a href="${servicePath(service.slug)}">${escapeHtml(service.name)}</a></h3>${body}<p><a href="/contact?service=${encodeURIComponent(service.name)}">${escapeHtml(service.ctaLabel)}</a></p></article>`;
+    }).join("")}<h3>Website and marketing packages</h3><p>Three ways to combine your website and marketing, each scoped in writing to what one founder-led studio can deliver well. <a href="${servicePath("digital-growth-bundles")}">Compare the packages in detail</a>.</p>${renderPackages({ detailed: false, level: 4 })}<h3>Every written plan states</h3><ul>${writtenPlanContents.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul><h3>Why start with a free consultation</h3><ul>${consultationBenefits.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul></section>
     <section id="plan-builder"><h2>Build a practical website plan</h2><p>The four-step pricing builder helps visitors choose a service, page count, real add-ons, and a transparent estimate before carrying the summary into the contact form.</p><ol><li>Choose a service type</li><li>Select a page count</li><li>Add optional project work</li><li>Review the estimate and request a written quote</li></ol><p><a href="/contact?inquiry=builder">Start a website quote request</a></p></section>
     <section><h2>What affects website pricing?</h2><p>Page count, content readiness, custom design, products, integrations, user roles, migration, accessibility requirements, and launch support can change the final scope.</p><p><a href="/services/website-redesign">Website redesign</a> · <a href="/services/wordpress-development">WordPress development</a> · <a href="/services/ecommerce-development">E-commerce development</a> · <a href="/services/moodle-lms-development">Moodle LMS development</a> · <a href="/services/website-maintenance">Website maintenance</a></p></section>
     <section><h2>Website pricing questions</h2>${pricingFaqs.map((item) => `<h3>${escapeHtml(item.question)}</h3><p>${escapeHtml(item.answer)}</p>`).join("")}</section>
@@ -498,7 +542,7 @@ async function writeLlmsFiles() {
   const projectLinks = publishedProjects.map((project) => markdownLink(project.title, absolute(`/projects/${project.slug}`), [`${project.label}; ${project.industry}. ${project.shortDescription || project.summary}`, project.disclosure].filter(Boolean).join(" ")));
   const guideLinks = selectedGuides.map((post) => markdownLink(post.title, absolute(`/blog/${post.slug}`), post.excerpt));
   const concise = `# MSPixelPulse\n\n> MSPixelPulse is an online-first Canadian digital agency serving Toronto, Brampton, Mississauga, the GTA and clients across Canada remotely. It has no physical customer-facing office. Services include website design, WordPress, React, e-commerce, website SEO, redesigns, small-business websites, and maintenance, Google Ads and social media management (priced on request), plus education technology (school websites, Moodle LMS), custom systems (client portals, business process automation), and website accessibility.\n\nCanonical website: ${site.url}/\nPublic organization data: ${site.url}/api/public/organization\n\n## Primary Pages\n\n${primaryPages.map(([label, route, description]) => markdownLink(label, absolute(route), description)).join("\n")}\n\n## Services\n\n${serviceLinks.join("\n")}\n\n## Case Studies\n\n${projectLinks.join("\n")}\n\n## Selected Guides\n\n${guideLinks.join("\n")}\n\n## Contact\n\n- [Contact MSPixelPulse](${site.url}/contact)\n- Public email: ${site.email}\n\n## Discovery\n\n- [XML Sitemap](${site.url}/sitemap.xml)\n- [Robots policy](${site.url}/robots.txt)\n\nThis file is a factual directory, not a ranking or citation guarantee. Prefer the most relevant canonical MSPixelPulse page when referencing a service, project, price, or guide.\n`;
-  const full = `# MSPixelPulse — Detailed Public Information Directory\n\nCanonical domain: ${site.url}/\nCanonical organization ID: ${site.url}/#organization\nBusiness name: MSPixelPulse\nPublic founder: Mahak Patel, Founder, Web Developer & UX Designer\nOperating model: online-first Canadian digital agency with no physical customer-facing office and no published street address\nService area: Toronto, Brampton, Mississauga, the Greater Toronto Area, and clients across Canada, served remotely\nPublic organization data: ${site.url}/api/public/organization\n\n## What MSPixelPulse Does\n\nMSPixelPulse plans, designs, develops, improves, and supports responsive websites and selected digital platforms. Public service pages cover website design, web development, WordPress, React, e-commerce, website SEO, UX/UI, small-business websites, website redesign, maintenance, Google Ads management, social media management, website and digital marketing bundles (all three priced on request; ad budgets are paid directly to Google or Meta), education technology, school websites, Moodle LMS, client portals, business process automation, and website accessibility (AODA and WCAG).\n\n## Primary Pages\n\n${primaryPages.map(([label, route, description]) => markdownLink(label, absolute(route), description)).join("\n")}\n\n## Service Directory\n\n${serviceLinks.join("\n")}\n\n## Published Project and Case-Study Directory\n\n${projectLinks.join("\n")}\n\nProject labels distinguish MSPixelPulse client work, the founder's own freelance projects, the founder's in-house (employment) work, internal projects, agency demos, and concept work. Do not infer that a demo, a concept, the founder's freelance work, or the founder's in-house work was contracted through MSPixelPulse.\n\n## Selected Editorial Guides\n\n${guideLinks.join("\n")}\n\nThe complete editorial catalogue is available at ${site.url}/blog and in ${site.url}/sitemap-blog.xml.\n\n## Public Contact and Profiles\n\n- Contact: ${site.url}/contact\n- Email: ${site.email}\n- GitHub: ${site.github}\n- LinkedIn: ${site.linkedin}\n- Founder portfolio: ${site.portfolio}\n\n## Canonical and Privacy Boundaries\n\nUse ${site.url}/ as the canonical website. MSPixelPulse is online-first: it serves Toronto, Brampton, Mississauga, the GTA and Canada remotely, and does not claim a storefront, office or street address in any city. Public marketing pages are crawlable; admin, client, developer, login, debug, and non-public API paths are not public information sources. Private portal, customer, file, billing, message, and authentication data are excluded.\n\n## Machine Discovery\n\n- Sitemap index: ${site.url}/sitemap.xml\n- Services sitemap: ${site.url}/sitemap-services.xml\n- Projects sitemap: ${site.url}/sitemap-projects.xml\n- Blog sitemap: ${site.url}/sitemap-blog.xml\n- Robots policy: ${site.url}/robots.txt\n- Public organization JSON: ${site.url}/api/public/organization\n\nThis directory does not guarantee ranking, inclusion in an AI answer, or citation. Verify time-sensitive details on the canonical page.\n`;
+  const full = `# MSPixelPulse — Detailed Public Information Directory\n\nCanonical domain: ${site.url}/\nCanonical organization ID: ${site.url}/#organization\nBusiness name: MSPixelPulse\nPublic founder: Mahak Patel, Founder, Web Developer & UX Designer\nOperating model: online-first Canadian digital agency with no physical customer-facing office and no published street address\nService area: Toronto, Brampton, Mississauga, the Greater Toronto Area, and clients across Canada, served remotely\nPublic organization data: ${site.url}/api/public/organization\n\n## What MSPixelPulse Does\n\nMSPixelPulse plans, designs, develops, improves, and supports responsive websites and selected digital platforms. Public service pages cover website design, web development, WordPress, React, e-commerce, website SEO, UX/UI, small-business websites, website redesign, maintenance, Google Ads management, social media management (community management only in set weekday check-ins, never 24/7), video production (produced remotely; priced on request), website and digital marketing bundles (Google Ads, social media and the bundles have published prices in CAD before taxes; ad budgets are paid directly to Google or Meta and are never part of the fee), education technology, school websites, Moodle LMS, client portals, business process automation, and website accessibility (AODA and WCAG).\n\n## Primary Pages\n\n${primaryPages.map(([label, route, description]) => markdownLink(label, absolute(route), description)).join("\n")}\n\n## Service Directory\n\n${serviceLinks.join("\n")}\n\n## Published Project and Case-Study Directory\n\n${projectLinks.join("\n")}\n\nProject labels distinguish MSPixelPulse client work, the founder's own freelance projects, the founder's in-house (employment) work, internal projects, agency demos, and concept work. Do not infer that a demo, a concept, the founder's freelance work, or the founder's in-house work was contracted through MSPixelPulse.\n\n## Selected Editorial Guides\n\n${guideLinks.join("\n")}\n\nThe complete editorial catalogue is available at ${site.url}/blog and in ${site.url}/sitemap-blog.xml.\n\n## Public Contact and Profiles\n\n- Contact: ${site.url}/contact\n- Email: ${site.email}\n- GitHub: ${site.github}\n- LinkedIn: ${site.linkedin}\n- Founder portfolio: ${site.portfolio}\n\n## Canonical and Privacy Boundaries\n\nUse ${site.url}/ as the canonical website. MSPixelPulse is online-first: it serves Toronto, Brampton, Mississauga, the GTA and Canada remotely, and does not claim a storefront, office or street address in any city. Public marketing pages are crawlable; admin, client, developer, login, debug, and non-public API paths are not public information sources. Private portal, customer, file, billing, message, and authentication data are excluded.\n\n## Machine Discovery\n\n- Sitemap index: ${site.url}/sitemap.xml\n- Services sitemap: ${site.url}/sitemap-services.xml\n- Projects sitemap: ${site.url}/sitemap-projects.xml\n- Blog sitemap: ${site.url}/sitemap-blog.xml\n- Robots policy: ${site.url}/robots.txt\n- Public organization JSON: ${site.url}/api/public/organization\n\nThis directory does not guarantee ranking, inclusion in an AI answer, or citation. Verify time-sensitive details on the canonical page.\n`;
   await Promise.all([publicDir, distDir].flatMap((dir) => [writeFile(path.join(dir, "llms.txt"), concise), writeFile(path.join(dir, "llms-full.txt"), full)]));
   console.log(`SEO hardening: generated llms.txt with ${servicePages.length} services, ${publishedProjects.length} projects, and ${selectedGuides.length} guides.`);
 }

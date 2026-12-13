@@ -7,6 +7,7 @@ import { publishedProjects } from "../src/data/projects.js";
 import { seoPages } from "../src/data/seoPages.js";
 import { locationPages } from "../src/data/locationPages.js";
 import { planAddons, planBuilderServices, pricingPlans } from "../src/data/plans.js";
+import { marketingPriceCards, marketingPublishedAmounts } from "../src/data/marketingPricing.js";
 import { servicePages, servicePath } from "../src/data/servicePages.js";
 import { site } from "../src/data/site.js";
 import {
@@ -44,6 +45,7 @@ const requiredRoutes = new Set([
   "/services/education-technology",
   "/services/google-ads-management",
   "/services/social-media-management",
+  "/services/video-production",
 ]);
 
 function assert(condition, message) {
@@ -266,18 +268,31 @@ for (const service of servicePages) {
 assert(serviceIntents.size === servicePages.length, `Expected ${servicePages.length} unique service intents, found ${serviceIntents.size}.`);
 
 // Service and location copy may only quote prices that are already published
-// in src/data/plans.js (plans, the pricing builder, and its add-ons).
+// in src/data/plans.js (plans, the pricing builder, and its add-ons) or, for
+// Google Ads, social media and the bundles, in src/data/marketingPricing.js.
 const publishedAmounts = new Set([
   ...pricingPlans.map((plan) => plan.price),
   ...planBuilderServices.map((item) => item.basePrice ?? item.hourlyRate),
   ...planAddons.map((addon) => addon.price),
+  ...marketingPublishedAmounts(),
 ]);
 for (const page of [...servicePages, ...locationPages]) {
   const copy = JSON.stringify(page);
   for (const match of copy.matchAll(/\$\s?(\d[\d,]*(?:\.\d+)?)/g)) {
     const amount = Number(match[1].replaceAll(",", ""));
-    assert(publishedAmounts.has(amount), `Unpublished price $${match[1]} in ${page.slug}. Prices must come from src/data/plans.js.`);
+    assert(publishedAmounts.has(amount), `Unpublished price $${match[1]} in ${page.slug}. Prices must come from src/data/plans.js or src/data/marketingPricing.js.`);
   }
+  // A service priced on request never shows a figure.
+  if (page.pricing?.onRequest) assert(!/\$\s?\d/.test(copy), `${page.slug} is priced on request but its copy shows a price.`);
+}
+
+// Published marketing prices reach the crawlable HTML, each with its ad-spend note.
+for (const service of servicePages.filter((item) => item.pricing?.published && !item.packages?.length)) {
+  const html = await readFile(routeFile(servicePath(service.slug)), "utf8");
+  for (const card of marketingPriceCards(service.slug)) {
+    assert(html.includes(card.price) && html.includes(card.setup), `${service.slug}: the prerendered page is missing ${card.name} (${card.price}).`);
+  }
+  assert(/not included in our fee/.test(html), `${service.slug}: the prerendered page must say ad spend is not included in our fee.`);
 }
 
 for (const service of servicePages) {

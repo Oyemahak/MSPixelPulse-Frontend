@@ -23,6 +23,7 @@ export const serviceSlugs = [
   "website-accessibility",
   "google-ads-management",
   "social-media-management",
+  "video-production",
   "digital-growth-bundles",
 ];
 

@@ -10,6 +10,7 @@ import {
   LuFolderOpen,
   LuLayers,
   LuListChecks,
+  LuMessagesSquare,
   LuPackageCheck,
   LuRoute,
   LuScanSearch,
@@ -19,6 +20,7 @@ import {
 import Container from "@/components/layout/Container.jsx";
 import Meta from "@/components/Meta.jsx";
 import {
+  AddOnGroups,
   DeliverablesGrid,
   Checklist,
   PreparationPanels,
@@ -27,6 +29,7 @@ import {
   SectionHead,
   TopicPanels,
 } from "@/components/services/ServiceBlocks.jsx";
+import MarketingPrices from "@/components/services/MarketingPrices.jsx";
 import PackageCards from "@/components/services/PackageCards.jsx";
 import ServiceCtaBand from "@/components/services/ServiceCtaBand.jsx";
 import { FaqAccordion, ResearchLinks } from "@/components/services/ServiceFaq.jsx";
@@ -44,6 +47,7 @@ import {
 import { servicePageSeo } from "@/data/discoverabilitySeo.js";
 import {
   getServicePage,
+  hasPublishedPrices,
   isConsultationService,
   marketingPricingPath,
   onRequestPricingFor,
@@ -53,7 +57,7 @@ import {
   servicePath,
   servicePricingItems,
 } from "@/data/servicePages.js";
-import { packageRules } from "@/data/growthPackages.js";
+import { growthPackages, packageRules } from "@/data/growthPackages.js";
 import { serviceAreaLinksFor } from "@/data/serviceAreaLinks.js";
 import "@/styles/growth-services.css";
 
@@ -97,6 +101,8 @@ function useAfterPageLoad(enabled, hash) {
 // Below the fold and on one page: rendered after the page has loaded (or on
 // the first scroll), so it never competes with the hero for LCP.
 const AdminPortalVideo = lazy(() => import("@/components/public/AdminPortalVideo.jsx"));
+// Video production: the studio's own videos, with honest labels.
+const VideoProof = lazy(() => import("@/components/services/VideoProof.jsx"));
 
 const assurances = [
   "Founder-led: you brief the person who plans and builds the work",
@@ -104,12 +110,18 @@ const assurances = [
   "Serving Toronto, Brampton, Mississauga, the GTA, and remote clients across Canada",
 ];
 
-// Services priced on request (Google Ads, social media, bundles).
-const consultationAssurances = [
-  "Founder-led: you work with the person who plans and runs the work",
-  "Pricing on request after a free consultation, confirmed in writing first",
-  "Your accounts stay in your name, and nothing goes live without your approval",
-];
+// Services that lead with a free consultation (Google Ads, social media,
+// video production, bundles). The second line depends on whether the prices
+// are published or quoted.
+function consultationAssurancesFor(service) {
+  return [
+    "Founder-led: you work with the person who plans and runs the work",
+    hasPublishedPrices(service)
+      ? "Published prices in CAD, and ad spend is never part of our fee"
+      : "Pricing on request after a free consultation, confirmed in writing first",
+    "Your accounts stay in your name, and nothing goes live without your approval",
+  ];
+}
 
 const defaultDeliverablesLead =
   "Your statement of work confirms which items apply. Third-party fees, content volume, custom integrations, and ongoing support are never assumed.";
@@ -132,6 +144,7 @@ export default function ServiceDetail({ slug: slugOverride }) {
   const slug = slugOverride || params.slug;
   const service = getServicePage(slug);
   const showAdminPortal = useAfterPageLoad(service?.slug === "website-maintenance");
+  const showVideoProof = useAfterPageLoad(service?.slug === "video-production", "#our-videos");
 
   if (!service) {
     return (
@@ -156,6 +169,17 @@ export default function ServiceDetail({ slug: slugOverride }) {
   const meta = servicePageSeo(service);
   const sentenceName = inSentence(service.shortName);
   const consultation = isConsultationService(service);
+  const publishedPrices = hasPublishedPrices(service);
+  const bundlePriceItems = service.packages?.length
+    ? growthPackages
+        .filter((pkg) => pkg.pricing)
+        .map((pkg) => ({
+          key: pkg.key,
+          name: pkg.name,
+          priceLine: pkg.pricing.price,
+          summary: `${pkg.pricing.priceLine}. CAD, plus applicable taxes. ${pkg.pricing.adSpendNote}`,
+        }))
+    : [];
   const shots = service.heroShots || (service.heroProjects?.length ? heroShots(service.heroProjects) : illustrationShot(service));
   const relatedProjects = projectsBySlug(service.relatedProjects).slice(0, 3);
   const relatedServices = service.relatedServices
@@ -249,7 +273,7 @@ export default function ServiceDetail({ slug: slugOverride }) {
               </Link>.
             </p>
             <ul className="svc-assurances">
-              {(consultation ? consultationAssurances : assurances).map((item) => (
+              {(consultation ? consultationAssurancesFor(service) : assurances).map((item) => (
                 <li key={item}><LuCheck aria-hidden="true" /><span>{item}</span></li>
               ))}
             </ul>
@@ -319,6 +343,19 @@ export default function ServiceDetail({ slug: slugOverride }) {
           </section>
         ) : null}
 
+        {service.addOn ? (
+          <section id={service.addOn.id} className="svc-section svc-addon" aria-labelledby="service-addon-title">
+            <SectionHead
+              eyebrow={service.addOn.eyebrow}
+              icon={LuMessagesSquare}
+              title={service.addOn.title}
+              titleId="service-addon-title"
+              lead={service.addOn.lead}
+            />
+            <AddOnGroups addOn={service.addOn} />
+          </section>
+        ) : null}
+
         <section className="svc-section" aria-labelledby="service-process-title">
           <div className="svc-card svc-process-panel">
             <SectionHead
@@ -358,6 +395,12 @@ export default function ServiceDetail({ slug: slugOverride }) {
           </Suspense>
         )}
 
+        {showVideoProof && service.slug === "video-production" && (
+          <Suspense fallback={null}>
+            <VideoProof />
+          </Suspense>
+        )}
+
         {service.video ? (
           <section className="svc-section" aria-labelledby="service-video-title">
             <SectionHead
@@ -387,12 +430,22 @@ export default function ServiceDetail({ slug: slugOverride }) {
         ) : null}
 
         <section className="svc-section" aria-labelledby="service-pricing-title">
+          {publishedPrices && !service.packages?.length ? (
+            <MarketingPrices
+              service={service}
+              titleId="service-pricing-title"
+              title={service.pricing.title}
+              lead={service.pricing.lead}
+              note={service.pricing.note}
+              contactLabel={actions.contactLabel}
+            />
+          ) : (
           <PricingGuidance
             titleId="service-pricing-title"
             title={service.pricing?.title || `What ${sentenceName} costs`}
             lead={service.pricing?.lead}
             note={service.pricing?.note}
-            items={servicePricingItems(service)}
+            items={bundlePriceItems.length ? bundlePriceItems : servicePricingItems(service)}
             {...(consultation
               ? {
                   emptyItem: onRequestPricingFor(service),
@@ -402,6 +455,7 @@ export default function ServiceDetail({ slug: slugOverride }) {
                 }
               : {})}
           />
+          )}
         </section>
 
         <section className="svc-section svc-faq-layout" aria-labelledby="service-faq-title">

@@ -14,6 +14,7 @@ import {
   LuShoppingBag,
   LuSparkles,
   LuTarget,
+  LuClapperboard,
   LuWrench,
 } from "react-icons/lu";
 import Container from "@/components/layout/Container.jsx";
@@ -31,6 +32,7 @@ import {
 import { usePublicContent } from "@/hooks/usePublicContent.js";
 import { isConsultationService, servicePages, servicePath } from "@/data/servicePages.js";
 import { consultationBenefits, writtenPlanContents } from "@/data/growthPackages.js";
+import { adSpendNotes, marketingFromLine, marketingPriceCards } from "@/data/marketingPricing.js";
 import PackageCards from "@/components/services/PackageCards.jsx";
 import { PageHero } from "@/components/public/PublicPageHeader.jsx";
 import "@/styles/growth-services.css";
@@ -43,10 +45,10 @@ const specializedIcons = {
   ecommerce: LuShoppingBag,
 };
 
-const marketingIcons = { ads: LuTarget, social: LuShare2, bundle: LuLayers };
-// Google Ads, social media and bundles: no approved price, so no figure here.
-// Google Ads and social media get their own cards; the bundles service is shown
-// as its three packages below them.
+const marketingIcons = { ads: LuTarget, social: LuShare2, bundle: LuLayers, video: LuClapperboard };
+// Google Ads and social media show their published packages (every figure from
+// src/data/marketingPricing.js); video production is priced on request. The
+// bundles service is shown as its three packages below them.
 const marketingServices = servicePages.filter((service) => isConsultationService(service) && !service.packages?.length);
 
 const presets = {
@@ -166,28 +168,44 @@ export default function Pricing() {
 
         <section className="pricing-section-block" id="digital-marketing-pricing" aria-labelledby="marketing-pricing-title">
           <div className="pricing-section-heading">
-            <div><p className="demo-eyebrow">Digital marketing</p><h2 id="marketing-pricing-title">Google Ads, social media and packages</h2></div>
-            <p>Pricing for these services is available on request after a free consultation. Ad budgets are paid directly to Google or Meta and are never part of our fee.</p>
+            <div><p className="demo-eyebrow">Digital marketing</p><h2 id="marketing-pricing-title">Google Ads, social media, video and packages</h2></div>
+            <p>Google Ads, social media and the packages have published monthly and setup fees in CAD, plus applicable taxes. Video production is quoted after a free consultation. Ad budgets are paid directly to Google or Meta and are never part of our fee.</p>
           </div>
           <div className="pricing-specialized-grid pricing-marketing-grid">
             {marketingServices.map((service) => {
               const Icon = marketingIcons[service.iconKey] || LuSparkles;
+              const tiers = marketingPriceCards(service.slug);
               return (
                 <article key={service.slug} className="pricing-specialized-card pricing-marketing-card">
                   <div className="pricing-specialized-icon"><Icon aria-hidden="true" /></div>
                   <div className="pricing-specialized-copy">
-                    <span>Pricing on request</span>
+                    <span>{tiers.length ? `${marketingFromLine(service.slug)} · CAD` : "Pricing on request"}</span>
                     <h3>{service.name}</h3>
                     <p>{service.catalogueDescription}</p>
-                    <p className="pricing-marketing-list-title">{service.pricing.highlightsTitle}</p>
-                    <ul className="pricing-marketing-list">
-                      {service.pricing.highlights.map((item) => (
-                        <li key={item}><LuCircleCheck aria-hidden="true" />{item}</li>
-                      ))}
-                    </ul>
-                    <p className="pricing-marketing-adnote">
-                      Ad spend is paid directly to {service.pricing.adPayee}, separate from our fee.
-                    </p>
+                    {tiers.length ? (
+                      <>
+                        <p className="pricing-marketing-list-title">Packages, plus applicable taxes</p>
+                        <ul className="pricing-marketing-tiers">
+                          {tiers.map((card) => (
+                            <li key={card.key}>
+                              <span>{card.name}</span>
+                              <strong>{card.price}</strong>
+                              <small>+ {card.setup}</small>
+                            </li>
+                          ))}
+                        </ul>
+                      </>
+                    ) : (
+                      <>
+                        <p className="pricing-marketing-list-title">{service.pricing.highlightsTitle}</p>
+                        <ul className="pricing-marketing-list">
+                          {service.pricing.highlights.map((item) => (
+                            <li key={item}><LuCircleCheck aria-hidden="true" />{item}</li>
+                          ))}
+                        </ul>
+                      </>
+                    )}
+                    <p className="pricing-marketing-adnote">{tiers[0]?.adSpendNote || adSpendNotes.none}</p>
                     <div className="pricing-marketing-actions">
                       <ButtonLink
                         size="compact"

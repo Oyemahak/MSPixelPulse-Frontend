@@ -5,9 +5,13 @@
 // founder-led studio can deliver: written scope, approval before anything is
 // published, ad budgets paid separately to the platform.
 //
-// Never add a price, a saving, "unlimited", a response time or a result
-// promise here. Prices stay in the owner's proposal until approved.
+// Prices are published (owner approval, 13 Dec 2026) but never typed here:
+// each package's `pricing` comes from src/data/marketingPricing.js, the single
+// source for every marketing figure. Never add "unlimited", a response time
+// beyond the published limits or a result promise.
 // Keep this file free of heavy imports: the homepage loads it eagerly.
+
+import { bundleCard } from "./marketingPricing.js";
 
 export const packageContactPath = "/contact?service=digital-growth-bundles";
 
@@ -32,11 +36,11 @@ export const growthPackages = [
       "Social media profile setup",
     ],
     includes: [
-      { title: "Website development", body: "A professional website, planned and built with the same process and standards as our published website plans." },
-      { title: "Brand identity support", body: "Your logo, colours and fonts applied consistently across the website and your social media templates." },
-      { title: "Foundational SEO", body: "Page titles, descriptions, headings, site structure and local business details set up properly at launch." },
-      { title: "Analytics setup", body: "Google Analytics and Google Search Console set up in your name, so you can see visits and searches from day one." },
-      { title: "Social media profile setup", body: "Profiles set up with branded images, bios and links on the platforms agreed in your plan." },
+      { title: "Website development", body: "Any of our published website plans, at its published price, planned and built with the same process and standards." },
+      { title: "Brand identity support", body: "A social media template kit in your website's colours and fonts, so your profiles match your site. Logo design is not included." },
+      { title: "Foundational SEO", body: "Expanded local SEO setup: page titles, descriptions, local business details and structured content set up properly at launch." },
+      { title: "Analytics setup", body: "Consent-aware Google Analytics and Google Search Console set up in your name, so you can see visits and searches from day one." },
+      { title: "Social media profile setup", body: "Up to 2 profiles set up with branded images, bios and links that match your website." },
     ],
     notIncluded: [
       "Designing a new logo from scratch",
@@ -45,7 +49,7 @@ export const growthPackages = [
     ],
     limits: [
       "A one-time project: pages, platforms and timeline are fixed in your written proposal",
-      "Ongoing marketing can be added later, on its own or as Business Growth",
+      "Ongoing marketing can be added later at the published prices, on its own or as Business Growth",
     ],
     limitLine: "A one-time launch project. Ongoing marketing is added separately.",
   },
@@ -55,27 +59,28 @@ export const growthPackages = [
     audience: "For established businesses that want visibility, customers and more inquiries.",
     format: "Website work plus monthly marketing",
     highlights: [
-      "Website improvements",
-      "SEO for your services and area",
-      "Google Ads management",
-      "Social media marketing",
-      "Conversion optimization",
+      "A new or redesigned website",
+      "Copywriting and expanded local SEO",
+      "Google Ads Starter",
+      "Social Essentials",
+      "Conversion tracking",
     ],
     includes: [
-      { title: "Website improvements", body: "Updates or a redesign, so the pages your ads and posts send people to explain your services clearly." },
-      { title: "SEO", body: "On-page and local SEO for your services and service area, measured honestly with no ranking promises." },
-      { title: "Google Ads management", body: "Search campaigns in your own Google Ads account, set up, monitored and optimized, with your ad budget paid directly to Google." },
-      { title: "Social media marketing", body: "A monthly content calendar, branded posts and short videos, published after your approval. Paid social runs on Facebook and Instagram through Meta Ads only." },
-      { title: "Conversion optimization", body: "Tracking for calls, forms and bookings, and page changes that make it easier for visitors to contact you." },
+      { title: "Website or redesign", body: "A new or redesigned website at its published price, so the pages your ads and posts send people to explain your services clearly." },
+      { title: "Copywriting and local SEO", body: "Copywriting support and expanded local SEO setup, at their published add-on prices, for your services and service area. No ranking promises." },
+      { title: "Google Ads Starter", body: "One Search campaign in your own Google Ads account, set up, checked weekly and optimized monthly, with your ad budget paid directly to Google." },
+      { title: "Social Essentials", body: "12 branded posts a month on 2 platforms, with captions and scheduling after your approval. Short videos and Meta Ads are add-ons." },
+      { title: "Conversion tracking", body: "Tracking for form submissions and calls, set up with the Google Ads campaign, so the monthly report shows what visitors did." },
     ],
     notIncluded: [
       "Ad budgets, which you pay directly to Google or Meta",
       "Photo and video shoots, and influencer fees",
-      "Paid social on platforms other than Facebook and Instagram",
+      "Meta Ads management, available as an add-on",
       "Email marketing",
     ],
     limits: [
-      "Campaigns, platforms and the number of posts and videos are fixed in your written plan",
+      "Campaigns, platforms and the number of posts are fixed in your written plan",
+      "Minimum term of three months, then month to month",
       "Results depend on your market, budget and offer, so leads, sales and rankings are never guaranteed",
     ],
     limitLine: "Volumes are fixed in your written plan. Leads and rankings are never guaranteed.",
@@ -86,21 +91,19 @@ export const growthPackages = [
     audience: "For businesses that want a reliable long-term digital partner.",
     format: "Ongoing monthly partnership",
     highlights: [
-      "Website maintenance",
-      "Ongoing SEO",
-      "Google Ads and social media",
-      "Content creation",
-      "Monthly performance reporting",
-      "Client portal access and regular check-ins",
+      "Google Ads Growth",
+      "Social Growth",
+      "3 hours of website maintenance a month",
+      "One combined report and a monthly call",
+      "Client portal access and a quarterly local SEO check",
     ],
     includes: [
-      { title: "Website maintenance", body: "Updates, fixes and small improvements that keep your website secure, current and working." },
-      { title: "Ongoing SEO", body: "Regular checks and improvements to your pages and your local search presence." },
-      { title: "Digital marketing", body: "Google Ads and social media managed together, under one plan that covers both." },
-      { title: "Content creation", body: "Posts, short videos and website updates prepared for your approval." },
-      { title: "Performance reporting", body: "One combined monthly report covering your website, ads and social media, in plain language." },
+      { title: "Google Ads Growth", body: "Up to 3 Search campaigns in your own Google Ads account, reviewed weekly, with your ad budget paid directly to Google." },
+      { title: "Social Growth", body: "16 posts a month on 3 platforms, including 4 short videos, published after your approval, with community management on Monday, Wednesday and Friday." },
+      { title: "Website maintenance", body: "3 hours a month of updates, fixes and content changes at the published $25 an hour." },
+      { title: "Performance reporting", body: "One combined monthly report covering your website, ads and social media, in plain language, and a 45-minute call." },
+      { title: "Local SEO check", body: "A quarterly check of your local search presence, included in the report." },
       { title: "Client portal access", body: "Project updates, messages, support requests and invoices in your MSPixelPulse client portal." },
-      { title: "Regular communication", body: "Check-ins with the founder on a schedule agreed in your plan, so priorities stay clear month to month." },
     ],
     notIncluded: [
       "A new website or major redesign, quoted separately at our published prices",
@@ -110,6 +113,7 @@ export const growthPackages = [
     ],
     limits: [
       "A monthly scope agreed in writing; work beyond it is quoted before it starts",
+      "Minimum term of three months, then month to month",
       "Communication and changes happen during business hours",
     ],
     limitLine: "A monthly scope agreed in writing, handled during business hours.",
@@ -121,9 +125,12 @@ export const packageRules = [
   "One founder-led studio: you work directly with the person who plans and does the work",
   "A written scope and price before anything starts",
   "Nothing is published and no campaign launches without your approval",
-  "Ad budgets are paid directly to Google or Meta, separate from our fee",
+  "Published prices in CAD, plus applicable taxes; ad budgets are paid directly to Google or Meta and are never part of our fee",
   "Your domain, website and accounts stay in your name",
 ];
+
+// Each package with its published price card (from marketingPricing.js).
+for (const pkg of growthPackages) pkg.pricing = bundleCard(pkg.key);
 
 export function getGrowthPackage(key) {
   return growthPackages.find((item) => item.key === key);
@@ -133,7 +140,7 @@ export function getGrowthPackage(key) {
 // and why the free consultation comes first.
 export const writtenPlanContents = [
   "The scope: platforms, campaigns or pages, and what is not included",
-  "The fee, and any one-time setup work",
+  "The published fee for your package, and any one-time setup fee",
   "The timeline, and how approvals work",
   "How and when you receive reports",
   "That ad budgets are paid directly to Google or Meta",
@@ -141,6 +148,6 @@ export const writtenPlanContents = [
 
 export const consultationBenefits = [
   "An honest view of whether the service suits your business and budget",
-  "A written plan you can compare and question before you commit",
+  "A recommendation on which package and ad budget fit, in writing, before you commit",
   "No obligation, and no ad spend until you approve a campaign",
 ];

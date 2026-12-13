@@ -12,13 +12,14 @@ import {
   sanitizePageReferrer,
 } from "./analytics.js";
 
-test("uses the production GA4 measurement ID", () => {
-  assert.equal(ANALYTICS_MEASUREMENT_ID, "G-02FD3CJQ9V");
+test("uses the owner's GA4 property as the primary measurement ID", () => {
+  assert.equal(ANALYTICS_MEASUREMENT_ID, "G-NE4X6VC7BV");
+  assert.equal(OWNER_VISIBLE_MEASUREMENT_ID, "G-NE4X6VC7BV");
 });
 
-test("also sends to the GA4 property the owner can open, once each", () => {
-  assert.equal(OWNER_VISIBLE_MEASUREMENT_ID, "G-NE4X6VC7BV");
-  assert.deepEqual(ANALYTICS_MEASUREMENT_IDS, ["G-02FD3CJQ9V", "G-NE4X6VC7BV"]);
+test("sends only to the verified property, never the unverified earlier ID", () => {
+  assert.deepEqual(ANALYTICS_MEASUREMENT_IDS, ["G-NE4X6VC7BV"]);
+  assert.ok(!ANALYTICS_MEASUREMENT_IDS.includes("G-02FD3CJQ9V"));
 });
 
 test("classifies priority AI and search referrers", () => {

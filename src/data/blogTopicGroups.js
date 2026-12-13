@@ -38,6 +38,7 @@ export const blogTopicGroups = [
     services: [
       { label: "Small-business websites", to: "/services/small-business-websites" },
       { label: "Website maintenance", to: "/services/website-maintenance" },
+      { label: "Web design in Brampton", to: "/web-design-brampton" },
     ],
   },
   {
@@ -56,6 +57,7 @@ export const blogTopicGroups = [
     services: [
       { label: "Web development", to: "/services/web-development" },
       { label: "React development", to: "/services/react-development" },
+      { label: "WordPress development", to: "/services/wordpress-development" },
     ],
   },
 ];

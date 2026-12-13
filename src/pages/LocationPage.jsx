@@ -32,6 +32,7 @@ import {
 import { ButtonLink } from "@/components/ui/Button.jsx";
 import { locationPageSeo } from "@/data/discoverabilitySeo.js";
 import { getLocationPage } from "@/data/locationPages.js";
+import { serviceCtaLabels } from "@/data/serviceCtaLabels.js";
 import { servicePath, servicePricingItems } from "@/data/servicePages.js";
 
 export default function LocationPage() {
@@ -84,7 +85,7 @@ export default function LocationPage() {
                 data-analytics-cta="request_free_demo"
                 data-analytics-placement="brampton_hero"
               >
-                Get your free website demo <LuArrowRight aria-hidden="true" />
+                {serviceCtaLabels.demo} <LuArrowRight aria-hidden="true" />
               </Link>
               <Link
                 className="btn btn-glass"
@@ -222,6 +223,7 @@ export default function LocationPage() {
                 heading: "Guides",
                 links: [
                   { to: "/blog/brampton-web-design-conversion-checklist", label: "Brampton web design conversion checklist" },
+                  { to: "/blog/affordable-website-design-brampton-budget-guide", label: "Affordable web design in Brampton" },
                   { to: "/blog/small-business-website-cost-canada", label: "What a small-business website costs in Canada" },
                   { to: "/blog/free-website-demo-before-you-pay", label: "How the free website demo works" },
                 ],

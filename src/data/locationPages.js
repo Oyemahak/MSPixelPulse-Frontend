@@ -1,5 +1,6 @@
-// Location hubs. There is one, on purpose: MSPixelPulse serves Brampton but has
-// no Brampton storefront, and templated city pages would be doorway pages.
+// Location hubs. There is one, on purpose: MSPixelPulse is an online-first
+// Canadian agency with no customer-facing office anywhere, and templated city
+// pages would be doorway pages. Never add a street address or an office claim.
 // Prices are referenced through `pricing.plans` (src/data/plans.js) only.
 export const locationPages = [
   {
@@ -8,21 +9,21 @@ export const locationPages = [
     city: "Brampton",
     region: "Ontario",
     name: "Web Design Brampton",
-    eyebrow: "Serving Brampton businesses",
-    title: "Web design for Brampton businesses that need a clearer path to customers.",
+    eyebrow: "Serving Brampton businesses remotely",
+    title: "Website design and development for Brampton businesses that need a clearer path to customers.",
     summary:
-      "MSPixelPulse plans, designs, builds, and improves responsive websites for businesses serving Brampton and the wider Greater Toronto Area, with published prices and a free demo before you commit.",
+      "MSPixelPulse is an online-first Canadian digital agency that plans, designs, builds and improves websites for Brampton businesses. You see a free demo of your new home page before you commit, every price starts from a published figure, and the person you brief is the person who builds your site.",
     intro:
-      "A useful local-business website should make the offer, service area, proof, and next step easy to understand on a phone. MSPixelPulse combines content structure, responsive design, development, search foundations, and launch testing in one practical workflow, led by the person who builds the site.",
-    seoTitle: "Web Design Brampton | Websites for Local Businesses | MSPixelPulse",
+      "Brampton customers often compare several providers on their phone before they call. A useful local-business website makes the offer, the areas you serve, real proof and the next step obvious on that small screen. MSPixelPulse combines content structure, responsive design, development, search foundations and launch testing in one practical workflow.",
+    seoTitle: "Web Design Brampton | Website Design & Development | MSPixelPulse",
     metaDescription:
-      "Web design for Brampton businesses: responsive websites from $1,000 CAD, WordPress, redesigns, e-commerce, local SEO foundations, and a free website demo.",
+      "Brampton web design and development from an online-first Canadian agency: websites from $1,000 CAD, WordPress, e-commerce, redesigns, local SEO and a free website demo.",
     image: "/hero/mspixelpulse-web-design-collaboration.webp",
     imageAlt: "A business owner and web designer planning a responsive website on a laptop and phone",
     heroProjects: ["unity-and-hope-home-care", "aimze-salon"],
-    lastModified: "2026-12-12",
+    lastModified: "2026-12-13",
     transparency:
-      "MSPixelPulse serves Brampton businesses remotely and across the GTA. This page describes a service area; it does not represent a Brampton storefront.",
+      "MSPixelPulse is an online-first Canadian agency and works with Brampton businesses remotely. There is no Brampton office or storefront: this page describes a service area, not a location.",
     needs: [
       { title: "Say what you do and where", body: "Name the service and the areas you actually cover in plain words, on the first screen, without vague marketing language." },
       { title: "Make contact easy from a phone", body: "Calls, messages, quote requests, bookings, or purchases should take one tap from any page." },
@@ -63,11 +64,57 @@ export const locationPages = [
         ],
       },
       {
-        heading: "How MSPixelPulse works with Brampton clients",
-        body: "MSPixelPulse is a founder-led studio. Mahak Patel plans and builds the work, so the person you brief is the person who delivers it. Projects run remotely by video call, phone, WhatsApp, and email, and every scope is confirmed in a written quote before production starts. Project examples on this page are labelled as live client work, the founder's own freelance projects, the founder's in-house work, or demos.",
+        heading: "How remote web design works for a Brampton business",
+        body: "MSPixelPulse is online-first, so there is no office visit to arrange. Mahak Patel, the founder, plans and builds the work, and the person you brief is the person who delivers it. You can review work from wherever you are, on the devices your customers use.",
+        bullets: [
+          "A short discovery call by video or phone about your services, customers and the areas you cover",
+          "A free demo of your home page, shared as a link you can open on your own phone",
+          "A written quote with the pages, features, price and timeline before any paid work starts",
+          "Drafts reviewed on your devices, with feedback by WhatsApp, email or the private client portal",
+          "Launch checks on forms, mobile layouts and search basics, then support if you want it",
+        ],
         links: [
+          { to: "/free-website-demo?ref=web-design-brampton", label: "How the free website demo works" },
           { to: "/projects", label: "Browse all projects with their labels" },
           { to: "/faq", label: "Read common questions" },
+        ],
+      },
+      {
+        heading: "Website design, development and e-commerce for Brampton",
+        body: "Most Brampton enquiries fall into one of three kinds of project. Each has its own service page with the full scope, so this is a short guide to which one fits.",
+        bullets: [
+          "Website design: a new or replacement site for a service business, with page planning, copy structure and responsive layouts that put calls, quotes or bookings one tap away",
+          "Web development: features a template cannot handle well, such as quote calculators, multi-step booking requests, service-area finders, multi-language pages or a client portal, built in WordPress or React depending on who will edit the site",
+          "E-commerce: product catalogues, mobile checkout, pickup and GTA delivery options, and payment and tax settings configured in the store platform. Your accountant confirms the tax rates; the store applies them",
+        ],
+        links: [
+          { to: "/services/website-design", label: "Website design service" },
+          { to: "/services/web-development", label: "Web development service" },
+          { to: "/services/ecommerce-development", label: "E-commerce development service" },
+        ],
+      },
+      {
+        heading: "Affordable web design in Brampton: where the money goes",
+        body: "A lower price usually means fewer pages, less custom work or more of the content written by you, not a worse website. MSPixelPulse publishes its starting prices so you can compare them with any other Brampton quote: a one-page website from $1,000 CAD, a Starter site of up to five core pages from $2,000 CAD, and focused redesign work from $400 CAD.",
+        bullets: [
+          "Start with the pages that bring enquiries: home, your main services, about and contact",
+          "Supply your own photos and service details to reduce copywriting time",
+          "Add a blog, booking integration or extra languages later, when the core site is working",
+          "Keep the domain and hosting in your own name, so a cheaper start never locks you in",
+        ],
+        links: [
+          { to: "/blog/affordable-website-design-brampton-budget-guide", label: "Affordable web design in Brampton, budget by budget" },
+          { to: "/blog/small-business-website-cost-canada", label: "What a small-business website costs in Canada" },
+          { to: "/pricing", label: "Pricing and plan builder" },
+        ],
+      },
+      {
+        heading: "After launch: support for Brampton websites",
+        body: "A website needs small changes as the business changes: new prices, staff, opening hours, photos and seasonal offers. MSPixelPulse maintains sites it built and sites built by someone else, billed at a published $25 CAD per approved hour with no monthly contract.",
+        links: [
+          { to: "/services/website-maintenance", label: "Website maintenance and support" },
+          { to: "/blog/website-maintenance-small-businesses", label: "What website maintenance includes" },
+          { to: "/blog/local-seo-audit-gta-small-business", label: "Local SEO audit for GTA businesses" },
         ],
       },
     ],
@@ -117,27 +164,39 @@ export const locationPages = [
       "Your domain login, or agreement to register one in your own name",
     ],
     pricing: {
-      plans: ["one-page", "starter", "growth", "redesign"],
+      plans: ["one-page", "starter", "growth", "redesign", "ecommerce", "maintenance"],
       lead: "Prices are the same wherever you are in the GTA. These are published starting points, and your written quote confirms the final scope and price.",
       note: "All prices are in CAD and exclude applicable tax. Hosting, domains, and paid tools are separate unless written into the quote.",
     },
     relatedProjects: [
       "unity-and-hope-home-care",
       "aimze-salon",
-      "nexus-education-private-school",
+      "northstar-home-services",
     ],
     faq: [
       {
-        question: "Does MSPixelPulse serve businesses in Brampton?",
-        answer: "Yes. MSPixelPulse provides website design, development, redesign, e-commerce, SEO foundations, and support for businesses serving Brampton and the wider GTA. The site does not claim a Brampton storefront or office address.",
+        question: "Is MSPixelPulse a web design company in Brampton?",
+        answer: "MSPixelPulse is an online-first Canadian web design and development agency that works with Brampton businesses remotely. It does not have a Brampton office, storefront or street address. The founder, Mahak Patel, plans and builds each project and stays your contact from the first call to launch.",
       },
       {
-        question: "Is MSPixelPulse located in Brampton?",
-        answer: "MSPixelPulse is a founder-led web studio in the Greater Toronto Area. Its published business location is Toronto, Ontario, and it serves Brampton clients remotely. There is no Brampton office to visit.",
+        question: "How does website design work if we never meet in person?",
+        answer: "Projects run by video call, phone, WhatsApp and email. You receive a free demo of your home page as a link to open on your own phone, a written quote before paid work starts, and drafts to review on your devices. Files, feedback and approvals can stay together in a private client portal.",
       },
       {
-        question: "How much does a website cost in Brampton?",
-        answer: "MSPixelPulse publishes its starting prices: from $1,000 CAD for a one-page website, from $2,000 CAD for a Starter site of up to five core pages, and from $3,000 CAD for a Growth site of up to ten. Focused redesign work starts at $400 CAD. The written quote confirms the final price.",
+        question: "How much does website design cost in Brampton?",
+        answer: "MSPixelPulse publishes its starting prices: from $1,000 CAD for a one-page website, from $2,000 CAD for a Starter site of up to five core pages, and from $3,000 CAD for a Growth site of up to ten. Focused redesign work starts at $400 CAD and online stores start at $4,000 CAD. The written quote confirms the final price.",
+      },
+      {
+        question: "Is there affordable web design for a small Brampton business?",
+        answer: "Yes. A one-page website from $1,000 CAD or a Starter site from $2,000 CAD covers what most new service businesses need first. Cost stays lower when you supply your own photos and service details and add extras such as booking or a blog later. Hosting and the domain stay in your name and are paid to those providers.",
+      },
+      {
+        question: "Can MSPixelPulse be our web developer for custom features?",
+        answer: "Yes. Development work includes quote and booking request forms, multi-step enquiries, multi-language pages, client portals and agreed integrations, built in WordPress or React depending on who will edit the site. Each feature is listed in the written quote, so nothing is assumed.",
+      },
+      {
+        question: "Do you build e-commerce websites for Brampton businesses?",
+        answer: "Yes. E-commerce projects start from $4,000 CAD and cover product structure, mobile shopping and checkout, payments, pickup and delivery options, and launch checks. A WordPress site can often add WooCommerce. Payment fees, platform plans and paid apps are separate costs paid to those providers.",
       },
       {
         question: "Can you redesign an existing Brampton business website?",
@@ -146,10 +205,6 @@ export const locationPages = [
       {
         question: "How do I choose the best web designer in Brampton for my business?",
         answer: "Ask who does the work, which portfolio pieces are live client sites rather than demos, who will own the domain and hosting, what is included in the price, and what changes cost after launch. A designer who answers those in writing is easier to trust than one with the lowest headline price.",
-      },
-      {
-        question: "What kind of Brampton business website can MSPixelPulse build?",
-        answer: "Projects can include small-business websites, service websites, WordPress sites, React interfaces, online stores, education websites, redesigns, forms, and approved integrations. The statement of work confirms the exact pages and features.",
       },
       {
         question: "Can my website be in more than one language?",

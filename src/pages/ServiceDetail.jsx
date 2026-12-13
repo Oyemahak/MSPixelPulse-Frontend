@@ -52,6 +52,7 @@ import {
   servicePricingItems,
 } from "@/data/servicePages.js";
 import { packageRules } from "@/data/growthPackages.js";
+import { serviceAreaLinksFor } from "@/data/serviceAreaLinks.js";
 import "@/styles/growth-services.css";
 
 const assurances = [
@@ -360,6 +361,10 @@ export default function ServiceDetail({ slug: slugOverride }) {
               {
                 heading: "Related services",
                 links: relatedServices.map((related) => ({ to: servicePath(related.slug), label: related.name })),
+              },
+              {
+                heading: "Service area",
+                links: serviceAreaLinksFor(service.slug),
               },
             ]}
           />

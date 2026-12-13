@@ -2660,3 +2660,47 @@ html[data-theme] body .public-main .hx-growth-card h3 {
   font-size: var(--type-note);
   line-height: 1.5;
 }
+
+/* Phones: icon, title and badge share one row so eight cards stay compact. */
+@media (max-width: 599px) {
+  .hx-growth-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "icon title badge"
+      "body body body"
+      "more more more";
+    align-items: center;
+    column-gap: 0.8rem;
+    padding: 1.05rem 1.1rem;
+  }
+
+  .hx-growth-top {
+    display: contents;
+  }
+
+  .hx-growth-icon {
+    grid-area: icon;
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .hx-growth-top .hx-badge {
+    grid-area: badge;
+  }
+
+  html[data-theme] body .public-main .hx-growth-card h3 {
+    grid-area: title;
+    margin: 0;
+  }
+
+  .hx-growth-card p {
+    grid-area: body;
+    margin-top: 0.65rem;
+  }
+
+  .hx-growth-more {
+    grid-area: more;
+    margin-top: 0.7rem;
+  }
+}

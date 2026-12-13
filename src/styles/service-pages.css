@@ -1392,3 +1392,17 @@ html[data-theme="light"] body .public-main .svc-cta .svc-cta-button:focus-visibl
   height: 1rem;
   flex: none;
 }
+
+/* One hero image (the marketing pages' labelled illustration): no room is
+   reserved for the overlapping second capture. */
+.svc-showcase.svc-showcase--single {
+  padding: 0;
+}
+
+.svc-showcase--single::before {
+  inset: 6% -2% 8% 4%;
+}
+
+.svc-showcase--single .svc-shot--main figcaption {
+  padding-left: 0;
+}

@@ -493,7 +493,7 @@ export default function Home() {
                     <h3>{item.title}</h3>
                     <p>{item.body}</p>
                     <span className="hx-growth-more">
-                      Explore {item.title.charAt(0).toLowerCase() + item.title.slice(1)}
+                      View service
                       <LuArrowRight aria-hidden="true" />
                     </span>
                   </Link>

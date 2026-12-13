@@ -96,42 +96,47 @@ export default function HeroVideo({ media, className = "" }) {
 
   const source = variant ? media[variant] : null;
 
+  // The pause control is rendered beside (not inside) the media layer: the
+  // layer sits at z-index -1 behind the hero copy, so a control inside it
+  // would be covered by the copy and could not be clicked.
   return (
-    <div ref={wrapRef} className={`hx-hero-media ${className}`.trim()}>
-      <picture>
-        {media?.mobile?.poster && <source media="(max-width: 767px)" srcSet={media.mobile.poster} />}
-        <img
-          className="hx-hero-poster"
-          src={media?.desktop?.poster}
-          alt=""
-          width="1920"
-          height="1080"
-          decoding="async"
-          fetchPriority="high"
-        />
-      </picture>
-      {source && (
-        <video
-          ref={videoRef}
-          key={variant}
-          className={`hx-hero-video${ready ? " is-ready" : ""}`}
-          muted
-          loop
-          autoPlay
-          playsInline
-          preload="auto"
-          disablePictureInPicture
-          disableRemotePlayback
-          aria-hidden="true"
-          tabIndex={-1}
-          poster={source.poster}
-          onPlaying={() => setReady(true)}
-        >
-          {source.webm && <source src={source.webm} type="video/webm" />}
-          <source src={source.mp4} type="video/mp4" />
-        </video>
-      )}
-      <div className="hx-hero-shade" aria-hidden="true" />
+    <>
+      <div ref={wrapRef} className={`hx-hero-media ${className}`.trim()}>
+        <picture>
+          {media?.mobile?.poster && <source media="(max-width: 767px)" srcSet={media.mobile.poster} />}
+          <img
+            className="hx-hero-poster"
+            src={media?.desktop?.poster}
+            alt=""
+            width="1920"
+            height="1080"
+            decoding="async"
+            fetchPriority="high"
+          />
+        </picture>
+        {source && (
+          <video
+            ref={videoRef}
+            key={variant}
+            className={`hx-hero-video${ready ? " is-ready" : ""}`}
+            muted
+            loop
+            autoPlay
+            playsInline
+            preload="auto"
+            disablePictureInPicture
+            disableRemotePlayback
+            aria-hidden="true"
+            tabIndex={-1}
+            poster={source.poster}
+            onPlaying={() => setReady(true)}
+          >
+            {source.webm && <source src={source.webm} type="video/webm" />}
+            <source src={source.mp4} type="video/mp4" />
+          </video>
+        )}
+        <div className="hx-hero-shade" aria-hidden="true" />
+      </div>
       {source && ready && (
         <button
           type="button"
@@ -145,6 +150,6 @@ export default function HeroVideo({ media, className = "" }) {
           {paused ? <LuPlay aria-hidden="true" /> : <LuPause aria-hidden="true" />}
         </button>
       )}
-    </div>
+    </>
   );
 }

@@ -1,6 +1,9 @@
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ["./index.html", "./src/**/*.{js,jsx}"],
+  // `dark:` utilities follow the site's chosen theme (<html data-theme>), never
+  // the operating system's colour scheme (see src/lib/themePreference.js).
+  darkMode: ["selector", '[data-theme="dark"]'],
   theme: {
     extend: {
       colors: {

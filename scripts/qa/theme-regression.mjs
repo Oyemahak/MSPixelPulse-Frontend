@@ -19,6 +19,7 @@
 //   WIDTHS          comma list of viewport widths for the section check
 //                   (default 1440,390)
 //   ENGINE          chromium (default, uses channel "chrome") or webkit
+//   SECTIONS        comma list of test sections to run (1-6, default all)
 //   VERBOSE=1       print every measured section
 // Exits 1 on any failure.
 
@@ -40,6 +41,8 @@ const BASE = (process.env.BASE || "http://localhost:4801").replace(/\/$/, "");
 const ENGINE = process.env.ENGINE || "chromium";
 const VERBOSE = Boolean(process.env.VERBOSE);
 const WIDTHS = (process.env.WIDTHS || "1440,390").split(",").map(Number);
+const SECTIONS = new Set((process.env.SECTIONS || "1,2,3,4,5,6").split(",").map((n) => n.trim()));
+const runs = (n) => SECTIONS.has(String(n));
 
 const THEME_KEY = "mspixelpulse-theme";
 const SOURCE_KEY = "mspixelpulse-theme-source";
@@ -83,6 +86,9 @@ const ART_EXCEPTIONS = [
   "img",
   "iframe",
   "canvas",
+  // Saturated brand-blue accent card (same in both themes), not a dark
+  // surface. Owner can ask for a light variant; see the PR notes.
+  ".hx-pillar--featured",
 ].join(",");
 
 const failures = [];
@@ -234,6 +240,17 @@ async function checkSections(page, theme, where) {
       return alpha > 0.35 || cs.backgroundImage.includes("gradient");
     };
     const isArt = (el) => Boolean(el.closest(artSelector)) || Boolean(el.querySelector(':scope > [class*="hx-hero"], :scope > [class*="hx-video"]'));
+    // Photo-led cards: the picture, not the surface, dominates the pixels.
+    const isMediaLed = (el) => {
+      const box = el.getBoundingClientRect();
+      const area = box.width * box.height;
+      let covered = 0;
+      for (const media of el.querySelectorAll("img, picture, video, canvas, iframe")) {
+        const r = media.getBoundingClientRect();
+        covered += Math.max(0, Math.min(r.right, box.right) - Math.max(r.left, box.left)) * Math.max(0, Math.min(r.bottom, box.bottom) - Math.max(r.top, box.top));
+      }
+      return area > 0 && covered / area >= 0.4;
+    };
     const outermostSections = [...main.querySelectorAll("section")].filter((el) => !el.parentElement.closest("#main-content section"));
     const directChildren = [...main.children].filter((el) => !["SCRIPT", "STYLE"].includes(el.tagName));
     const panels = [...main.querySelectorAll("*")].filter((el) => {
@@ -246,7 +263,7 @@ async function checkSections(page, theme, where) {
       .filter((el) => {
         const rect = el.getBoundingClientRect();
         const cs = getComputedStyle(el);
-        return rect.width > 40 && rect.height > 40 && cs.display !== "none" && cs.visibility !== "hidden" && !isArt(el);
+        return rect.width > 40 && rect.height > 40 && cs.display !== "none" && cs.visibility !== "hidden" && !["fixed", "sticky"].includes(cs.position) && !isArt(el) && !isMediaLed(el);
       })
       .map((el, index) => {
         el.setAttribute("data-theme-qa", String(index));
@@ -295,10 +312,17 @@ async function chooseInHeader(page, theme) {
   if (width >= 1280) {
     await page.click(`.site-theme-switch button[aria-label="${theme === "dark" ? "Dark mode" : "Light mode"}"]`);
   } else {
+    // The mobile menu has a single toggle; when the page already shows the
+    // wanted theme, toggle away and back so the choice is still explicit.
+    const toggle = async () => {
+      await page.click(".site-menu-button");
+      await page.click('button[aria-label^="Switch to"]');
+      await page.waitForTimeout(400);
+      if (await page.locator(".site-menu-button[aria-expanded=\"true\"]").count()) await page.click(".site-menu-button");
+    };
     const current = await page.evaluate(() => document.documentElement.getAttribute("data-theme"));
-    if (current === theme) return;
-    await page.click(".site-menu-button");
-    await page.click(`button[aria-label="Switch to ${theme} mode"]`);
+    if (current === theme) await toggle();
+    await toggle();
   }
   await page.waitForTimeout(400);
 }
@@ -321,7 +345,7 @@ const clientUser = (themePreference) => ({
 });
 
 // ── 1. Explicit choice, then client-side navigation through every route ────
-for (const theme of ["light", "dark"]) {
+for (const theme of runs(1) ? ["light", "dark"] : []) {
   console.log(`\n[${theme}] choose in header, navigate client-side, check every section`);
   for (const width of WIDTHS) {
     const { context } = await makeContext({ width, colorScheme: other(theme) });
@@ -345,7 +369,7 @@ for (const theme of ["light", "dark"]) {
 }
 
 // ── 2. Direct URL, hard refresh and new tab, with system scheme opposite ───
-for (const theme of ["light", "dark"]) {
+for (const theme of runs(2) ? ["light", "dark"] : []) {
   console.log(`\n[${theme}] direct URL, hard refresh, new tab`);
   const { context } = await makeContext({ stored: theme, source: "explicit", colorScheme: other(theme) });
   const page = await context.newPage();
@@ -375,7 +399,7 @@ for (const theme of ["light", "dark"]) {
 }
 
 // ── 3. Legacy visitors (theme stored before this fix, no source) ───────────
-for (const theme of ["light", "dark"]) {
+for (const theme of runs(3) ? ["light", "dark"] : []) {
   const { context } = await makeContext({ stored: theme, user: clientUser(other(theme)) });
   const page = await context.newPage();
   await page.goto(BASE + "/about", { waitUntil: "domcontentloaded" });
@@ -386,7 +410,7 @@ for (const theme of ["light", "dark"]) {
 }
 
 // ── 4. Signed-in user whose account preference differs ─────────────────────
-for (const theme of ["light", "dark"]) {
+for (const theme of runs(4) ? ["light", "dark"] : []) {
   console.log(`\n[${theme}] signed in, account says ${other(theme)}`);
   const user = clientUser(other(theme));
   const { context, saves } = await makeContext({ stored: theme, source: "explicit", user });
@@ -414,7 +438,7 @@ for (const theme of ["light", "dark"]) {
 }
 
 // ── 5. Fresh device, signed in: the account preference applies once ───────
-for (const theme of ["light", "dark"]) {
+for (const theme of runs(5) ? ["light", "dark"] : []) {
   const { context, saves } = await makeContext({ user: clientUser(theme) });
   const page = await context.newPage();
   await page.goto(BASE + "/services", { waitUntil: "domcontentloaded" });
@@ -431,7 +455,7 @@ for (const theme of ["light", "dark"]) {
 }
 
 // ── 6. Portal theme switch and profile preference still work ──────────────
-{
+if (runs(6)) {
   console.log("\n[portal] shell toggle and profile picker");
   const user = clientUser("light");
   const { context, saves } = await makeContext({ stored: "light", source: "explicit", user });

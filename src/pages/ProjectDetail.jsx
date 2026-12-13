@@ -1,4 +1,4 @@
-import { Suspense, lazy } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import {
   LuArrowLeft,
@@ -47,13 +47,26 @@ function afterPageLoad({ hash } = {}) {
   });
 }
 
-// Below the fold and on one page: loaded after the page has loaded (or on
+// True once afterPageLoad resolves. The section below is not rendered (so its
+// chunk is not requested, and nothing suspends) until then.
+function useAfterPageLoad(enabled, hash) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (!enabled) return undefined;
+    let live = true;
+    afterPageLoad({ hash }).then(() => {
+      if (live) setReady(true);
+    });
+    return () => {
+      live = false;
+    };
+  }, [enabled, hash]);
+  return ready;
+}
+
+// Below the fold and on one page: rendered after the page has loaded (or on
 // the first scroll), so it never competes with the hero for LCP.
-const AdminPortalVideo = lazy(() =>
-  afterPageLoad({ hash: "#owner-portal" })
-    .then(() => import("@/components/public/AdminPortalVideo.jsx"))
-    .catch(() => ({ default: () => null })),
-);
+const AdminPortalVideo = lazy(() => import("@/components/public/AdminPortalVideo.jsx"));
 
 const isFictional = (category) => category === "demo" || category === "concept";
 
@@ -130,6 +143,7 @@ function relatedProjectsFor(project, projects) {
 export default function ProjectDetail() {
   const { id } = useParams();
   const { projects: publishedProjects, loading } = usePublicPortfolio();
+  const showOwnerPortal = useAfterPageLoad(projectFeatureVideosFor({ slug: id }).length > 0, "#owner-portal");
   const project = publishedProjects.find((item) => item.slug === id || item.id === id);
 
   if (id === "savora-restaurant-operations") return <Navigate to="/projects/savora-kitchen-table" replace />;
@@ -394,7 +408,7 @@ export default function ProjectDetail() {
                   page that its lazy poster never competes with the hero (LCP). */}
               <ProjectVideos videos={videos} />
 
-              {hasOwnerPortalVideo && (
+              {hasOwnerPortalVideo && showOwnerPortal && (
                 <Suspense fallback={null}>
                   <AdminPortalVideo />
                 </Suspense>

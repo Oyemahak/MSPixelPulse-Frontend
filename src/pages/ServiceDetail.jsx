@@ -1,4 +1,4 @@
-import { Suspense, lazy } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   LuArrowRight,
@@ -76,13 +76,26 @@ function afterPageLoad({ hash } = {}) {
   });
 }
 
-// Below the fold and on one page: loaded after the page has loaded (or on
+// True once afterPageLoad resolves. The section below is not rendered (so its
+// chunk is not requested, and nothing suspends) until then.
+function useAfterPageLoad(enabled, hash) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (!enabled) return undefined;
+    let live = true;
+    afterPageLoad({ hash }).then(() => {
+      if (live) setReady(true);
+    });
+    return () => {
+      live = false;
+    };
+  }, [enabled, hash]);
+  return ready;
+}
+
+// Below the fold and on one page: rendered after the page has loaded (or on
 // the first scroll), so it never competes with the hero for LCP.
-const AdminPortalVideo = lazy(() =>
-  afterPageLoad()
-    .then(() => import("@/components/public/AdminPortalVideo.jsx"))
-    .catch(() => ({ default: () => null })),
-);
+const AdminPortalVideo = lazy(() => import("@/components/public/AdminPortalVideo.jsx"));
 
 const assurances = [
   "Founder-led: you brief the person who plans and builds the work",
@@ -112,6 +125,7 @@ export default function ServiceDetail({ slug: slugOverride }) {
   const params = useParams();
   const slug = slugOverride || params.slug;
   const service = getServicePage(slug);
+  const showAdminPortal = useAfterPageLoad(service?.slug === "website-maintenance");
 
   if (!service) {
     return (
@@ -324,7 +338,7 @@ export default function ServiceDetail({ slug: slugOverride }) {
 
         {/* Website maintenance: the option to make everyday updates yourself
             (the website admin portal video, Unity & Hope with sample data). */}
-        {service.slug === "website-maintenance" && (
+        {showAdminPortal && service.slug === "website-maintenance" && (
           <Suspense fallback={null}>
             <AdminPortalVideo
               variant="embedded"

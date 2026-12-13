@@ -50,7 +50,7 @@ export const googleAdsCostCanadaPost = {
       heading: "What one click costs",
       blocks: [
         "Google Search ads are sold in an auction that runs every time someone searches. Google's help pages say your actual cost per click is often less than your maximum bid, because “you only pay what's minimally required” to beat the ad ranked below yours. Your bid matters, but so does the quality of your ad and landing page.",
-        "Published click prices vary a lot by trade and city. Two examples, both from third parties:",
+        "Published click prices vary a lot by trade and city. Some examples from two third-party sources:",
         table({
           caption: "Example cost-per-click figures (third-party data, not quotes)",
           columns: ["Search or category", "Average cost per click", "Source and notes"],

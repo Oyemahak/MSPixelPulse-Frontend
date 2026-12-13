@@ -97,19 +97,19 @@ export const measureWebsiteAdPerformancePost = {
     {
       heading: "A one-page monthly report",
       blocks: [
-        "Fill this in on the same day each month. It takes about twenty minutes once the setup above is done, and the trend across months is what tells you what to change.",
+        "Copy these lines into a spreadsheet with one column per month, and fill it in on the same day each month. It takes about twenty minutes once the setup above is done, and the trend across months is what tells you what to change.",
         table({
           caption: "Monthly performance report template",
-          columns: ["Line", "Where to find it", "This month", "Last month"],
+          columns: ["Line", "Where to find it"],
           rows: [
-            ["Website visits", "Analytics: reports overview", "", ""],
-            ["Inquiries from the website (forms + calls + bookings)", "Analytics: key events", "", ""],
-            ["Visits and inquiries by source (search, profile, social, ads, email)", "Analytics: traffic acquisition, with tagged links", "", ""],
-            ["Search clicks to service pages", "Search Console: performance, filtered by page", "", ""],
-            ["Profile calls and website clicks", "Business Profile: performance", "", ""],
-            ["Ad cost, conversions, cost per inquiry", "Google Ads: campaigns", "", ""],
-            ["Real inquiries and new customers", "Your inbox, call log or CRM", "", ""],
-            ["One change made this month, and why", "Your notes", "", ""],
+            ["Website visits", "Analytics: reports overview"],
+            ["Inquiries from the website (forms + calls + bookings)", "Analytics: key events"],
+            ["Visits and inquiries by source (search, profile, social, ads, email)", "Analytics: traffic acquisition, with tagged links"],
+            ["Search clicks to service pages", "Search Console: performance, filtered by page"],
+            ["Profile calls and website clicks", "Business Profile: performance"],
+            ["Ad cost, conversions, cost per inquiry", "Google Ads: campaigns"],
+            ["Real inquiries and new customers", "Your inbox, call log or CRM"],
+            ["One change made this month, and why", "Your notes"],
           ],
         }),
         "The last line matters. Writing down what you changed is how you learn whether it helped, instead of guessing months later.",
@@ -159,6 +159,7 @@ export const measureWebsiteAdPerformancePost = {
     sources.adsConversions,
     sources.opcPipedaBrief,
   ],
+  // TODO(NS): consider the Google Ads management service page here once it exists (this guide covers ad conversion tracking).
   relatedService: { to: "/services/website-seo" },
   related: [
     "seo-measurement-small-business-ga4-search-console",

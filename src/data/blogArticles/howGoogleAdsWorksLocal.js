@@ -21,7 +21,7 @@ export const howGoogleAdsWorksLocalPost = {
   publishedAt: BATCH_DATE,
   updatedAt: BATCH_DATE,
   shortAnswer: {
-    text: "Every time someone searches, Google runs an auction among the ads whose keywords match the search and whose location settings include the searcher. Google ranks the ads using your bid **and** the quality of your ad and landing page, and you usually pay less than your maximum bid for each click. For a local business, the parts you control are which searches you appear for, where, when, how much per day, and what the visitor finds after the click.",
+    text: "Every time someone searches, Google runs an auction among the ads whose keywords match the search and whose location settings include the searcher. Google ranks the ads using your bid **and** the quality of your ad and landing page, and you often pay less than your maximum bid for each click. For a local business, the parts you control are which searches you appear for, where, when, how much per day, and what the visitor finds after the click.",
     points: [
       "A relevant ad with a useful landing page can show above a competitor who bids more.",
       "Broad match is Google's default and can show your ad for loosely related searches, so check the search terms report from the first week.",
@@ -36,8 +36,8 @@ export const howGoogleAdsWorksLocalPost = {
           { title: "A search is typed", body: "For example, “emergency electrician brampton” on a phone at 9 pm." },
           { title: "Google finds eligible ads", body: "Ads whose keywords match the search, whose location targeting includes the person, and whose schedule and budget allow them to run." },
           { title: "An auction runs", body: "Google calculates Ad Rank for each ad, first to decide whether it can show at all and then where it appears." },
-          { title: "The ad is shown, labelled as sponsored", body: "Ads appear in clearly marked ad positions. The free results below are ranked separately." },
-          { title: "You pay only if someone clicks", body: "For most Search campaigns you are charged per click, usually less than your maximum bid." },
+          { title: "The ad is shown, labelled as sponsored", body: "Ads appear in clearly marked ad sections, above or below the free results, which are ranked separately." },
+          { title: "You pay only if someone clicks", body: "For most Search campaigns you are charged per click, often less than your maximum bid." },
         ]),
         "Google's own explanation says it runs a separate auction for each ad location on the page, and that your Ad Rank is calculated every time someone searches. That is why your position and price change from one search to the next.",
       ],
@@ -81,7 +81,7 @@ export const howGoogleAdsWorksLocalPost = {
     {
       heading: "Location and schedule: the local part",
       blocks: [
-        "Location targeting is where local businesses most often waste money without noticing. Google lets you target people who are “in, regularly in, or who've shown interest in” your locations. The “interest” part can include someone in another city searching about yours.",
+        "Location targeting is a common place local businesses waste money without noticing. Google lets you target people who are “in, regularly in, or who've shown interest in” your locations. The “interest” part can include someone in another city searching about yours.",
         checklist(
           [
             "Target the area you actually serve: a radius or a list of cities, not the whole province.",
@@ -143,7 +143,7 @@ export const howGoogleAdsWorksLocalPost = {
     },
     {
       question: "How long before I know if it works?",
-      answer: "Most small accounts need a few weeks and at least a hundred or so clicks before patterns mean anything. Decide in advance what cost per inquiry would be acceptable, and judge against that.",
+      answer: "Most small accounts need a few weeks before patterns mean anything; as a rough rule of thumb, aim for at least 100 clicks. Decide in advance what cost per inquiry would be acceptable, and judge against that.",
     },
     {
       question: "Should I use Google's automated campaign types?",

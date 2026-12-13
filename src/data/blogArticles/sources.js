@@ -152,6 +152,11 @@ export const sources = {
     url: "https://support.google.com/analytics/answer/9267568?hl=en",
     note: "How to mark the actions that matter to the business, such as a form submission.",
   },
+  ga4Pii: {
+    label: "Google Analytics Help: Best practices to avoid sending personally identifiable information",
+    url: "https://support.google.com/analytics/answer/6366371?hl=en",
+    note: "Google's policies on keeping names, emails and other PII out of Analytics, and where it commonly leaks in (URLs, page titles, form fields).",
+  },
   ga4CampaignUrls: {
     label: "Google Analytics Help: Collect campaign data with custom URLs",
     url: "https://support.google.com/analytics/answer/10917952?hl=en",
@@ -312,12 +317,12 @@ export const sources = {
   marketMarketingFlow: {
     label: "MarketingFlow: How much does Google Ads cost?",
     url: "https://marketingflow.ca/how-much-does-google-ads-cost/",
-    note: "A Canadian blog estimate of management fees and a practical spend floor. Unsourced estimate.",
+    note: "A Canadian agency's own unsourced estimate of click prices, monthly spend levels and management fees (updated October 2026).",
   },
   localiqBenchmarks: {
     label: "LocaliQ: Search advertising benchmarks",
     url: "https://www.localiq.com/blog/search-advertising-benchmarks/",
-    note: "Average cost-per-click by industry from LocaliQ customer data. US data, USD.",
+    note: "Average cost-per-click by industry from LocaliQ/WordStream customer campaigns. Country and currency not stated, likely mostly USD.",
   },
   // Trust, claims and branding, read 12 December 2026.
   competitionMisleading: {

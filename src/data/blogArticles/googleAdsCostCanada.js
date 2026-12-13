@@ -21,7 +21,7 @@ export const googleAdsCostCanadaPost = {
   publishedAt: BATCH_DATE,
   updatedAt: BATCH_DATE,
   shortAnswer: {
-    text: "Google Ads has two costs. **Ad spend** is what Google charges for clicks; you set the budget and there is no minimum. **Management** is what an agency or freelancer charges to run the account. Canadian published management fees for small accounts mostly start between about $300 and $800 a month, and Canadian guides commonly suggest a few hundred to a few thousand dollars a month in ad spend depending on how competitive your trade and city are. Start with a budget you can afford to lose while you learn, and make sure calls and forms are tracked before you spend it.",
+    text: "Google Ads has two costs. **Ad spend** is what Google charges for clicks; you set the budget and there is no minimum. **Management** is what an agency or freelancer charges to run the account. Canadian published management fees for small accounts mostly start between about $300 and $800 a month, and Canadian agency guides we read suggest roughly $500 to a few thousand dollars a month in ad spend depending on how competitive your trade and city are. Start with a budget you can afford to lose while you learn, and make sure calls and forms are tracked before you spend it.",
     points: [
       "One click on a competitive Toronto search can cost $10 to $30 or more, so a small budget may buy only a few dozen clicks a month.",
       "Google can spend up to twice your daily budget on a busy day, but not more than 30.4 times it in a month.",
@@ -40,7 +40,7 @@ export const googleAdsCostCanadaPost = {
             ["Ad spend (clicks)", "Google, directly, from your own account", "Your average daily budget; you pay per click in most Search campaigns", "Competition for your keywords, your area, and how relevant your ads and landing page are"],
             ["Management fee", "An agency, freelancer or employee", "A flat monthly fee, a percentage of spend, or hourly", "How many campaigns, how much reporting, and whether landing pages are included"],
             ["Setup (one-time)", "The same manager, if they charge it", "Some charge nothing; others charge for account, tracking and first campaigns", "Whether conversion tracking and a landing page already exist"],
-            ["Sales tax", "Google, on your ad spend", "GST/HST applies to Canadian billing addresses", "Your province and whether you add a registration number"],
+            ["Sales tax", "Google, on your ad spend", "GST/HST for Canadian billing addresses without a registration number on file (plus QST in Quebec)", "Your billing address and whether you add a registration number"],
           ],
         }),
         "If you manage the account yourself, the management fee is your own time. That is a real cost too: a small account still needs its search terms reviewed every week or two.",
@@ -58,7 +58,7 @@ export const googleAdsCostCanadaPost = {
             ["“plumber toronto”", "$23.71", "Canopy Media, republishing Semrush data, December 2026. CAD as converted by the publisher"],
             ["“dentist toronto”", "$10.76", "Same source"],
             ["“personal injury lawyer toronto”", "$32.50", "Same source"],
-            ["All industries (United States)", "$5.42", "LocaliQ 2026 search advertising benchmarks, from its own customers. US data, likely USD"],
+            ["All industries (LocaliQ/WordStream customers)", "$5.42", "LocaliQ 2026 search advertising benchmarks. Country and currency not stated, likely mostly USD"],
           ],
           note: "Figures read on 12 December 2026. Your own prices depend on your keywords, area, schedule and ad quality, and can change week to week.",
         }),
@@ -70,17 +70,17 @@ export const googleAdsCostCanadaPost = {
       blocks: [
         "Google does not set a minimum budget. Canadian guides do suggest practical starting ranges, and they are estimates, not rules.",
         ul([
-          "**MarketingFlow** (a Canadian blog estimate, updated October 2026) suggests $500 to $1,000 a month for low to moderate competition in a smaller city, $1,500 to $3,000 for competitive categories in Toronto, Vancouver or Calgary, and $3,000 to $5,000 or more for legal, financial and busy home services in major cities.",
-          "**The Social Shepherd** (a Toronto agency) bands its fees by spend and starts its first band at ad budgets up to $3,000 a month.",
+          "**MarketingFlow** (a Canadian agency's own unsourced estimate, updated October 2026) suggests $500 to $1,000 a month for low to moderate competition in a smaller city, $1,500 to $3,000 for competitive categories in Toronto, Vancouver or Calgary, and $3,000 to $5,000 or more for legal, financial and busy home services in major cities.",
+          "**The Social Shepherd** (a Toronto agency) says $1,500 to $3,000 a month is where campaigns have enough data to optimise, and that below about $1,000 progress is usually slow.",
         ]),
-        "A sensible first budget is one you could lose entirely without harming the business, large enough to buy at least 100 clicks over the test. Below that, you will struggle to tell a good keyword from a lucky week.",
+        "A sensible first budget is one you could lose entirely without harming the business, large enough that, as a rough rule of thumb, you aim for at least 100 clicks over the test. Below that, you will struggle to tell a good keyword from a lucky week.",
         h3("How Google spends your budget"),
         "You set an **average daily budget**. Google's billing page says that on any one day you may be charged up to twice that amount for most campaigns, and in any month no more than 30.4 times it. So a $20 daily budget can spend $40 on a busy Tuesday, but no more than $608 across the month. Google's own example divides a monthly amount by 30.4 to find the daily budget.",
         callout(
           "Budget in plain numbers",
           "Monthly budget ÷ 30.4 = average daily budget. $600 a month ÷ 30.4 ≈ $19.74 a day. Expect individual days to be uneven.",
         ),
-        "Google also charges GST/HST on ad costs for Canadian billing addresses, unless a registration number is added to the account. Check with your accountant how that applies to you.",
+        "Google's help page says GST/HST applies to Canadian billing addresses that have not added a GST/HST registration number to the payments profile (Quebec also has QST), and accounts served by Google Canada are charged sales tax based on the billing address. Ask your accountant how this applies to you.",
       ],
     },
     {
@@ -99,7 +99,7 @@ export const googleAdsCostCanadaPost = {
           ],
           note: "Sources linked below. Prices change; check the provider's page before relying on any figure.",
         }),
-        "Across these pages, entry-level flat fees cluster between about $300 and $800 a month, with mid tiers around $1,000 to $1,500. Percentage-of-spend pricing usually appears once spend reaches several thousand dollars a month. Setup fees range from none to about $2,000.",
+        "Across these pages, entry-level flat fees cluster between about $300 and $800 a month. Higher tiers on these pages run from about $600 to $1,200 a month (Choice OMG's second tier is CAD $2,000), usually tied to more campaigns or higher ad spend. Canopy, the only percentage-based provider here, charges 15–20% of spend with an $800 minimum, so the percentage only matters once spend is in the thousands each month (about $4,000+ at 20%). Of these five, only Casa Media House lists a setup charge ($199 for a new account plus $99 for Google Tag Manager); Canopy and The Social Shepherd state no setup fee.",
         h3("Flat fee or percentage?"),
         "A flat fee is easier to budget and does not reward the manager for spending more of your money. A percentage scales with the work on large accounts but gives the manager a reason to recommend higher budgets. Neither is wrong. Ask how the fee changes if your budget doubles or halves.",
       ],
@@ -142,7 +142,7 @@ export const googleAdsCostCanadaPost = {
           rows: [
             ["Before launch", "Set up conversion tracking for calls and forms; choose one service and one landing page", "So the test measures inquiries, not just clicks"],
             ["Week 1", "Launch one Search campaign, a handful of tightly related keywords, your real service area", "Small and specific is easier to read"],
-            ["Week 2", "Review the search terms report; add negative keywords for irrelevant searches", "This is where most early waste is found"],
+            ["Week 2", "Review the search terms report; add negative keywords for irrelevant searches", "A common source of early waste"],
             ["Weeks 3–4", "Compare cost per inquiry with what a new customer is worth to you", "Decide to stop, adjust or continue with evidence"],
           ],
         }),
@@ -161,7 +161,7 @@ export const googleAdsCostCanadaPost = {
     },
     {
       question: "Does MSPixelPulse publish a Google Ads management price?",
-      answer: "Not yet. Our published prices are on the [pricing page](/pricing) and cover websites and maintenance. If you want help with Google Ads, we will tell you in writing what we would charge before any work starts, and your ad spend stays separate and goes to Google.",
+      answer: "No. Our published prices are on the [pricing page](/pricing) and cover websites and maintenance. Ask us about a Google Ads question and we will tell you plainly whether it is something we can help with.",
     },
     {
       question: "Can Google Ads guarantee leads?",
@@ -183,7 +183,8 @@ export const googleAdsCostCanadaPost = {
     sources.marketMarketingFlow,
     sources.localiqBenchmarks,
   ],
-  // TODO(NS): link the dedicated Google Ads management service page once it exists.
+  // TODO(NS): link the dedicated Google Ads management service page once it exists and its
+  // prices are approved by the owner; until then the related service stays Website SEO.
   relatedService: { to: "/services/website-seo" },
   related: [
     "how-google-ads-works-local-business",

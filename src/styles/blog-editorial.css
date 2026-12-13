@@ -262,6 +262,8 @@
 .blog-article-prose > section > p {
   font-size: 1.04rem;
   line-height: 1.78;
+  /* Example web addresses (such as tagged links) wrap instead of overflowing on phones. */
+  overflow-wrap: anywhere;
 }
 
 .blog-article-prose > section > h3 {

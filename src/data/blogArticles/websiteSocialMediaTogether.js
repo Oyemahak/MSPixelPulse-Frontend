@@ -69,13 +69,15 @@ export const websiteSocialMediaTogetherPost = {
       blocks: [
         "A post about a kitchen renovation should link to the renovation page with photos and a quote form, not to the home page where the visitor has to start over. Your social profiles should link to the website, and the website should link to the profiles you actually keep active, usually in the footer.",
         h3("Tag your social links"),
-        "Google Analytics cannot always tell where a visit came from, especially from apps. Add campaign tags to the links you post, so you can see which platform sends people who go on to contact you. Google's help page lists three parameters to always use: utm_source, utm_medium and utm_campaign. For an Instagram link to a renovation page, that could be:",
-          ul([
-            "**utm_source=instagram** for the platform,",
-            "**utm_medium=social** for the kind of visit,",
-            "**utm_campaign=spring-renovations** for the post or series,",
-          ]),
-          "added to the end of the page address after a question mark and joined with “&”. Google's free Campaign URL Builder can assemble the link for you.",
+        "Google Analytics cannot always tell where a visit came from, especially from apps. Add campaign tags to the links you post, so you can see which platform sends people who go on to contact you. Google's help page lists three parameters to always use: utm_source, utm_medium and utm_campaign.",
+        "Add three tags to the end of the page address, after a question mark, joined with “&”. For an Instagram link to a renovation page:",
+        ul([
+          "**utm_source=instagram** for the platform",
+          "**utm_medium=social** for the kind of visit",
+          "**utm_campaign=spring-renovations** for the post or series",
+        ]),
+        "Put together, the link is: /renovations?utm_source=instagram&utm_medium=social&utm_campaign=spring-renovations",
+        "Google's free Campaign URL Builder can assemble the link for you.",
         "Keep the tags lower case and spelled the same way every time. The monthly reading of those numbers is covered in [measuring website and ad performance](/blog/measure-website-and-ad-performance).",
         callout(
           "What to avoid on the website",
@@ -106,9 +108,9 @@ export const websiteSocialMediaTogetherPost = {
         "If someone helps with your social media, give them a role on the account, not your password. The major platforms build this in:",
         ul([
           "**LinkedIn:** keep yourself as Super admin; give a helper Content admin, which allows posting but not removing other admins.",
-          "**YouTube:** stay the Owner; add a helper as Manager or Editor through channel permissions.",
+          "**YouTube:** stay the Owner; add a helper as Editor (or Editor (Limited) to hide revenue). Editors can upload and publish but cannot manage permissions or delete the channel. Use Manager only for someone you trust to manage access.",
           "**Google Business Profile:** stay the primary owner; add helpers as managers.",
-          "**Facebook and Instagram:** keep full control of the Page in your own name, and give helpers partial or task-based access through Meta's business tools.",
+          "**Facebook and Instagram:** keep full control of the Page in your own name, use the role-based access Meta provides for helpers, and never share your password.",
         ]),
         "When the work ends, remove their access the same day. If a helper created an account for you, make sure the login, recovery email and phone number are yours.",
       ],
@@ -118,7 +120,7 @@ export const websiteSocialMediaTogetherPost = {
       blocks: [
         checklist(
           [
-            "Use only reviews and testimonials from real customers, with permission. Canada's Competition Bureau says testimonials should be used only if they were actually given, or you are authorized in writing to use them.",
+            "Use only reviews and testimonials from real customers. Canada's Competition Bureau says to use testimonials only if they were previously made or published, or if you are authorized in writing to use them, and not to distort their scope. Asking the customer's permission first is good practice too.",
             "If you pay or give free products to someone who posts about you, they should disclose that connection clearly. The Competition Bureau's influencer guidance says a tag or discount code alone is unlikely to be enough.",
             "Use photos of your real work. Label concept images or mock-ups as such.",
             "Use licensed music in videos. TikTok, for example, provides a Commercial Music Library for business accounts.",

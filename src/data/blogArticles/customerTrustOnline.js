@@ -10,7 +10,7 @@ export const customerTrustOnlinePost = {
   pillar: "Marketing & Ads",
   tags: ["Customer trust", "Reviews", "Small business", "Website content", "Privacy"],
   excerpt:
-    "People decide whether to trust a small business in a few minutes of checking: the website, reviews, the Business Profile, a social post. What they look for, how to show proof without exaggerating, the review and advertising rules that apply in Canada, and a checklist you can work through in an afternoon.",
+    "Many people do some quick checking before contacting a small business they have not used: the website, reviews, the Business Profile, a social post. What they look for, how to show proof without exaggerating, the review and advertising rules that apply in Canada, and a checklist you can work through in an afternoon.",
   seoTitle: "How to Improve Customer Trust Online for Small Businesses",
   metaDescription:
     "Build online trust with real proof, honest reviews, clear prices and process, privacy care and consistent details, within Canada's advertising and review rules.",
@@ -32,7 +32,7 @@ export const customerTrustOnlinePost = {
     {
       heading: "What people check before they contact you",
       blocks: [
-        "Most people do some quick checking before calling a business they have not used. Each check answers one worry. Your job is to make the answers easy to find.",
+        "Many people do some quick checking before calling a business they have not used. Each check answers one worry. Your job is to make the answers easy to find.",
         table({
           caption: "The worries behind online checking, and the evidence that answers them",
           columns: ["The worry", "What they look for", "What answers it"],
@@ -68,7 +68,7 @@ export const customerTrustOnlinePost = {
     {
       heading: "Reviews: ask fairly, show honestly",
       blocks: [
-        "Reviews are the proof customers trust most, and the area with the clearest rules.",
+        "Reviews are one of the first things people check, and the area with the clearest rules.",
         checklist(
           [
             "Ask every customer, at a consistent moment, with the same neutral request. Google does not allow businesses to “selectively solicit positive reviews”.",
@@ -86,7 +86,7 @@ export const customerTrustOnlinePost = {
     {
       heading: "Be clear about price and process",
       blocks: [
-        "Uncertainty about cost is one of the biggest reasons people hesitate. You do not have to publish a full price list, but you can remove the mystery:",
+        "Not knowing what something will cost makes many people hesitate. You do not have to publish a full price list, but you can remove the mystery:",
         ul([
           "Publish starting prices or typical ranges where you can, with what they include.",
           "Where every job is quoted, explain how: what you need to know, whether there is a visit, how long it takes, whether quotes are free.",
@@ -104,7 +104,7 @@ export const customerTrustOnlinePost = {
           "Serve the whole site over HTTPS, with no browser warnings.",
           "Ask only for what you need to reply.",
           "Put a one-line note by the form saying what the details are used for and who sees them, with a link to your privacy policy.",
-          "Do not add people to a newsletter because they asked a question. Marketing emails need consent under Canada's anti-spam law.",
+          "Do not put people on an ongoing newsletter just because they asked a question. Under Canada's anti-spam law, an inquiry gives only short-lived implied consent (6 months), so ask for express consent, for example with an unticked opt-in box.",
           "Reply from a business email address on your own domain.",
         ]),
         "Canada's federal privacy law for businesses, PIPEDA, is summarised by the Office of the Privacy Commissioner. This is general guidance, not legal advice.",
@@ -113,7 +113,7 @@ export const customerTrustOnlinePost = {
     {
       heading: "Consistency across the web",
       blocks: [
-        "People cross-check. If the website says you open at 8, Google says 9 and Facebook still shows an old phone number, each mismatch costs a little trust. Keep one list of your business facts and update every profile from it. Google's Business Profile guidelines ask for the real-world business name and accurate details for the same reason.",
+        "People cross-check. If the website says you open at 8, Google says 9 and Facebook still shows an old phone number, each mismatch costs a little trust. Keep one list of your business facts and update every profile from it. Google's Business Profile guidelines also require your real-world business name and accurate address and hours.",
         "Keeping the name, look and facts aligned across the website and social profiles is covered in [how your website and social media work together](/blog/website-and-social-media-work-together).",
       ],
     },

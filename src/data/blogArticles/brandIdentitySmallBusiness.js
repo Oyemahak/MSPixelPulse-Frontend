@@ -59,7 +59,7 @@ export const brandIdentitySmallBusinessPost = {
         "Worked example for a fictional business: “Northline Renovations helps Brampton homeowners with older houses fix drafty windows and doors. We are a two-person licensed team, and the person who quotes is the person who installs.” Every design choice that follows should feel like that sentence: practical, local, personal.",
         callout(
           "Keep claims provable",
-          "“Best in Toronto”, “#1 rated” or “lowest prices” are claims you may be asked to prove. Canada's Competition Bureau judges marketing by its general impression, and advises making performance claims only when they are backed by proper testing. Specific, true statements are both safer and more persuasive.",
+          "“Best in Toronto”, “#1 rated” or “lowest prices” are claims you may be asked to prove. Under the Competition Act, both the literal meaning of an ad and the general impression it gives are considered, and the Competition Bureau advises making performance claims only when they are backed by an adequate and proper test. Specific, true statements are both safer and more persuasive.",
         ),
       ],
     },

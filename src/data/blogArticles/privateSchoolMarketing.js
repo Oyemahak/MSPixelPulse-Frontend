@@ -10,7 +10,7 @@ export const privateSchoolMarketingPost = {
   pillar: "Education & LMS",
   tags: ["Private schools", "School marketing", "Ontario", "Admissions", "Google Ads"],
   excerpt:
-    "Parents choosing a private school are told by the Ontario government to do their own research and ask hard questions. Marketing that answers those questions clearly, on the website first, then through search, ads, social and email, earns more trust than marketing that avoids them. A practical plan, with the rules that apply.",
+    "Parents choosing a private school are told by the Ontario government to do their own research and ask specific questions. Marketing that answers those questions clearly, on the website first, then through search, ads, social and email, earns more trust than marketing that avoids them. A practical plan, with the rules that apply.",
   seoTitle: "Digital Marketing for Private Schools in Ontario",
   metaDescription:
     "A parent-first digital marketing plan for Ontario private schools: answer the questions Ontario tells parents to ask, then use search, ads, social and email.",
@@ -75,7 +75,7 @@ export const privateSchoolMarketingPost = {
             "An admissions page with every step, dates and documents, and a clear tour or enquiry button.",
             "Real photos of your campus and classes, used with written consent.",
             "Policies parents ask about, in accessible formats.",
-            "Fast, readable pages on a phone. Many parents research during short breaks.",
+            "Fast, readable pages on a phone, where many parents are likely to do their research.",
           ],
           "Website basics for admissions",
         ),
@@ -87,7 +87,7 @@ export const privateSchoolMarketingPost = {
       blocks: [
         "Parents search for combinations of grade, approach, location and need: “private elementary school Mississauga”, “IB school Oakville”, “small class high school OSSD Brampton”. Each distinct program or audience deserves its own useful page.",
         ul([
-          "**Google Business Profile:** claim it, use the school's real name without added keywords, set the right category, add accurate hours and photos, and reply to reviews.",
+          "**Google Business Profile:** claim it, use the school's real name with no added descriptions or locations, set the most specific category, add real photos, and reply to reviews. Google's guidelines ask schools not to list opening hours, so put office or tour hours on your website instead.",
           "**Program pages:** one per real program, with the words parents use.",
           "**Answer real questions:** a page on fees, on transferring mid-year, on what OSSD credits mean for your school.",
           "**Consistency:** the same name, address and phone on your site, profile and directories.",
@@ -109,7 +109,7 @@ export const privateSchoolMarketingPost = {
       heading: "Social media and email, with consent",
       blocks: [
         h3("Social: show school life, protect students"),
-        "Short posts showing real classes, events, teachers and student work are the most convincing marketing a school has. They also involve children. Get written consent from parents before posting identifiable students, respect opt-outs, avoid names with faces, and turn off location tags on posts from the campus. The Privacy Commissioner of Canada's consent guidelines take the position that, in all but exceptional cases, consent for children under 13 should come from a parent or guardian.",
+        "Short posts showing real classes, events, teachers and student work show parents what the school is actually like. They also involve children. Get written consent from parents before posting identifiable students, respect opt-outs, avoid names with faces, and turn off location tags on posts from the campus. The Privacy Commissioner of Canada's consent guidelines take the position that, in all but exceptional cases, consent for children under 13 should come from a parent or guardian.",
         h3("Email: only to families who agreed"),
         "Open-house invitations and enrolment reminders are commercial electronic messages under Canada's anti-spam law (CASL) when they promote enrolment. Send them only with express consent, such as a tick-box on the enquiry form that the parent selects themselves, or within the time-limited implied consent CASL allows after an enquiry. The government's guidance gives 6 months for inquiries and up to 2 years for existing business relationships. Every email needs the school's identity, contact details and a working unsubscribe.",
       ],

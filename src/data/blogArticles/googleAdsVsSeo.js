@@ -45,7 +45,7 @@ export const googleAdsVsSeoPost = {
           columns: ["", "Google Ads", "SEO"],
           rows: [
             ["How you pay", "Per click, to Google, plus any management fee", "In time or fees for content, technical work and your Business Profile"],
-            ["Speed", "Ads can run within days of setup", "Usually months; new pages need to be found, understood and trusted"],
+            ["Speed", "Ads can run within days of setup", "Google says changes can take from a few hours to several months to show; for a new local site, expect months rather than weeks"],
             ["When you stop", "Visibility stops with the budget", "Pages keep their visibility for a while, then drift if neglected"],
             ["Control", "You choose searches, areas, hours and daily budget", "You control the pages; Google decides rankings"],
             ["Predictability", "Spend is predictable; results still are not", "Neither spend nor results are guaranteed"],
@@ -62,7 +62,7 @@ export const googleAdsVsSeoPost = {
         ul([
           "**You need inquiries soon,** for example a new business, a new location or a seasonal service.",
           "**Your offer is clear and specific,** so an ad can say exactly what you do and where.",
-          "**A new customer is worth enough** to pay for the clicks it takes to win one. If clicks in your trade cost $10 and one in fifteen becomes a paying customer, each customer costs about $150 in clicks alone. Use your own numbers.",
+          "**A new customer is worth enough** to pay for the clicks it takes to win one. If clicks in your trade cost $10 and one in fifteen becomes a paying customer, each customer costs about $150 in clicks alone (invented round numbers to show the arithmetic, not a benchmark). Use your own numbers.",
           "**You want to test demand** before investing in pages, for example to see whether people search for a new service at all.",
           "**Your landing page is ready,** with tracked calls and forms.",
         ]),
@@ -76,7 +76,7 @@ export const googleAdsVsSeoPost = {
           "**Your budget cannot support paid clicks** in a competitive trade.",
           "**People search for your service steadily** all year, so a page that ranks keeps paying back.",
           "**Your website has gaps** that hurt both channels: one generic Services page, no area information, a slow mobile site.",
-          "**You can wait.** SEO is usually measured in months, and no one can honestly promise a ranking.",
+          "**You can wait.** Google says changes can take from a few hours to several months to show; for a new local site, expect months rather than weeks. No one can honestly promise a ranking.",
         ]),
         "For a small local business, SEO starts with basics: a complete and accurate Google Business Profile, one clear page per main service, the area you serve, real proof, and a site that is fast on phones. Google's SEO Starter Guide is a good, plain introduction. Local specifics are in the [local SEO audit for GTA small businesses](/blog/local-seo-audit-gta-small-business).",
       ],
@@ -87,7 +87,7 @@ export const googleAdsVsSeoPost = {
         "The two channels help each other in practical ways, without any ranking “boost”:",
         ul([
           "**Ads give you search data quickly.** The search terms report shows the words customers actually use, which tells you which pages to write.",
-          "**SEO lowers how much you rely on ads.** As service pages start to rank, you can reduce bids on searches you already appear for for free.",
+          "**SEO lowers how much you rely on ads.** As service pages start to rank, you can reduce bids on searches where you already appear in the free results.",
           "**The same landing page serves both.** A clear service page improves ad quality and is what organic visitors need too.",
           "**Brand searches grow from both.** People who saw your ad or page often search your name later, which your profile and site should answer well.",
         ]),
@@ -127,7 +127,7 @@ export const googleAdsVsSeoPost = {
     },
     {
       question: "How long does SEO take for a local business?",
-      answer: "Usually months, and it depends on competition, how much useful content you have and how established the site is. Treat any fixed timeline or guaranteed position as a warning sign.",
+      answer: "Google says changes can take from a few hours to several months to show; for a new local site, expect months rather than weeks. It also depends on competition, how much useful content you have and how established the site is. Treat any fixed timeline or guaranteed position as a warning sign.",
     },
     {
       question: "Can I stop ads once SEO works?",

@@ -1203,8 +1203,9 @@ html[data-theme="dark"] .cs-filter-chip[aria-pressed="true"] {
   font-weight: 750;
 }
 
+/* A dark inset: white-on-blue counts measured 4.23:1 with a white one. */
 .cs-filter-chip[aria-pressed="true"] .cs-filter-count {
-  background: rgba(255, 255, 255, 0.22);
+  background: rgba(15, 23, 42, 0.22);
 }
 
 .cs-filter-row {

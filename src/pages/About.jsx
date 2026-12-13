@@ -20,6 +20,8 @@ import { seoPages } from "@/data/seoPages.js";
 import { PageHero } from "@/components/public/PublicPageHeader.jsx";
 import { ButtonAnchor, ButtonLink } from "@/components/ui/Button.jsx";
 import PortalExperience from "@/components/public/PortalExperience.jsx";
+import HumanPhoto from "@/components/public/HumanPhoto.jsx";
+import { sitePhotos } from "@/data/sitePhotos.js";
 
 const principles = [
   "Plan structure before decoration",
@@ -114,7 +116,11 @@ export default function About() {
             <h2 id="about-approach-heading">A useful website starts with the people using it.</h2>
             <p>We start with the audience, the offer, and the next action. The design follows that structure.</p>
           </div>
-          <div className="about-approach-grid">
+          <div className="about-approach-grid about-approach-grid--photo">
+            <HumanPhoto
+              photo={sitePhotos.cafeOwners}
+              sizes="(min-width: 1280px) 24rem, (min-width: 1024px) 31vw, (min-width: 768px) 92vw, 92vw"
+            />
             <div className="about-audience">
               <h3>Who we help</h3>
               <ul>

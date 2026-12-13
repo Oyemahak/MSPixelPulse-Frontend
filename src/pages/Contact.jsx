@@ -22,6 +22,8 @@ import {
   readPlanSearchParams,
   sanitizeBuilderSelection,
 } from "@/lib/planBuilder.js";
+import HumanPhoto from "@/components/public/HumanPhoto.jsx";
+import { sitePhotos } from "@/data/sitePhotos.js";
 import "@/styles/growth-services.css";
 
 // Google Ads, social media and bundles: the inquiry is about marketing, not a website build.
@@ -534,6 +536,7 @@ export default function Contact() {
           </form>
 
           <aside className="contact-side-card">
+            <HumanPhoto photo={sitePhotos.videoCall} className="hp-photo--contact" sizes="(min-width: 900px) 22rem, 92vw" />
             <h2>{demoMode ? "What happens next" : "How we’ll respond"}</h2>
             <ul>
               {demoMode ? (

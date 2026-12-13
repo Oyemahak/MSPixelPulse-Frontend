@@ -54,6 +54,8 @@ import {
 } from "@/data/servicePages.js";
 import { packageRules } from "@/data/growthPackages.js";
 import { serviceAreaLinksFor } from "@/data/serviceAreaLinks.js";
+import HumanPhoto from "@/components/public/HumanPhoto.jsx";
+import { servicePhotos } from "@/data/sitePhotos.js";
 import "@/styles/growth-services.css";
 
 // Resolves 1.5 s after the load event (then idle), or on the first scroll,
@@ -265,6 +267,7 @@ export default function ServiceDetail({ slug: slugOverride }) {
               <h3>Who it is for</h3>
               <Checklist items={service.audience} />
             </div>
+            <HumanPhoto photo={servicePhotos[service.slug]} className="hp-photo--service" sizes="(min-width: 1280px) 30rem, (min-width: 1024px) 38vw, 92vw" />
           </div>
           <ProblemList items={service.problems} />
         </section>

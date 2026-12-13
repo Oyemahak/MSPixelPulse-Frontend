@@ -1,0 +1,503 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   Homepage industry showcase ("is-") and "Your website. Your business. Your
+   control." ("wc-"). Imported by HomeShowcaseSections.jsx, which Home.jsx
+   loads lazily, so none of this is in the render-blocking stylesheet.
+
+   Devices: the laptop and phone come from DeviceMockup.jsx (drawing in
+   device-mockup.css) and use the hero's geometry: every size is a multiple of
+   --lw, the laptop lid's width; the composition is 1.25 x 0.725 --lw, laptop
+   (1.14 wide) on the left raised 0.03, phone (0.27 wide) at the right corner.
+   ───────────────────────────────────────────────────────────────────────── */
+
+html[data-theme="light"] {
+  --is-stage-bg: linear-gradient(155deg, #eaf1ff 0%, #f5f8fd 55%, #eef3fb 100%);
+  --is-stage-ring: rgba(29, 78, 216, 0.08);
+}
+
+html[data-theme="dark"] {
+  --is-stage-bg: linear-gradient(155deg, rgba(59, 130, 246, 0.16) 0%, rgba(15, 23, 42, 0.5) 60%, rgba(30, 41, 59, 0.55) 100%);
+  --is-stage-ring: rgba(148, 163, 184, 0.12);
+}
+
+/* ── Device stage (shared by the cards and the control section) ────────── */
+
+.is-stage {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  container-type: inline-size;
+  background: var(--is-stage-bg);
+  box-shadow: inset 0 0 0 1px var(--is-stage-ring);
+}
+
+.is-devices {
+  --lw: calc(100cqw * 0.66);
+  position: absolute;
+  bottom: 7cqw;
+  left: 50%;
+  width: calc(var(--lw) * 1.25);
+  height: calc(var(--lw) * 0.725);
+  transform: translateX(-50%);
+}
+
+.is-device {
+  position: absolute;
+  display: block;
+}
+
+.is-device--laptop {
+  bottom: calc(var(--lw) * 0.03);
+  left: 0;
+  width: calc(var(--lw) * 1.14);
+}
+
+.is-device--phone {
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  width: calc(var(--lw) * 0.27);
+}
+
+/* Phones: a slightly shorter stage keeps each card compact. */
+@media (max-width: 639px) {
+  .is-card .is-stage {
+    aspect-ratio: 16 / 9;
+  }
+
+  .is-card .is-devices {
+    --lw: calc(100cqw * 0.6);
+    bottom: 5cqw;
+  }
+}
+
+/* Compact stage (more industries): the laptop alone, centred. */
+.is-stage--compact .is-devices {
+  --lw: calc(100cqw * 0.74);
+  bottom: 6cqw;
+  width: calc(var(--lw) * 1.14);
+  height: auto;
+}
+
+.is-stage--compact .is-device--laptop {
+  position: relative;
+  bottom: 0;
+}
+
+/* ── Industry cards ─────────────────────────────────────────────────────── */
+
+.is-grid {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  .is-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.1rem;
+  }
+}
+
+@media (min-width: 1200px) {
+  .is-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.is-card {
+  display: flex;
+  min-width: 0;
+}
+
+.is-card > article {
+  display: flex;
+  overflow: hidden;
+  width: 100%;
+  flex-direction: column;
+  border: 1px solid var(--surface-border);
+  border-radius: 1.25rem;
+  background: var(--hx-card);
+  box-shadow: var(--surface-shadow);
+  transition:
+    border-color 250ms var(--ease-out),
+    box-shadow 250ms var(--ease-out);
+}
+
+.is-card:hover > article,
+.is-card:focus-within > article {
+  border-color: color-mix(in srgb, var(--hx-accent) 38%, transparent);
+}
+
+.is-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 1.05rem 1.15rem 1.2rem;
+}
+
+.is-meta {
+  margin: 0 0 0.55rem;
+}
+
+html[data-theme] body .public-main .is-body h3 {
+  margin: 0;
+  color: var(--ink-strong);
+  font-size: var(--type-h3, 1.125rem);
+  line-height: 1.3;
+}
+
+.is-project {
+  margin: 0.2rem 0 0;
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.is-benefits {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0.85rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.is-benefits li {
+  display: flex;
+  gap: 0.5rem;
+  color: var(--ink);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.is-benefits svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  margin-top: 0.15rem;
+  color: var(--hx-accent);
+}
+
+.is-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  margin-top: auto;
+  padding-top: 1.1rem;
+}
+
+.is-action svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.is-link {
+  font-size: 0.9rem;
+}
+
+/* ── More industries ────────────────────────────────────────────────────── */
+
+.is-more {
+  margin-top: clamp(2rem, 1.5rem + 2vw, 3rem);
+}
+
+html[data-theme] body .public-main .is-more-title {
+  margin: 0 0 1rem;
+  color: var(--ink-strong);
+  font-size: clamp(1.1rem, 1rem + 0.4vw, 1.3rem);
+  line-height: 1.3;
+  text-align: center;
+}
+
+.is-more-grid {
+  display: grid;
+  gap: 0.85rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 720px) {
+  .is-more-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .is-more-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.is-more-card {
+  display: flex;
+  min-width: 0;
+}
+
+.is-more-card > article {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(6.5rem, 34%) minmax(0, 1fr);
+  gap: 0.9rem;
+  align-items: center;
+  padding: 0.7rem;
+  border: 1px solid var(--surface-border);
+  border-radius: 1.1rem;
+  background: var(--hx-card);
+  transition: border-color 250ms var(--ease-out);
+}
+
+.is-more-card:hover > article,
+.is-more-card:focus-within > article {
+  border-color: color-mix(in srgb, var(--hx-accent) 38%, transparent);
+}
+
+.is-more-card .is-stage {
+  border-radius: 0.8rem;
+}
+
+.is-more-body {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+html[data-theme] body .public-main .is-more-body h4 {
+  margin: 0.15rem 0 0;
+  color: var(--ink-strong);
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+.is-more-body p {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
+.is-more-body .is-project {
+  display: inline;
+  margin: 0;
+  color: var(--ink);
+  font-size: inherit;
+}
+
+.is-more-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.9rem;
+}
+
+.is-more-actions .is-link {
+  font-size: 0.84rem;
+}
+
+.is-note {
+  max-width: 46rem;
+  margin: clamp(1.5rem, 1rem + 1.5vw, 2.25rem) auto 0;
+  color: var(--ink-muted);
+  font-size: 0.86rem;
+  line-height: 1.55;
+  text-align: center;
+  text-wrap: pretty;
+}
+
+/* ── Your website. Your business. Your control. ────────────────────────── */
+
+.wc-grid {
+  display: grid;
+  gap: clamp(1.75rem, 1rem + 3vw, 3.5rem);
+  align-items: center;
+}
+
+@media (min-width: 1024px) {
+  .wc-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  }
+}
+
+.wc-copy {
+  max-width: 40rem;
+  margin-bottom: 0;
+}
+
+.wc-features {
+  gap: 0.55rem;
+  margin-top: 1.25rem;
+}
+
+.wc-features li {
+  font-size: 0.95rem;
+}
+
+.wc-note {
+  margin: 1.25rem 0 0;
+  padding: 0.85rem 1rem;
+  border-left: 3px solid var(--hx-accent);
+  border-radius: 0 0.75rem 0.75rem 0;
+  background: var(--hx-accent-soft);
+  color: var(--ink);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.wc-note strong {
+  color: var(--ink-strong);
+}
+
+.wc-visual {
+  min-width: 0;
+  margin: 0;
+}
+
+.wc-stage {
+  border-radius: 1.5rem;
+  aspect-ratio: 16 / 11;
+}
+
+.wc-stage .is-devices {
+  --lw: calc(100cqw * 0.68);
+  bottom: 8cqw;
+}
+
+.wc-visual figcaption,
+.wc-pair > figcaption {
+  margin-top: 0.75rem;
+  color: var(--ink-muted);
+  font-size: 0.84rem;
+  line-height: 1.5;
+  text-align: center;
+  text-wrap: pretty;
+}
+
+.wc-pair {
+  margin: clamp(2rem, 1.5rem + 2.5vw, 3.5rem) 0 0;
+}
+
+.wc-pair-grid {
+  display: grid;
+  gap: 0.9rem;
+  justify-items: center;
+}
+
+@media (min-width: 768px) {
+  .wc-pair-grid {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 1.1rem;
+    align-items: center;
+  }
+}
+
+.wc-pair-item {
+  width: 100%;
+  min-width: 0;
+}
+
+.wc-pair-step {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0 0 0.6rem;
+  color: var(--ink-strong);
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.wc-pair-step span {
+  display: grid;
+  width: 1.6rem;
+  height: 1.6rem;
+  flex: none;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--hx-accent);
+  color: #ffffff;
+  font-size: 0.8rem;
+}
+
+html[data-theme="dark"] .wc-pair-step span {
+  color: #0b1220;
+}
+
+.wc-pair-frame {
+  overflow: hidden;
+  border: 1px solid var(--surface-border);
+  border-radius: 0.9rem;
+  background: #ffffff;
+  box-shadow: var(--surface-shadow);
+}
+
+.wc-pair-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Phones: the phone-sized captures, kept to a comfortable width. */
+@media (max-width: 767px) {
+  .wc-pair-frame {
+    max-width: 22rem;
+    margin-inline: auto;
+  }
+
+  .wc-pair-step {
+    justify-content: center;
+  }
+}
+
+.wc-pair-arrow {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--hx-accent-soft);
+  color: var(--hx-accent);
+  transform: rotate(90deg);
+}
+
+.wc-pair-arrow svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .wc-pair-arrow {
+    margin-top: 2rem;
+    transform: none;
+  }
+}
+
+.home-trust-points {
+  margin-top: 0;
+}
+
+/* ── Motion: a small lift on hover and keyboard focus (transform only) ── */
+
+@media (prefers-reduced-motion: no-preference) {
+  .is-card .is-devices,
+  .is-more-card .is-devices {
+    transition: transform 450ms var(--ease-out);
+  }
+
+  .is-card .is-device--phone {
+    transition: transform 450ms var(--ease-out);
+  }
+
+  .is-card:hover .is-devices,
+  .is-card:focus-within .is-devices,
+  .is-more-card:hover .is-devices,
+  .is-more-card:focus-within .is-devices {
+    transform: translate(-50%, -3%);
+  }
+
+  .is-card:hover .is-device--phone,
+  .is-card:focus-within .is-device--phone {
+    transform: translateY(-4%);
+  }
+}

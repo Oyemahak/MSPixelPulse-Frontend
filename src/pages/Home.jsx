@@ -71,6 +71,22 @@ const HeroShowcase = lazy(() =>
     .catch(() => ({ default: () => null })),
 );
 
+// Industry showcase, "Your control" and trust points (below the fold): loaded
+// after the page has loaded, so their code, captures and stylesheet never
+// compete with the hero. The placeholder keeps roughly their height.
+function afterLoad() {
+  return new Promise((resolve) => {
+    const idle = () => ("requestIdleCallback" in window ? window.requestIdleCallback(resolve, { timeout: 1500 }) : resolve());
+    if (document.readyState === "complete") idle();
+    else window.addEventListener("load", idle, { once: true });
+  });
+}
+const HomeShowcaseSections = lazy(() =>
+  afterLoad()
+    .then(() => import("@/components/public/HomeShowcaseSections.jsx"))
+    .catch(() => ({ default: () => null })),
+);
+
 // Link to a dedicated service page when it exists, otherwise to its closest parent.
 const servicePath = (slug, fallback) => serviceUrl(hasService(slug) ? slug : fallback);
 
@@ -122,17 +138,6 @@ const growthIcons = {
   support: LuLifeBuoy,
   custom: LuPuzzle,
 };
-
-const industries = [
-  { name: "Restaurants and cafés", slug: "savora-kitchen-table" },
-  { name: "Salons and wellness", slug: "aimze-salon" },
-  { name: "Schools and education", slug: "nexus-education-private-school" },
-  { name: "Weddings and events", slug: "wedding-and-events" },
-  { name: "Real estate", slug: "ms-pixelpulse-realty-group" },
-  { name: "Home services", slug: "northstar-home-services" },
-  { name: "Home care and clinics", slug: "unity-and-hope-home-care" },
-  { name: "Professional services", slug: "aurel-immigration-legal" },
-];
 
 const redesignBefore = [
   "Visitors cannot tell what you offer within a few seconds",
@@ -588,44 +593,10 @@ export default function Home() {
         </Container>
       </section>
 
-      {/* ── Industries ───────────────────────────────────────── */}
-      <section data-reveal className="hx-section hx-section--band" aria-labelledby="home-industries-title">
-        <Container>
-          <header className="hx-heading hx-heading--center">
-            <p className="hx-eyebrow">Industries</p>
-            <h2 id="home-industries-title">See what a website could look like in your industry.</h2>
-            <p>Explore client work and clearly labelled concept websites, then request a free demo shaped around your own business.</p>
-          </header>
-          <div className="hx-industries">
-            {industries.map((industry) => {
-              const project = bySlug(industry.slug);
-              if (!project) return null;
-              return (
-                <Link key={industry.name} to={`/projects/${industry.slug}`} className="hx-industry">
-                  <img
-                    src={project.thumb}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    width="1200"
-                    height="750"
-                    onError={(event) => applyProjectImageFallback(event, project.title)}
-                  />
-                  <span className="hx-industry-copy">
-                    <strong>{industry.name}</strong>
-                    <small><span className="hx-industry-project">{project.title} · </span>{project.label}</small>
-                  </span>
-                </Link>
-              );
-            })}
-          </div>
-          <p className="hx-center-link">
-            <Link to={freeDemoPath} data-analytics-cta="request_free_demo" data-analytics-placement="home_industries">
-              Request a free demo for your industry <LuArrowRight aria-hidden="true" />
-            </Link>
-          </p>
-        </Container>
-      </section>
+      {/* ── Industry showcase, "Your control" and trust points ─ */}
+      <Suspense fallback={<div className="hx-lazy-sections" aria-hidden="true" />}>
+        <HomeShowcaseSections />
+      </Suspense>
 
       {/* ── Redesign comparison ──────────────────────────────── */}
       <section data-reveal className="hx-section" aria-labelledby="home-redesign-title">

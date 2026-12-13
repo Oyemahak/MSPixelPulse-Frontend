@@ -99,3 +99,7 @@ export const portalPromoVideo = {
   orientation: "landscape",
   note: "Narration is synthetic (text-to-speech). The portal shows a fictional demo client with sample data. People shown are stock actors, not MSPixelPulse clients.",
 };
+
+// Kept in its own module so it stays out of the main bundle (only the home
+// control section, the Unity & Hope case study and website maintenance use it).
+export { adminPortalVideo } from "./adminPortalVideo.js";

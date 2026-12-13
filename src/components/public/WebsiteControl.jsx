@@ -3,6 +3,8 @@ import { LuArrowRight, LuCheck, LuMoveRight, LuSparkles } from "react-icons/lu";
 import Container from "@/components/layout/Container.jsx";
 import { DeviceLaptop, DevicePhone } from "@/components/public/DeviceMockup.jsx";
 import { freeDemoPath } from "@/data/freeDemo.js";
+import VideoPlayer from "@/components/public/VideoPlayer.jsx";
+import { adminPortalVideo } from "@/data/media.js";
 
 // "Your website. Your business. Your control." The owner dashboard idea, shown
 // with the real Unity & Hope owner portal.
@@ -152,6 +154,21 @@ export default function WebsiteControl() {
             from a local copy with fictional data; no real inquiries, reviews or client details are shown.
           </figcaption>
         </figure>
+
+        {/* The website admin portal video: the same owner portal and the same
+            sample edit, narrated. Only the lazy poster loads until Play. */}
+        {adminPortalVideo && (
+          <div className="wc-video">
+            <div className="wc-video-copy">
+              <h3>Watch the owner portal in action</h3>
+              <p>
+                A short tour with sample data: edit a service and see the public page update, keep notes on inquiries,
+                approve reviews, and publish articles and images.
+              </p>
+            </div>
+            <VideoPlayer {...adminPortalVideo} posterLoading="lazy" />
+          </div>
+        )}
       </Container>
     </section>
   );

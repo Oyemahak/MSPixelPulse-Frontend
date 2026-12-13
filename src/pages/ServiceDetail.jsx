@@ -1,3 +1,4 @@
+import { Suspense, lazy, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   LuArrowRight,
@@ -55,6 +56,47 @@ import { packageRules } from "@/data/growthPackages.js";
 import { serviceAreaLinksFor } from "@/data/serviceAreaLinks.js";
 import "@/styles/growth-services.css";
 
+// Resolves 1.5 s after the load event (then idle), or on the first scroll,
+// like Home's afterLoadOrScroll. Kept inline so it adds no request of its own.
+// `hash`: resolve at once when the page is opened at that anchor.
+function afterPageLoad({ hash } = {}) {
+  return new Promise((resolve) => {
+    if (typeof window === "undefined") return resolve();
+    if (hash && window.location.hash === hash) return resolve();
+    const go = () => {
+      window.removeEventListener("scroll", go);
+      resolve();
+    };
+    const later = () => {
+      window.addEventListener("scroll", go, { once: true, passive: true });
+      window.setTimeout(() => ("requestIdleCallback" in window ? window.requestIdleCallback(go, { timeout: 2000 }) : go()), 1500);
+    };
+    if (document.readyState === "complete") later();
+    else window.addEventListener("load", later, { once: true });
+  });
+}
+
+// True once afterPageLoad resolves. The section below is not rendered (so its
+// chunk is not requested, and nothing suspends) until then.
+function useAfterPageLoad(enabled, hash) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (!enabled) return undefined;
+    let live = true;
+    afterPageLoad({ hash }).then(() => {
+      if (live) setReady(true);
+    });
+    return () => {
+      live = false;
+    };
+  }, [enabled, hash]);
+  return ready;
+}
+
+// Below the fold and on one page: rendered after the page has loaded (or on
+// the first scroll), so it never competes with the hero for LCP.
+const AdminPortalVideo = lazy(() => import("@/components/public/AdminPortalVideo.jsx"));
+
 const assurances = [
   "Founder-led: you brief the person who plans and builds the work",
   "Published starting prices, and a written quote before anything starts",
@@ -83,6 +125,7 @@ export default function ServiceDetail({ slug: slugOverride }) {
   const params = useParams();
   const slug = slugOverride || params.slug;
   const service = getServicePage(slug);
+  const showAdminPortal = useAfterPageLoad(service?.slug === "website-maintenance");
 
   if (!service) {
     return (
@@ -292,6 +335,19 @@ export default function ServiceDetail({ slug: slugOverride }) {
           placement="service_portal"
           demoTo={freeDemoPath(service.slug)}
         />
+
+        {/* Website maintenance: the option to make everyday updates yourself
+            (the website admin portal video, Unity & Hope with sample data). */}
+        {showAdminPortal && service.slug === "website-maintenance" && (
+          <Suspense fallback={null}>
+            <AdminPortalVideo
+              variant="embedded"
+              headingId="service-admin-portal-title"
+              placement="service_admin_portal"
+              demoTo={freeDemoPath(service.slug)}
+            />
+          </Suspense>
+        )}
 
         {service.video ? (
           <section className="svc-section" aria-labelledby="service-video-title">

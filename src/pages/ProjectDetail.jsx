@@ -1,3 +1,4 @@
+import { Suspense, lazy, useEffect, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import {
   LuArrowLeft,
@@ -20,11 +21,52 @@ import { similarProjectPath } from "@/components/projects/projectLinks.js";
 import { caseStudyFor } from "@/data/caseStudies/index.js";
 import { screensFor } from "@/data/caseStudies/screens.js";
 import { projectSeo } from "@/data/seoPages.js";
-import { projectVideosFor } from "@/data/showcaseVideos.js";
+import { projectFeatureVideosFor, projectVideosFor } from "@/data/showcaseVideos.js";
 import { servicePathForLabel } from "@/data/servicePages.js";
 import { usePublicPortfolio } from "@/hooks/usePublicPortfolio.js";
 import { openCleanExternal } from "@/lib/cleanExternalLink";
 import { categoryInfo, projectCategory } from "@/lib/portfolioStats.js";
+
+// Resolves 1.5 s after the load event (then idle), or on the first scroll,
+// like Home's afterLoadOrScroll. Kept inline so it adds no request of its own.
+// `hash`: resolve at once when the page is opened at that anchor.
+function afterPageLoad({ hash } = {}) {
+  return new Promise((resolve) => {
+    if (typeof window === "undefined") return resolve();
+    if (hash && window.location.hash === hash) return resolve();
+    const go = () => {
+      window.removeEventListener("scroll", go);
+      resolve();
+    };
+    const later = () => {
+      window.addEventListener("scroll", go, { once: true, passive: true });
+      window.setTimeout(() => ("requestIdleCallback" in window ? window.requestIdleCallback(go, { timeout: 2000 }) : go()), 1500);
+    };
+    if (document.readyState === "complete") later();
+    else window.addEventListener("load", later, { once: true });
+  });
+}
+
+// True once afterPageLoad resolves. The section below is not rendered (so its
+// chunk is not requested, and nothing suspends) until then.
+function useAfterPageLoad(enabled, hash) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (!enabled) return undefined;
+    let live = true;
+    afterPageLoad({ hash }).then(() => {
+      if (live) setReady(true);
+    });
+    return () => {
+      live = false;
+    };
+  }, [enabled, hash]);
+  return ready;
+}
+
+// Below the fold and on one page: rendered after the page has loaded (or on
+// the first scroll), so it never competes with the hero for LCP.
+const AdminPortalVideo = lazy(() => import("@/components/public/AdminPortalVideo.jsx"));
 
 const isFictional = (category) => category === "demo" || category === "concept";
 
@@ -101,6 +143,7 @@ function relatedProjectsFor(project, projects) {
 export default function ProjectDetail() {
   const { id } = useParams();
   const { projects: publishedProjects, loading } = usePublicPortfolio();
+  const showOwnerPortal = useAfterPageLoad(projectFeatureVideosFor({ slug: id }).length > 0, "#owner-portal");
   const project = publishedProjects.find((item) => item.slug === id || item.id === id);
 
   if (id === "savora-restaurant-operations") return <Navigate to="/projects/savora-kitchen-table" replace />;
@@ -138,6 +181,8 @@ export default function ProjectDetail() {
   const info = categoryInfo(category);
   const screens = screensFor(project.slug);
   const videos = projectVideosFor(project);
+  // Unity & Hope: the website admin portal video, in its own section.
+  const hasOwnerPortalVideo = projectFeatureVideosFor(project).some((video) => video.id === "website-admin-portal");
   const desktop = screens.find((screen) => screen.id === "home-desktop");
   const mobile = screens.find((screen) => screen.id === "home-mobile");
   const fictional = isFictional(category);
@@ -171,6 +216,7 @@ export default function ProjectDetail() {
         ["development", "Development approach"],
         ["features", "Key features"],
         ...(videos.length ? [["project-video", videos.length > 1 ? "Video walkthroughs" : "Video walkthrough"]] : []),
+        ...(hasOwnerPortalVideo ? [["owner-portal", "The owner portal"]] : []),
         ["responsive", "Responsive design"],
         ["accessibility", "Accessibility"],
         ["challenges", "Challenges and solutions"],
@@ -181,7 +227,7 @@ export default function ProjectDetail() {
 
   return (
     <div className="cs-page">
-      <Meta {...projectSeo(project, videos)} />
+      <Meta {...projectSeo(project, [...videos, ...projectFeatureVideosFor(project)])} />
 
       <Container>
         <nav aria-label="Breadcrumb" className="cs-breadcrumb">
@@ -361,6 +407,12 @@ export default function ProjectDetail() {
               {/* After the features it walks through, and far enough down the
                   page that its lazy poster never competes with the hero (LCP). */}
               <ProjectVideos videos={videos} />
+
+              {hasOwnerPortalVideo && showOwnerPortal && (
+                <Suspense fallback={null}>
+                  <AdminPortalVideo />
+                </Suspense>
+              )}
 
               <Section id="responsive" title="Responsive design">
                 <Paragraphs items={study.responsive} />

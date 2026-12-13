@@ -16,13 +16,18 @@ const narration = "Narration is synthetic (text-to-speech).";
 const liveNote = `Live client website, public pages only. ${narration}`;
 const demoNote = `Fictional demo website by MSPixelPulse. ${narration}`;
 
-function showcaseVideo({ media, ...video }) {
+// `splitCaptions`: the original .vtt has a cue that needs three lines in the
+// caption bar at a 320px viewport, so the player uses a .display.vtt copy with
+// those cues split at a phrase break (same words; the original stays the
+// linked text alternative).
+function showcaseVideo({ media, splitCaptions = false, ...video }) {
   const base = `/media/showcase/${media}/${media}`;
   return {
     media,
     sources: [{ src: `${base}-web-1280x720.mp4`, type: "video/mp4" }],
     poster: `${base}-poster-1280x720.webp`,
     captions: `${base}.vtt`,
+    ...(splitCaptions ? { captionsDisplay: `${base}.display.vtt` } : {}),
     orientation: "landscape",
     uploadDate,
     ...video,
@@ -36,6 +41,7 @@ export const projectShowcaseVideos = {
   "nexus-education-private-school": [
     showcaseVideo({
       media: "nexus-education",
+      splitCaptions: true,
       id: "showcase-nexus-education",
       title: "Nexus Education Private School — project walkthrough",
       label: "Live website",
@@ -103,6 +109,7 @@ export const projectShowcaseVideos = {
   "aurel-immigration-legal": [
     showcaseVideo({
       media: "northstead-immigration",
+      splitCaptions: true,
       id: "showcase-northstead-immigration",
       title: "Northstead Immigration — project walkthrough",
       label: "Demo website",
@@ -126,6 +133,7 @@ export const projectShowcaseVideos = {
   "aurel-frame": [
     showcaseVideo({
       media: "aurel-frame",
+      splitCaptions: true,
       id: "showcase-aurel-frame",
       title: "AUREL FRAME Photography — project walkthrough",
       label: "Demo website",
@@ -170,6 +178,7 @@ export const projectShowcaseVideos = {
     }),
     showcaseVideo({
       media: "savora-operations-demo",
+      splitCaptions: true,
       id: "showcase-savora-operations-demo",
       title: "SAVORA Operations Dashboard — project walkthrough",
       label: "Demo website",

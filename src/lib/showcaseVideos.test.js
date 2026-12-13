@@ -77,6 +77,20 @@ test("only the web MP4, poster and captions ship, and each MP4 is small and fast
   }
 });
 
+test("a display caption copy keeps the original words and only splits cues", () => {
+  const words = (file) =>
+    readFileSync(publicFile(file), "utf8")
+      .split(/\r?\n\r?\n/)
+      .filter((block) => block.includes("-->"))
+      .map((block) => block.split(/\r?\n/).slice(2).join(" "))
+      .join(" ")
+      .replace(/\s+/g, " ")
+      .trim();
+  for (const video of allVideos.filter((item) => item.captionsDisplay)) {
+    assert.equal(words(video.captionsDisplay), words(video.captions), `${video.id}: display captions changed the words`);
+  }
+});
+
 test("copy is honest about the synthetic narration and never names Apple products", () => {
   for (const video of allVideos) {
     assert.match(video.note, /Narration is synthetic \(text-to-speech\)\./, `${video.id}: narration note`);

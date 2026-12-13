@@ -35,12 +35,29 @@ import { projectCardSummary } from "@/lib/projectCardSummary.js";
 import { useScrollReveal } from "@/hooks/useScrollReveal.js";
 
 // Hero device mockups: loaded on demand so the capture catalogue stays out of
-// the main bundle. Until the chunk arrives an empty stage of the same size
+// the main bundle. Laptops and up fetch the chunk straight away; phones and
+// tablets (where the devices sit under the copy) only a moment after the page
+// has loaded, so neither the chunk nor its captures compete with the hero
+// poster, the LCP element. Until it arrives an empty stage of the same size
 // holds the space, so the page below never shifts. If the chunk fails to load
 // (e.g. an old page after a deploy), it renders nothing, so the hero copy and
 // buttons always stay up.
+function afterPageLoad() {
+  if (window.matchMedia?.("(min-width: 1024px)").matches) return Promise.resolve();
+  return new Promise((resolve) => {
+    const idle = () => {
+      if ("requestIdleCallback" in window) window.requestIdleCallback(resolve, { timeout: 2000 });
+      else resolve();
+    };
+    const later = () => window.setTimeout(idle, 1500);
+    if (document.readyState === "complete") later();
+    else window.addEventListener("load", later, { once: true });
+  });
+}
 const HeroShowcase = lazy(() =>
-  import("@/components/public/HeroShowcase.jsx").catch(() => ({ default: () => null })),
+  afterPageLoad()
+    .then(() => import("@/components/public/HeroShowcase.jsx"))
+    .catch(() => ({ default: () => null })),
 );
 
 const serviceSlugs = new Set(servicePages.map((service) => service.slug));

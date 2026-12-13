@@ -1,19 +1,19 @@
-import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { projectScreens } from "@/data/caseStudies/screens.js";
 import { publishedProjects } from "@/data/projects.js";
 import { categoryInfo, projectCategory } from "@/lib/portfolioStats.js";
+import "@/styles/hero-showcase.css";
 
 // Homepage hero: real captures of two published projects in a laptop and a
 // phone that float over the footage. No card, caption or visible label: each
 // device is one link, named from the project data ("Nexus Education Private
 // School, live website").
 //
-// Placement (see .hx-hero-showcase-* in home-experience.css): on laptops and
+// Placement (see hero-showcase.css, loaded with this chunk): on laptops and
 // up, bottom right of the hero, below every face in the footage; on phones and
 // tablets, under the hero copy, clear of the footage band and the buttons. The
-// stage keeps its size from the first render, so nothing moves when the
-// devices appear.
+// stage keeps its size from the first render (Home.jsx renders the same empty
+// stage while this chunk loads), so nothing moves when the devices appear.
 //
 // The laptop and phone are drawn in CSS (no frame images). Each slot can still
 // take frame artwork through the `frames` prop:
@@ -29,11 +29,6 @@ const SLOTS = [
   // mobile browser, so the camera never sits over the capture.
   { slug: "unity-and-hope-home-care", screen: "home-mobile", role: "phone", bar: "#ffffff" },
 ];
-
-// Laptops and up get the devices straight away (as before). Phones and tablets
-// get them once the page has loaded, so the captures never compete with the
-// hero poster (the LCP element) for bandwidth.
-const WIDE_QUERY = "(min-width: 1024px)";
 
 // "Live Website Work" -> "live website"; other labels as written.
 function kindOf(project) {
@@ -57,33 +52,6 @@ function resolveSlot(slot) {
     width: desktop && capture.smallWidth ? capture.smallWidth : capture.width,
     height: desktop && capture.smallHeight ? capture.smallHeight : capture.height,
   };
-}
-
-function useDevicesReady() {
-  const [ready, setReady] = useState(() => typeof window !== "undefined" && Boolean(window.matchMedia?.(WIDE_QUERY).matches));
-  useEffect(() => {
-    if (ready) return undefined;
-    let cancelled = false;
-    let idleId;
-    const show = () => {
-      if (!cancelled) setReady(true);
-    };
-    const schedule = () => {
-      if ("requestIdleCallback" in window) idleId = window.requestIdleCallback(show, { timeout: 2000 });
-      else idleId = window.setTimeout(show, 400);
-    };
-    if (document.readyState === "complete") schedule();
-    else window.addEventListener("load", schedule, { once: true });
-    return () => {
-      cancelled = true;
-      window.removeEventListener("load", schedule);
-      if (idleId) {
-        if ("cancelIdleCallback" in window) window.cancelIdleCallback(idleId);
-        else window.clearTimeout(idleId);
-      }
-    };
-  }, [ready]);
-  return ready;
 }
 
 // The capture is decorative inside its link (the link carries the name), and
@@ -154,7 +122,6 @@ function Phone({ item }) {
 }
 
 export default function HeroShowcase({ frames = {} }) {
-  const ready = useDevicesReady();
   const items = SLOTS.map(resolveSlot).filter(Boolean).map((item) => ({ ...item, frame: frames[item.role] }));
   if (items.length < 2) return null;
   const [desktop, phone] = items;
@@ -163,22 +130,20 @@ export default function HeroShowcase({ frames = {} }) {
 
   return (
     <div className="hx-hero-showcase-stage">
-      {ready && (
-        <div className="hx-hero-showcase-devices" role="group" aria-label={groupLabel}>
-          <div className="hx-hero-showcase-item hx-hero-showcase-item--desktop">
-            <Link to={desktop.href} className="hx-hero-showcase-link">
-              <span className="sr-only">{desktop.name}</span>
-              <Laptop item={desktop} sizes="(min-width: 1024px) 17rem, (min-width: 640px) 21rem, 17rem" />
-            </Link>
-          </div>
-          <div className="hx-hero-showcase-item hx-hero-showcase-item--phone">
-            <Link to={phone.href} className="hx-hero-showcase-link">
-              <span className="sr-only">{phone.name}</span>
-              <Phone item={phone} />
-            </Link>
-          </div>
+      <div className="hx-hero-showcase-devices" role="group" aria-label={groupLabel}>
+        <div className="hx-hero-showcase-item hx-hero-showcase-item--desktop">
+          <Link to={desktop.href} className="hx-hero-showcase-link">
+            <span className="sr-only">{desktop.name}</span>
+            <Laptop item={desktop} sizes="(min-width: 1024px) 17rem, (min-width: 640px) 21rem, 17rem" />
+          </Link>
         </div>
-      )}
+        <div className="hx-hero-showcase-item hx-hero-showcase-item--phone">
+          <Link to={phone.href} className="hx-hero-showcase-link">
+            <span className="sr-only">{phone.name}</span>
+            <Phone item={phone} />
+          </Link>
+        </div>
+      </div>
     </div>
   );
 }

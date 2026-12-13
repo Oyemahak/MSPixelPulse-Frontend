@@ -70,3 +70,32 @@ export const freeDemoPromoVideo = {
   orientation: "landscape",
   note: videoNote,
 };
+
+// Client portal promo: the real client portal, run locally with a fictional
+// demo client (Bluefinch Café) and invented sample data, so no real client
+// information appears. Bookend shots are licensed stock footage of actors.
+export const portalPromoVideo = {
+  id: "client-portal",
+  title: "MSPixelPulse client portal: a short tour",
+  sources: [
+    { src: "/media/video/mspixelpulse-client-portal-1280x720.mp4", type: "video/mp4" },
+  ],
+  poster: "/media/video/mspixelpulse-client-portal-poster-1280x720.webp",
+  posterAlt: "The MSPixelPulse client portal on a laptop and a phone, showing a fictional demo café project, under the line “Your project. Your progress. Always connected.”",
+  captions: "/media/video/mspixelpulse-client-portal.vtt",
+  // Same words, cue 12 split so the caption bar never needs a third line.
+  captionsDisplay: "/media/video/mspixelpulse-client-portal.display.vtt",
+  transcript: [
+    "At MSPixelPulse, building your website is only the beginning of our relationship. We believe great projects are built through communication, collaboration and trust.",
+    "That's why we offer our clients a private online portal, a convenient place to stay connected with your project.",
+    "From your first requirements and design discussions to development progress and launch, your project updates are shared in one place.",
+    "Share your requirements, and upload important files like your logo, brief and photos. Review progress updates and website previews as our team shares them. Share your feedback, and talk with our team in your project room.",
+    "Notifications help you see what's new at a glance. And because it works on your phone, you can check in on the go.",
+    "Less confusion. Less wondering what's happening behind the scenes. Just clear communication, transparent progress and a more connected, professional experience.",
+    "Because your business matters to us, and we want you to feel supported at every step of your digital journey.",
+    "MSPixelPulse Web Solutions. More than a website. A digital partnership. Start your journey today. Request your free personalized website demo.",
+  ],
+  duration: "1:27",
+  orientation: "landscape",
+  note: "Narration is synthetic (text-to-speech). The portal shows a fictional demo client with sample data. People shown are stock actors, not MSPixelPulse clients.",
+};

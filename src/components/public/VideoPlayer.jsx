@@ -34,6 +34,7 @@ import { trackEvent } from "@/lib/analytics.js";
 //   `captionsDisplay`. Videos are never re-rendered with burned-in text.
 // - A transcript beside the player is kept as it is.
 const CAPTIONS_KEY = "mspixelpulse-video-captions";
+const PLAY_EVENT = "mspixelpulse:video-play";
 
 function storedCaptions() {
   try {
@@ -91,6 +92,24 @@ export default function VideoPlayer({
   const [iosFullscreen, setIosFullscreen] = useState(false);
   const posterRef = useRef(null);
   const [posterFailed, setPosterFailed] = useState(false);
+
+  // One narrated video at a time: when this player starts, every other
+  // VideoPlayer on the page pauses (the muted hero background is not a
+  // VideoPlayer and is left alone).
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return undefined;
+    const onPlay = () => window.dispatchEvent(new CustomEvent(PLAY_EVENT, { detail: video }));
+    const onOtherPlay = (event) => {
+      if (event.detail !== video && !video.paused) video.pause();
+    };
+    video.addEventListener("play", onPlay);
+    window.addEventListener(PLAY_EVENT, onOtherPlay);
+    return () => {
+      video.removeEventListener("play", onPlay);
+      window.removeEventListener(PLAY_EVENT, onOtherPlay);
+    };
+  }, []);
 
   // In case the poster request failed before React attached onError.
   useEffect(() => {

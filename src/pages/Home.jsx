@@ -21,6 +21,7 @@ import Meta from "@/components/Meta.jsx";
 import ContactActions from "@/components/ContactActions.jsx";
 import HeroVideo from "@/components/public/HeroVideo.jsx";
 import VideoPlayer from "@/components/public/VideoPlayer.jsx";
+import PortalExperience from "@/components/public/PortalExperience.jsx";
 import { ButtonLink } from "@/components/ui/Button.jsx";
 import { seoPages } from "@/data/seoPages.js";
 import { applyProjectImageFallback } from "@/lib/projectImageFallback.js";
@@ -583,6 +584,9 @@ export default function Home() {
           </ol>
         </Container>
       </section>
+
+      {/* ── Client portal ────────────────────────────────────── */}
+      <PortalExperience headingId="home-portal-title" />
 
       {/* ── Pricing guidance and care ────────────────────────── */}
       <section data-reveal className="hx-section" aria-labelledby="home-pricing-title">

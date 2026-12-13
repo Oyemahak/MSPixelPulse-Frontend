@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import Container from "../components/layout/Container.jsx";
+import PortalExperience from "@/components/public/PortalExperience.jsx";
 import Meta from "@/components/Meta.jsx";
 import ContactActions from "@/components/ContactActions.jsx";
 import SearchField from "@/components/ui/SearchField.jsx";
@@ -223,6 +224,10 @@ export default function Services() {
           whatsappMessage="Hi MSPixelPulse, I would like help choosing the right website service for my business."
           placement="services_final_cta"
         />
+
+        <div className="mt-12">
+          <PortalExperience headingId="services-portal-title" variant="embedded" placement="services_portal" />
+        </div>
 
         <div className="svc-card mt-8 grid gap-5 p-6 md:grid-cols-[1fr_auto] md:items-center md:p-8">
           <div>

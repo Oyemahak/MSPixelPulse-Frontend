@@ -18,6 +18,7 @@ import { useTheme } from "@/lib/theme.js";
 import { seoPages } from "@/data/seoPages.js";
 import { PageHero } from "@/components/public/PublicPageHeader.jsx";
 import { ButtonAnchor, ButtonLink } from "@/components/ui/Button.jsx";
+import PortalExperience from "@/components/public/PortalExperience.jsx";
 
 const principles = [
   "Plan structure before decoration",
@@ -135,6 +136,10 @@ export default function About() {
             <ButtonLink to="/services/web-development" variant="card" size="compact">See the approach <LuArrowRight aria-hidden="true" /></ButtonLink>
           </div>
         </section>
+
+        <div className="mt-14">
+          <PortalExperience headingId="about-portal-title" variant="embedded" placement="about_portal" />
+        </div>
 
         <section className="about-work-spotlight mt-14" aria-labelledby="about-work-heading">
           <Link to="/projects/canstem-education" className="about-work-image" aria-label="View the CanSTEM Education case study, the founder's in-house work">

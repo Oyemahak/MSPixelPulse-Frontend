@@ -1,6 +1,6 @@
 # MSPixelPulse
 
-> MSPixelPulse is a website design and development agency serving Brampton, Toronto, the GTA, and organizations across Canada. Services include website design, WordPress, React, e-commerce, website SEO, redesigns, small-business websites, and maintenance, Google Ads and social media management (priced on request), plus education technology (school websites, Moodle LMS), custom systems (client portals, business process automation), and website accessibility.
+> MSPixelPulse is an online-first Canadian digital agency serving Toronto, Brampton, Mississauga, the GTA and clients across Canada remotely. It has no physical customer-facing office. Services include website design, WordPress, React, e-commerce, website SEO, redesigns, small-business websites, and maintenance, Google Ads and social media management (priced on request), plus education technology (school websites, Moodle LMS), custom systems (client portals, business process automation), and website accessibility.
 
 Canonical website: https://mspixelpulse.com/
 Public organization data: https://mspixelpulse.com/api/public/organization
@@ -8,7 +8,7 @@ Public organization data: https://mspixelpulse.com/api/public/organization
 ## Primary Pages
 
 - [Home](https://mspixelpulse.com/): Agency overview and primary services.
-- [Web Design Brampton](https://mspixelpulse.com/web-design-brampton): Website design and development for businesses serving Brampton.
+- [Web Design Brampton](https://mspixelpulse.com/web-design-brampton): Website design and development for Brampton businesses, delivered remotely; MSPixelPulse has no Brampton office.
 - [About](https://mspixelpulse.com/about): Company and publicly approved founder information.
 - [Services](https://mspixelpulse.com/services): Directory of permanent service pages.
 - [Projects](https://mspixelpulse.com/projects): Live work and clearly labeled demo or technical projects.
@@ -28,8 +28,8 @@ Public organization data: https://mspixelpulse.com/api/public/organization
 - [UX/UI Design](https://mspixelpulse.com/services/ui-ux-design): MSPixelPulse improves how website and application interfaces are organized, understood, and used across phones, tablets, desktops, keyboards, and assistive technology.
 - [Small Business Websites](https://mspixelpulse.com/services/small-business-websites): MSPixelPulse builds practical small-business websites with published starting prices, so you know the range before you call, and a free demo so you can see a direction before you pay.
 - [Website Redesign](https://mspixelpulse.com/services/website-redesign): MSPixelPulse redesigns websites that have become difficult to understand, use, update, or trust, while protecting valuable content, URLs, and working functionality.
-- [Website Maintenance & Support](https://mspixelpulse.com/services/website-maintenance): MSPixelPulse looks after working websites: content changes, WordPress and plugin updates, speed fixes, and routine checks, billed at a published hourly rate for the time you approve.
-- [Moodle & LMS Development](https://mspixelpulse.com/services/moodle-lms-development): MSPixelPulse sets up, customizes, and supports Moodle learning environments for private schools, online schools, and training providers in Ontario and across Canada.
+- [Website Maintenance & Support](https://mspixelpulse.com/services/website-maintenance): Website maintenance keeps a working site secure, fast and accurate: software and plugin updates, tested backups, form and link checks, speed fixes and content changes. MSPixelPulse provides it remotely for businesses across Toronto, Mississauga, Brampton and the GTA at a published $25 CAD per approved hour, with no monthly contract.
+- [Moodle & LMS Development](https://mspixelpulse.com/services/moodle-lms-development): MSPixelPulse is a Canadian Moodle LMS developer for private schools, online schools and training providers: Moodle implementation, customization, hosting planning, upgrades and ongoing support, delivered remotely across Ontario and Canada.
 - [School Website Development](https://mspixelpulse.com/services/school-websites): MSPixelPulse builds school websites that help families, learners, and staff find programs, courses, admissions steps, fees, policies, and the way into the learning platform.
 - [E-commerce Website Development](https://mspixelpulse.com/services/ecommerce-development): MSPixelPulse plans and builds responsive e-commerce websites for businesses serving Brampton, Toronto, the GTA, and customers across Canada.
 - [Website SEO & Search Readiness](https://mspixelpulse.com/services/website-seo): MSPixelPulse improves the technical and content foundations that help search engines and people understand a website, with Brampton as a primary local focus and the GTA and Canada as broader service areas.

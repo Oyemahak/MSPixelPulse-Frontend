@@ -10,7 +10,12 @@ export const faqGroups = [
       {
         question: "Where does MSPixelPulse provide services?",
         answer:
-          "MSPixelPulse serves businesses and organizations in Brampton, Toronto, Mississauga, the Greater Toronto Area, Ontario, and remote clients across Canada. Toronto remains the published location; the Brampton page describes a service area rather than a storefront.",
+          "MSPixelPulse is an online-first Canadian digital agency. It serves businesses and organizations in Toronto, Brampton, Mississauga, the Greater Toronto Area and across Canada remotely. The Brampton page describes a service area, not a storefront.",
+      },
+      {
+        question: "Does MSPixelPulse have an office I can visit?",
+        answer:
+          "No. MSPixelPulse works online-first and has no physical customer-facing office or public street address. Projects run by video call, phone, WhatsApp, email and a private client portal, and the scope, price and timeline are confirmed in writing before work starts.",
       },
       {
         question: "What technologies does MSPixelPulse use?",

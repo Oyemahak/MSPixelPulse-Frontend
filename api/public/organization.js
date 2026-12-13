@@ -26,7 +26,9 @@ export default function handler(req, res) {
     canonicalId: `${site.url}/#organization`,
     url: `${site.url}/`,
     description:
-      "MSPixelPulse is a Toronto web development and UX/UI agency providing WordPress, React, website design, redesign, Moodle LMS, school website, small-business website, and maintenance services.",
+      "MSPixelPulse is an online-first Canadian digital agency serving Toronto, Brampton, Mississauga, the GTA and clients across Canada remotely. It provides website design and development, WordPress, React, e-commerce, redesign, Moodle LMS, school website, small-business website, maintenance, SEO, Google Ads and social media services.",
+    operatingModel:
+      "Online-first. MSPixelPulse has no physical customer-facing office and publishes no street address; projects run by video call, phone, WhatsApp, email and a private client portal.",
     areasServed: [
       "Toronto, Ontario, Canada",
       "Brampton, Ontario, Canada",

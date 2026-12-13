@@ -145,7 +145,7 @@ export const bramptonBudgetGuidePost = {
     {
       heading: "A note on “Brampton” in a provider's name",
       blocks: [
-        "Some providers have a Brampton office; many, including us, serve Brampton businesses remotely. MSPixelPulse is based in Toronto and does not list a Brampton office or storefront, and our [web design for Brampton businesses](/web-design-brampton) page says so. For most website projects, location matters less than whether the provider understands your customers and answers the phone. Ask where they are based if meeting in person matters to you.",
+        "Some providers have a Brampton office; many, including us, serve Brampton businesses remotely. MSPixelPulse is an online-first Canadian agency with no customer-facing office or storefront in Brampton or anywhere else, and our [web design for Brampton businesses](/web-design-brampton) page says so. For most website projects, location matters less than whether the provider understands your customers and answers the phone. Ask where they are based if meeting in person matters to you.",
         callout(
           "Checking a provider",
           "Look at two or three sites they have actually launched, on your phone. Then contact one of those businesses and ask how the project went. No article can tell you more than that.",
@@ -179,7 +179,7 @@ export const bramptonBudgetGuidePost = {
     },
     {
       question: "Does MSPixelPulse have an office in Brampton?",
-      answer: "We do not list a Brampton office or storefront. MSPixelPulse is based in Toronto and works with Brampton businesses remotely, and our Brampton page says so rather than implying a local address.",
+      answer: "We do not list a Brampton office or storefront. MSPixelPulse is an online-first Canadian agency that works with Brampton businesses remotely, and our Brampton page says so rather than implying a local address.",
     },
     {
       question: "What is the least I should spend?",
@@ -197,6 +197,5 @@ export const bramptonBudgetGuidePost = {
   finalCta: demoCta(slug, {
     heading: "See a direction for your business before you spend anything",
     body: "Tell us what your business does and who it serves. MSPixelPulse prepares a free personalised demo so you can judge the direction before choosing a plan or a budget.",
-    label: "Request my free demo",
   }),
 };

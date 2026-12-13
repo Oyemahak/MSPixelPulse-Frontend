@@ -40,7 +40,8 @@ export const faqSeo = {
       { name: "Frequently asked questions", path: "/faq" },
     ]),
   ],
-  lastModified: seoReleaseDate,
+  // Online-first location answers added 2026-12-13.
+  lastModified: "2026-12-13",
 };
 
 export function servicePageSeo(service) {

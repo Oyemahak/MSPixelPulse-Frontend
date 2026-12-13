@@ -20,6 +20,7 @@ const serviceLinks = [
   ["Website design", "/services/website-design"],
   ["Web development", "/services/web-development"],
   ["WordPress development", "/services/wordpress-development"],
+  ["UX/UI design", "/services/ui-ux-design"],
   ["React development", "/services/react-development"],
   ["E-commerce development", "/services/ecommerce-development"],
   ["Website SEO", "/services/website-seo"],
@@ -27,6 +28,7 @@ const serviceLinks = [
   ["Social media management", "/services/social-media-management"],
   ["Moodle LMS development", "/services/moodle-lms-development"],
   ["Website maintenance", "/services/website-maintenance"],
+  ["Web design in Brampton", "/web-design-brampton"],
 ];
 
 export default function AppFooter() {
@@ -47,9 +49,9 @@ export default function AppFooter() {
               <span>MSPixelPulse</span>
             </div>
             <p>
-              Thoughtful web design, development, digital marketing, and client
-              portal solutions for businesses in Toronto, Brampton, the GTA, and
-              across Canada.
+              An online-first Canadian digital agency for web design,
+              development, digital marketing and client portals, serving
+              {" "}{site.serviceArea} remotely.
             </p>
             <span className="agency-footer-location">{site.location}</span>
             <SocialContactLinks
@@ -81,7 +83,7 @@ export default function AppFooter() {
               data-analytics-cta="request_free_demo"
               data-analytics-placement="footer"
             >
-              Get a free website demo
+              Get Your Free Website Demo
             </Link>
             <SocialContactLinks
               include={["email", "phone", "messages", "whatsapp"]}

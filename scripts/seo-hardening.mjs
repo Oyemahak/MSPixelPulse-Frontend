@@ -371,13 +371,13 @@ function renderProjectSnapshot(project) {
   const body = study
     ? `
     <section><h2>Overview</h2>${paragraphs(study.overview)}</section>
-    ${renderProjectVideos(project)}
     <section><h2>${fictional ? "What a business like this needs" : "The business problem"}</h2>${paragraphs(study.problem)}</section>
     <section><h2>Who it serves</h2><ul>${study.audience.map((item) => `<li><strong>${escapeHtml(item.who)}</strong>: ${escapeHtml(item.need)}</li>`).join("")}</ul></section>
     <section><h2>Objectives</h2><ul>${listItems(study.objectives)}</ul></section>
     <section><h2>Design approach</h2>${paragraphs(study.design)}</section>
     <section><h2>Development approach</h2>${paragraphs(study.development)}<h3>Technology stack</h3><dl>${study.stack.map((item) => `<dt>${escapeHtml(item.name)}</dt><dd>${escapeHtml(item.role)}</dd>`).join("")}</dl></section>
     <section><h2>Key features</h2><ul>${study.features.map((item) => `<li><strong>${escapeHtml(item.title)}</strong>: ${escapeHtml(item.detail)}</li>`).join("")}</ul></section>
+    ${renderProjectVideos(project)}
     <section><h2>Responsive design</h2>${paragraphs(study.responsive)}</section>
     <section><h2>Accessibility considerations</h2><ul>${listItems(study.accessibility)}</ul></section>
     <section><h2>Challenges and solutions</h2><ul>${study.challenges.map((item) => `<li><strong>Challenge:</strong> ${escapeHtml(item.challenge)} <strong>Solution:</strong> ${escapeHtml(item.solution)}</li>`).join("")}</ul></section>

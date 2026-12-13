@@ -103,7 +103,8 @@ test("copy is honest about the synthetic narration and never names Apple product
 
 test("each project page describes its walkthroughs with complete VideoObject JSON-LD", () => {
   for (const [slug, videos] of Object.entries(projectShowcaseVideos)) {
-    const seo = projectSeo(publishedProjects.find((item) => item.slug === slug));
+    const project = publishedProjects.find((item) => item.slug === slug);
+    const seo = projectSeo(project, projectVideosFor(project));
     const objects = seo.jsonLd.filter((block) => block["@type"] === "VideoObject");
     assert.equal(objects.length, videos.length, `${slug}: one VideoObject per video`);
     for (const [index, object] of objects.entries()) {
@@ -121,5 +122,5 @@ test("each project page describes its walkthroughs with complete VideoObject JSO
     assert.ok(seo.lastModified >= "2026-12-13", `${slug}: lastmod reflects the added video`);
   }
   const withoutVideo = publishedProjects.find((item) => !projectShowcaseVideos[item.slug] && !item.video);
-  assert.equal(projectSeo(withoutVideo).jsonLd.some((block) => block["@type"] === "VideoObject"), false);
+  assert.equal(projectSeo(withoutVideo, projectVideosFor(withoutVideo)).jsonLd.some((block) => block["@type"] === "VideoObject"), false);
 });

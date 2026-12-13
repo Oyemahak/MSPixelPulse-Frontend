@@ -232,37 +232,3 @@ export function projectVideosFor(project = {}) {
   const legacy = legacyProjectVideo(project);
   return legacy ? [legacy] : [];
 }
-
-/** The newest upload date (YYYY-MM-DD) among a project's videos, if any. */
-export function latestVideoDate(project) {
-  return projectVideosFor(project)
-    .map((video) => String(video.uploadDate || "").slice(0, 10))
-    .filter(Boolean)
-    .sort()
-    .at(-1);
-}
-
-/**
- * VideoObject JSON-LD for one walkthrough. Only videos with the fields Google
- * requires (name, description, thumbnail, upload date) and a file to play are
- * described; anything else returns null.
- */
-export function videoObjectJsonLd(video, { pageUrl, absolute, about, publisher }) {
-  const mp4 = video?.sources?.find((source) => source.type === "video/mp4") || video?.sources?.[0];
-  if (!video?.title || !video.description || !video.poster || !video.uploadDate || !mp4) return null;
-  return {
-    "@context": "https://schema.org",
-    "@type": "VideoObject",
-    "@id": `${pageUrl}#${video.id || "video"}`,
-    name: video.title,
-    description: video.description,
-    thumbnailUrl: [absolute(video.poster)],
-    uploadDate: video.uploadDate,
-    ...(video.isoDuration ? { duration: video.isoDuration } : {}),
-    contentUrl: absolute(mp4.src),
-    inLanguage: "en",
-    ...(video.transcript?.length ? { transcript: video.transcript.join(" ") } : {}),
-    ...(about ? { about } : {}),
-    ...(publisher ? { publisher } : {}),
-  };
-}

@@ -164,13 +164,13 @@ export default function ProjectDetail() {
   const toc = study
     ? [
         ["overview", "Overview"],
-        ...(videos.length ? [["project-video", videos.length > 1 ? "Video walkthroughs" : "Video walkthrough"]] : []),
         ["problem", fictional ? "What this business needs" : "The business problem"],
         ["audience", "Who it serves"],
         ["objectives", "Objectives"],
         ["design", "Design approach"],
         ["development", "Development approach"],
         ["features", "Key features"],
+        ...(videos.length ? [["project-video", videos.length > 1 ? "Video walkthroughs" : "Video walkthrough"]] : []),
         ["responsive", "Responsive design"],
         ["accessibility", "Accessibility"],
         ["challenges", "Challenges and solutions"],
@@ -181,7 +181,7 @@ export default function ProjectDetail() {
 
   return (
     <div className="cs-page">
-      <Meta {...projectSeo(project)} />
+      <Meta {...projectSeo(project, videos)} />
 
       <Container>
         <nav aria-label="Breadcrumb" className="cs-breadcrumb">
@@ -304,8 +304,6 @@ export default function ProjectDetail() {
                 <Paragraphs items={study.overview} />
               </Section>
 
-              <ProjectVideos videos={videos} />
-
               <Section id="problem" title={fictional ? "What a business like this needs" : "The business problem"}>
                 <Paragraphs items={study.problem} />
               </Section>
@@ -359,6 +357,10 @@ export default function ProjectDetail() {
                   ))}
                 </ul>
               </Section>
+
+              {/* After the features it walks through, and far enough down the
+                  page that its lazy poster never competes with the hero (LCP). */}
+              <ProjectVideos videos={videos} />
 
               <Section id="responsive" title="Responsive design">
                 <Paragraphs items={study.responsive} />

@@ -2,7 +2,6 @@ import { site } from "./site.js";
 import { pricingFaqs } from "./plans.js";
 import { freeDemoFaqs } from "./freeDemo.js";
 import { caseStudyFor } from "./caseStudies/index.js";
-import { latestVideoDate, projectVideosFor, videoObjectJsonLd } from "./showcaseVideos.js";
 
 const absolute = (path = "/") => (path.startsWith("http") ? path : `${site.url}${path}`);
 export const organizationId = `${site.url}/#organization`;
@@ -346,7 +345,35 @@ export function webPageJsonLd(path, name, type = "WebPage") {
   };
 }
 
-export function projectSeo(project) {
+/**
+ * VideoObject JSON-LD for one walkthrough. Only videos with the fields Google
+ * requires (name, description, thumbnail, upload date) and a file to play are
+ * described; anything else returns null.
+ */
+export function videoObjectJsonLd(video, { pageUrl, about } = {}) {
+  const file = video?.sources?.find((source) => source.type === "video/mp4") || video?.sources?.[0];
+  if (!video?.title || !video.description || !video.poster || !video.uploadDate || !file) return null;
+  return {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    "@id": `${pageUrl}#${video.id || "video"}`,
+    name: video.title,
+    description: video.description,
+    thumbnailUrl: [absolute(video.poster)],
+    uploadDate: video.uploadDate,
+    ...(video.isoDuration ? { duration: video.isoDuration } : {}),
+    contentUrl: absolute(file.src),
+    inLanguage: "en",
+    ...(video.transcript?.length ? { transcript: video.transcript.join(" ") } : {}),
+    ...(about ? { about } : {}),
+    publisher: { "@id": organizationId },
+  };
+}
+
+// `videos`: the page's walkthroughs (projectVideosFor in showcaseVideos.js).
+// They are passed in rather than imported here, so the video catalogue (with
+// its transcripts) stays out of the main bundle that every page loads.
+export function projectSeo(project, videos = []) {
   const path = `/projects/${project.slug}`;
   const projectId = `${absolute(path)}#project`;
   return {
@@ -359,7 +386,11 @@ export function projectSeo(project) {
     image: project.thumb,
     component: "src/pages/ProjectDetail.jsx",
     // A walkthrough video added to the page is a real content change.
-    lastModified: [project.lastModified || seoReleaseDate, caseStudyFor(project.slug)?.verifiedOn, latestVideoDate(project)]
+    lastModified: [
+      project.lastModified || seoReleaseDate,
+      caseStudyFor(project.slug)?.verifiedOn,
+      ...videos.map((video) => String(video.uploadDate || "").slice(0, 10)),
+    ]
       .filter(Boolean)
       .sort()
       .at(-1),
@@ -388,16 +419,7 @@ export function projectSeo(project) {
         { name: "Website projects", path: "/projects" },
         { name: project.title, path },
       ]),
-      ...projectVideosFor(project)
-        .map((video) =>
-          videoObjectJsonLd(video, {
-            pageUrl: absolute(path),
-            absolute,
-            about: { "@id": projectId },
-            publisher: { "@id": organizationId },
-          }),
-        )
-        .filter(Boolean),
+      ...videos.map((video) => videoObjectJsonLd(video, { pageUrl: absolute(path), about: { "@id": projectId } })).filter(Boolean),
     ],
   };
 }

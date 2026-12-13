@@ -60,11 +60,12 @@ export const trustPointItems = {
     title: "Security-conscious builds",
     body: "Protected portal sign-in, private file access and careful handling of form data.",
   },
-  // site.js location "Toronto, Ontario, Canada"; faqs.js "remote clients across Canada".
+  // site.js positioning (owner decision, 13 Dec 2026): online-first, no
+  // customer-facing office. Never name a city as the business location here.
   location: {
     icon: "map",
-    title: "Based in Toronto",
-    body: "Serving Toronto, Brampton, the GTA and clients across Canada.",
+    title: "Canadian, online-first",
+    body: "Serving Toronto, Brampton, Mississauga, the GTA and clients across Canada remotely.",
   },
   // freeDemo.js FAQ: "no payment, no card and no obligation to continue".
   freeDemo: {

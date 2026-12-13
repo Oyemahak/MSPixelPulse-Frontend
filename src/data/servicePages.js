@@ -1525,7 +1525,7 @@ export const servicePages = [
       { question: "How much does education technology cost for a small school?", answer: "Each part is priced separately. A school website can start from $3,000 CAD for up to ten core pages, Moodle and education-portal work starts from $1,000 CAD, and custom development such as enrolment workflows starts from $4,000 CAD plus custom scoping. The written quote confirms the price of each phase." },
       { question: "How is student and family information protected?", answer: "Private information is kept behind sign-in, access is limited by role, and public pages do not expose learner data. Your school remains responsible for its own privacy obligations, and MSPixelPulse does not provide legal advice." },
       { question: "Do you train our staff?", answer: "Yes. Each phase ends with a walkthrough for the staff who will run the system and a short written administrator guide, so the school is not dependent on one person's memory." },
-      { question: "Do you only work with schools in Ontario?", answer: "No. MSPixelPulse is based in the Greater Toronto Area and works remotely with schools and training providers across Canada. Ontario-specific points, such as accessibility rules and course catalogues, are handled where they apply." },
+      { question: "Do you only work with schools in Ontario?", answer: "No. MSPixelPulse is an online-first Canadian agency and works remotely with schools and training providers across Ontario and the rest of Canada. Ontario-specific points, such as accessibility rules and course catalogues, are handled where they apply." },
     ],
   },
   {

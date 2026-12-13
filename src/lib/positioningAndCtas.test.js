@@ -14,6 +14,7 @@ import { publishedBlogPosts } from "../data/blogPosts.js";
 import { serviceCtaLabels } from "../data/serviceCtaLabels.js";
 import { getServicePage, serviceActions } from "../data/servicePages.js";
 import { serviceAreaLinksFor } from "../data/serviceAreaLinks.js";
+import { trustPointItems } from "../data/trustPoints.js";
 import { allSeoEntries } from "../../scripts/seo-sitemaps.mjs";
 import organizationHandler from "../../api/public/organization.js";
 
@@ -94,6 +95,14 @@ test("llms files describe the online-first model without an address", () => {
     assert.doesNotMatch(text, /street address:|\b\d+\s+Malta\b/i, `${file} contains an address`);
   }
   assert.match(read("public/llms-full.txt"), /no physical customer-facing office/);
+});
+
+test("trust points and service copy never name a city as the business base", () => {
+  assert.doesNotMatch(JSON.stringify(trustPointItems), /based in|located in|our office/i);
+  assert.match(trustPointItems.location.title, /online-first/i);
+  for (const file of ["src/data/servicePages.js", "src/data/faqs.js", "src/data/locationPages.js", "src/pages/About.jsx", "src/pages/Home.jsx"]) {
+    assert.doesNotMatch(read(file), /is based in (?:Toronto|the Greater Toronto Area|Brampton)|Toronto web studio|Toronto-based/i, file);
+  }
 });
 
 test("the Brampton hub is honest about having no office", () => {

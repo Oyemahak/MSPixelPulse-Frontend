@@ -898,6 +898,29 @@ body {
   }
 }
 
+/* Tablets (641-1024px): the contact block sits under the brand in the first
+   column instead of on its own row, so the space left beside the long
+   Services list is used (it was ~200px of blank column before). */
+@media (min-width: 641px) and (max-width: 1024px) {
+  .agency-footer-brand {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .agency-footer-contact {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .agency-footer-main > .agency-footer-column:not(.agency-footer-contact) {
+    grid-row: 1 / span 2;
+  }
+
+  .agency-footer-contact .social-contact-links--list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 640px) {
 
 
@@ -4489,22 +4512,12 @@ html:not([data-theme="dark"]) .app-footer {
 }
 
 @media (min-width: 768px) {
-  .pricing-section-heading,
   .plan-builder-header,
-  .pricing-terms,
   .pricing-final-cta {
     grid-template-columns: minmax(0, 1fr) minmax(16rem, 0.7fr);
     flex-direction: row;
     align-items: end;
     justify-content: space-between;
-  }
-
-  .pricing-include-strip {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  .pricing-core-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .pricing-specialized-grid {
@@ -4534,6 +4547,28 @@ html:not([data-theme="dark"]) .app-footer {
 
   .pricing-final-cta > div:last-child {
     justify-content: flex-end;
+  }
+}
+
+/* Tablets (768-1023px) were given the desktop layout: three plan cards about
+   220px wide (buttons wrapped, badges collided), section titles squeezed
+   beside their intro into a narrow column, and the four essentials wrapping
+   to three lines each. These switch to side by side only from 1024px. */
+@media (min-width: 1024px) {
+  .pricing-section-heading,
+  .pricing-terms {
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 0.7fr);
+    flex-direction: row;
+    align-items: end;
+    justify-content: space-between;
+  }
+
+  .pricing-include-strip {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .pricing-core-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -6099,12 +6134,13 @@ html:not([data-theme="dark"]) .service-catalogue-card-link:hover {
   padding: 1.15rem;
 }
 
+/* Title first, platforms underneath, at every width. Side by side, the
+   platform list was squeezed into 44% of a two- or three-column card at
+   10.9px, and long titles ("E-commerce Website Development") broke into
+   three lines next to it. */
 .service-catalogue-heading {
-  display: flex;
+  display: block;
   min-width: 0;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.75rem;
 }
 
 .service-catalogue-heading h3 {
@@ -6115,13 +6151,12 @@ html:not([data-theme="dark"]) .service-catalogue-card-link:hover {
 }
 
 .service-catalogue-heading > span {
-  max-width: 44%;
-  flex: 0 0 auto;
+  display: block;
+  margin-top: 0.3rem;
   color: var(--textSub);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 750;
-  line-height: 1.35;
-  text-align: right;
+  line-height: 1.4;
 }
 
 .service-catalogue-description {
@@ -6269,17 +6304,6 @@ html:not([data-theme="dark"]) .service-empty-state {
   .service-filter-reset {
     min-height: 2.5rem;
     padding-inline: 0.65rem;
-  }
-
-  .service-catalogue-heading {
-    display: block;
-  }
-
-  .service-catalogue-heading > span {
-    display: block;
-    max-width: none;
-    margin-top: 0.25rem;
-    text-align: left;
   }
 
   .service-catalogue-tags {
@@ -8204,7 +8228,7 @@ html:not([data-theme="dark"]) .public-header-shell img.brand-logo-mark,
   }
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .pricing-page .pricing-include-strip {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }

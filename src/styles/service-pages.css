@@ -1337,3 +1337,11 @@ html[data-theme="light"] body .public-main .svc-cta .svc-cta-button:focus-visibl
     border: 1px solid CanvasText;
   }
 }
+
+/* Shared package cards (.pkg-grid) carry no outer margin because they are
+   also used inside other blocks. Under a service section heading they sat
+   flush against the intro paragraph (bundles page, every width); give them
+   the same 1.75rem the other section grids use. */
+.svc-section > .svc-section-head + .pkg-grid {
+  margin-top: 1.75rem;
+}

@@ -1220,7 +1220,10 @@ html[data-theme="light"] .hx-final-contact {
     overflow: visible;
   }
 
-  .hx-showcase-tab {
+  /* Scoped to the list so it outranks the base .hx-showcase-tab width
+     below; unscoped, the phone width (15.5rem) won and the 2x2 grid left a
+     ragged gap on the right at 640-1023px. */
+  .hx-showcase-tabs .hx-showcase-tab {
     width: auto;
   }
 }

@@ -316,9 +316,12 @@ export function bundleCard(key, bundle = bundlePrices[key]) {
   };
 }
 
-/** Lowest monthly fee for a service: "From $450 / month". */
+/** Lowest package fee for a service: "From $450 / month" (add-ons are not packages). */
 export function marketingFromLine(slug) {
-  const monthly = marketingPriceCards(slug).map((card) => bundlePrices[card.key]?.monthly ?? card.monthly).filter(Boolean);
+  const monthly = marketingPriceCards(slug)
+    .filter((card) => card.key !== metaAdsAddOn.key)
+    .map((card) => bundlePrices[card.key]?.monthly ?? card.monthly)
+    .filter(Boolean);
   return monthly.length ? `From ${formatCad(Math.min(...monthly))} / month` : "";
 }
 

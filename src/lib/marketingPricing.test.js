@@ -10,6 +10,7 @@ import {
   googleAdsRules,
   googleAdsTiers,
   marketingCurrency,
+  marketingFromLine,
   marketingPriceCards,
   marketingPublishedAmounts,
   marketingTerms,
@@ -98,6 +99,8 @@ test("every price card says ad spend is paid to the platform and not included", 
     assert.match(card.adSpendNote, /not included in (our fee|the bundle price)/, `${card.key} says ad spend is not included`);
   }
   assert.deepEqual(marketingPriceCards("video-production"), [], "video production stays on request");
+  assert.equal(marketingFromLine("google-ads-management"), "From $450 / month");
+  assert.equal(marketingFromLine("social-media-management"), "From $600 / month", "the Meta Ads add-on is not a package");
 });
 
 test("page copy quotes only published amounts, and the FAQ prices match the data", () => {

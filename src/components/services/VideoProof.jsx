@@ -25,9 +25,13 @@ const walkthroughProjects = [
   "savora-kitchen-table",
 ];
 
-const walkthroughs = walkthroughProjects.flatMap((slug) =>
-  (projectShowcaseVideos[slug] || []).map((video) => ({ ...video, projectSlug: slug })),
-);
+// One card per project page (SAVORA has two walkthroughs on its page).
+const walkthroughs = walkthroughProjects
+  .map((slug) => {
+    const videos = projectShowcaseVideos[slug] || [];
+    return videos.length ? { ...videos[0], projectSlug: slug, durations: videos.map((video) => video.duration) } : null;
+  })
+  .filter(Boolean);
 
 function shortTitle(title) {
   return title.replace(/\s+—\s+project walkthrough$/, "");
@@ -80,7 +84,9 @@ export default function VideoProof({ headingId = "service-videos-title" }) {
                   <span className="vp-walk-body">
                     <span className={`vp-tag ${live ? "vp-tag--live" : "vp-tag--demo"}`}>{live ? "Live client website" : "Demo website"}</span>
                     <strong>{shortTitle(video.title)}</strong>
-                    <span className="vp-walk-meta">{video.duration} · synthetic narration</span>
+                    <span className="vp-walk-meta">
+                      {video.durations.length > 1 ? `${video.durations.length} videos (${video.durations.join(" and ")})` : video.duration} · synthetic narration
+                    </span>
                     <span className="vp-walk-link">Watch on the project page <LuArrowRight aria-hidden="true" /></span>
                   </span>
                 </Link>

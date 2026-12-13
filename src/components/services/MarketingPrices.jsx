@@ -47,11 +47,11 @@ export default function MarketingPrices({ service, titleId, title, lead, note, c
                   <li key={item}><LuCheck aria-hidden="true" /><span>{item}</span></li>
                 ))}
               </ul>
+              <span className="pkg-spacer" aria-hidden="true" />
               <p className="mkt-price-adspend">
                 <LuCircleAlert aria-hidden="true" />
                 <span>{card.adSpendNote}</span>
               </p>
-              <span className="pkg-spacer" aria-hidden="true" />
               <Link
                 className="btn btn-glass mkt-price-cta"
                 to={contactFor(card)}

@@ -4,70 +4,39 @@ import {
   getPendingAccountTheme,
   rememberPendingAccountTheme,
 } from "@/lib/theme.js";
+import { createThemeSaveQueue } from "@/lib/themeSaveQueue.js";
 
-const accountThemeSaves = new Map();
-const MAX_SAVE_ATTEMPTS = 3;
+// The account signed in right now, kept in step by AccountThemeSync (App.jsx).
+// Saves and their results are bound to it: see themeSaveQueue.js.
+let sessionUserId = "";
 
-function wait(milliseconds) {
-  return new Promise((resolve) => {
-    window.setTimeout(resolve, milliseconds);
-  });
+export function setThemeSessionUser(userId) {
+  const next = String(userId || "");
+  const previous = sessionUserId;
+  sessionUserId = next;
+
+  // Sign-out or a different account: drop the previous account's unsaved
+  // choice so no retry can ever send it under someone else's session.
+  if (previous && previous !== next) accountThemeQueue.drop(previous);
 }
 
-async function drainAccountThemeSave(userId) {
-  let latestResult = null;
-
-  while (getPendingAccountTheme(userId)) {
-    const requestedTheme = getPendingAccountTheme(userId);
-    let lastError = null;
-
-    for (let attempt = 1; attempt <= MAX_SAVE_ATTEMPTS; attempt += 1) {
-      try {
-        latestResult = await users.updateMe(
-          { themePreference: requestedTheme },
-          { keepalive: true },
-        );
-        lastError = null;
-        break;
-      } catch (error) {
-        lastError = error;
-
-        if (attempt < MAX_SAVE_ATTEMPTS) {
-          await wait(attempt * 500);
-        }
-      }
-    }
-
-    if (lastError) throw lastError;
-
-    if (getPendingAccountTheme(userId) === requestedTheme) {
-      clearPendingAccountTheme(userId, requestedTheme);
-    }
-  }
-
-  return latestResult;
+export function isThemeSessionUser(userId) {
+  return Boolean(userId) && String(userId) === sessionUserId;
 }
 
+const accountThemeQueue = createThemeSaveQueue({
+  save: (theme) => users.updateMe({ themePreference: theme }, { keepalive: true }),
+  currentUserId: () => sessionUserId,
+  getPending: getPendingAccountTheme,
+  rememberPending: rememberPendingAccountTheme,
+  clearPending: clearPendingAccountTheme,
+});
+
+/**
+ * Queues `theme` (when given) as `userId`'s account preference and drains
+ * any unsaved choice. Resolves to the API result, or null when there was
+ * nothing to send or the session changed (the result must then be ignored).
+ */
 export function queueAccountThemeSave(userId, theme = "") {
-  const normalizedUserId = String(userId || "");
-
-  if (!normalizedUserId) return Promise.resolve(null);
-
-  if (theme) {
-    rememberPendingAccountTheme(normalizedUserId, theme);
-  }
-
-  if (!getPendingAccountTheme(normalizedUserId)) {
-    return Promise.resolve(null);
-  }
-
-  if (!accountThemeSaves.has(normalizedUserId)) {
-    const save = drainAccountThemeSave(normalizedUserId).finally(() => {
-      accountThemeSaves.delete(normalizedUserId);
-    });
-
-    accountThemeSaves.set(normalizedUserId, save);
-  }
-
-  return accountThemeSaves.get(normalizedUserId);
+  return accountThemeQueue.queue(userId, theme);
 }

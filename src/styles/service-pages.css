@@ -1103,11 +1103,13 @@ html[data-theme] body .public-main .svc-cta .svc-cta-button--solid:hover {
   background: #eaf1ff;
 }
 
-/* Light theme: light band, dark ink. Colours only. */
+/* Light theme: light band, dark ink. Colours only: the edge is an inset
+   ring, so the box measures the same in both themes. */
 html[data-theme="light"] .svc-cta {
-  border: 1px solid rgba(37, 99, 235, 0.16);
   color: var(--textMain);
-  box-shadow: var(--svc-shadow);
+  box-shadow:
+    inset 0 0 0 1px rgba(37, 99, 235, 0.16),
+    var(--svc-shadow);
 }
 
 html[data-theme="light"] .svc-cta::after {

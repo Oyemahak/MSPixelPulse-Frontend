@@ -19,6 +19,8 @@
 //   WIDTHS          comma list of viewport widths for the section check
 //                   (default 1440,390)
 //   ENGINE          chromium (default, uses channel "chrome") or webkit
+//   API_BASE        the build's VITE_API_BASE, if it is not .../api on some host
+//                   (every request to it, and to any */api/* path, is mocked)
 //   SECTIONS        comma list of test sections to run (1-6, default all)
 //   VERBOSE=1       print every measured section
 // Exits 1 on any failure.
@@ -47,7 +49,21 @@ const runs = (n) => SECTIONS.has(String(n));
 const THEME_KEY = "mspixelpulse-theme";
 const SOURCE_KEY = "mspixelpulse-theme-source";
 const CONSENT_KEY = "mspixelpulse-analytics-consent-v1";
-const API_HOST = /^https?:\/\/(api\.mspixelpulse\.com|localhost:4000)\/api\//;
+// Every API request is answered here, in every context, so the script never
+// reaches a real API. VITE_API_BASE is documented as "<origin>/api", so any
+// "/api/" path on any origin counts, plus API_BASE if a build uses another
+// shape, plus the production API host as a safety net.
+const EXTRA_API_BASE = (process.env.API_BASE || process.env.VITE_API_BASE || "").replace(/\/$/, "");
+function isApiRequest(url) {
+  const href = String(url);
+  if (EXTRA_API_BASE && href.startsWith(EXTRA_API_BASE)) return true;
+  try {
+    const { hostname, pathname } = new URL(href);
+    return /(^|\/)api\//.test(pathname.replace(/^\//, "")) || hostname === "api.mspixelpulse.com";
+  } catch {
+    return false;
+  }
+}
 
 const ROUTES = process.env.ROUTES
   ? process.env.ROUTES.split(",")
@@ -147,32 +163,33 @@ async function makeContext({ width = 1440, stored = null, source = null, user = 
     [THEME_KEY, SOURCE_KEY, CONSENT_KEY, stored, source, Boolean(user)],
   );
 
-  await context.route(API_HOST, async (route) => {
+  await context.route(isApiRequest, async (route) => {
     const request = route.request();
     const url = request.url();
+    const json = (body, status = 200) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
 
-    if (/\/api\/contact\b/.test(url)) {
-      return route.fulfill({ status: 200, contentType: "application/json", body: '{"ok":true}' });
-    }
+    if (/\/contact\b/.test(url) && request.method() === "POST") return json({ ok: true });
 
-    if (!user) return route.continue();
-
-    const json = (body) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
-
-    if (/\/auth\/me\b/.test(url)) return json({ user });
-    if (/\/users\/me\/presence\b/.test(url)) return json({ presence: { lastSeenAt: new Date().toISOString() } });
-    if (/\/users\/me\/?(\?|$)/.test(url)) {
-      if (request.method() === "PATCH" || request.method() === "PUT") {
-        const body = request.postDataJSON() || {};
-        saves.push(body.themePreference);
-        Object.assign(user, body);
+    if (user) {
+      if (/\/auth\/me\b/.test(url)) return json({ user });
+      if (/\/users\/me\/presence\b/.test(url)) return json({ presence: { lastSeenAt: new Date().toISOString() } });
+      if (/\/users\/me\/?(\?|$)/.test(url)) {
+        if (request.method() === "PATCH" || request.method() === "PUT") {
+          const body = request.postDataJSON() || {};
+          saves.push(body.themePreference);
+          Object.assign(user, body);
+          // Mirrors the API: a saved theme records that it was chosen.
+          if (body.themePreference) user.themePreferenceSetAt = new Date().toISOString();
+        }
+        return json({ user });
       }
-      return json({ user });
+    } else if (/\/auth\/me\b/.test(url)) {
+      return json({ message: "Unauthorized" }, 401);
     }
 
-    // Everything else a signed-in page asks for: never send the mock token to
-    // a real server. Public content falls back to the bundled catalogues.
-    return route.fulfill({ status: 503, contentType: "application/json", body: '{"message":"mocked offline"}' });
+    // Everything else, signed in or not: never reach a real API. Public
+    // content falls back to the bundled catalogues.
+    return json({ message: "mocked offline" }, 503);
   });
 
   return { context, saves };
@@ -335,13 +352,16 @@ async function clientNavigate(page, route) {
   await settle(page);
 }
 
-const clientUser = (themePreference) => ({
+// `chosen: false` is the backend default: a themePreference with no
+// themePreferenceSetAt, which must never be applied to a device.
+const clientUser = (themePreference, { chosen = true } = {}) => ({
   _id: "qa-theme-user",
   name: "QA Theme Tester",
   email: "qa-theme@example.invalid",
   role: "client",
   status: "active",
   themePreference,
+  ...(chosen ? { themePreferenceSetAt: "2026-12-01T12:00:00.000Z" } : {}),
 });
 
 // ── 1. Explicit choice, then client-side navigation through every route ────
@@ -427,6 +447,11 @@ for (const theme of runs(4) ? ["light", "dark"] : []) {
   }
   check(saves.length === 0, `signed-in: no account save without a choice (saw ${saves.join(",")})`);
 
+  // Re-choosing the theme the device already holds explicitly sends nothing.
+  await chooseInHeader(page, theme);
+  await page.waitForTimeout(600);
+  check(saves.length === 0, `signed-in: re-choosing the active theme sends no save (saw ${saves.join(",")})`);
+
   // An explicit header choice while signed in also saves to the account.
   await chooseInHeader(page, other(theme));
   await page.waitForTimeout(800);
@@ -437,7 +462,31 @@ for (const theme of runs(4) ? ["light", "dark"] : []) {
   await context.close();
 }
 
-// ── 5. Fresh device, signed in: the account preference applies once ───────
+// ── 5. Fresh device, signed in ─────────────────────────────────────────────
+// 5a. Backend default ("dark", never chosen): the light page must stay light,
+// nothing is stored, and it stays light after reload and after signing out.
+if (runs(5)) {
+  console.log("\n[fresh device] account has the backend default, never chosen");
+  const { context, saves } = await makeContext({ user: clientUser("dark", { chosen: false }) });
+  const page = await context.newPage();
+  for (const route of ["/", "/services", "/client/dashboard"]) {
+    await page.goto(BASE + route, { waitUntil: "domcontentloaded" });
+    await settle(page);
+    await page.waitForTimeout(800);
+    await expectTheme(page, "light", `fresh device, unchosen dark account, ${route}`, { firstPaint: true });
+  }
+  const state = await htmlTheme(page);
+  check(!state.stored && !state.source, `fresh device stores nothing for an unchosen account (${state.stored}/${state.source})`);
+  check(saves.length === 0, "fresh device sends no save for an unchosen account");
+  await page.evaluate(() => localStorage.removeItem("auth")); // signed out
+  await page.goto(BASE + "/about", { waitUntil: "domcontentloaded" });
+  await settle(page);
+  await expectTheme(page, "light", "fresh device after sign-out", { firstPaint: true });
+  await context.close();
+}
+
+// 5b. Account with a recorded choice: applies once, then a header click on
+// the same theme turns it into an explicit device choice (and saves it).
 for (const theme of runs(5) ? ["light", "dark"] : []) {
   const { context, saves } = await makeContext({ user: clientUser(theme) });
   const page = await context.newPage();
@@ -451,6 +500,11 @@ for (const theme of runs(5) ? ["light", "dark"] : []) {
   await page.reload({ waitUntil: "domcontentloaded" });
   await settle(page);
   await expectTheme(page, theme, `fresh device after adopting ${theme}, refresh`, { firstPaint: true });
+  await chooseInHeader(page, theme);
+  await page.waitForTimeout(800);
+  const converted = await htmlTheme(page);
+  check(converted.theme === theme && converted.source === "explicit", `same-theme click makes the account theme explicit (${converted.theme}/${converted.source})`);
+  check(saves.at(-1) === theme, `converting an account theme to explicit saves it (saves: ${saves.join(",") || "none"})`);
   await context.close();
 }
 

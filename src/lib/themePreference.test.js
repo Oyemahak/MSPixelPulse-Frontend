@@ -10,6 +10,7 @@ import {
   THEME_STORAGE_KEY,
   decideAccountTheme,
   initialThemeFor,
+  isRedundantChoice,
   readDeviceTheme,
   themeFromStorageEvent,
   writeDeviceTheme,
@@ -69,28 +70,62 @@ test("writing and reading round-trips theme and source", () => {
   assert.deepEqual(readDeviceTheme(storage), fromAccount("light"), "invalid themes are never written");
 });
 
+const SET_AT = "2026-12-12T18:00:00.000Z";
+
 test("an account preference never overrides an explicit device choice", () => {
   // The owner's bug: device chose light, account (backend default) says dark.
   assert.equal(decideAccountTheme({ device: explicit("light"), accountTheme: "dark" }), null);
-  assert.equal(decideAccountTheme({ device: explicit("dark"), accountTheme: "light" }), null);
-  assert.equal(decideAccountTheme({ device: explicit("light"), accountTheme: "light" }), null);
+  assert.equal(decideAccountTheme({ device: explicit("light"), accountTheme: "dark", accountSetAt: SET_AT }), null);
+  assert.equal(decideAccountTheme({ device: explicit("dark"), accountTheme: "light", accountSetAt: SET_AT }), null);
+  assert.equal(decideAccountTheme({ device: explicit("light"), accountTheme: "light", accountSetAt: SET_AT }), null);
 });
 
-test("the account preference applies on a device with no explicit choice", () => {
-  assert.deepEqual(decideAccountTheme({ device: empty, accountTheme: "dark" }), { theme: "dark", source: "account" });
-  assert.deepEqual(decideAccountTheme({ device: fromAccount("dark"), accountTheme: "light" }), { theme: "light", source: "account" });
-  assert.equal(decideAccountTheme({ device: fromAccount("dark"), accountTheme: "dark" }), null, "no-op when already applied");
-  assert.equal(decideAccountTheme({ device: empty, accountTheme: undefined }), null);
-  assert.equal(decideAccountTheme({ device: empty, accountTheme: "auto" }), null);
+test("fresh device: an account theme without themePreferenceSetAt is only a default and is ignored", () => {
+  // Visitor sees light, signs in without touching a control: stays light.
+  for (const accountSetAt of [undefined, null, "", 0]) {
+    assert.equal(decideAccountTheme({ device: empty, accountTheme: "dark", accountSetAt }), null, String(accountSetAt));
+    assert.equal(decideAccountTheme({ device: fromAccount("light"), accountTheme: "dark", accountSetAt }), null);
+  }
+  assert.equal(initialThemeFor(empty), "light");
+});
+
+test("simulated sign-in on a fresh device with the backend default keeps light, before and after reload", () => {
+  const storage = memoryStorage(); // new browser, incognito or cleared storage
+  const user = { _id: "u1", themePreference: "dark" }; // default, never chosen
+  assert.equal(initialThemeFor(readDeviceTheme(storage)), "light");
+  const decision = decideAccountTheme({
+    device: readDeviceTheme(storage),
+    accountTheme: user.themePreference,
+    accountSetAt: user.themePreferenceSetAt,
+  });
+  assert.equal(decision, null);
+  assert.deepEqual(storage.dump(), {}, "nothing is stored, so sign-out cannot leave dark behind");
+  assert.equal(initialThemeFor(readDeviceTheme(storage)), "light");
+});
+
+test("the account preference applies on a device with no explicit choice when the account recorded one", () => {
+  assert.deepEqual(decideAccountTheme({ device: empty, accountTheme: "dark", accountSetAt: SET_AT }), { theme: "dark", source: "account" });
+  assert.deepEqual(decideAccountTheme({ device: fromAccount("dark"), accountTheme: "light", accountSetAt: SET_AT }), { theme: "light", source: "account" });
+  assert.equal(decideAccountTheme({ device: fromAccount("dark"), accountTheme: "dark", accountSetAt: SET_AT }), null, "no-op when already applied");
+  assert.equal(decideAccountTheme({ device: empty, accountTheme: undefined, accountSetAt: SET_AT }), null);
+  assert.equal(decideAccountTheme({ device: empty, accountTheme: "auto", accountSetAt: SET_AT }), null);
   assert.equal(decideAccountTheme(), null);
 });
 
 test("an unsaved explicit choice beats the stale account value", () => {
   assert.deepEqual(
-    decideAccountTheme({ device: empty, accountTheme: "dark", pendingTheme: "light" }),
+    decideAccountTheme({ device: empty, accountTheme: "dark", accountSetAt: SET_AT, pendingTheme: "light" }),
     { theme: "light", source: "explicit" },
   );
   assert.equal(decideAccountTheme({ device: explicit("light"), accountTheme: "dark", pendingTheme: "light" }), null);
+});
+
+test("re-choosing the device's explicit theme is redundant; account or default themes become explicit", () => {
+  assert.equal(isRedundantChoice("light", explicit("light")), true);
+  assert.equal(isRedundantChoice("dark", explicit("light")), false);
+  assert.equal(isRedundantChoice("light", fromAccount("light")), false);
+  assert.equal(isRedundantChoice("light", empty), false);
+  assert.equal(isRedundantChoice("sepia", explicit("light")), false);
 });
 
 test("simulated sessions: the latest explicit choice always wins", () => {
@@ -102,14 +137,17 @@ test("simulated sessions: the latest explicit choice always wins", () => {
 
   // Visitor picks dark in the header, then light in the portal.
   writeDeviceTheme(storage, "dark");
-  account.themePreference = "dark";
+  Object.assign(account, { themePreference: "dark", themePreferenceSetAt: SET_AT });
   writeDeviceTheme(storage, "light");
   account.themePreference = "light";
   assert.equal(initialThemeFor(readDeviceTheme(storage)), "light");
 
   // Another device later saves dark to the account: this device keeps light.
   account.themePreference = "dark";
-  assert.equal(decideAccountTheme({ device: readDeviceTheme(storage), accountTheme: account.themePreference }), null);
+  assert.equal(
+    decideAccountTheme({ device: readDeviceTheme(storage), accountTheme: account.themePreference, accountSetAt: account.themePreferenceSetAt }),
+    null,
+  );
   assert.equal(initialThemeFor(readDeviceTheme(storage)), "light");
 });
 

@@ -16,7 +16,7 @@ import {
   useTheme,
 } from "@/lib/theme.js";
 import { decideAccountTheme } from "@/lib/themePreference.js";
-import { queueAccountThemeSave } from "@/lib/accountTheme.js";
+import { isThemeSessionUser, queueAccountThemeSave, setThemeSessionUser } from "@/lib/accountTheme.js";
 
 import { isPortalPath, portalPathForRole } from "@/lib/portalRoutes.js";
 
@@ -141,28 +141,40 @@ function ProtectedLayout() {
 }
 
 // Applies the signed-in account's theme only when decideAccountTheme() allows
-// it: never over an explicit choice made on this device (see the rule in
-// src/lib/themePreference.js). Also retries any unsaved explicit choice.
+// it: the account must record an explicit choice (themePreferenceSetAt) and
+// the device must have none of its own (rules in src/lib/themePreference.js).
+// Also binds theme saves to the current session and retries unsaved choices.
+//
+// Signing out deliberately leaves the visible theme alone, even if it came
+// from the account: switching on sign-out would be another "theme changed by
+// itself". Account themes only apply when explicitly chosen, so what remains
+// is always something this person chose.
 function AccountThemeSync() {
   const { user, updateUser } = useAuth();
   const { applyAccountTheme } = useTheme();
   const { pathname } = useLocation();
+  const userId = String(user?._id || "");
+
+  // First, so saves queued below are bound to this session; a sign-out or a
+  // different account drops the previous account's unsaved choice.
+  useEffect(() => {
+    setThemeSessionUser(userId);
+  }, [userId]);
 
   useEffect(() => {
-    const userId = String(user?._id || "");
     if (!userId) return;
 
     const decision = decideAccountTheme({
       device: readStoredDeviceTheme(),
       accountTheme: user?.themePreference,
+      accountSetAt: user?.themePreferenceSetAt,
       pendingTheme: getPendingAccountTheme(userId),
     });
 
     if (decision) applyAccountTheme(decision.theme, decision.source);
-  }, [applyAccountTheme, user?._id, user?.themePreference]);
+  }, [applyAccountTheme, userId, user?.themePreference, user?.themePreferenceSetAt]);
 
   useEffect(() => {
-    const userId = String(user?._id || "");
     const pendingTheme = getPendingAccountTheme(userId);
 
     if (!userId || !pendingTheme) return;
@@ -171,7 +183,7 @@ function AccountThemeSync() {
 
     void queueAccountThemeSave(userId)
       .then((result) => {
-        if (active && result?.user) {
+        if (active && result?.user && isThemeSessionUser(userId)) {
           updateUser(result.user);
         }
       })
@@ -182,7 +194,7 @@ function AccountThemeSync() {
     return () => {
       active = false;
     };
-  }, [pathname, updateUser, user?._id]);
+  }, [pathname, updateUser, userId]);
 
   return null;
 }

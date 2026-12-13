@@ -6,9 +6,9 @@
 import { useCallback } from "react";
 
 import { useAuth } from "@/context/AuthContext.jsx";
-import { queueAccountThemeSave } from "@/lib/accountTheme.js";
-import { useTheme } from "@/lib/theme.js";
-import { isTheme } from "@/lib/themePreference.js";
+import { isThemeSessionUser, queueAccountThemeSave } from "@/lib/accountTheme.js";
+import { readStoredDeviceTheme, useTheme } from "@/lib/theme.js";
+import { isRedundantChoice, isTheme } from "@/lib/themePreference.js";
 
 export function useThemeChoice() {
   const { user, updateUser } = useAuth();
@@ -19,11 +19,19 @@ export function useThemeChoice() {
     async (next) => {
       if (!isTheme(next)) return null;
 
+      // Already this device's explicit choice: nothing to repaint or save.
+      // (An account-sourced or default theme still becomes explicit.)
+      if (isRedundantChoice(next, readStoredDeviceTheme())) return null;
+
       setTheme(next);
       if (!userId) return null;
 
       const result = await queueAccountThemeSave(userId, next);
-      updateUser(result?.user || { themePreference: next });
+
+      // Apply the saved user only if the same account is still signed in.
+      if (result && isThemeSessionUser(userId)) {
+        updateUser(result.user || { themePreference: next });
+      }
       return result;
     },
     [setTheme, updateUser, userId],

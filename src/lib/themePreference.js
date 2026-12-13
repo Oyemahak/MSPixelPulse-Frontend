@@ -9,20 +9,26 @@
 //    (route, component, system setting, account) changes it on its own.
 // 2. An explicit choice (public header, portal shell, profile page) is stored
 //    on the device with source "explicit" and, when signed in, also queued as
-//    the account preference.
-// 3. The account preference is applied only while the device has NO explicit
-//    choice (a fresh browser, or one that only ever followed the account). It
-//    is then stored with source "account", so later account changes made on
-//    another device can still update it, but it can never overwrite a choice
-//    the visitor made on this device.
+//    the account preference. Re-choosing the theme that is already the
+//    device's explicit choice is a no-op (no account save).
+// 3. The account preference is applied only when BOTH are true:
+//    a. the account records an explicit choice (`themePreferenceSetAt`, set by
+//       the API only when the user saves a theme themselves), and
+//    b. the device has no explicit choice of its own.
+//    The backend defaults every account to "dark", so a themePreference with
+//    no SetAt is only a default and is ignored: a visitor who signs in on a
+//    fresh device keeps the light default. An applied account theme is
+//    stored with source "account", so a later account change can still
+//    update it, but it can never overwrite a choice made on this device.
+//    Before the API returns SetAt, every account counts as "not chosen".
 // 4. A stored theme from before this rule existed (no source recorded) counts
-//    as explicit: it is what the visitor has been seeing, so the account must
-//    not flip it. The backend defaults every account to "dark", so an account
-//    value alone is not evidence of a choice.
+//    as explicit: it is what the visitor has been seeing.
 // 5. `prefers-color-scheme` is never consulted. With no stored theme the site
 //    paints the brand default, light.
 // 6. A choice made in another tab (storage event) is the visitor's latest
 //    explicit choice, so open tabs follow it.
+// 7. Signing out never changes the visible theme (that would be another
+//    "switch by itself"); the device keeps what it shows.
 
 export const THEME_STORAGE_KEY = "mspixelpulse-theme";
 export const THEME_SOURCE_KEY = "mspixelpulse-theme-source";
@@ -92,24 +98,39 @@ export function initialThemeFor(device) {
  *
  * @param {object} input
  * @param {{theme: string, source: string}} input.device  readDeviceTheme()
- * @param {string} [input.accountTheme]  user.themePreference from the API
- * @param {string} [input.pendingTheme]  an explicit choice for this user that
- *                                       has not reached the API yet
+ * @param {string} [input.accountTheme]   user.themePreference from the API
+ * @param {string} [input.accountSetAt]   user.themePreferenceSetAt: present
+ *                                        only when the user chose the theme
+ * @param {string} [input.pendingTheme]   an explicit choice for this user made
+ *                                        on this device, not yet saved
  * @returns {{ theme: "light"|"dark", source: "explicit"|"account" } | null}
  *          the theme to apply and store, or null to leave the device alone.
  */
-export function decideAccountTheme({ device, accountTheme, pendingTheme } = {}) {
-  // Rule 3/4: an explicit device choice always wins.
+export function decideAccountTheme({ device, accountTheme, accountSetAt, pendingTheme } = {}) {
+  // Rule 3b/4: an explicit device choice always wins.
   if (isTheme(device?.theme) && device.source !== THEME_SOURCE_ACCOUNT) return null;
 
-  // An unsaved explicit choice for this account is newer than the API value.
-  const wanted = isTheme(pendingTheme) ? pendingTheme : accountTheme;
-  if (!isTheme(wanted)) return null;
+  // An unsaved choice made on this device is newer than anything the API has.
+  if (isTheme(pendingTheme)) {
+    if (device?.theme === pendingTheme && device?.source === THEME_SOURCE_EXPLICIT) return null;
+    return { theme: pendingTheme, source: THEME_SOURCE_EXPLICIT };
+  }
 
-  const source = isTheme(pendingTheme) ? THEME_SOURCE_EXPLICIT : THEME_SOURCE_ACCOUNT;
-  if (device?.theme === wanted && device?.source === source) return null;
+  // Rule 3a: without a recorded choice the account value is only a default.
+  if (!accountSetAt || !isTheme(accountTheme)) return null;
+  if (device?.theme === accountTheme && device?.source === THEME_SOURCE_ACCOUNT) return null;
 
-  return { theme: wanted, source };
+  return { theme: accountTheme, source: THEME_SOURCE_ACCOUNT };
+}
+
+/**
+ * Rule 2: whether an explicit choice changes anything. Choosing the theme the
+ * device already holds as an explicit choice is a no-op (no repaint, no
+ * account save); choosing it when it only came from the account or the
+ * default turns it into an explicit choice.
+ */
+export function isRedundantChoice(next, device) {
+  return isTheme(next) && device?.theme === next && device?.source === THEME_SOURCE_EXPLICIT;
 }
 
 /**

@@ -44,6 +44,12 @@ export default function VideoPlayer({
     setState("loading");
     trackEvent("video_start", eventBase);
     video.muted = false;
+    // Safari only honours `default` on a captions track when the visitor's
+    // system caption setting asks for it; turn them on explicitly (they can
+    // still be switched off from the player controls).
+    for (const track of video.textTracks || []) {
+      if (track.kind === "captions") track.mode = "showing";
+    }
     const attempt = video.play();
     if (attempt?.catch) {
       attempt.catch((error) => {

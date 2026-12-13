@@ -72,9 +72,37 @@ function prefersReducedMotion() {
   return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 }
 
+// How long a hash target is kept in place while late content (API data, images)
+// changes the layout above it: until the layout has been quiet this long, and
+// never longer than the hard cap.
+const HASH_SETTLE_QUIET_MS = 2000;
+const HASH_SETTLE_MAX_MS = 8000;
+const USER_SCROLL_EVENTS = ["wheel", "touchstart", "keydown", "pointerdown"];
+
+// True when the target is not where scrollIntoView would put it (CSS
+// scroll-padding plus the target's scroll-margin), and the page can still move.
+function targetIsOffPosition(target) {
+  const root = document.documentElement;
+  const offset = (parseFloat(getComputedStyle(root).scrollPaddingTop) || 0)
+    + (parseFloat(getComputedStyle(target).scrollMarginTop) || 0);
+  const top = target.getBoundingClientRect().top;
+  const atBottom = window.scrollY >= root.scrollHeight - window.innerHeight - 1;
+  return Math.abs(top - offset) > 2 && !(top > offset && atBottom);
+}
+
+function scrollInstantlyTo(target) {
+  const root = document.documentElement;
+  const previous = root.style.scrollBehavior;
+  root.style.scrollBehavior = "auto";
+  target.scrollIntoView({ behavior: "auto", block: "start" });
+  root.style.scrollBehavior = previous;
+}
+
 // New routes start at the top instantly (the CSS smooth-scroll setting must not
 // animate a page change). Links with a hash scroll smoothly to their target once
 // the lazy route has rendered; CSS scroll-padding keeps it clear of the header.
+// If content above the target loads later and pushes it down, the target is
+// re-aligned instantly, unless the visitor has started scrolling themselves.
 function ScrollManager() {
   const { pathname, hash } = useLocation();
 
@@ -82,17 +110,80 @@ function ScrollManager() {
     if (hash) {
       let frame = 0;
       let attempts = 0;
+      let observer = null;
+      let quietTimer = 0;
+      let capTimer = 0;
+      let idleCheck = 0;
+      let onScroll = null;
+      let lastTop = null;
       const id = decodeURIComponent(hash.slice(1));
+
+      const stopSettling = () => {
+        observer?.disconnect();
+        observer = null;
+        window.clearTimeout(quietTimer);
+        window.clearTimeout(capTimer);
+        window.clearInterval(idleCheck);
+        if (onScroll) window.removeEventListener("scroll", onScroll);
+        onScroll = null;
+        USER_SCROLL_EVENTS.forEach((type) => window.removeEventListener(type, stopSettling, true));
+      };
+
+      const keepTargetInPlace = (target) => {
+        if (typeof ResizeObserver !== "function") return;
+        const restartQuietTimer = () => {
+          window.clearTimeout(quietTimer);
+          quietTimer = window.setTimeout(stopSettling, HASH_SETTLE_QUIET_MS);
+        };
+        lastTop = target.getBoundingClientRect().top + window.scrollY;
+        observer = new ResizeObserver(() => {
+          if (!target.isConnected) return stopSettling();
+          const top = target.getBoundingClientRect().top + window.scrollY;
+          if (lastTop !== null && Math.abs(top - lastTop) > 2) scrollInstantlyTo(target);
+          lastTop = top;
+          restartQuietTimer();
+        });
+        observer.observe(document.body);
+        // Safari finishes a smooth scroll at its original destination even if
+        // the page grew meanwhile, so re-check whenever scrolling has stopped.
+        let previousY = window.scrollY;
+        idleCheck = window.setInterval(() => {
+          if (!target.isConnected) return stopSettling();
+          const y = window.scrollY;
+          if (y === previousY && targetIsOffPosition(target)) scrollInstantlyTo(target);
+          previousY = window.scrollY;
+        }, 200);
+        // Once the target is in place, a scroll that moves it away without any
+        // layout change is the visitor (for example dragging the scrollbar).
+        let aligned = false;
+        let alignedTop = 0;
+        onScroll = () => {
+          const top = target.getBoundingClientRect().top + window.scrollY;
+          const off = targetIsOffPosition(target);
+          if (aligned && off && Math.abs(top - alignedTop) <= 2) return stopSettling();
+          aligned = !off;
+          if (aligned) alignedTop = top;
+        };
+        window.addEventListener("scroll", onScroll, { passive: true });
+        USER_SCROLL_EVENTS.forEach((type) => window.addEventListener(type, stopSettling, { capture: true, passive: true }));
+        restartQuietTimer();
+        capTimer = window.setTimeout(stopSettling, HASH_SETTLE_MAX_MS);
+      };
+
       const scrollToTarget = () => {
         const target = document.getElementById(id);
         if (target) {
           target.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+          keepTargetInPlace(target);
           return;
         }
         if (attempts++ < 60) frame = window.requestAnimationFrame(scrollToTarget);
       };
       scrollToTarget();
-      return () => window.cancelAnimationFrame(frame);
+      return () => {
+        window.cancelAnimationFrame(frame);
+        stopSettling();
+      };
     }
 
     const root = document.documentElement;

@@ -23,7 +23,7 @@ import { similarProjectPath } from "../src/components/projects/projectLinks.js";
 import {
   isConsultationService,
   marketingPricingPath,
-  onRequestPricingItem,
+  onRequestPricingFor,
   servicePages,
   servicePath,
   servicePathForLabel,
@@ -172,9 +172,18 @@ function renderPricingGuidance(heading, source) {
   const list = items.length
     ? `<ul>${items.map((item) => `<li><strong>${escapeHtml(item.name)}</strong>: ${escapeHtml(item.priceLine)}. ${escapeHtml(item.summary)}</li>`).join("")}</ul>`
     : consultation
-      ? `<p><strong>${escapeHtml(onRequestPricingItem.name)}</strong>. ${escapeHtml(onRequestPricingItem.summary)}</p>`
+      ? renderOnRequestPricing(onRequestPricingFor(source))
       : "<p>Quoted after a scope call. There is no published package for this work; the written quote states the deliverables, exclusions, and price before anything starts.</p>";
-  return `<section><h2>${escapeHtml(heading)}</h2>${source.pricing?.lead ? `<p>${escapeHtml(source.pricing.lead)}</p>` : ""}${list}${source.pricing?.note ? `<p>${escapeHtml(source.pricing.note)}</p>` : ""}<p><a href="${consultation ? marketingPricingPath : "/pricing"}">See full pricing</a></p></section>`;
+  return `<section><h2>${escapeHtml(heading)}</h2>${source.pricing?.lead ? `<p>${escapeHtml(source.pricing.lead)}</p>` : ""}${list}${source.pricing?.note ? `<p>${escapeHtml(source.pricing.note)}</p>` : ""}${consultation
+    ? `<p><a href="/contact?service=${encodeURIComponent(source.name)}">Request a free consultation</a> · <a href="${marketingPricingPath}">See how pricing works</a></p>`
+    : `<p><a href="/pricing">See full pricing</a></p>`}</section>`;
+}
+
+function renderOnRequestPricing(item) {
+  const points = item.points.length
+    ? `<p>${escapeHtml(item.pointsTitle)}:</p><ul>${item.points.map((point) => `<li>${escapeHtml(point)}</li>`).join("")}</ul>`
+    : "";
+  return `<p><strong>${escapeHtml(item.name)}</strong>: ${escapeHtml(item.priceLine)}. ${escapeHtml(item.summary)}</p>${points}`;
 }
 
 function renderFaq(heading, items = []) {

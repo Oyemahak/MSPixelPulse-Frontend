@@ -7,7 +7,7 @@ import Button from "@/components/ui/Button.jsx";
 import { API_BASE } from "@/lib/api.js";
 import Meta from "@/components/Meta.jsx";
 import { seoPages } from "@/data/seoPages.js";
-import { isConsultationService, servicePages } from "@/data/servicePages.js";
+import { getServicePage, isConsultationService, servicePages } from "@/data/servicePages.js";
 import ContactActions from "@/components/ContactActions.jsx";
 import SocialContactLinks from "@/components/SocialContactLinks.jsx";
 import { PageHero } from "@/components/public/PublicPageHeader.jsx";
@@ -23,6 +23,17 @@ import {
 
 // Google Ads, social media and bundles: the inquiry is about marketing, not a website build.
 const marketingServiceNames = new Set(servicePages.filter(isConsultationService).map((service) => service.name));
+
+// Website builds show price bands. Marketing services have no published price,
+// so their budget field offers no figures that could read as our prices.
+const websiteBudgetOptions = ["Under $2,000 CAD", "$2,000–$4,000 CAD", "$4,000–$8,000 CAD", "$8,000+ CAD", "Not sure yet"];
+const marketingBudgetOptions = ["Not sure yet", "Let's discuss it on the call"];
+
+function adSpendHint(serviceName) {
+  const service = servicePages.find((item) => item.name === serviceName);
+  const platform = service?.pricing?.adPayee || "Google or Meta";
+  return `For our work only, not ad spend. Ad budgets are paid directly to ${platform}.`;
+}
 
 const emptyForm = {
   name: "",
@@ -47,7 +58,9 @@ export default function Contact() {
   const demoMode = searchParams.get("request") === "free-demo";
   const builderMode = searchParams.get("inquiry") === "builder";
   const selectedPlan = searchParams.get("label") || "";
-  const selectedService = searchParams.get("service") || "";
+  // ?service= accepts a service page slug or a service name.
+  const serviceParam = searchParams.get("service") || "";
+  const selectedService = getServicePage(serviceParam)?.name || serviceParam;
   const builderSelection = useMemo(() => {
     if (!builderMode) return null;
     const querySelection = readPlanSearchParams(searchParams);
@@ -74,6 +87,9 @@ export default function Contact() {
   const [submitting, setSubmitting] = useState(false);
   const [status, setStatus] = useState({ type: "", message: "" });
   const marketingInquiry = !demoMode && marketingServiceNames.has(form.service);
+  const budgetOptions = marketingInquiry ? marketingBudgetOptions : websiteBudgetOptions;
+  const budgetLabel = marketingInquiry ? "Monthly marketing budget" : "Estimated budget";
+  const budget = budgetOptions.includes(form.budget) ? form.budget : "";
 
   const pageCopy = useMemo(
     () =>
@@ -146,7 +162,7 @@ export default function Contact() {
       `Business description: ${form.businessDescription.trim()}`,
       `${marketingInquiry ? "Main goal" : "Main website goal"}: ${form.websiteGoal.trim()}`,
       `Services or products: ${form.offerings || "Not provided"}`,
-      `Estimated budget: ${form.budget || "Not specified"}`,
+      `${marketingInquiry ? "Monthly marketing budget (excluding ad spend)" : budgetLabel}: ${budget || "Not specified"}`,
       `Preferred timeline: ${form.timeline || "Not specified"}`,
       `Existing website: ${form.currentUrl || "Not provided"}`,
       `Preferred style or examples: ${form.styleReferences || "Not provided"}`,
@@ -411,22 +427,25 @@ export default function Contact() {
                   value={form.styleReferences}
                   onChange={(event) => setField("styleReferences", event.target.value)}
                 />
-                <div className="form-grid-2">
-                  <StandardField id="contact-budget" label="Estimated budget" optional>
+                <div className="form-grid-2 contact-budget-row">
+                  <StandardField
+                    id="contact-budget"
+                    label={budgetLabel}
+                    optional
+                    hint={marketingInquiry ? adSpendHint(form.service) : undefined}
+                  >
                     {(id, aria) => (
                       <select
                         {...aria}
                         id={id}
                         className="form-control"
-                        value={form.budget}
+                        value={budget}
                         onChange={(event) => setField("budget", event.target.value)}
                       >
-                        <option value="">Choose a range</option>
-                        <option>Under $2,000 CAD</option>
-                        <option>$2,000–$4,000 CAD</option>
-                        <option>$4,000–$8,000 CAD</option>
-                        <option>$8,000+ CAD</option>
-                        <option>Not sure yet</option>
+                        <option value="">{marketingInquiry ? "Choose an option" : "Choose a range"}</option>
+                        {budgetOptions.map((option) => (
+                          <option key={option}>{option}</option>
+                        ))}
                       </select>
                     )}
                   </StandardField>

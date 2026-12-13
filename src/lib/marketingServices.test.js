@@ -6,7 +6,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   isConsultationService,
-  onRequestPricingItem,
+  onRequestPricingFor,
   servicePages,
   servicePathForLabel,
   servicesByGroup,
@@ -27,7 +27,24 @@ test("the marketing services exist and are priced on request", () => {
     assert.ok(!service.pricing.plans?.length && !service.pricing.builder?.length, `${service.slug} must not reuse a published plan price`);
     assert.match(service.pricing.lead, /on request after a free consultation/i);
   }
-  assert.doesNotMatch(JSON.stringify(onRequestPricingItem), /\d/);
+  for (const service of consultation) {
+    const card = onRequestPricingFor(service);
+    assert.doesNotMatch(JSON.stringify(card), /\d|\$/, `${service.slug} pricing card shows a figure`);
+    assert.ok(card.points.length >= 3, `${service.slug} pricing card lists what the written plan states`);
+  }
+});
+
+test("each page names the platform its ad budget is paid to", () => {
+  const bySlug = Object.fromEntries(consultation.map((service) => [service.slug, service]));
+  const ads = bySlug["google-ads-management"];
+  const social = bySlug["social-media-management"];
+  assert.doesNotMatch(text(ads), /\bMeta\b/, "the Google Ads page should name Google only");
+  assert.match(ads.pricing.note, /directly to Google\b/);
+  assert.equal(ads.pricing.adPayee, "Google");
+  assert.doesNotMatch(text(social), /Google or Meta/, "the social page should name Meta, not Google");
+  assert.match(social.pricing.note, /directly to Meta/);
+  assert.match(social.pricing.adPayee, /^Meta/);
+  assert.match(bySlug["digital-growth-bundles"].pricing.note, /directly to Google or Meta/);
 });
 
 test("no figure, currency or percentage appears in marketing service copy", () => {
@@ -70,4 +87,21 @@ test("the digital marketing group is listed and labels route to the new pages", 
   assert.equal(servicePathForLabel("Google Ads"), "/services/google-ads-management");
   assert.equal(servicePathForLabel("Social media"), "/services/social-media-management");
   assert.equal(servicePathForLabel("Local SEO"), "/services/website-seo");
+});
+
+test("blog posts about consultation services show no case study", async () => {
+  const { blogPosts } = await import("../data/blogPosts.js");
+  const { relatedProjectFor, relatedServiceFor } = await import("../components/blog/relatedContent.js");
+  const consultationPaths = new Set(consultation.map((service) => `/services/${service.slug}`));
+  const posts = blogPosts.filter((post) => consultationPaths.has(relatedServiceFor(post).path));
+  assert.ok(posts.length >= 5, "the Google Ads and social media guides point at the new services");
+  for (const post of posts) {
+    assert.equal(relatedProjectFor(post, relatedServiceFor(post).path), null, `${post.slug} must not show an unrelated case study`);
+  }
+});
+
+test("consultation services list no published client work", () => {
+  for (const service of consultation) {
+    assert.deepEqual(service.relatedProjects, [], `${service.slug} has no client who bought this service yet`);
+  }
 });

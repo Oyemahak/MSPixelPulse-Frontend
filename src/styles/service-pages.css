@@ -1406,3 +1406,66 @@ html[data-theme="light"] body .public-main .svc-cta .svc-cta-button:focus-visibl
 .svc-showcase--single .svc-shot--main figcaption {
   padding-left: 0;
 }
+
+/* Pricing guidance on consultation services (Google Ads, social media,
+   bundles): the consultation leads, and the on-request card lists what the
+   written plan states so it balances the text column beside it. */
+.svc-pricing--consultation .svc-pricing-actions {
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
+@media (min-width: 1024px) {
+  .svc-pricing--consultation {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .svc-pricing--consultation .svc-prices,
+  .svc-pricing--consultation .svc-price {
+    height: 100%;
+  }
+
+  .svc-pricing--consultation .svc-price {
+    align-content: start;
+  }
+}
+
+.svc-price-plan {
+  grid-column: 1 / -1;
+  margin-top: 0.85rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--svc-line);
+}
+
+.svc-price .svc-price-plan-title {
+  margin: 0 0 0.5rem;
+  color: var(--textMain);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.svc-price-plan ul {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--textSub);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.svc-price-plan li {
+  display: flex;
+  gap: 0.55rem;
+  align-items: flex-start;
+}
+
+.svc-price-plan svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  margin-top: 0.2rem;
+  color: var(--primary);
+}

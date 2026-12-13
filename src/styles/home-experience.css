@@ -2654,6 +2654,20 @@ html[data-theme] body .public-main .hx-growth-card h3 {
   font-size: var(--type-small);
 }
 
+/* Keyboard focus: the global "input:focus { outline: none }" and the light
+   #main-content field shadow would otherwise hide focus on these checkboxes.
+   --focus-ring is set per theme. */
+#main-content .hx-interest .consent-field input[type="checkbox"]:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* Contact form: the marketing budget hint makes one field taller; keep both
+   selects on the same line instead of stretching the timeline field. */
+.contact-budget-row {
+  align-items: start;
+}
+
 .hx-interest-note {
   margin: 0.15rem 0 0;
   color: var(--ink-muted);

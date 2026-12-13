@@ -42,7 +42,7 @@ import {
   getServicePage,
   isConsultationService,
   marketingPricingPath,
-  onRequestPricingItem,
+  onRequestPricingFor,
   servicePages,
   servicePath,
   servicePricingItems,
@@ -313,7 +313,9 @@ export default function ServiceDetail({ slug: slugOverride }) {
             lead={service.pricing?.lead}
             note={service.pricing?.note}
             items={servicePricingItems(service)}
-            {...(consultation ? { emptyItem: onRequestPricingItem, pricingTo: marketingPricingPath } : {})}
+            {...(consultation
+              ? { emptyItem: onRequestPricingFor(service), pricingTo: marketingPricingPath, consultTo: contactTo }
+              : {})}
           />
         </section>
 

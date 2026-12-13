@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { LuArrowRight } from "react-icons/lu";
+import { LuArrowRight, LuCheck, LuMessageSquareText } from "react-icons/lu";
 import { ButtonLink } from "@/components/ui/Button.jsx";
 import { projectCardSummary } from "@/lib/projectCardSummary.js";
 
@@ -58,23 +58,47 @@ export function PricingGuidance({
   items = [],
   emptyItem = quotedAfterCall,
   pricingTo = "/pricing",
+  consultTo = "",
   placement = "service_pricing",
 }) {
+  // Services priced on request lead with the consultation; the pricing page
+  // has no figure for them, so it is offered as a secondary link only.
   return (
-    <div className="svc-card svc-pricing">
+    <div className={`svc-card svc-pricing${consultTo ? " svc-pricing--consultation" : ""}`}>
       <div>
         <p className="public-page-eyebrow"><span>Pricing guidance</span></p>
         <h2 id={titleId} className="svc-h2">{title}</h2>
         {lead ? <p className="svc-lead">{lead}</p> : null}
         <div className="svc-pricing-actions">
-          <Link
-            className="btn btn-primary"
-            to={pricingTo}
-            data-analytics-cta="review_pricing"
-            data-analytics-placement={placement}
-          >
-            See full pricing <LuArrowRight aria-hidden="true" />
-          </Link>
+          {consultTo ? (
+            <>
+              <Link
+                className="btn btn-primary"
+                to={consultTo}
+                data-analytics-cta="request_consultation"
+                data-analytics-placement={placement}
+              >
+                <LuMessageSquareText aria-hidden="true" /> Request a free consultation
+              </Link>
+              <Link
+                className="svc-text-link"
+                to={pricingTo}
+                data-analytics-cta="review_pricing"
+                data-analytics-placement={placement}
+              >
+                See how pricing works <LuArrowRight aria-hidden="true" />
+              </Link>
+            </>
+          ) : (
+            <Link
+              className="btn btn-primary"
+              to={pricingTo}
+              data-analytics-cta="review_pricing"
+              data-analytics-placement={placement}
+            >
+              See full pricing <LuArrowRight aria-hidden="true" />
+            </Link>
+          )}
         </div>
         {note ? <p className="svc-pricing-note">{note}</p> : null}
       </div>
@@ -91,6 +115,16 @@ export function PricingGuidance({
             <h3>{emptyItem.name}</h3>
             <strong>{emptyItem.priceLine}</strong>
             <p>{emptyItem.summary}</p>
+            {emptyItem.points?.length ? (
+              <div className="svc-price-plan">
+                <p className="svc-price-plan-title">{emptyItem.pointsTitle}</p>
+                <ul>
+                  {emptyItem.points.map((point) => (
+                    <li key={point}><LuCheck aria-hidden="true" /> {point}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
           </li>
         ) : null}
       </ul>

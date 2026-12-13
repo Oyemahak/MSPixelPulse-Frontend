@@ -1977,6 +1977,14 @@ export const servicePages = [
       onRequest: true,
       lead: "Pricing for Google Ads management is available on request after a free consultation. Your written plan states the monthly management fee, any setup work and exactly what is included before anything starts.",
       note: "Ad spend is paid by you directly to Google and is never part of our fee. Google's own invoices show what Google charged.",
+      adPayee: "Google",
+      planPoints: [
+        "The monthly management fee",
+        "Any one-time setup or conversion tracking work",
+        "Which campaigns we run, and what is not included",
+        "How often you get a report and a review call",
+        "That the account, campaigns and data stay yours if you stop",
+      ],
     },
     technologies: ["Google Ads", "Search campaigns", "Google Analytics 4", "Google Tag Manager", "Conversion tracking", "Search Console"],
     relatedProjects: [],
@@ -2108,6 +2116,14 @@ export const servicePages = [
       onRequest: true,
       lead: "Pricing for social media management is available on request after a free consultation. Your written plan states the platforms, the number of posts and videos, revisions, any comment support and the monthly fee before anything starts.",
       note: "Any paid social budget is paid directly to Meta and is separate from our fee. Shoots and influencer fees are not included.",
+      adPayee: "Meta or the platform you advertise on",
+      planPoints: [
+        "The platforms we manage",
+        "How many posts and short videos you get each month",
+        "How approvals and revisions work",
+        "Whether comment support is included",
+        "The monthly fee",
+      ],
     },
     technologies: ["Meta Business Suite", "Instagram", "Facebook", "LinkedIn", "TikTok", "YouTube Shorts", "Google Business Profile"],
     relatedProjects: [],
@@ -2224,9 +2240,17 @@ export const servicePages = [
       onRequest: true,
       lead: "Bundle pricing is available on request after a free consultation. Your written proposal states what is included, the one-time and monthly fees, and the timeline before anything starts.",
       note: "Ad budgets are paid directly to Google or Meta and are never part of a bundle. Website plans keep their published starting prices on the pricing page.",
+      adPayee: "Google or Meta",
+      planPoints: [
+        "Which services the bundle includes, and what each covers",
+        "Any one-time fee and the monthly fee",
+        "The timeline for the website and the first campaigns or posts",
+        "Who approves pages, posts and campaigns",
+        "That every account stays in your name",
+      ],
     },
     technologies: ["Website design and development", "Google Ads", "Social media", "Local SEO", "Google Analytics 4", "Client portal"],
-    relatedProjects: ["nexus-education-private-school", "unity-and-hope-home-care"],
+    relatedProjects: [],
     relatedServices: ["google-ads-management", "social-media-management", "small-business-websites", "website-maintenance"],
     guideSlug: "google-ads-vs-seo-small-business",
     guides: [
@@ -2251,13 +2275,18 @@ export function isConsultationService(service) {
   return service?.engagement === "consultation";
 }
 
-// The card shown instead of a price on those pages, and the /pricing section
-// that lists them. No figure is ever shown for these services.
-export const onRequestPricingItem = {
-  name: "Pricing on request",
-  priceLine: "Free consultation first",
-  summary: "Pricing is available on request after a free consultation. Your written plan states the fee and exactly what it includes before anything starts. Ad budgets are paid directly to Google or Meta and are never part of our fee.",
-};
+// The card shown instead of a price on those pages. No figure is ever shown
+// for these services. Each page's pricing note says who the ad budget is paid
+// to; pricing.adPayee names that platform for the contact form hint.
+export function onRequestPricingFor(service) {
+  return {
+    name: "Pricing on request",
+    priceLine: "Free consultation first",
+    summary: "After a free consultation we send a written plan with the price. Nothing starts until you approve it.",
+    pointsTitle: "Your written plan states",
+    points: service?.pricing?.planPoints || [],
+  };
+}
 export const marketingPricingPath = "/pricing#digital-marketing-pricing";
 
 export function getServicePage(slug) {

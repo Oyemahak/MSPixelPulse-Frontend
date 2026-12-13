@@ -197,7 +197,7 @@ export const onlineEnrolmentPrivateSchoolsPost = {
     "moodle-lms-setup-private-schools",
     "when-business-needs-custom-client-portal",
   ],
-  finalCta: contactCta(slug, "School website development", {
+  finalCta: contactCta(slug, "school-websites", {
     heading: "Want your admissions flow mapped?",
     body: "Send us your current application form and a note on where things get stuck. We will suggest the smallest change that removes the biggest bottleneck, and what it would involve.",
     label: "Talk about enrolment",

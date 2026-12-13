@@ -21,7 +21,7 @@ export const privateSchoolWebsiteCostPost = {
   publishedAt: BATCH_DATE,
   updatedAt: BATCH_DATE,
   shortAnswer: {
-    text: "Published prices for a professionally built small website run from about $2,000 CAD to $20,000 CAD, depending on the provider and the size of the site, plus a few hundred dollars a year to keep it running. Where you land depends mostly on how many programs and courses you publish, how much of admissions happens online, and who prepares the content.",
+    text: "In the published prices cited below, a professionally built multi-page website runs from about $2,000 CAD to $20,000 CAD, depending on the provider and the size of the site, plus a few hundred dollars a year to keep it running. Where you land depends mostly on how many programs and courses you publish, how much of admissions happens online, and who prepares the content.",
     points: [
       "MSPixelPulse's published starting prices are **$2,000 CAD** for up to five core pages and **$3,000 CAD** for up to ten. Larger course catalogues are confirmed in a written quote. See [pricing](/pricing).",
       "A Toronto agency pricing guide published in April 2026 lists $3,000–$7,500 for 1–5 page sites and $7,500–$20,000 for 6–20 page sites.",

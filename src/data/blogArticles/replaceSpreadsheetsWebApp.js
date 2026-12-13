@@ -184,6 +184,7 @@ export const replaceSpreadsheetsWebAppPost = {
     sources.airtablePricing,
     sources.appsheetPricing,
     sources.opcSafeguards,
+    sources.torontoAgencyGuide,
     {
       label: "Government of Canada: Canada's anti-spam legislation",
       url: "https://ised-isde.canada.ca/site/canada-anti-spam-legislation/en",
@@ -197,7 +198,7 @@ export const replaceSpreadsheetsWebAppPost = {
     "website-form-crm-lead-routing",
     "online-booking-flow-local-service-business",
   ],
-  finalCta: contactCta(slug, "Custom development", {
+  finalCta: contactCta(slug, "web-development", {
     heading: "Have a spreadsheet that runs part of your business?",
     body: "Send us its column headings and a sentence on what goes wrong, not the data itself. We will tell you honestly whether to tidy it, move it to a no-code tool, or build something small.",
     label: "Describe your spreadsheet",

@@ -172,6 +172,7 @@ export const moodleVsCustomPlatformPost = {
     sources.moodleWebServices,
     sources.moodleReleases,
     sources.moodleAbout,
+    sources.torontoAgencyGuide,
   ],
   relatedService: { to: "/services/moodle-lms-development" },
   relatedProject: "nexus-education-private-school-lms",
@@ -180,7 +181,7 @@ export const moodleVsCustomPlatformPost = {
     "custom-moodle-lms-development-canada",
     "when-business-needs-custom-client-portal",
   ],
-  finalCta: contactCta(slug, "Moodle LMS development", {
+  finalCta: contactCta(slug, "moodle-lms-development", {
     heading: "Not sure which side of the line you are on?",
     body: "Send the three things your current platform cannot do. We will tell you plainly whether each looks like a setting, a plugin, a small custom piece, or a genuine case for custom software.",
     label: "Ask about your platform",

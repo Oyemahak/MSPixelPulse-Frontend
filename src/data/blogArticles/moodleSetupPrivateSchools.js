@@ -198,7 +198,7 @@ export const moodleSetupPrivateSchoolsPost = {
     "custom-moodle-lms-development-canada",
     "online-enrolment-systems-private-schools",
   ],
-  finalCta: contactCta(slug, "Moodle LMS development", {
+  finalCta: contactCta(slug, "moodle-lms-development", {
     heading: "Planning a Moodle setup for your school?",
     body: "Send us your answers to the planning worksheet, even if they are rough. We will reply with a plain-language view of scope, hosting options and a sensible first phase.",
     label: "Discuss a Moodle setup",

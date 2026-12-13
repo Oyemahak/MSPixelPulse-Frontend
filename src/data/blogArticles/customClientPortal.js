@@ -179,6 +179,7 @@ export const customClientPortalPost = {
     sources.opcBreach,
     sources.opcPipedaBrief,
     sources.suitedashPricing,
+    sources.torontoAgencyGuide,
   ],
   relatedService: { to: "/services/web-development" },
   relatedProject: "savora-kitchen-table",
@@ -187,7 +188,7 @@ export const customClientPortalPost = {
     "website-form-crm-lead-routing",
     "moodle-customization-vs-custom-learning-platform",
   ],
-  finalCta: contactCta(slug, "Custom development", {
+  finalCta: contactCta(slug, "client-portal-development", {
     heading: "Wondering whether a portal is worth it for you?",
     body: "Tell us the three things clients ask you for most. We will reply with an honest view of whether ready-made software would do, and what a small first version would involve if it would not.",
     label: "Talk about a client portal",

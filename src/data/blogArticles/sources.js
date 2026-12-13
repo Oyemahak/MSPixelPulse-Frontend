@@ -1,4 +1,5 @@
 import { blogDemoPath } from "../blogBlocks.js";
+import { servicePages } from "../servicePages.js";
 
 // Reference sources for the long-form guides. Every entry was fetched and read
 // on 12 December 2026 before it was cited. Prices and dates change: re-check
@@ -219,12 +220,18 @@ export const auditCta = (slug, overrides = {}) => ({
   ...overrides,
 });
 
-export const contactCta = (slug, service, overrides = {}) => ({
-  kicker: "Talk it through",
-  heading: "Want a second opinion on your plan?",
-  body: "Share what you are trying to do and what you use today. You will get a plain-language reply about a sensible first step, with no obligation.",
-  label: "Start a conversation",
-  to: `/contact?service=${encodeURIComponent(service)}&source=blog&article=${slug}`,
-  analytics: "contact_from_article",
-  ...overrides,
-});
+// `serviceSlug` must be a servicePages slug: the Contact page preselects the
+// service by its exact display name, so the name is looked up, never typed.
+export const contactCta = (slug, serviceSlug, overrides = {}) => {
+  const service = servicePages.find((page) => page.slug === serviceSlug)?.name;
+  if (!service) throw new Error(`contactCta: unknown service slug "${serviceSlug}"`);
+  return {
+    kicker: "Talk it through",
+    heading: "Want a second opinion on your plan?",
+    body: "Share what you are trying to do and what you use today. You will get a plain-language reply about a sensible first step, with no obligation.",
+    label: "Start a conversation",
+    to: `/contact?service=${encodeURIComponent(service)}&source=blog&article=${slug}`,
+    analytics: "contact_from_article",
+    ...overrides,
+  };
+};

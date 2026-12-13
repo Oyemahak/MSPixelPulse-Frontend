@@ -188,7 +188,7 @@ export const moodleDeveloperBriefPost = {
     "moodle-customization-vs-custom-learning-platform",
     "online-enrolment-systems-private-schools",
   ],
-  finalCta: contactCta(slug, "Moodle LMS development", {
+  finalCta: contactCta(slug, "moodle-lms-development", {
     heading: "Have a brief, or half of one?",
     body: "Send it over, gaps and all. We will reply with the questions we would ask, the kind of work it looks like, and whether we are a sensible fit.",
     label: "Send your Moodle brief",

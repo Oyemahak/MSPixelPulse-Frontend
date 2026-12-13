@@ -1925,7 +1925,7 @@ const labelRoutes = [
   [/redesign|improvement/i, "website-redesign"],
   [/small business/i, "small-business-websites"],
   [/design|content structure|strategy/i, "website-design"],
-  [/development|engineering|custom/i, "web-development"],
+  [/development|engineering|\bcustom\b/i, "web-development"],
 ];
 
 export function servicePathForLabel(label = "") {

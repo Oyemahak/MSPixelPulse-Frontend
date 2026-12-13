@@ -8,6 +8,7 @@ import { ARTICLE_COVER_SIZES, coverSrcSet } from "../src/lib/coverImage.js";
 import { publishedProjects } from "../src/data/projects.js";
 import { screensFor } from "../src/data/caseStudies/screens.js";
 import { CASE_STUDY_HERO_SIZES, caseStudyHeroSrcSet } from "../src/lib/projectImage.js";
+import { blogPostChunkKey } from "./vite-blog-data.mjs";
 import { allSeoEntries, buildSitemapFiles, isNoindex } from "./seo-sitemaps.mjs";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -96,7 +97,9 @@ function renderHead(baseHtml, entry, manifest) {
     const routeChunks = [entry.component, ...(routeManifest.imports || [])]
       .map((key) => manifest[key]?.file)
       .filter((file) => file && file !== mainChunk);
-    for (const file of new Set(routeChunks)) {
+    // An article's own content is a separate chunk (scripts/vite-blog-data.mjs).
+    if (article) routeChunks.push(manifest[blogPostChunkKey(article.slug)]?.file);
+    for (const file of new Set(routeChunks.filter(Boolean))) {
       additions.push(`<link rel="modulepreload" href="/${file}" />`);
     }
   }

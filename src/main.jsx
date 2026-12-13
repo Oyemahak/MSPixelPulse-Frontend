@@ -5,7 +5,7 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 
 import App from "./App.jsx";
-import { preloadHome } from "./pages/homeLoader.js";
+import { preloadInitialRoute } from "./pages/routeLoaders.js";
 
 import "./index.css";
 import "./styles/blog-mobile.css";
@@ -30,11 +30,12 @@ installApiReliability();
 
 if (isLowPowerDevice()) document.documentElement.setAttribute("data-low-power", "");
 
-// On the home page the prerendered snapshot already shows the real hero
-// (scripts/static-home-hero.mjs). Mount only once the lazy Home chunk is in,
-// so React swaps that hero for an identical one instead of dropping to an
-// empty Suspense fallback while the chunk downloads.
-const pageReady = window.location.pathname === "/" ? preloadHome().catch(() => {}) : Promise.resolve();
+// On the home page, /blog and each article, the prerendered HTML already shows
+// the real top of the page (scripts/static-home-hero.mjs, seo-hardening.mjs).
+// Mount once that page's code (and an article's content) is in, so React
+// swaps it for identical markup instead of dropping to an empty Suspense
+// fallback while the chunks download.
+const pageReady = preloadInitialRoute(window.location.pathname).catch(() => {});
 
 pageReady.then(() => {
   createRoot(

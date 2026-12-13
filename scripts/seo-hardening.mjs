@@ -56,9 +56,35 @@ import { site } from "../src/data/site.js";
 import { serviceAreaLinksFor } from "../src/data/serviceAreaLinks.js";
 import { buildSitemapFiles } from "./seo-sitemaps.mjs";
 import { renderStaticHomeHero } from "./static-home-hero.mjs";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { MemoryRouter } from "react-router-dom";
+import { createServer } from "vite";
+import { blogListing } from "../src/lib/blogIndex.js";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const distDir = path.join(rootDir, "dist");
+
+// The tops of /blog and of each article are rendered from the same React
+// components the browser uses (loaded through Vite), so the prerendered HTML
+// paints them, cover image and title included, before the JavaScript runs,
+// and React then replaces them with identical markup.
+const vite = await createServer({
+  root: rootDir,
+  configFile: path.join(rootDir, "vite.config.js"),
+  appType: "custom",
+  logLevel: "error",
+  server: { middlewareMode: true, hmr: false },
+  optimizeDeps: { noDiscovery: true, include: [] },
+});
+const [{ default: BlogHero }, { BlogArticleBreadcrumb, BlogArticleHeader }] = await Promise.all([
+  vite.ssrLoadModule("/src/components/blog/BlogHero.jsx"),
+  vite.ssrLoadModule("/src/components/blog/BlogArticleHeader.jsx"),
+]);
+// React adds a <link rel="preload"> for a high-priority image to the markup it
+// renders; the page head already preloads the cover (generate-seo.mjs), so drop it.
+const renderComponent = (Component, props) =>
+  renderToStaticMarkup(createElement(MemoryRouter, null, createElement(Component, props))).replace(/^(?:<link rel="preload" as="image"[^>]*\/>)+/, "");
 const publicDir = path.join(rootDir, "public");
 
 const absolute = (value = "/") => (value.startsWith("http") ? value : `${site.url}${value}`);
@@ -127,7 +153,13 @@ function staticShell(kind, content) {
 // hero) so its poster, the page's largest element, paints before the
 // JavaScript runs; the rest of the snapshot stays a plain text fallback.
 function staticHomeShell(content) {
-  return `<div data-static-seo-fallback="home" class="app-shell min-h-screen flex flex-col bg-transparent"><main id="main-content" class="public-main flex-1 pt-20 md:pt-24"><div class="hx-home relative">${renderStaticHomeHero()}<div class="seo-static-shell seo-static-shell--after-hero">${content}</div></div></main></div>`;
+  return appShellSnapshot("home", `<div class="hx-home relative">${renderStaticHomeHero()}<div class="seo-static-shell seo-static-shell--after-hero">${content}</div></div>`);
+}
+
+// Same wrappers as App.jsx around a public page, so page styles apply as they
+// do once React has rendered.
+function appShellSnapshot(kind, page) {
+  return `<div data-static-seo-fallback="${escapeHtml(kind)}" class="app-shell min-h-screen flex flex-col bg-transparent"><main id="main-content" class="public-main flex-1 pt-20 md:pt-24">${page}</main></div>`;
 }
 
 function renderHomeSnapshot() {
@@ -378,9 +410,6 @@ function renderBlogPostSnapshot(post) {
   const related = relatedPostsFor(post, publishedBlogPosts, 4);
   const relatedService = relatedServiceFor(post);
   const relatedProject = relatedProjectFor(post, relatedService.path);
-  const author = post.author && post.author !== "MSPixelPulse"
-    ? `<a href="/about">${escapeHtml(post.author)}</a>${post.authorRole ? `, ${escapeHtml(post.authorRole)}` : ""}`
-    : "MSPixelPulse";
   const shortAnswer = post.shortAnswer
     ? `<section><h2>The short answer</h2><p>${rich(post.shortAnswer.text)}</p>${post.shortAnswer.points?.length ? `<ul>${post.shortAnswer.points.map((point) => `<li>${rich(point)}</li>`).join("")}</ul>` : ""}</section>`
     : "";
@@ -388,9 +417,7 @@ function renderBlogPostSnapshot(post) {
     ? `<section><h2>Common questions</h2>${post.faq.map((item) => `<h3>${escapeHtml(item.question)}</h3><p>${rich(item.answer)}</p>`).join("")}</section>`
     : "";
   const finalCta = `<p><a href="${escapeHtml(post.finalCta?.to || blogDemoPath(post.slug))}">${escapeHtml(post.finalCta?.label || serviceCtaLabels.demo)}</a></p>`;
-  return staticShell("blog-post", `
-    <nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/blog">Blog</a> / <span>${escapeHtml(post.title)}</span></nav>
-    <article><header><p>${escapeHtml(post.pillar || post.category || "Website guide")}</p><h1>${escapeHtml(post.title)}</h1><p>${escapeHtml(post.excerpt || post.metaDescription || "")}</p><p>Published ${escapeHtml(post.publishedAt || "")} · Updated ${escapeHtml(post.updatedAt || post.publishedAt || "")} · ${escapeHtml(post.readingTime || "")} · Author: ${author}</p></header>
+  return appShellSnapshot("blog-post", `<section class="blog-article-page"><div class="container-edge">${renderComponent(BlogArticleBreadcrumb, { post })}<article class="blog-article">${renderComponent(BlogArticleHeader, { post })}<div class="seo-static-shell seo-static-shell--after-hero">
     ${shortAnswer}
     ${(post.sections || []).map(sectionMarkup).join("")}
     ${faq}
@@ -398,8 +425,7 @@ function renderBlogPostSnapshot(post) {
     ${related.length ? `<aside><h2>Related reading</h2><ul>${related.map((item) => `<li><a href="/blog/${escapeHtml(item.slug)}">${escapeHtml(item.title)}</a></li>`).join("")}</ul></aside>` : ""}
     <aside><h2>Related service: ${escapeHtml(relatedService.name)}</h2><p>${escapeHtml(relatedService.summary)}</p></aside>
     ${finalCta}
-    <p><a href="${escapeHtml(relatedService.path)}">Explore the related MSPixelPulse service</a> · ${relatedProject ? `<a href="/projects/${escapeHtml(relatedProject.slug)}">Review the ${escapeHtml(relatedProject.title)} case study</a> · ` : ""}<a href="/pricing">Published pricing</a> · <a href="/contact">Contact MSPixelPulse</a></p></article>
-  `);
+    <p><a href="${escapeHtml(relatedService.path)}">Explore the related MSPixelPulse service</a> · ${relatedProject ? `<a href="/projects/${escapeHtml(relatedProject.slug)}">Review the ${escapeHtml(relatedProject.title)} case study</a> · ` : ""}<a href="/pricing">Published pricing</a> · <a href="/contact">Contact MSPixelPulse</a></p></div></article></div></section>`);
 }
 
 function renderBlogIndexSnapshot() {
@@ -413,7 +439,9 @@ function renderBlogIndexSnapshot() {
     groups.get(key).push(post);
   }
   const sections = [...groups.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([group, posts]) => `<section><h2>${escapeHtml(group)}</h2><ul>${posts.sort((a, b) => String(b.publishedAt || "").localeCompare(String(a.publishedAt || ""))).map((post) => `<li><a href="/blog/${escapeHtml(post.slug)}">${escapeHtml(post.title)}</a></li>`).join("")}</ul></section>`).join("");
-  return staticShell("blog-index", `<h1>Practical guides for growing your business online.</h1><p>${escapeHtml(seoPages.blog.description)}</p>${topicSections}${sections}<p><a href="/services">Explore website services</a> · <a href="/contact">Contact MSPixelPulse</a></p>`);
+  const { pillars, popularPosts, topicGroups: heroGroups, heroPost } = blogListing(publishedBlogPosts);
+  const hero = renderComponent(BlogHero, { topicGroups: heroGroups, popularPosts, heroPost, postCount: publishedBlogPosts.length, categoryCount: pillars.length - 1 });
+  return appShellSnapshot("blog-index", `<div class="blog-page">${hero}<div class="seo-static-shell seo-static-shell--after-hero"><p>${escapeHtml(seoPages.blog.description)}</p>${topicSections}${sections}<p><a href="/services">Explore website services</a> · <a href="/contact">Contact MSPixelPulse</a></p></div></div>`);
 }
 
 function renderProjectsSnapshot() {
@@ -570,3 +598,4 @@ async function prerenderDiscoverableContent() {
 await writeSitemapFiles();
 await writeLlmsFiles();
 await prerenderDiscoverableContent();
+await vite.close();

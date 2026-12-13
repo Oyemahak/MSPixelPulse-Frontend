@@ -399,6 +399,7 @@ const coreBlogPosts = [
           "Monitor Search Console, server errors, forms, and important conversions after the cutover.",
         ],
         links: [
+          { label: "The SEO migration plan, step by step", to: "/blog/website-redesign-seo-migration-plan" },
           { label: "Explore website redesign", to: "/services/website-redesign" },
           { label: "Review website SEO", to: "/services/website-seo" },
         ],
@@ -610,10 +611,24 @@ const coreBlogPosts = [
         ],
       },
       {
+        heading: "Make the main action easy to find and hard to mis-tap",
+        paragraphs: [
+          "On a phone, the main button shares a small screen with the header, a cookie banner, a chat bubble, an accessibility widget and the browser's own controls. Each can seem useful on its own; together they can cover the text or put two buttons under one thumb. Decide what each page's action is for before deciding how it looks.",
+          "Match the action to the page and to how ready the visitor is. An urgent repair page may lead with a call button, a page about a planned project usually works better with a short quote request, and a salon or clinic page may lead with booking. Offer one sensible alternative, not every option at once.",
+        ],
+        bullets: [
+          "Give each page one primary action and label it with what happens next, such as “Call the office”, “Book a time” or “Request a quote”, rather than “Submit” or “Learn more”.",
+          "List every fixed element at each screen size: header, consent banner, chat, accessibility tools and page actions. Remove or move anything that overlaps.",
+          "Use a sticky action bar only if it stays small, can be dismissed where it gets in the way, never covers form fields or the consent banner, and clears the bottom edge of phones with a home indicator.",
+          "Repeat the action where decisions are made: after proof, pricing context, FAQs and at the end of the page, instead of keeping every option floating on screen.",
+          "Judge the button by completed calls, bookings and forms, not by taps. A busy button that sets the wrong expectation only moves the problem to the phone call.",
+        ],
+      },
+      {
         heading: "Build accessible responsive components",
         bullets: [
           "Use semantic headings, navigation, buttons, links, labels, and form instructions.",
-          "Keep tap targets large enough and leave space between competing actions.",
+          "Make tap targets at least 44 by 44 CSS pixels where you can, and leave space between competing actions. WCAG 2.2 sets 24 by 24 as the AA minimum; 44 by 44 is its enhanced level and is easier to hit.",
           "Provide visible keyboard focus and do not make essential information depend on hover.",
           "Use responsive images with suitable dimensions and alternative text.",
           "Respect reduced-motion preferences for reveals, menus, and animated effects.",
@@ -627,7 +642,7 @@ const coreBlogPosts = [
       {
         heading: "Test on the production experience",
         paragraphs: [
-          "Review more than one phone width and test the full journey, including menus, accordions, forms, error states, external tools, and confirmation screens. Use performance tools for diagnostics, then confirm the page still feels clear under slower networks and with cached or failed data.",
+          "Review more than one phone width, in portrait and landscape and with larger text settings, and test the full journey, including menus, accordions, forms, error states, external tools, and confirmation screens. Use performance tools for diagnostics, then confirm the page still feels clear under slower networks and with cached or failed data.",
           "Mobile quality also changes over time. New images, embeds, consent tools, chat widgets, and marketing scripts can add delay or cover content, so important routes need periodic review after launch.",
         ],
       },
@@ -646,7 +661,6 @@ const coreBlogPosts = [
         ],
         links: [
           { label: "Run a free website audit", to: "/free-website-audit" },
-          { label: "Mobile call-to-action design", to: "/blog/mobile-call-to-action-design-local-business" },
           { label: "Website design service", to: "/services/website-design" },
         ],
       },
@@ -699,6 +713,27 @@ const fallbackCovers = {
 const genericLinkTargets = "/services|/projects|/pricing";
 const isGenericLinkSet = (links = []) => links.map((link) => link.to).join("|") === genericLinkTargets;
 
+// Guides a post already links to, inline or as a section button, so the
+// curated "keep reading" links below do not repeat them.
+const inlineLinkPattern = /\]\((\/blog\/[^)\s?#]+)\)/g;
+function linkedGuidePaths(post) {
+  const paths = new Set();
+  const visit = (value) => {
+    if (typeof value === "string") {
+      for (const match of value.matchAll(inlineLinkPattern)) paths.add(match[1]);
+    } else if (Array.isArray(value)) {
+      value.forEach(visit);
+    } else if (value && typeof value === "object") {
+      Object.values(value).forEach(visit);
+    }
+  };
+  for (const section of post.sections) {
+    visit([section.body, section.paragraphs, section.bullets, section.steps, section.blocks]);
+    (section.links || []).forEach((link) => paths.add(link.to));
+  }
+  return paths;
+}
+
 // The short July–August guides get curated "keep reading" links in their last
 // section (replacing the generic services/projects/pricing trio) and, where
 // the tag-based mapping chose poorly, an explicit related service.
@@ -707,7 +742,11 @@ function withCuratedLinks(post, titles) {
   if (!curated) return post;
   const serviceSlug = curated.service;
   const service = serviceSlug ? servicePages.find((page) => page.slug === serviceSlug) : null;
-  const guideLinks = curated.related.slice(0, 2).map((slug) => ({ label: titles.get(slug), to: `/blog/${slug}` }));
+  const alreadyLinked = linkedGuidePaths(post);
+  const guideLinks = curated.related
+    .filter((slug) => !alreadyLinked.has(`/blog/${slug}`))
+    .slice(0, 2)
+    .map((slug) => ({ label: titles.get(slug), to: `/blog/${slug}` }));
   const sections = post.sections.map((section, index) => {
     if (index !== post.sections.length - 1) {
       return isGenericLinkSet(section.links) ? { ...section, links: undefined } : section;

@@ -148,6 +148,11 @@ export const sources = {
     url: "https://support.google.com/webmasters/answer/7576553?hl=en",
     note: "Definitions of clicks, impressions, click-through rate and average position.",
   },
+  searchConsoleIndexing: {
+    label: "Google Search Console Help: Page indexing report",
+    url: "https://support.google.com/webmasters/answer/7440203?hl=en",
+    note: "What statuses such as “Discovered – currently not indexed” and “Crawled – currently not indexed” mean, and why indexing is never instant or guaranteed.",
+  },
   ga4KeyEvents: {
     label: "Google Analytics Help: Key events",
     url: "https://support.google.com/analytics/answer/9267568?hl=en",

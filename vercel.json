@@ -47,6 +47,26 @@
       "source": "/free-demo",
       "destination": "/free-website-demo",
       "permanent": true
+    },
+    {
+      "source": "/blog/seo-measurement-small-business-ga4-search-console",
+      "destination": "/blog/measure-website-and-ad-performance",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/local-seo-reporting-qualified-leads",
+      "destination": "/blog/measure-website-and-ad-performance",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/largest-contentful-paint-hero-image-checklist",
+      "destination": "/blog/website-image-optimization-guide",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/mobile-call-to-action-design-local-business",
+      "destination": "/blog/mobile-friendly-website-design-local-businesses",
+      "statusCode": 301
     }
   ],
   "headers": [

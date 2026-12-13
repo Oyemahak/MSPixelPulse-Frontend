@@ -91,7 +91,7 @@ export const websiteNotGeneratingLeadsPost = {
             ["Replied to within one business day", "2", "Half of the few inquiries waited"],
           ],
         }),
-        "In this example the sharpest drop is between the contact page and a sent inquiry, so the form is the first thing to fix, followed by reply time. Advertising would simply send more people to the same form. Your own table will point somewhere else, which is the reason to make it. A fuller approach is in [local SEO reporting that connects visibility to qualified leads](/blog/local-seo-reporting-qualified-leads).",
+        "In this example the sharpest drop is between the contact page and a sent inquiry, so the form is the first thing to fix, followed by reply time. Advertising would simply send more people to the same form. Your own table will point somewhere else, which is the reason to make it. A fuller approach, with a one-page monthly report, is in [how to measure website and ad performance](/blog/measure-website-and-ad-performance).",
       ],
     },
     {

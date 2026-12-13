@@ -608,46 +608,6 @@ html[data-theme="dark"] body .public-main :is(
   }
 }
 
-/* Navy contrast band: the free-demo block in the light theme. */
-html[data-theme="light"] body .public-main .demo-offer-shell {
-  --textMain: #f8fafc;
-  --textSub: #c3cfe0;
-  --primary: #93c5fd;
-  --surface: rgba(255, 255, 255, 0.06);
-  --borderSoft: rgba(255, 255, 255, 0.12);
-  --liquid-glass-border: rgba(255, 255, 255, 0.14);
-  --liquid-glass-fill: linear-gradient(150deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
-  --liquid-glass-shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  border-color: rgba(148, 180, 255, 0.18);
-  background:
-    radial-gradient(70% 90% at 92% 0%, rgba(59, 130, 246, 0.32), transparent 60%),
-    radial-gradient(60% 80% at 0% 100%, rgba(99, 102, 241, 0.2), transparent 60%),
-    linear-gradient(150deg, #13213d 0%, #0f172a 55%, #0b1222 100%);
-  color: var(--textMain);
-  box-shadow: 0 30px 70px -34px rgba(15, 23, 42, 0.65);
-}
-
-html[data-theme="light"] body .public-main .demo-offer-shell :is(h2, h3) {
-  color: #ffffff;
-}
-
-html[data-theme="light"] body .public-main .demo-offer-shell :is(.demo-eyebrow, .demo-steps small) {
-  color: #93c5fd;
-}
-
-html[data-theme="light"] body .public-main .demo-offer-shell .btn-glass {
-  border-color: rgba(255, 255, 255, 0.24);
-  background: rgba(255, 255, 255, 0.08);
-  color: #ffffff;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
-}
-
-html[data-theme="light"] body .public-main .demo-offer-shell .btn-glass:hover {
-  border-color: rgba(147, 197, 253, 0.6);
-  background: rgba(255, 255, 255, 0.14);
-  color: #ffffff;
-}
-
 /* ── Button system (public shell only) ─────────────────────────────────── */
 
 html[data-theme] body :is(.public-main, .app-footer) :is(.btn, .liquid-glass-button) {

@@ -104,7 +104,7 @@ export const moodleSetupPrivateSchoolsPost = {
       heading: "A sensible rollout sequence",
       blocks: [
         steps([
-          { title: "Fill in the planning worksheet", body: "Write down the answers to the seven decisions above. This is the brief every provider should quote against." },
+          { title: "Fill in the planning worksheet", body: "Write down the answers to the seven decisions above. This is the brief every provider should quote against; [how to brief a Moodle project and compare developer quotes](/blog/custom-moodle-lms-development-canada) shows how to turn it into a request for quotes." },
           { title: "Build a staging site", body: "Install and configure Moodle somewhere students cannot reach. Apply branding, categories, roles and cohorts." },
           { title: "Pilot with two or three real courses", body: "Ask willing teachers to run a unit with real students. Collect every point of confusion." },
           { title: "Fix, document and train", body: "Adjust settings, write a two-page guide for teachers and one for students, and run a short training session." },

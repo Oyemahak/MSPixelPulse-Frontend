@@ -19,7 +19,7 @@ export const measureWebsiteAdPerformancePost = {
   coverCaption: illustrationCaption,
   ...founderByline,
   publishedAt: BATCH_DATE,
-  updatedAt: BATCH_DATE,
+  updatedAt: "2026-12-13",
   shortAnswer: {
     text: "Measure the things that pay the bills: inquiries (calls, forms, bookings), where they came from, and what each one cost. Four free tools cover most small businesses: Google Analytics for what visitors do on the site, Search Console for how you appear in Google Search, your Google Business Profile performance report, and Google Ads conversion tracking if you advertise. Set up key events and tagged links once, then fill in the same short table every month.",
     points: [
@@ -95,6 +95,27 @@ export const measureWebsiteAdPerformancePost = {
       ],
     },
     {
+      heading: "Reading search and local results honestly",
+      blocks: [
+        "Search and Business Profile numbers need the same treatment as ad numbers: group them, compare them over time, and tie them back to real inquiries. These five checks fit into the monthly report below.",
+        table({
+          caption: "Search and local checks, and what a problem usually means",
+          columns: ["Check", "Where", "If you see this", "What usually helps"],
+          rows: [
+            ["Group searches by service", "Search Console: Performance, Queries tab, with a query filter such as “maintenance”", "A service you sell barely appears", "A clearer, fuller page for that service, not a new page for every way of phrasing it"],
+            ["Find near-miss pages", "Search Console: Performance, Pages tab, sorted by impressions", "Many impressions but an average position beyond 10", "Better content and internal links on that page, rather than a second page on the same topic"],
+            ["Check new pages are indexed", "Search Console: Pages report", "“Discovered – currently not indexed” or “Crawled – currently not indexed”", "Stronger internal links and more useful content. Requesting indexing does not guarantee it"],
+            ["Compare the profile with the website", "Business Profile performance, then Analytics", "Profile website clicks rise but website inquiries do not", "A closer look at the page the profile links to"],
+            ["Compare with the inbox", "Your inbox, call log or CRM", "More inquiries, but few real prospects", "Clearer service area, scope and price context on the pages they came from"],
+          ],
+        }),
+        "For the profile check, [the landing page for Google Business Profile visitors](/blog/google-business-profile-landing-page-conversion) covers what that page needs.",
+        h3("Decide what counts as a qualified lead"),
+        "Agree a definition with whoever answers the phone and the inbox, for example: a real person, in your service area, asking about a service you offer, at a size of job you take on. Count those, not every form equally. Beside the numbers, note anything that could explain a change: a profile edit, a website release, a campaign, a holiday season or a change to tracking.",
+        "Then give each number an owner and a rule for what happens when it moves, such as “if a service page gets impressions but almost no clicks for two months, rewrite its title and description”. A report that never leads to a decision is only a collection of screenshots. Search results also depend on competitors and many factors outside your website, so use these checks to find the next useful fix, not to forecast rankings.",
+      ],
+    },
+    {
       heading: "A one-page monthly report",
       blocks: [
         "Copy these lines into a spreadsheet with one column per month, and fill it in on the same day each month. It takes about twenty minutes once the setup above is done, and the trend across months is what tells you what to change.",
@@ -154,6 +175,7 @@ export const measureWebsiteAdPerformancePost = {
   resources: [
     sources.ga4KeyEvents,
     sources.searchConsolePerformance,
+    sources.searchConsoleIndexing,
     sources.ga4CampaignUrls,
     sources.gbpPerformance,
     sources.adsConversions,
@@ -162,7 +184,7 @@ export const measureWebsiteAdPerformancePost = {
   ],
   relatedService: { to: "/services/google-ads-management" },
   related: [
-    "seo-measurement-small-business-ga4-search-console",
+    "search-console-content-gap-analysis",
     "google-ads-cost-small-business-canada",
     "why-business-website-not-generating-leads",
   ],

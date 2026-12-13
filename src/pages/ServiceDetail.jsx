@@ -28,6 +28,7 @@ import { FaqAccordion, ResearchLinks } from "@/components/services/ServiceFaq.js
 import { PricingGuidance, RelatedWork } from "@/components/services/ServiceProof.jsx";
 import ServiceShowcase from "@/components/services/ServiceShowcase.jsx";
 import ServiceVideo from "@/components/services/ServiceVideo.jsx";
+import PortalExperience from "@/components/public/PortalExperience.jsx";
 import {
   freeAuditPath,
   freeDemoPath,
@@ -218,6 +219,15 @@ export default function ServiceDetail({ slug: slugOverride }) {
             technologies={service.technologies}
           />
         </section>
+
+        <PortalExperience
+          headingId="service-portal-title"
+          variant="embedded"
+          serviceSlug={service.slug}
+          className="svc-section"
+          placement="service_portal"
+          demoTo={freeDemoPath(service.slug)}
+        />
 
         {service.video ? (
           <section className="svc-section" aria-labelledby="service-video-title">

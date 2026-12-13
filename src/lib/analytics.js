@@ -11,6 +11,25 @@ export const ANALYTICS_MEASUREMENT_ID = String(
   runtimeEnv.VITE_GA_MEASUREMENT_ID || "G-02FD3CJQ9V",
 ).trim();
 
+// The GA4 property the owner's Google account can open ("MSPixelPulse
+// Website", stream G-NE4X6VC7BV). The original ID above belongs to a property
+// that account cannot see, so every hit goes to both until the owner decides
+// which one to keep. Extra IDs can be added with VITE_GA_EXTRA_MEASUREMENT_IDS
+// (comma separated).
+export const OWNER_VISIBLE_MEASUREMENT_ID = "G-NE4X6VC7BV";
+const measurementIdPattern = /^G-[A-Z0-9]+$/i;
+export const ANALYTICS_MEASUREMENT_IDS = [
+  ...new Set(
+    [
+      ANALYTICS_MEASUREMENT_ID,
+      OWNER_VISIBLE_MEASUREMENT_ID,
+      ...String(runtimeEnv.VITE_GA_EXTRA_MEASUREMENT_IDS || "").split(","),
+    ]
+      .map((id) => String(id || "").trim())
+      .filter((id) => measurementIdPattern.test(id)),
+  ),
+];
+
 const campaignKeys = new Set([
   "utm_id",
   "utm_source",
@@ -276,7 +295,7 @@ function appendAnalyticsScript() {
   const script = document.createElement("script");
   script.id = "mspixelpulse-ga4";
   script.async = true;
-  script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(ANALYTICS_MEASUREMENT_ID)}`;
+  script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(ANALYTICS_MEASUREMENT_IDS[0])}`;
   document.head.appendChild(script);
 }
 
@@ -286,7 +305,7 @@ export function initializeAnalytics() {
     initialized ||
     !hasAnalyticsConsent() ||
     mode !== "direct" ||
-    !/^G-[A-Z0-9]+$/i.test(ANALYTICS_MEASUREMENT_ID)
+    !ANALYTICS_MEASUREMENT_IDS.length
   ) {
     return initialized;
   }
@@ -306,7 +325,7 @@ export function initializeAnalytics() {
   });
   window.gtag("set", initialAttribution);
   window.gtag("js", new Date());
-  window.gtag("config", ANALYTICS_MEASUREMENT_ID, {
+  const config = {
     send_page_view: true,
     allow_google_signals: false,
     allow_ad_personalization_signals: false,
@@ -315,7 +334,8 @@ export function initializeAnalytics() {
     page_location: sanitizePageLocation(initialContext.landingUrl),
     ...(initialReferrer ? { page_referrer: initialReferrer } : {}),
     ...(isDebugMode() ? { debug_mode: true } : {}),
-  });
+  };
+  ANALYTICS_MEASUREMENT_IDS.forEach((id) => window.gtag("config", id, { ...config }));
   appendAnalyticsScript();
   initialized = true;
   return true;
@@ -357,7 +377,17 @@ export function trackEvent(name, parameters = {}, options = {}) {
     .slice(0, 40);
   if (!safeName) return false;
 
-  const callback = typeof options.callback === "function" ? options.callback : null;
+  // With several destinations gtag can call event_callback once per
+  // destination, so the caller's callback (often a navigation) runs only once.
+  let called = false;
+  const callback =
+    typeof options.callback === "function"
+      ? (...args) => {
+          if (called) return;
+          called = true;
+          options.callback(...args);
+        }
+      : null;
   const timeout = Number.isFinite(options.timeout)
     ? Math.max(0, Math.min(options.timeout, 5000))
     : 1000;
@@ -370,7 +400,7 @@ export function trackEvent(name, parameters = {}, options = {}) {
 
   window.gtag("event", safeName, {
     ...safeParameters,
-    send_to: ANALYTICS_MEASUREMENT_ID,
+    send_to: ANALYTICS_MEASUREMENT_IDS.length === 1 ? ANALYTICS_MEASUREMENT_IDS[0] : ANALYTICS_MEASUREMENT_IDS,
     transport_type: "beacon",
     ...(callback ? { event_callback: callback, event_timeout: timeout } : {}),
   });

@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   ANALYTICS_MEASUREMENT_ID,
+  ANALYTICS_MEASUREMENT_IDS,
+  OWNER_VISIBLE_MEASUREMENT_ID,
   classifyTrafficSource,
   containsPotentialPii,
   isTrackablePublicPath,
@@ -12,6 +14,11 @@ import {
 
 test("uses the production GA4 measurement ID", () => {
   assert.equal(ANALYTICS_MEASUREMENT_ID, "G-02FD3CJQ9V");
+});
+
+test("also sends to the GA4 property the owner can open, once each", () => {
+  assert.equal(OWNER_VISIBLE_MEASUREMENT_ID, "G-NE4X6VC7BV");
+  assert.deepEqual(ANALYTICS_MEASUREMENT_IDS, ["G-02FD3CJQ9V", "G-NE4X6VC7BV"]);
 });
 
 test("classifies priority AI and search referrers", () => {

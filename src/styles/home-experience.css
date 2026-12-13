@@ -148,13 +148,13 @@ html[data-theme="dark"] {
   position: relative;
   width: 100%;
   padding-top: calc(var(--hx-hero-band) - 4.5rem);
-  padding-bottom: 5rem;
+  padding-bottom: 6.25rem;
 }
 
 @media (min-width: 768px) {
   .hx-hero-inner {
     padding-top: calc(var(--hx-hero-band) - 3.5rem);
-    padding-bottom: 5.5rem;
+    padding-bottom: 6.5rem;
   }
 }
 
@@ -568,22 +568,23 @@ html[data-theme] body .public-main .hx-hero .hx-hero-secondary:hover {
   }
 }
 
-/* The credit sits beside the pause control: on the footage band on phones
-   and tablets, bottom right (under the showcase card) from laptops up. */
+/* The credit: on phones and tablets, bottom left under the copy (the
+   footage band is too small to keep it clear of faces); from laptops up,
+   bottom right beside the pause control, under the showcase card. */
 .hx-hero-credit {
-  top: calc(var(--hx-hero-band) - 7.3rem);
-  right: 4.25rem;
+  bottom: 3.6rem;
+  left: 1rem;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 640px) {
   .hx-hero-credit {
-    right: 5.25rem;
+    left: 1.5rem;
   }
 }
 
 @media (min-width: 1024px) {
   .hx-hero-credit {
-    top: auto;
+    left: auto;
     right: max(5.25rem, calc((100% - 80rem) / 2 + 5.25rem));
     bottom: 4.1rem;
   }

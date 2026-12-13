@@ -9,7 +9,8 @@ export default {
   theme: {
     extend: {
       // One self-hosted family for the whole site (see src/styles/typography.css).
-      // "Geist Fallback" is a metric-matched local Arial, so the swap causes no layout shift.
+      // "Geist Fallback" is local Arial scaled to Geist's metrics (see typography.css),
+      // so the font swap reflows text very little.
       fontFamily: {
         sans: ["Geist", "Geist Fallback", ...defaultTheme.fontFamily.sans],
       },

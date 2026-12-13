@@ -37,6 +37,7 @@ export default function VideoPlayer({
   const errorRef = useRef(null);
   const transcriptRef = useRef(null);
   const focusPending = useRef(false);
+  const attempt = useRef(0);
   const [failure, setFailure] = useState("load");
   const milestones = useRef(new Set());
   const uid = useId();
@@ -88,16 +89,19 @@ export default function VideoPlayer({
     for (const track of video.textTracks || []) {
       if (track.kind === "captions") track.mode = "showing";
     }
-    const attempt = video.play();
-    if (attempt?.catch) {
-      attempt.catch((error) => {
+    const current = ++attempt.current;
+    const request = video.play();
+    if (request?.catch) {
+      request.catch((error) => {
+        // A retry calls load(), which rejects the previous attempt's promise.
+        if (current !== attempt.current) return;
         if (error?.name === "AbortError") {
           // Interrupted (e.g. a new load): go back to the play button unless
           // playback started anyway.
           setState((current) => (current === "loading" ? "idle" : current));
           return;
         }
-        fail("start");
+        fail(error?.name === "NotAllowedError" ? "start" : "load");
       });
     }
   }

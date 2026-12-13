@@ -18,11 +18,16 @@ import "./styles/case-studies.css";
 import "./styles/blog-editorial.css";
 // Loaded last: the site-wide type scale (font, sizes, weights, measures).
 import "./styles/typography.css";
+// Cosmetic savings for low-power devices (html[data-low-power]); after the rest.
+import "./styles/performance.css";
 
 import { AuthProvider } from "@/context/AuthContext.jsx";
 import { installApiReliability } from "./lib/apiReliability.js";
+import { isLowPowerDevice } from "./lib/lowPower.js";
 
 installApiReliability();
+
+if (isLowPowerDevice()) document.documentElement.setAttribute("data-low-power", "");
 
 createRoot(
   document.getElementById("root"),

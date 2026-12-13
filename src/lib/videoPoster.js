@@ -27,6 +27,7 @@ export function posterSrcSet(poster) {
   return [...variants.map(({ src, width }) => `${src} ${width}w`), `${poster} 1280w`].join(", ");
 }
 
-// The player is full width (minus the page gutter) below 960px, and at most
-// about 720px wide in the two-column layouts and case studies above that.
-export const POSTER_SIZES = "(min-width: 960px) 720px, 92vw";
+// The player is full width (minus the page gutter) below 960px, and 550-900px
+// wide in the two-column layouts and case studies above that (measured at
+// 1440px: 547px on /free-website-demo, 692px and 894px on the homepage).
+export const POSTER_SIZES = "(min-width: 960px) 900px, 92vw";

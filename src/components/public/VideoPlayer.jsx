@@ -280,10 +280,13 @@ export default function VideoPlayer({
     // The message is about to go; keep focus on the play button meanwhile.
     if (fromError) startRef.current?.focus({ preventScroll: true });
     // Pressed before the player came near the viewport (or with Save-Data):
-    // put the sources in now, synchronously, so play() below still runs inside
+    // put the sources in now, synchronously, and load() so the browser picks
+    // one at once (Safari otherwise leaves play() pending), all still inside
     // the click (Safari only plays with sound from a user gesture).
-    if (!attached) flushSync(() => setAttached(true));
-    if (state === "error") video.load();
+    if (!attached) {
+      flushSync(() => setAttached(true));
+      video.load();
+    } else if (state === "error") video.load();
     setState("loading");
     trackEvent("video_start", eventBase);
     video.muted = false;

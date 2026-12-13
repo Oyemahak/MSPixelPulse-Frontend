@@ -216,18 +216,25 @@ export const seoPages = {
     canonical: "/blog",
     image: "/hero/mspixelpulse-web-design-collaboration.webp",
     component: "src/pages/Blog.jsx",
-    jsonLd: {
-      "@context": "https://schema.org",
-      "@type": "CollectionPage",
-      "@id": `${absolute("/blog")}#webpage`,
-      name: "MSPixelPulse website and digital growth guides",
-      description:
-        "People-first website, local SEO, AI search, accessibility, performance, content, learning platform, and conversion guidance for Canadian organizations.",
-      url: absolute("/blog"),
-      inLanguage: "en-CA",
-      isPartOf: { "@id": websiteId },
-      publisher: { "@id": organizationId },
-    },
+    jsonLd: [
+      {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "@id": `${absolute("/blog")}#webpage`,
+        name: "MSPixelPulse website and digital growth guides",
+        description:
+          "People-first website, local SEO, AI search, accessibility, performance, content, learning platform, and conversion guidance for Canadian organizations.",
+        url: absolute("/blog"),
+        inLanguage: "en-CA",
+        isPartOf: { "@id": websiteId },
+        publisher: { "@id": organizationId },
+      },
+      // Matches the "Website design blog" crumb every article breadcrumb uses.
+      breadcrumbJsonLd([
+        { name: "Home", path: "/" },
+        { name: "Website design blog", path: "/blog" },
+      ]),
+    ],
     lastModified: seoReleaseDate,
   },
   about: {

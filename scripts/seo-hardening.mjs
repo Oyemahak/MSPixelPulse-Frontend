@@ -10,7 +10,6 @@ import {
 import { blogDemoPath } from "../src/data/blogBlocks.js";
 import { publishedBlogPosts } from "../src/data/blogPosts.js";
 import { resolveTopicGroups } from "../src/data/blogTopicGroups.js";
-import { faqSeo, locationSeoEntries, serviceSeoEntries } from "../src/data/discoverabilitySeo.js";
 import { faqGroups } from "../src/data/faqs.js";
 import { locationPages } from "../src/data/locationPages.js";
 import { pricingFaqs, pricingPlans } from "../src/data/plans.js";
@@ -27,13 +26,10 @@ import {
   servicePricingItems,
   servicesByGroup,
 } from "../src/data/servicePages.js";
-import {
-  blogPostSeo,
-  projectSeo,
-  seoPages,
-} from "../src/data/seoPages.js";
+import { seoPages } from "../src/data/seoPages.js";
 import { freeDemoFaqs, freeDemoIncluded, freeDemoNotIncluded, freeDemoSteps } from "../src/data/freeDemo.js";
 import { site } from "../src/data/site.js";
+import { buildSitemapFiles } from "./seo-sitemaps.mjs";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const distDir = path.join(rootDir, "dist");
@@ -48,10 +44,6 @@ function escapeHtml(value = "") {
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#39;");
-}
-
-function escapeXml(value = "") {
-  return escapeHtml(value).replaceAll("&#39;", "&apos;");
 }
 
 const rich = (text) => inlineToHtml(text, escapeHtml);
@@ -409,46 +401,13 @@ async function injectSnapshot(routePath, markup) {
   await writeFile(filePath, html);
 }
 
-function sitemapUrl(entry) {
-  const lastmod = entry.lastModified ? `<lastmod>${escapeXml(entry.lastModified)}</lastmod>` : "";
-  return `  <url><loc>${escapeXml(absolute(entry.path))}</loc>${lastmod}</url>`;
-}
-
-function buildUrlset(entries) {
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.map(sitemapUrl).join("\n")}\n</urlset>\n`;
-}
-
-function latestLastModified(entries) {
-  return entries.map((entry) => entry.lastModified).filter(Boolean).sort().at(-1);
-}
-
-function buildSitemapIndex(groups) {
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${groups.map(({ file, entries }) => {
-    const lastmod = latestLastModified(entries);
-    return `  <sitemap><loc>${escapeXml(absolute(`/${file}`))}</loc>${lastmod ? `<lastmod>${escapeXml(lastmod)}</lastmod>` : ""}</sitemap>`;
-  }).join("\n")}\n</sitemapindex>\n`;
-}
-
 async function writeSitemapFiles() {
-  const pageEntries = [...Object.values(seoPages), faqSeo].filter(
-    (entry) => !entry.robots?.startsWith("noindex"),
-  );
-  pageEntries.push(...locationSeoEntries);
-  const projectEntries = publishedProjects.map(projectSeo);
-  const blogEntries = publishedBlogPosts.map(blogPostSeo);
-  const groups = [
-    { file: "sitemap-pages.xml", entries: pageEntries },
-    { file: "sitemap-services.xml", entries: serviceSeoEntries },
-    { file: "sitemap-projects.xml", entries: projectEntries },
-    { file: "sitemap-blog.xml", entries: blogEntries },
-  ];
-  const files = Object.fromEntries(groups.map(({ file, entries }) => [file, buildUrlset(entries)]));
-  files["sitemap.xml"] = buildSitemapIndex(groups);
+  const files = buildSitemapFiles();
   await Promise.all([publicDir, distDir].flatMap((dir) => Object.entries(files).map(async ([name, content]) => {
     await mkdir(dir, { recursive: true });
     await writeFile(path.join(dir, name), content);
   })));
-  console.log(`SEO hardening: wrote sitemap index plus ${groups.length} focused sitemaps.`);
+  console.log(`SEO hardening: wrote sitemap index plus ${Object.keys(files).length - 1} focused sitemaps.`);
 }
 
 function markdownLink(label, url, description = "") {

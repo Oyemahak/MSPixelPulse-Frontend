@@ -42,6 +42,8 @@ const requiredRoutes = new Set([
   "/services/client-portal-development",
   "/services/business-automation",
   "/services/education-technology",
+  "/services/google-ads-management",
+  "/services/social-media-management",
 ]);
 
 function assert(condition, message) {
@@ -261,7 +263,7 @@ for (const service of servicePages) {
   assert(routes.includes(servicePath(service.slug)), `Service route missing from sitemaps: ${service.slug}`);
 }
 
-assert(serviceIntents.size === 16, `Expected 16 service pages, found ${serviceIntents.size}.`);
+assert(serviceIntents.size === servicePages.length, `Expected ${servicePages.length} unique service intents, found ${serviceIntents.size}.`);
 
 // Service and location copy may only quote prices that are already published
 // in src/data/plans.js (plans, the pricing builder, and its add-ons).

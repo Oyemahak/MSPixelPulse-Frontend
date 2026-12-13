@@ -44,7 +44,22 @@ export function RelatedWork({ projects = [], placement = "service_related_work" 
  * Pricing guidance. `items` come from servicePricingItems(), which reads
  * src/data/plans.js, so this block cannot show a price /pricing does not.
  */
-export function PricingGuidance({ titleId, title, lead, note, items = [], placement = "service_pricing" }) {
+const quotedAfterCall = {
+  name: "This service",
+  priceLine: "Quoted after a scope call",
+  summary: "There is no published package for this work. A short call sets the scope, and the written quote states the deliverables, exclusions, and price before anything starts.",
+};
+
+export function PricingGuidance({
+  titleId,
+  title,
+  lead,
+  note,
+  items = [],
+  emptyItem = quotedAfterCall,
+  pricingTo = "/pricing",
+  placement = "service_pricing",
+}) {
   return (
     <div className="svc-card svc-pricing">
       <div>
@@ -54,7 +69,7 @@ export function PricingGuidance({ titleId, title, lead, note, items = [], placem
         <div className="svc-pricing-actions">
           <Link
             className="btn btn-primary"
-            to="/pricing"
+            to={pricingTo}
             data-analytics-cta="review_pricing"
             data-analytics-placement={placement}
           >
@@ -73,9 +88,9 @@ export function PricingGuidance({ titleId, title, lead, note, items = [], placem
         ))}
         {items.length === 0 ? (
           <li className="svc-price">
-            <h3>This service</h3>
-            <strong>Quoted after a scope call</strong>
-            <p>There is no published package for this work. A short call sets the scope, and the written quote states the deliverables, exclusions, and price before anything starts.</p>
+            <h3>{emptyItem.name}</h3>
+            <strong>{emptyItem.priceLine}</strong>
+            <p>{emptyItem.summary}</p>
           </li>
         ) : null}
       </ul>

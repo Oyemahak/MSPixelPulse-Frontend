@@ -94,6 +94,81 @@ export function leadTypeLabel(typeOrLead) {
 }
 
 /* ---------------------------------------------------------
+   Service areas
+   --------------------------------------------------------- */
+
+// The owner's reporting groups (Phase 3 brief §25). A lead is placed by its
+// form first (free demo, website audit), then by the stored `service` text,
+// which is the service name the visitor chose. Free text that matches nothing
+// is "Other or not specified", never dropped.
+export const SERVICE_AREAS = Object.freeze([
+  { key: "websites", label: "Websites, redesign and WordPress" },
+  { key: "design", label: "Design, UX and brand" },
+  { key: "seo", label: "SEO" },
+  { key: "google-ads", label: "Google Ads" },
+  { key: "social", label: "Social media" },
+  { key: "bundles", label: "Website and marketing bundles" },
+  { key: "custom", label: "Custom apps and portals" },
+  { key: "edtech", label: "Education technology" },
+  { key: "maintenance", label: "Maintenance, support and accessibility" },
+  { key: "free-demo", label: "Free website demo" },
+  { key: "free-audit", label: "Free website audit" },
+  { key: "other", label: "Other or not specified" },
+]);
+
+// Marketing services that are priced on request (shown together in filters).
+export const MARKETING_SERVICE_AREAS = Object.freeze(["google-ads", "social", "bundles"]);
+
+const SERVICE_AREA_LABELS = new Map(SERVICE_AREAS.map((area) => [area.key, area.label]));
+
+// Order matters: the first match wins.
+const SERVICE_AREA_PATTERNS = [
+  ["free-demo", /\bfree (website )?demo\b/],
+  ["free-audit", /\b(free )?(website )?audit\b/],
+  ["bundles", /\bbundles?\b|digital marketing package/],
+  ["google-ads", /google ads|\bppc\b|pay[- ]per[- ]click|paid search|search ads/],
+  ["social", /social media|instagram|facebook|tiktok/],
+  ["seo", /\bseo\b|search readiness/],
+  ["edtech", /moodle|\blms\b|school|education|learning/],
+  ["custom", /portal|automation|web app|application|custom development|custom system/],
+  ["maintenance", /maintenance|support|accessib|aoda|wcag|care plan/],
+  ["websites", /redesign|wordpress|e-?commerce|online store|one-page|business website|small[- ]business website/],
+  ["design", /design|\bux\b|\bui\b|brand/],
+  ["websites", /web|site|react|development|landing page/],
+];
+
+/** The reporting group for one lead. */
+export function serviceAreaOf(lead) {
+  const type = deriveLeadType(lead);
+  if (type === "free-demo") return "free-demo";
+  if (type === "website-audit") return "free-audit";
+  const service = lower(lead?.service);
+  if (!service) return "other";
+  const match = SERVICE_AREA_PATTERNS.find(([, pattern]) => pattern.test(service));
+  return match ? match[0] : "other";
+}
+
+export function serviceAreaLabel(key) {
+  return SERVICE_AREA_LABELS.get(key) || SERVICE_AREA_LABELS.get("other");
+}
+
+const ALSO_INTERESTED = /^Also interested in:\s*(.+)$/m;
+
+/**
+ * Marketing services a visitor ticked on the free-demo form. Those leads keep
+ * the "Free website demo" service, so this reads the line the form writes.
+ */
+export function alsoInterestedAreas(lead) {
+  const match = messageText(lead?.message).match(ALSO_INTERESTED);
+  if (!match) return [];
+  const areas = match[1]
+    .split(",")
+    .map((item) => SERVICE_AREA_PATTERNS.find(([key, pattern]) => MARKETING_SERVICE_AREAS.includes(key) && pattern.test(lower(item)))?.[0])
+    .filter(Boolean);
+  return [...new Set(areas)];
+}
+
+/* ---------------------------------------------------------
    Attribution block
    --------------------------------------------------------- */
 
@@ -342,6 +417,8 @@ export function buildLeadInsights(leads = [], { now = new Date(), months = 12, t
   const attributed = parsed.filter((entry) => entry.attribution);
   const landingCounts = tally(attributed.map((entry) => entry.attribution.landingPath).filter(Boolean));
   const serviceCounts = tally(counted.map((lead) => String(lead.service || "").trim()).filter(Boolean));
+  const areaCounts = tally(counted.map(serviceAreaOf));
+  const alsoInterestedCounts = tally(counted.flatMap(alsoInterestedAreas));
   const withService = counted.filter((lead) => String(lead.service || "").trim()).length;
 
   // Funnel: spam is not a real enquiry, so it is left out of the base.
@@ -396,6 +473,17 @@ export function buildLeadInsights(leads = [], { now = new Date(), months = 12, t
     topLandingPages: ranked(landingCounts, topLimit),
     landingPageSample: attributed.filter((entry) => entry.attribution.landingPath).length,
     topServices: ranked(serviceCounts, topLimit),
+    byServiceArea: SERVICE_AREAS.map((area) => ({
+      key: area.key,
+      label: area.label,
+      count: areaCounts.get(area.key) || 0,
+      share: percentage(areaCounts.get(area.key) || 0, counted.length),
+    })),
+    marketingInterestOnDemos: MARKETING_SERVICE_AREAS.map((key) => ({
+      key,
+      label: serviceAreaLabel(key),
+      count: alsoInterestedCounts.get(key) || 0,
+    })),
     serviceSample: withService,
     serviceNotSpecified: counted.length - withService,
     statusCounts: LEAD_STATUSES

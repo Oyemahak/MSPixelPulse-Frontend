@@ -22,6 +22,7 @@ import { formatLeadAttribution, trackEvent } from "@/lib/analytics.js";
 import { applyProjectImageFallback } from "@/lib/projectImageFallback.js";
 import { seoPages } from "@/data/seoPages.js";
 import { publishedProjects } from "@/data/projects.js";
+import { servicePages } from "@/data/servicePages.js";
 import { freeDemoPromoVideo } from "@/data/media.js";
 import {
   freeDemoFaqs,
@@ -40,7 +41,15 @@ const exampleSlugs = [
   "northstar-home-services",
 ];
 
+// Optional extras a demo visitor can mention. Only the message text changes:
+// the lead's service stays "Free website demo".
+const demoInterests = ["google-ads-management", "social-media-management"]
+  .map((slug) => servicePages.find((service) => service.slug === slug))
+  .filter(Boolean)
+  .map((service) => ({ slug: service.slug, label: service.shortName }));
+
 const emptyForm = {
+  interests: [],
   businessName: "",
   name: "",
   email: "",
@@ -72,6 +81,7 @@ export default function FreeWebsiteDemo() {
     ...emptyForm,
     industry: matchedIndustry || (requestedIndustry ? "Other" : ""),
     notes: requestedIndustry && !matchedIndustry ? `Industry: ${requestedIndustry}` : "",
+    interests: demoInterests.filter((item) => item.slug === requestedService).map((item) => item.label),
   }));
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
@@ -85,6 +95,15 @@ export default function FreeWebsiteDemo() {
   function setField(key, value) {
     setForm((current) => ({ ...current, [key]: value }));
     if (errors[key]) setErrors((current) => ({ ...current, [key]: "" }));
+  }
+
+  function toggleInterest(label, checked) {
+    setForm((current) => ({
+      ...current,
+      interests: checked
+        ? [...current.interests.filter((item) => item !== label), label]
+        : current.interests.filter((item) => item !== label),
+    }));
   }
 
   function markStarted() {
@@ -125,6 +144,7 @@ export default function FreeWebsiteDemo() {
       `Preferred style: ${form.style || "Not specified"}`,
       `Website objectives: ${form.objectives.trim()}`,
       `Additional information: ${form.notes.trim() || "Not provided"}`,
+      ...(form.interests.length ? [`Also interested in: ${form.interests.join(", ")}`] : []),
       ...(requestedService ? [`Related service: ${requestedService}`] : []),
       ...(reference ? [`Requested from: ${reference}`] : []),
       "Consent to contact: Confirmed",
@@ -433,6 +453,25 @@ export default function FreeWebsiteDemo() {
                 error={errors.objectives}
                 required
               />
+              <fieldset className="hx-interest">
+                <legend>Also interested in <small>(optional)</small></legend>
+                <div className="hx-interest-options">
+                  {demoInterests.map((item) => (
+                    <div key={item.slug} className="consent-field">
+                      <input
+                        id={`demo-interest-${item.slug}`}
+                        type="checkbox"
+                        checked={form.interests.includes(item.label)}
+                        onChange={(event) => toggleInterest(item.label, event.target.checked)}
+                      />
+                      <label htmlFor={`demo-interest-${item.slug}`}>{item.label}</label>
+                    </div>
+                  ))}
+                </div>
+                <p className="hx-interest-note">
+                  We will cover these in our reply. They are priced on request, and the demo itself stays free.
+                </p>
+              </fieldset>
               <FloatingField
                 id="demo-notes"
                 as="textarea"

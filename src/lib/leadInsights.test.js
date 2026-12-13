@@ -5,7 +5,9 @@ import { formatLeadAttribution } from "./analytics.js";
 import {
   LEAD_STATUSES,
   LEAD_TYPES,
+  SERVICE_AREAS,
   SOURCE_GROUPS,
+  alsoInterestedAreas,
   attributionChips,
   buildLeadInsights,
   deriveLeadType,
@@ -15,8 +17,10 @@ import {
   leadTypeLabel,
   parseLeadAttribution,
   percentage,
+  serviceAreaOf,
   sourceGroupOf,
 } from "./leadInsights.js";
+import { servicePages } from "../data/servicePages.js";
 
 // Every lead below is synthetic. No real customer, business or inquiry text.
 
@@ -553,4 +557,55 @@ test("follow-up day reads date-only and ISO values and ignores anything else", a
   assert.equal(leadNotes({}), "");
   assert.equal(leadNotes({ notes: { parsed: "json" } }), '{"parsed":"json"}');
   assert.equal(leadNotes({ notes: true }), "true");
+});
+
+/* ----------------------------- service areas ----------------------------- */
+
+test("every service on the contact form lands in a named service area, never Other", () => {
+  const contactOptions = [
+    ...servicePages.map((service) => service.name),
+    "One-page website", "Business website", "E-commerce website", "Custom web application", "Ongoing website support",
+    "New website", "Website redesign", "WordPress website", "Moodle LMS & education portal",
+    "Website maintenance & small updates", "Custom development",
+  ];
+  for (const service of contactOptions) {
+    assert.notEqual(serviceAreaOf(lead({ service })), "other", `${service} is not grouped`);
+  }
+});
+
+test("marketing services are reported in their own areas", () => {
+  assert.equal(serviceAreaOf(lead({ service: "Google Ads Management", inquiryType: "Digital Marketing Inquiry" })), "google-ads");
+  assert.equal(serviceAreaOf(lead({ service: "Social Media Management" })), "social");
+  assert.equal(serviceAreaOf(lead({ service: "Website & Digital Marketing Bundles" })), "bundles");
+  assert.equal(serviceAreaOf(lead({ service: "Website SEO & Search Readiness" })), "seo");
+  assert.equal(serviceAreaOf(lead({ service: "Website Redesign" })), "websites");
+  assert.equal(serviceAreaOf(lead({ service: "Website Design" })), "design");
+  assert.equal(serviceAreaOf(lead({ service: "Client Portal Development" })), "custom");
+  assert.equal(serviceAreaOf(lead({ service: "Moodle LMS Development" })), "edtech");
+  assert.equal(serviceAreaOf(lead({ service: "Website Accessibility" })), "maintenance");
+  assert.equal(serviceAreaOf(lead({ service: "" })), "other");
+  assert.equal(serviceAreaOf(lead({ service: "Something unusual" })), "other");
+});
+
+test("free demo and audit leads are grouped by their form, whatever the service text says", () => {
+  assert.equal(serviceAreaOf(lead({ source: "free-website-demo", service: "Free website demo" })), "free-demo");
+  assert.equal(serviceAreaOf(lead({ source: "website-audit", service: "Website audit" })), "free-audit");
+});
+
+test("marketing interests ticked on the free-demo form are read from the message", () => {
+  const demo = lead({
+    source: "free-website-demo",
+    service: "Free website demo",
+    message: "Inquiry type: Free Website Demo Request\nAdditional information: Not provided\nAlso interested in: Google Ads management, Social media management\nConsent to contact: Confirmed",
+  });
+  assert.deepEqual(alsoInterestedAreas(demo), ["google-ads", "social"]);
+  assert.deepEqual(alsoInterestedAreas(lead()), []);
+
+  const report = buildLeadInsights([demo, lead({ service: "Google Ads Management" }), lead({ name: "TEST LEAD check", service: "Social Media Management" })]);
+  const byKey = Object.fromEntries(report.byServiceArea.map((row) => [row.key, row.count]));
+  assert.equal(report.byServiceArea.length, SERVICE_AREAS.length);
+  assert.equal(byKey["google-ads"], 1);
+  assert.equal(byKey.social, 0, "test leads are left out");
+  assert.equal(byKey["free-demo"], 1);
+  assert.deepEqual(report.marketingInterestOnDemos.map((row) => [row.key, row.count]), [["google-ads", 1], ["social", 1], ["bundles", 0]]);
 });

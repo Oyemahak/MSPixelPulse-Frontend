@@ -114,7 +114,7 @@ export const seoPages = {
     path: "/services",
     title: "Website Services Toronto | Design, Development & SEO",
     description:
-      "Explore Toronto website services for design, development, WordPress, React, e-commerce, SEO, redesigns, maintenance, Moodle LMS, and education platforms.",
+      "Explore Toronto website services for design, development, WordPress, React, e-commerce, SEO, Google Ads, social media, maintenance, Moodle LMS and education platforms.",
     canonical: "/services",
     component: "src/pages/Services.jsx",
     jsonLd: [

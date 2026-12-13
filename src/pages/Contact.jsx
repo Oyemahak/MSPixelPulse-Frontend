@@ -7,7 +7,7 @@ import Button from "@/components/ui/Button.jsx";
 import { API_BASE } from "@/lib/api.js";
 import Meta from "@/components/Meta.jsx";
 import { seoPages } from "@/data/seoPages.js";
-import { servicePages } from "@/data/servicePages.js";
+import { isConsultationService, servicePages } from "@/data/servicePages.js";
 import ContactActions from "@/components/ContactActions.jsx";
 import SocialContactLinks from "@/components/SocialContactLinks.jsx";
 import { PageHero } from "@/components/public/PublicPageHeader.jsx";
@@ -20,6 +20,9 @@ import {
   readPlanSearchParams,
   sanitizeBuilderSelection,
 } from "@/lib/planBuilder.js";
+
+// Google Ads, social media and bundles: the inquiry is about marketing, not a website build.
+const marketingServiceNames = new Set(servicePages.filter(isConsultationService).map((service) => service.name));
 
 const emptyForm = {
   name: "",
@@ -70,6 +73,7 @@ export default function Contact() {
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [status, setStatus] = useState({ type: "", message: "" });
+  const marketingInquiry = !demoMode && marketingServiceNames.has(form.service);
 
   const pageCopy = useMemo(
     () =>
@@ -112,7 +116,9 @@ export default function Contact() {
         : "Please tell us briefly about your project.";
     }
     if (!form.websiteGoal.trim()) {
-      next.websiteGoal = "Please tell us what the website should help people do.";
+      next.websiteGoal = marketingInquiry
+        ? "Please tell us what you would like this service to help with."
+        : "Please tell us what the website should help people do.";
     }
     if (!form.consent) next.consent = "Please confirm that we may contact you about this request.";
     setErrors(next);
@@ -128,7 +134,9 @@ export default function Contact() {
       ? "Free Demo Request"
       : builderMode
         ? "Website Plan Builder Quote Request"
-        : "Website Project Inquiry";
+        : marketingInquiry
+          ? "Digital Marketing Inquiry"
+          : "Website Project Inquiry";
     const message = [
       `Inquiry type: ${inquiryType}`,
       `Selected plan: ${selectedPlan || "Not selected"}`,
@@ -136,7 +144,7 @@ export default function Contact() {
       `Business type: ${form.industry || "Not specified"}`,
       `Service or request: ${form.service || "Not specified"}`,
       `Business description: ${form.businessDescription.trim()}`,
-      `Main website goal: ${form.websiteGoal.trim()}`,
+      `${marketingInquiry ? "Main goal" : "Main website goal"}: ${form.websiteGoal.trim()}`,
       `Services or products: ${form.offerings || "Not provided"}`,
       `Estimated budget: ${form.budget || "Not specified"}`,
       `Preferred timeline: ${form.timeline || "Not specified"}`,
@@ -357,9 +365,11 @@ export default function Contact() {
             <FloatingField
               id="contact-goal"
               as="textarea"
-              label="Main website goal"
+              label={marketingInquiry ? "Main goal for this service" : "Main website goal"}
               rows={3}
-              hint="For example: receive inquiries, explain services, take bookings, or sell products."
+              hint={marketingInquiry
+                ? "For example: more calls from local searches, a consistent social presence, or knowing which ads bring inquiries."
+                : "For example: receive inquiries, explain services, take bookings, or sell products."}
               value={form.websiteGoal}
               onChange={(event) => setField("websiteGoal", event.target.value)}
               error={errors.websiteGoal}

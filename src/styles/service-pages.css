@@ -1337,3 +1337,58 @@ html[data-theme="light"] body .public-main .svc-cta .svc-cta-button:focus-visibl
     border: 1px solid CanvasText;
   }
 }
+
+/* ── /pricing: digital marketing services (pricing on request) ─────────── */
+
+/* Three cards: one column until all three fit side by side (never 2 + 1). */
+.pricing-specialized-grid.pricing-marketing-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 960px) {
+  .pricing-specialized-grid.pricing-marketing-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.pricing-marketing-grid .pricing-specialized-card {
+  height: 100%;
+}
+
+.pricing-marketing-grid .pricing-specialized-copy {
+  height: 100%;
+}
+
+.pricing-marketing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: auto;
+  padding-top: 1rem;
+}
+
+.pricing-marketing-actions .pricing-plan-button {
+  margin-top: 0;
+}
+
+.pricing-marketing-contact {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.4rem;
+  color: color-mix(in srgb, var(--primary) 65%, var(--textMain));
+  font-size: var(--type-note);
+  font-weight: var(--weight-button);
+}
+
+.pricing-marketing-contact:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.pricing-marketing-contact svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}

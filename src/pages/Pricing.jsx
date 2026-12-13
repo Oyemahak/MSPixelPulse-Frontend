@@ -6,10 +6,14 @@ import {
   LuCircleCheck,
   LuClock3,
   LuGraduationCap,
+  LuLayers,
+  LuMessageSquareText,
   LuPencilRuler,
   LuSearchCheck,
+  LuShare2,
   LuShoppingBag,
   LuSparkles,
+  LuTarget,
   LuWrench,
 } from "react-icons/lu";
 import Container from "@/components/layout/Container.jsx";
@@ -24,6 +28,7 @@ import {
   pricingPlans,
 } from "@/data/plans.js";
 import { usePublicContent } from "@/hooks/usePublicContent.js";
+import { isConsultationService, servicePages, servicePath } from "@/data/servicePages.js";
 import { PageHero } from "@/components/public/PublicPageHeader.jsx";
 
 const includedIcons = [LuSparkles, LuBadgeCheck, LuSearchCheck, LuClock3];
@@ -33,6 +38,10 @@ const specializedIcons = {
   maintenance: LuWrench,
   ecommerce: LuShoppingBag,
 };
+
+const marketingIcons = { ads: LuTarget, social: LuShare2, bundle: LuLayers };
+// Google Ads, social media and bundles: no approved price, so no figure here.
+const marketingServices = servicePages.filter(isConsultationService);
 
 const presets = {
   "one-page": { serviceId: "new-website", pageSizeId: "single" },
@@ -142,6 +151,41 @@ export default function Pricing() {
                     {plan.pricingNote && <p className="pricing-card-note">{plan.pricingNote}</p>}
                     {plan.boundary && <p className="pricing-card-boundary">{plan.boundary}</p>}
                     <button type="button" onClick={() => selectPlanPreset(plan)}>{plan.cta}<LuArrowRight aria-hidden="true" /></button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className="pricing-section-block" id="digital-marketing-pricing" aria-labelledby="marketing-pricing-title">
+          <div className="pricing-section-heading">
+            <div><p className="demo-eyebrow">Digital marketing</p><h2 id="marketing-pricing-title">Google Ads, social media and bundles</h2></div>
+            <p>Pricing for these services is available on request after a free consultation. Ad budgets are paid directly to Google or Meta and are never part of our fee.</p>
+          </div>
+          <div className="pricing-specialized-grid pricing-marketing-grid">
+            {marketingServices.map((service) => {
+              const Icon = marketingIcons[service.iconKey] || LuSparkles;
+              return (
+                <article key={service.slug} className="pricing-specialized-card">
+                  <div className="pricing-specialized-icon"><Icon aria-hidden="true" /></div>
+                  <div className="pricing-specialized-copy">
+                    <span>Pricing on request</span>
+                    <h3>{service.name}</h3>
+                    <p>{service.catalogueDescription}</p>
+                    <div className="pricing-marketing-actions">
+                      <Link className="pricing-plan-button" to={servicePath(service.slug)}>
+                        View service <LuArrowRight aria-hidden="true" />
+                      </Link>
+                      <Link
+                        className="pricing-marketing-contact"
+                        to={`/contact?service=${encodeURIComponent(service.name)}`}
+                        data-analytics-cta="request_consultation"
+                        data-analytics-placement="pricing_marketing"
+                      >
+                        <LuMessageSquareText aria-hidden="true" /> Free consultation
+                      </Link>
+                    </div>
                   </div>
                 </article>
               );

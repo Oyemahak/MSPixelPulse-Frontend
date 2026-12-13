@@ -6,12 +6,19 @@ import {
   LuBriefcaseBusiness,
   LuCheck,
   LuChevronDown,
+  LuCodeXml,
   LuGraduationCap,
+  LuLayers,
   LuLayoutDashboard,
   LuLifeBuoy,
+  LuMessageSquareText,
+  LuPalette,
   LuPlay,
+  LuPuzzle,
   LuSearchCheck,
+  LuShare2,
   LuSparkles,
+  LuTarget,
   LuX,
 } from "react-icons/lu";
 import Container from "../components/layout/Container.jsx";
@@ -32,6 +39,7 @@ import { pricingPlans } from "@/data/plans.js";
 import { allFaqs } from "@/data/faqs.js";
 import { agencyPromoVideo, heroMedia } from "@/data/media.js";
 import { freeDemoIncluded, freeDemoPath } from "@/data/freeDemo.js";
+import { growthBundle, growthPricingNote, growthServices } from "@/data/growthServices.js";
 import { projectCardSummary } from "@/lib/projectCardSummary.js";
 import { useScrollReveal } from "@/hooks/useScrollReveal.js";
 
@@ -103,6 +111,16 @@ const pillars = [
     ],
   },
 ];
+
+const growthIcons = {
+  development: LuCodeXml,
+  brand: LuPalette,
+  seo: LuSearchCheck,
+  ads: LuTarget,
+  social: LuShare2,
+  support: LuLifeBuoy,
+  custom: LuPuzzle,
+};
 
 const industries = [
   { name: "Restaurants and cafés", slug: "savora-kitchen-table" },
@@ -445,6 +463,79 @@ export default function Home() {
           </Container>
         </section>
       )}
+
+      {/* ── More than websites: digital growth services ──────── */}
+      <section data-reveal className="hx-section hx-section--band" aria-labelledby="home-growth-title">
+        <Container>
+          <header className="hx-heading hx-heading--center">
+            <p className="hx-eyebrow">Digital growth</p>
+            <h2 id="home-growth-title">More than websites. Complete digital growth solutions.</h2>
+            <p>
+              Your website, search, ads, social media and ongoing care, planned together by one founder-led studio
+              so every part points customers to the same next step.
+            </p>
+          </header>
+          <ul className="hx-growth-grid">
+            {growthServices.map((item) => {
+              const Icon = growthIcons[item.icon] || LuSparkles;
+              return (
+                <li key={item.key}>
+                  <Link
+                    className="hx-growth-card"
+                    to={item.to}
+                    data-analytics-cta="view_service"
+                    data-analytics-placement="home_growth"
+                  >
+                    <span className="hx-growth-top">
+                      <span className="hx-growth-icon" aria-hidden="true"><Icon /></span>
+                      {item.badge ? <span className="hx-badge">{item.badge}</span> : null}
+                    </span>
+                    <h3>{item.title}</h3>
+                    <p>{item.body}</p>
+                    <span className="hx-growth-more">
+                      Explore {item.title.charAt(0).toLowerCase() + item.title.slice(1)}
+                      <LuArrowRight aria-hidden="true" />
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+            <li>
+              <Link
+                className="hx-growth-card hx-growth-card--bundle"
+                to={growthBundle.to}
+                data-analytics-cta="view_service"
+                data-analytics-placement="home_growth"
+              >
+                <span className="hx-growth-top">
+                  <span className="hx-growth-icon" aria-hidden="true"><LuLayers /></span>
+                </span>
+                <h3>{growthBundle.title}</h3>
+                <p>{growthBundle.body}</p>
+                <span className="hx-growth-more">
+                  {growthBundle.linkLabel}
+                  <LuArrowRight aria-hidden="true" />
+                </span>
+              </Link>
+            </li>
+          </ul>
+          <div className="hx-inline-actions hx-inline-actions--center">
+            <ButtonLink
+              variant="glass"
+              to="/contact"
+              data-analytics-cta="request_consultation"
+              data-analytics-placement="home_growth"
+            >
+              <LuMessageSquareText aria-hidden="true" />
+              Request a free consultation
+            </ButtonLink>
+            <Link className="hx-text-link" to="/services">
+              Browse all services <LuArrowRight aria-hidden="true" />
+            </Link>
+          </div>
+          <p className="hx-growth-note">{growthPricingNote}</p>
+        </Container>
+      </section>
 
       {/* ── Education technology ─────────────────────────────── */}
       <section data-reveal className="hx-section" aria-labelledby="home-edtech-title">

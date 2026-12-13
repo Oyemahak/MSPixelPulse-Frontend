@@ -23,6 +23,8 @@ const serviceLinks = [
   ["React development", "/services/react-development"],
   ["E-commerce development", "/services/ecommerce-development"],
   ["Website SEO", "/services/website-seo"],
+  ["Google Ads management", "/services/google-ads-management"],
+  ["Social media management", "/services/social-media-management"],
   ["Moodle LMS development", "/services/moodle-lms-development"],
   ["Website maintenance", "/services/website-maintenance"],
 ];
@@ -45,8 +47,9 @@ export default function AppFooter() {
               <span>MSPixelPulse</span>
             </div>
             <p>
-              Thoughtful web design, development, and client portal solutions for
-              businesses in Toronto, Brampton, the GTA, and across Canada.
+              Thoughtful web design, development, digital marketing, and client
+              portal solutions for businesses in Toronto, Brampton, the GTA, and
+              across Canada.
             </p>
             <span className="agency-footer-location">{site.location}</span>
             <SocialContactLinks

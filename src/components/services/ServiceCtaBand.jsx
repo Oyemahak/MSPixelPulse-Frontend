@@ -6,7 +6,9 @@ import { freeAuditPath, freeDemoPath } from "./serviceText.js";
 
 /**
  * Closing band with the two main actions (free demo, free audit) and contact.
- * `primary` chooses which of the two is the solid button.
+ * `primary` chooses the solid button: "demo", "audit" or "contact". With
+ * "contact" (services priced on request), the band shows the contact button
+ * first and only the `secondary` free action ("audit" or "demo") after it.
  */
 export default function ServiceCtaBand({
   titleId = "service-cta-title",
@@ -18,6 +20,7 @@ export default function ServiceCtaBand({
   contactLabel = "Contact MSPixelPulse",
   whatsappMessage,
   primary = "demo",
+  secondary = "audit",
   placement = "service_cta_band",
 }) {
   const demo = (
@@ -43,6 +46,22 @@ export default function ServiceCtaBand({
     </Link>
   );
 
+  const contact = (
+    <Link
+      key="contact"
+      className={`svc-cta-button${primary === "contact" ? " svc-cta-button--solid" : ""}`}
+      to={contactTo}
+      data-analytics-cta={primary === "contact" ? "request_consultation" : "discuss_service"}
+      data-analytics-placement={placement}
+    >
+      <LuMail aria-hidden="true" /> {contactLabel}
+    </Link>
+  );
+  const buttons =
+    primary === "contact"
+      ? [contact, secondary === "demo" ? demo : audit]
+      : [...(primary === "audit" ? [audit, demo] : [demo, audit]), contact];
+
   return (
     <section className="svc-section svc-cta" aria-labelledby={titleId}>
       <div>
@@ -50,15 +69,7 @@ export default function ServiceCtaBand({
         <p>{body}</p>
       </div>
       <div className="svc-cta-actions">
-        {primary === "audit" ? [audit, demo] : [demo, audit]}
-        <Link
-          className="svc-cta-button"
-          to={contactTo}
-          data-analytics-cta="discuss_service"
-          data-analytics-placement={placement}
-        >
-          <LuMail aria-hidden="true" /> {contactLabel}
-        </Link>
+        {buttons}
         <p className="svc-cta-contact">
           Prefer to message?{" "}
           <a

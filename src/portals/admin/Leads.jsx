@@ -8,6 +8,9 @@ import { formatLocalDateTime } from "@/lib/messageTime.js";
 import {
   LEAD_STATUSES,
   LEAD_TYPES,
+  MARKETING_SERVICE_AREAS,
+  SERVICE_AREAS,
+  alsoInterestedAreas,
   attributionChips,
   deriveLeadType,
   followUpDay,
@@ -18,6 +21,7 @@ import {
   leadStatusMeta,
   leadTypeLabel,
   parseLeadAttribution,
+  serviceAreaOf,
 } from "@/lib/leadInsights.js";
 import usePortalDialog from "@/hooks/usePortalDialog.js";
 import "../css/crm.css";
@@ -34,6 +38,18 @@ const STATUS_GROUPS = LEAD_STATUSES.reduce((groups, status) => {
   else groups.push({ label: status.group, statuses: [status] });
   return groups;
 }, []);
+
+const MARKETING_AREA_FILTER = "marketing";
+
+// A lead matches a service-area filter by its own service, or (marketing areas
+// only) because the visitor ticked that service on the free-demo form.
+function matchesArea(row, area) {
+  if (!area) return true;
+  if (area === MARKETING_AREA_FILTER) {
+    return MARKETING_SERVICE_AREAS.includes(row.area) || row.alsoInterested.length > 0;
+  }
+  return row.area === area || row.alsoInterested.includes(area);
+}
 
 function leadTimestamp(lead) {
   const date = new Date(lead?.createdAt || lead?.submittedAt || 0);
@@ -206,6 +222,7 @@ export default function Leads() {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("");
   const [type, setType] = useState("");
+  const [area, setArea] = useState("");
   const [dueOnly, setDueOnly] = useState(false);
   const [selectedId, setSelectedId] = useState("");
   const [loading, setLoading] = useState(true);
@@ -255,6 +272,8 @@ export default function Leads() {
     () => leads.map((lead) => ({
       lead,
       type: deriveLeadType(lead),
+      area: serviceAreaOf(lead),
+      alsoInterested: alsoInterestedAreas(lead),
       chips: attributionChips(parseLeadAttribution(lead.message).attribution),
       due: isFollowUpDue(lead),
     })),
@@ -269,9 +288,16 @@ export default function Leads() {
 
   const dueCount = useMemo(() => rows.filter((row) => row.due).length, [rows]);
 
+  const areaCounts = useMemo(() => {
+    const counts = { [MARKETING_AREA_FILTER]: rows.filter((row) => matchesArea(row, MARKETING_AREA_FILTER)).length };
+    for (const item of SERVICE_AREAS) counts[item.key] = rows.filter((row) => matchesArea(row, item.key)).length;
+    return counts;
+  }, [rows]);
+
   const visibleRows = useMemo(() => {
     const needle = query.trim().toLowerCase();
     return rows
+      .filter((row) => matchesArea(row, area))
       .filter(({ lead, type: rowType, due }) => (
         (!type || rowType === type) &&
         (!dueOnly || due) &&
@@ -280,7 +306,7 @@ export default function Leads() {
       ))
       .slice()
       .sort((left, right) => leadTimestamp(right.lead) - leadTimestamp(left.lead));
-  }, [dueOnly, query, rows, status, type]);
+  }, [area, dueOnly, query, rows, status, type]);
 
   const activeCount = useMemo(() => leads.filter(isOpenLead).length, [leads]);
 
@@ -368,7 +394,7 @@ export default function Leads() {
         </button>
       </div>
 
-      <div className="card-surface lead-filter-row lead-filter-row--two">
+      <div className="card-surface lead-filter-row lead-filter-row--three">
         <SearchField label="Search inquiries" placeholder="Search name, email, business, service, or message" value={query} onValueChange={setQuery} />
         <label className="form-field"><span className="sr-only">Filter by status</span>
           <select value={status} onChange={(event) => setStatus(event.target.value)} aria-label="Filter by status">
@@ -377,6 +403,15 @@ export default function Leads() {
               <optgroup key={group.label} label={group.label}>
                 {group.statuses.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
               </optgroup>
+            ))}
+          </select>
+        </label>
+        <label className="form-field"><span className="sr-only">Filter by service area</span>
+          <select value={area} onChange={(event) => setArea(event.target.value)} aria-label="Filter by service area">
+            <option value="">All service areas</option>
+            <option value={MARKETING_AREA_FILTER}>Digital marketing: Google Ads, social, bundles ({areaCounts[MARKETING_AREA_FILTER]})</option>
+            {SERVICE_AREAS.map((item) => (
+              <option key={item.key} value={item.key}>{item.label} ({areaCounts[item.key]})</option>
             ))}
           </select>
         </label>

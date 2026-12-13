@@ -22,10 +22,13 @@ import {
   LuCodeXml,
   LuGraduationCap,
   LuLayoutDashboard,
+  LuLayers,
   LuLayoutTemplate,
   LuLibrary,
   LuLifeBuoy,
   LuMousePointer2,
+  LuShare2,
+  LuTarget,
   LuPanelsTopLeft,
   LuRefreshCw,
   LuRotateCcw,
@@ -41,6 +44,9 @@ const allOption = "All";
 
 const serviceIcons = {
   accessibility: LuAccessibility,
+  ads: LuTarget,
+  bundle: LuLayers,
+  social: LuShare2,
   automation: LuWorkflow,
   business: LuStore,
   design: LuLayoutTemplate,
@@ -117,7 +123,7 @@ export default function Services() {
           align="center"
           eyebrow="Services"
           title="Web design and development that supports a real business."
-          description="MSPixelPulse builds websites for Toronto, Brampton, and Canadian businesses, and also offers education technology for schools and custom systems such as client portals and process automation."
+          description="MSPixelPulse builds websites for Toronto, Brampton, and Canadian businesses, manages Google Ads and social media alongside them, and also offers education technology for schools and custom systems such as client portals and process automation."
           contentClassName="max-w-5xl"
         />
 

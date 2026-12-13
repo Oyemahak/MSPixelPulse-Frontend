@@ -1,0 +1,840 @@
+/* Editorial reading experience and topic-led blog listing.
+   Loaded after growth-conversion.css. Uses the existing --blog-* tokens so the
+   light and dark themes stay in one system. */
+
+/* ── Blog listing: topic groups ─────────────────────────────── */
+.blog-topic-section {
+  padding: 0.5rem 0 3.5rem;
+}
+
+.blog-topic-groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.blog-topic-group {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1.15rem;
+  border: 1px solid var(--blog-border);
+  border-radius: 1.25rem;
+  background: var(--blog-surface);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  scroll-margin-top: 6.5rem;
+}
+
+.blog-topic-group > header {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.blog-topic-group-icon {
+  display: grid;
+  width: 2.6rem;
+  height: 2.6rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 0.85rem;
+  background: var(--blog-accent-soft);
+  color: var(--blog-accent);
+}
+
+.blog-topic-group-icon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.blog-topic-group > header p {
+  margin: 0;
+  color: var(--blog-accent);
+  font-size: 0.7rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.blog-topic-group > header h3 {
+  margin: 0.15rem 0 0;
+  color: var(--blog-ink);
+  font-size: 1.12rem;
+  font-weight: 850;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.blog-topic-group-description {
+  margin: 0;
+  color: var(--blog-muted);
+  font-size: 0.86rem;
+  line-height: 1.6;
+}
+
+.blog-topic-lead {
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--blog-border);
+  border-radius: 1rem;
+  background: var(--blog-surface-strong);
+  color: var(--blog-ink);
+  transition: border-color 180ms ease, transform 180ms ease;
+}
+
+.blog-topic-lead:hover {
+  border-color: color-mix(in srgb, var(--blog-accent) 55%, var(--blog-border));
+  transform: translateY(-2px);
+}
+
+.blog-topic-lead img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.blog-topic-lead > span {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.85rem 0.95rem 1rem;
+}
+
+.blog-topic-lead small {
+  color: var(--blog-accent);
+  font-size: 0.7rem;
+  font-weight: 850;
+  letter-spacing: 0.04em;
+}
+
+.blog-topic-lead strong {
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+}
+
+.blog-topic-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.blog-topic-list li + li {
+  border-top: 1px solid var(--blog-border);
+}
+
+.blog-topic-list a {
+  display: flex;
+  min-height: 2.9rem;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem 0.1rem;
+  color: var(--blog-ink);
+  font-size: 0.86rem;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.blog-topic-list a:hover {
+  color: var(--blog-accent);
+}
+
+.blog-topic-list svg {
+  width: 0.95rem;
+  height: 0.95rem;
+  flex: 0 0 auto;
+  color: var(--blog-accent);
+}
+
+.blog-topic-services {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.85rem;
+  align-items: center;
+  margin: auto 0 0;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--blog-border);
+  font-size: 0.78rem;
+}
+
+.blog-topic-services > span {
+  width: 100%;
+  color: var(--blog-muted);
+  font-size: 0.68rem;
+  font-weight: 850;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.blog-topic-services a {
+  display: inline-flex;
+  min-height: 2rem;
+  align-items: center;
+  color: var(--blog-accent);
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.blog-topic-lead:focus-visible,
+.blog-topic-list a:focus-visible,
+.blog-topic-services a:focus-visible,
+.blog-related-guides a:focus-visible,
+.blog-article-prose a:focus-visible,
+.blog-short-answer a:focus-visible,
+.article-table-scroll:focus-visible {
+  outline: 2px solid var(--focus-ring, #1557d5);
+  outline-offset: 3px;
+  border-radius: 0.5rem;
+}
+
+@media (max-width: 1023px) {
+  .blog-topic-groups {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .blog-topic-group {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 1.25rem;
+  }
+
+  .blog-topic-group > header,
+  .blog-topic-group-description,
+  .blog-topic-services {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 767px) {
+  .blog-topic-section {
+    padding-bottom: 2.5rem;
+  }
+
+  .blog-topic-group {
+    display: flex;
+    padding: 1rem;
+  }
+
+  .blog-page .blog-section-nav-links > a.blog-section-nav-library {
+    display: none;
+  }
+}
+
+/* ── Article page: reading measure and hierarchy ────────────── */
+/* Breadcrumb, byline and table links are short inline links; give them a
+   comfortable tap area without changing the line layout. */
+.blog-back-link > a {
+  display: inline-flex;
+  min-width: 1.5rem;
+  min-height: 1.75rem;
+  align-items: center;
+}
+
+.blog-article-byline a,
+.article-table td a,
+.article-table th a {
+  padding-block: 0.3rem;
+}
+
+.blog-article-byline a {
+  color: var(--blog-ink);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.blog-article-prose > section > p,
+.blog-article-prose > section > h2,
+.blog-article-prose > section > h3,
+.blog-article-prose > section > .article-bullet-list,
+.blog-article-prose > section > .article-number-list,
+.blog-article-prose .article-faq-item {
+  max-width: 41rem;
+}
+
+.blog-article-prose > section > p {
+  font-size: 1.04rem;
+  line-height: 1.78;
+}
+
+.blog-article-prose > section > h3 {
+  margin: 1.9rem 0 0;
+  color: var(--blog-ink);
+  font-size: 1.22rem;
+  font-weight: 850;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+.blog-article-prose > section > h3 + p {
+  margin-top: 0.55rem;
+}
+
+.blog-article-prose p a,
+.blog-article-prose li a,
+.blog-article-prose td a,
+.blog-article-prose figcaption a,
+.blog-short-answer a {
+  color: var(--blog-accent);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.blog-article-prose p a:hover,
+.blog-article-prose li a:hover,
+.blog-article-prose td a:hover,
+.blog-short-answer a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.blog-article-prose p strong,
+.blog-article-prose li strong,
+.blog-article-prose td strong {
+  color: var(--blog-ink);
+  font-weight: 800;
+}
+
+.blog-article-prose .article-bullet-list li,
+.blog-article-prose .article-number-list li {
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.article-number-list {
+  display: grid;
+  gap: 0.6rem;
+  margin: 1.1rem 0 0;
+  padding-left: 1.35rem;
+  list-style: decimal;
+  color: var(--blog-muted);
+}
+
+.article-number-list li::marker {
+  color: var(--blog-accent);
+  font-weight: 800;
+}
+
+/* Short answer */
+.blog-short-answer {
+  margin-bottom: 1.25rem;
+  padding: 1.15rem 1.25rem 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--blog-accent) 38%, var(--blog-border));
+  border-left-width: 4px;
+  border-radius: 1rem;
+  background: var(--blog-surface-strong);
+}
+
+.blog-short-answer h2 {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0;
+  color: var(--blog-accent);
+  font-size: 0.75rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.blog-short-answer h2 svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.blog-short-answer p {
+  max-width: 41rem;
+  margin: 0.6rem 0 0;
+  color: var(--blog-ink);
+  font-size: 1.06rem;
+  font-weight: 560;
+  line-height: 1.65;
+}
+
+.blog-short-answer ul {
+  display: grid;
+  gap: 0.4rem;
+  max-width: 41rem;
+  margin: 0.8rem 0 0;
+  padding-left: 1.15rem;
+  list-style: disc;
+  color: var(--blog-muted);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.blog-short-answer li::marker {
+  color: var(--blog-accent);
+}
+
+/* Tables */
+.article-table {
+  margin: 1.5rem 0 0;
+}
+
+.article-table > figcaption {
+  margin-bottom: 0.6rem;
+  color: var(--blog-ink);
+  font-size: 0.92rem;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.article-table-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--blog-border);
+  border-radius: 1rem;
+  background: var(--blog-surface-strong);
+}
+
+.article-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.article-table th,
+.article-table td {
+  padding: 0.8rem 0.95rem;
+  border-bottom: 1px solid var(--blog-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.article-table thead th {
+  background: var(--blog-accent-soft);
+  color: var(--blog-ink);
+  font-size: 0.76rem;
+  font-weight: 850;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.article-table tbody th {
+  min-width: 8.5rem;
+  color: var(--blog-ink);
+  font-weight: 800;
+}
+
+.article-table tbody td {
+  color: var(--blog-muted);
+}
+
+.article-table tbody tr:last-child th,
+.article-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.article-table-note {
+  margin: 0.6rem 0 0;
+  color: var(--blog-muted);
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+
+@media (max-width: 640px) {
+  .article-table-scroll {
+    overflow: visible;
+    border: 0;
+    background: transparent;
+  }
+
+  .article-table table,
+  .article-table tbody,
+  .article-table tr,
+  .article-table th,
+  .article-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .article-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .article-table tbody tr {
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--blog-border);
+    border-radius: 1rem;
+    background: var(--blog-surface-strong);
+  }
+
+  .article-table tbody tr + tr {
+    margin-top: 0.7rem;
+  }
+
+  .article-table tbody th,
+  .article-table tbody td {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .article-table tbody th {
+    font-size: 1rem;
+  }
+
+  .article-table tbody td {
+    margin-top: 0.6rem;
+  }
+
+  .article-table tbody td::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 0.1rem;
+    color: var(--blog-accent);
+    font-size: 0.68rem;
+    font-weight: 850;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+}
+
+/* Figures: diagrams keep a light panel in both themes so labels stay legible. */
+.article-figure {
+  margin: 1.6rem 0 0;
+}
+
+.article-figure > a {
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--blog-border);
+  border-radius: 1rem;
+  background: #f8fafc;
+}
+
+.article-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.article-figure figcaption {
+  margin-top: 0.6rem;
+  color: var(--blog-muted);
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+
+/* Callouts and checklists */
+.article-callout {
+  display: flex;
+  gap: 0.8rem;
+  margin-top: 1.4rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--blog-border);
+  border-radius: 1rem;
+  background: var(--blog-accent-soft);
+}
+
+.article-callout > svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex: 0 0 auto;
+  margin-top: 0.2rem;
+  color: var(--blog-accent);
+}
+
+.article-callout strong {
+  display: block;
+  color: var(--blog-ink);
+  font-size: 0.95rem;
+  font-weight: 850;
+}
+
+.article-callout p {
+  margin: 0.25rem 0 0;
+  color: var(--blog-muted);
+  font-size: 0.93rem;
+  line-height: 1.65;
+}
+
+.article-callout-caution {
+  border-color: color-mix(in srgb, #d97706 45%, var(--blog-border));
+  background: color-mix(in srgb, #f59e0b 12%, transparent);
+}
+
+.article-callout-caution > svg {
+  color: #d97706;
+}
+
+.article-checklist {
+  margin-top: 1.4rem;
+  padding: 1.1rem 1.2rem;
+  border: 1px solid var(--blog-border);
+  border-radius: 1rem;
+  background: var(--blog-surface-strong);
+}
+
+.article-checklist-title {
+  margin: 0 0 0.75rem;
+  color: var(--blog-ink);
+  font-size: 0.95rem;
+  font-weight: 850;
+}
+
+.article-checklist ul {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.article-checklist li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.65rem;
+  color: var(--blog-muted);
+  font-size: 0.96rem;
+  line-height: 1.6;
+}
+
+.article-checklist li > svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-top: 0.22rem;
+  color: var(--blog-accent);
+}
+
+/* FAQ */
+.article-faq-item {
+  margin-top: 1.35rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--blog-border);
+}
+
+.article-faq-item h3 {
+  margin: 0;
+  color: var(--blog-ink);
+  font-size: 1.08rem;
+  font-weight: 820;
+  line-height: 1.35;
+}
+
+.article-faq-item p {
+  margin: 0.5rem 0 0;
+  font-size: 1rem;
+  line-height: 1.72;
+}
+
+/* Related service block */
+.blog-related-service {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1rem;
+  margin-top: 1.5rem;
+  padding: 1.2rem;
+  border: 1px solid var(--blog-border);
+  border-radius: 1.15rem;
+  background: var(--blog-surface);
+}
+
+.blog-related-service-icon {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border-radius: 0.9rem;
+  background: var(--blog-accent-soft);
+  color: var(--blog-accent);
+}
+
+.blog-related-service-icon svg {
+  width: 1.3rem;
+  height: 1.3rem;
+}
+
+.blog-related-service-kicker {
+  margin: 0;
+  color: var(--blog-accent);
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.blog-related-service h2 {
+  margin: 0.2rem 0 0;
+  color: var(--blog-ink);
+  font-size: 1.25rem;
+  font-weight: 880;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.blog-related-service p:not(.blog-related-service-kicker) {
+  max-width: 40rem;
+  margin: 0.4rem 0 0;
+  color: var(--blog-muted);
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+
+/* Related guides */
+.blog-related-guides {
+  margin-top: 2.5rem;
+}
+
+.blog-related-guides h2 {
+  margin: 0 0 1rem;
+  color: var(--blog-ink);
+  font-size: 1.35rem;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+}
+
+.blog-related-guides-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.blog-related-guides-grid a {
+  display: grid;
+  align-content: start;
+  overflow: hidden;
+  border: 1px solid var(--blog-border);
+  border-radius: 1rem;
+  background: var(--blog-surface);
+  color: var(--blog-ink);
+  transition: border-color 180ms ease, transform 180ms ease;
+}
+
+.blog-related-guides-grid a:hover {
+  border-color: color-mix(in srgb, var(--blog-accent) 55%, var(--blog-border));
+  transform: translateY(-2px);
+}
+
+.blog-related-guides-grid img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.blog-related-guides-grid a > span {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.8rem 0.9rem 0.95rem;
+}
+
+.blog-related-guides-grid small {
+  color: var(--blog-accent);
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
+.blog-related-guides-grid strong {
+  font-size: 0.92rem;
+  font-weight: 800;
+  line-height: 1.38;
+}
+
+@media (max-width: 767px) {
+  /* The same guides appear as cards after the article on small screens. */
+  .blog-article-sidebar .blog-related-sidebar {
+    display: none;
+  }
+
+  .blog-related-guides-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .blog-related-guides-grid a {
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .blog-related-guides-grid img {
+    height: 100%;
+    aspect-ratio: 4 / 3;
+  }
+
+  .blog-related-service {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .blog-article-prose > section > p {
+    font-size: 1.02rem;
+    line-height: 1.75;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blog-topic-lead,
+  .blog-related-guides-grid a {
+    transition: none;
+  }
+
+  .blog-topic-lead:hover,
+  .blog-related-guides-grid a:hover {
+    transform: none;
+  }
+}
+
+/* ── Blog listing: tablet hero and card titles ──────────────── */
+/* Between phone and desktop the two-column hero squeezed the featured
+   visual (min-height 20rem at 16:10 needs ~512px), pushing it past the
+   viewport edge. Stack it under the intro instead. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .blog-page .blog-hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .blog-page .blog-hero-visual,
+  .blog-page .blog-hero-visual > img {
+    min-height: 0;
+  }
+
+  .blog-page .blog-hero-visual {
+    aspect-ratio: 16 / 8;
+  }
+}
+
+/* A one-line card title is a short tap target; pad it without moving text. */
+.blog-card h3 > a {
+  padding-block: 0.15rem;
+}
+
+/* Blog cards: the content area was sized to the full card height
+   (calc(100% - 1px)) underneath the 16:9 image, so the card's overflow
+   clipped its footer — the "Read guide" button and photo credit never
+   showed. Lay the card out as a column so the content fills only the
+   space left under the image. */
+.blog-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.blog-card-media {
+  flex: 0 0 auto;
+}
+
+.blog-card-content {
+  height: auto;
+  flex: 1 1 auto;
+}
+
+/* Long CTA labels wrap to two lines on small phones; let the button grow. */
+.blog-article-cta .btn {
+  height: auto;
+  min-height: 2.75rem;
+  padding-block: 0.7rem;
+  line-height: 1.3;
+}

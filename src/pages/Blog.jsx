@@ -13,8 +13,10 @@ import {
 } from "react-icons/lu";
 import Meta from "@/components/Meta.jsx";
 import BlogCard from "@/components/blog/BlogCard.jsx";
+import BlogTopicGroups from "@/components/blog/BlogTopicGroups.jsx";
 import Container from "@/components/layout/Container.jsx";
 import { publishedBlogPosts } from "@/data/blogPosts.js";
+import { blogPillarOrder, resolveTopicGroups } from "@/data/blogTopicGroups.js";
 import { seoPages } from "@/data/seoPages.js";
 import { PageEyebrow } from "@/components/public/PublicPageHeader.jsx";
 
@@ -22,6 +24,11 @@ const INITIAL_LIBRARY_COUNT = 9;
 const LOAD_INCREMENT = 9;
 
 const normalizedSearch = (value) => value.trim().toLowerCase();
+
+const pillarRank = (pillar) => {
+  const index = blogPillarOrder.indexOf(pillar);
+  return index === -1 ? blogPillarOrder.length : index;
+};
 
 export default function Blog() {
   const prefersReducedMotion = useReducedMotion();
@@ -37,7 +44,7 @@ export default function Blog() {
         publishedBlogPosts
           .map((post) => post.pillar)
           .filter(Boolean)
-          .sort((a, b) => a.localeCompare(b)),
+          .sort((a, b) => pillarRank(a) - pillarRank(b) || a.localeCompare(b)),
       ),
     ],
     [],
@@ -50,6 +57,9 @@ export default function Blog() {
         .sort((a, b) => a.popularRank - b.popularRank),
     [],
   );
+
+  const topicGroups = useMemo(() => resolveTopicGroups(publishedBlogPosts), []);
+  const heroPost = topicGroups[0]?.featuredPost || popularPosts[0];
 
   const query = normalizedSearch(deferredSearch);
   const isBrowsingAll = activePillar === "All" && !query;
@@ -96,11 +106,14 @@ export default function Blog() {
               Explore
             </span>
             <div className="blog-section-nav-links">
-              <a href="#popular-guides">Popular</a>
-              <a href="#blog-categories">Topics</a>
-              <a href="#article-library">All guides</a>
+              {topicGroups.map((group) => (
+                <a key={group.id} href={`#topic-${group.id}`}>
+                  {group.label}
+                </a>
+              ))}
+              <a className="blog-section-nav-library" href="#article-library">All guides</a>
               <Link
-                to="/contact?request=free-demo"
+                to="/free-website-demo?ref=blog"
                 aria-label="Free demo: request a personalized website preview"
                 data-analytics-cta="request_free_demo"
                 data-analytics-placement="blog_navigation"
@@ -123,8 +136,9 @@ export default function Blog() {
               </PageEyebrow>
               <h1 className="public-page-title">Practical guides for growing your business online.</h1>
               <p className="public-page-description blog-hero-intro">
-                Clear, Canada-focused guidance on websites, local SEO, AI search,
-                accessibility, content, and conversion.
+                Clear, Canada-focused guidance for business owners and school
+                administrators: website costs, Moodle and school platforms,
+                client portals, maintenance, accessibility, and local search.
               </p>
               <div className="blog-hero-actions">
                 <a className="btn btn-primary" href="#article-library">
@@ -153,8 +167,8 @@ export default function Blog() {
               transition={{ duration: 0.4, ease: "easeOut", delay: 0.06 }}
             >
               <img
-                src={popularPosts[0].cover}
-                alt={popularPosts[0].coverAlt}
+                src={heroPost.cover}
+                alt={heroPost.coverAlt}
                 width="1200"
                 height="675"
                 fetchPriority="high"
@@ -162,10 +176,10 @@ export default function Blog() {
               <div className="blog-hero-story">
                 <span>
                   <LuSparkles aria-hidden="true" />
-                  Featured guide · {popularPosts[0].readingTime}
+                  Featured guide · {heroPost.readingTime}
                 </span>
-                <strong>{popularPosts[0].title}</strong>
-                <Link to={`/blog/${popularPosts[0].slug}`}>
+                <strong>{heroPost.title}</strong>
+                <Link to={`/blog/${heroPost.slug}`}>
                   Read the guide
                   <LuArrowRight aria-hidden="true" />
                 </Link>
@@ -174,6 +188,28 @@ export default function Blog() {
           </div>
         </Container>
       </section>
+
+      {topicGroups.length > 0 ? (
+        <section
+          id="topic-groups"
+          className="blog-topic-section"
+          aria-labelledby="topic-groups-heading"
+        >
+          <Container>
+            <div className="blog-section-heading">
+              <div>
+                <p>
+                  <LuCompass aria-hidden="true" />
+                  Start with your situation
+                </p>
+                <h2 id="topic-groups-heading">Guides for the decision in front of you</h2>
+              </div>
+              <span>New long-form guides lead each group, with sources and published prices.</span>
+            </div>
+            <BlogTopicGroups groups={topicGroups} />
+          </Container>
+        </section>
+      ) : null}
 
       <section
         id="popular-guides"
@@ -237,7 +273,7 @@ export default function Blog() {
                   type="search"
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
-                  placeholder="Try “Toronto SEO” or “website speed”"
+                  placeholder="Try “school website” or “website cost”"
                   autoComplete="off"
                 />
               </div>

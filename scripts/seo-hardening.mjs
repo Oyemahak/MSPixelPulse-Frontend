@@ -1,7 +1,15 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { inlineToHtml } from "../src/components/blog/richText.js";
+import {
+  relatedPostsFor,
+  relatedProjectFor,
+  relatedServiceFor,
+} from "../src/components/blog/relatedContent.js";
+import { blogDemoPath } from "../src/data/blogBlocks.js";
 import { publishedBlogPosts } from "../src/data/blogPosts.js";
+import { resolveTopicGroups } from "../src/data/blogTopicGroups.js";
 import { faqSeo, locationSeoEntries, serviceSeoEntries } from "../src/data/discoverabilitySeo.js";
 import { faqGroups } from "../src/data/faqs.js";
 import { locationPages } from "../src/data/locationPages.js";
@@ -15,7 +23,6 @@ import { similarProjectPath } from "../src/components/projects/projectLinks.js";
 import {
   servicePages,
   servicePath,
-  servicePathForEditorialTopic,
   servicePathForLabel,
   servicePricingItems,
   servicesByGroup,
@@ -47,6 +54,35 @@ function escapeXml(value = "") {
   return escapeHtml(value).replaceAll("&#39;", "&apos;");
 }
 
+const rich = (text) => inlineToHtml(text, escapeHtml);
+
+// Crawlable HTML for the rich article blocks rendered by ArticleBlocks.jsx.
+function blockMarkup(block) {
+  if (typeof block === "string") return `<p>${rich(block)}</p>`;
+  switch (block.type) {
+    case "h3":
+      return `<h3>${escapeHtml(block.text)}</h3>`;
+    case "ul":
+      return `<ul>${block.items.map((item) => `<li>${rich(item)}</li>`).join("")}</ul>`;
+    case "ol":
+      return `<ol>${block.items.map((item) => `<li>${rich(item)}</li>`).join("")}</ol>`;
+    case "checklist":
+      return `${block.title ? `<p><strong>${escapeHtml(block.title)}</strong></p>` : ""}<ul>${block.items.map((item) => `<li>${rich(item)}</li>`).join("")}</ul>`;
+    case "steps":
+      return `<ol>${block.items.map((step) => `<li><strong>${escapeHtml(step.title)}</strong><p>${rich(step.body)}</p></li>`).join("")}</ol>`;
+    case "table":
+      return `<table>${block.caption ? `<caption>${escapeHtml(block.caption)}</caption>` : ""}<thead><tr>${block.columns.map((column) => `<th scope="col">${escapeHtml(column)}</th>`).join("")}</tr></thead><tbody>${block.rows.map((row) => `<tr>${row.map((cell, index) => (index === 0 ? `<th scope="row">${rich(cell)}</th>` : `<td>${rich(cell)}</td>`)).join("")}</tr>`).join("")}</tbody></table>${block.note ? `<p>${rich(block.note)}</p>` : ""}`;
+    case "figure":
+      return `<figure><img src="${escapeHtml(block.src)}" alt="${escapeHtml(block.alt)}" width="${escapeHtml(block.width)}" height="${escapeHtml(block.height)}" loading="lazy" />${block.caption ? `<figcaption>${rich(block.caption)}</figcaption>` : ""}</figure>`;
+    case "callout":
+      return `<aside>${block.title ? `<p><strong>${escapeHtml(block.title)}</strong></p>` : ""}<p>${rich(block.text)}</p></aside>`;
+    case "links":
+      return `<p>${block.items.map((link) => `<a href="${escapeHtml(link.to)}">${escapeHtml(link.label)}</a>`).join(" · ")}</p>`;
+    default:
+      return "";
+  }
+}
+
 function sectionMarkup(section) {
   const paragraphs = [section.body, ...(section.paragraphs || [])]
     .filter(Boolean)
@@ -61,7 +97,8 @@ function sectionMarkup(section) {
   const links = section.links?.length
     ? `<p>${section.links.map((link) => `<a href="${escapeHtml(link.to)}">${escapeHtml(link.label)}</a>`).join(" · ")}</p>`
     : "";
-  return `<section><h2>${escapeHtml(section.heading)}</h2>${paragraphs}${bullets}${steps}${links}</section>`;
+  const blocks = (section.blocks || []).map(blockMarkup).join("");
+  return `<section><h2>${escapeHtml(section.heading)}</h2>${paragraphs}${bullets}${steps}${blocks}${links}</section>`;
 }
 
 function staticShell(kind, content) {
@@ -244,20 +281,37 @@ function renderWebsiteAuditSnapshot() {
 }
 
 function renderBlogPostSnapshot(post) {
-  const related = publishedBlogPosts.filter((item) => item.slug !== post.slug && item.pillar === post.pillar).sort((a, b) => (a.popularRank || 99) - (b.popularRank || 99)).slice(0, 4);
-  const relatedService = servicePathForEditorialTopic(post);
-  const relatedProject = publishedProjects.find((project) => project.services?.some((service) => servicePathForLabel(service) === relatedService)) || publishedProjects.find((project) => project.classification === "live");
+  const related = relatedPostsFor(post, publishedBlogPosts, 4);
+  const relatedService = relatedServiceFor(post);
+  const relatedProject = relatedProjectFor(post, relatedService.path);
+  const author = post.author && post.author !== "MSPixelPulse"
+    ? `<a href="/about">${escapeHtml(post.author)}</a>${post.authorRole ? `, ${escapeHtml(post.authorRole)}` : ""}`
+    : "MSPixelPulse";
+  const shortAnswer = post.shortAnswer
+    ? `<section><h2>The short answer</h2><p>${rich(post.shortAnswer.text)}</p>${post.shortAnswer.points?.length ? `<ul>${post.shortAnswer.points.map((point) => `<li>${rich(point)}</li>`).join("")}</ul>` : ""}</section>`
+    : "";
+  const faq = post.faq?.length
+    ? `<section><h2>Common questions</h2>${post.faq.map((item) => `<h3>${escapeHtml(item.question)}</h3><p>${rich(item.answer)}</p>`).join("")}</section>`
+    : "";
+  const finalCta = `<p><a href="${escapeHtml(post.finalCta?.to || blogDemoPath(post.slug))}">${escapeHtml(post.finalCta?.label || "Request my free demo")}</a></p>`;
   return staticShell("blog-post", `
     <nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/blog">Blog</a> / <span>${escapeHtml(post.title)}</span></nav>
-    <article><header><p>${escapeHtml(post.pillar || post.category || "Website guide")}</p><h1>${escapeHtml(post.title)}</h1><p>${escapeHtml(post.excerpt || post.metaDescription || "")}</p><p>Published ${escapeHtml(post.publishedAt || "")} · Updated ${escapeHtml(post.updatedAt || post.publishedAt || "")} · ${escapeHtml(post.readingTime || "")} · Author: MSPixelPulse</p></header>
+    <article><header><p>${escapeHtml(post.pillar || post.category || "Website guide")}</p><h1>${escapeHtml(post.title)}</h1><p>${escapeHtml(post.excerpt || post.metaDescription || "")}</p><p>Published ${escapeHtml(post.publishedAt || "")} · Updated ${escapeHtml(post.updatedAt || post.publishedAt || "")} · ${escapeHtml(post.readingTime || "")} · Author: ${author}</p></header>
+    ${shortAnswer}
     ${(post.sections || []).map(sectionMarkup).join("")}
+    ${faq}
     ${post.resources?.length ? `<aside><h2>Trusted resources</h2><ul>${post.resources.map((resource) => `<li><a href="${escapeHtml(resource.url)}" rel="noopener noreferrer">${escapeHtml(resource.label)}</a>${resource.note ? ` — ${escapeHtml(resource.note)}` : ""}</li>`).join("")}</ul></aside>` : ""}
     ${related.length ? `<aside><h2>Related reading</h2><ul>${related.map((item) => `<li><a href="/blog/${escapeHtml(item.slug)}">${escapeHtml(item.title)}</a></li>`).join("")}</ul></aside>` : ""}
-    <p><a href="${escapeHtml(relatedService)}">Explore the related MSPixelPulse service</a> · ${relatedProject ? `<a href="/projects/${escapeHtml(relatedProject.slug)}">Review the ${escapeHtml(relatedProject.title)} case study</a> · ` : ""}<a href="/contact">Contact MSPixelPulse</a></p></article>
+    <aside><h2>Related service: ${escapeHtml(relatedService.name)}</h2><p>${escapeHtml(relatedService.summary)}</p></aside>
+    ${finalCta}
+    <p><a href="${escapeHtml(relatedService.path)}">Explore the related MSPixelPulse service</a> · ${relatedProject ? `<a href="/projects/${escapeHtml(relatedProject.slug)}">Review the ${escapeHtml(relatedProject.title)} case study</a> · ` : ""}<a href="/pricing">Published pricing</a> · <a href="/contact">Contact MSPixelPulse</a></p></article>
   `);
 }
 
 function renderBlogIndexSnapshot() {
+  // Business-owner topic groups lead, matching the rendered /blog page.
+  const topicGroups = resolveTopicGroups(publishedBlogPosts);
+  const topicSections = topicGroups.map((group) => `<section><h2>${escapeHtml(group.label)}: ${escapeHtml(group.heading)}</h2><p>${escapeHtml(group.description)}</p><ul>${[group.featuredPost, ...group.posts].map((post) => `<li><a href="/blog/${escapeHtml(post.slug)}">${escapeHtml(post.title)}</a></li>`).join("")}</ul><p>${group.services.map((service) => `<a href="${escapeHtml(service.to)}">${escapeHtml(service.label)}</a>`).join(" · ")}</p></section>`).join("");
   const groups = new Map();
   for (const post of publishedBlogPosts) {
     const key = post.pillar || post.category || "Guides";
@@ -265,7 +319,7 @@ function renderBlogIndexSnapshot() {
     groups.get(key).push(post);
   }
   const sections = [...groups.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([group, posts]) => `<section><h2>${escapeHtml(group)}</h2><ul>${posts.sort((a, b) => String(b.publishedAt || "").localeCompare(String(a.publishedAt || ""))).map((post) => `<li><a href="/blog/${escapeHtml(post.slug)}">${escapeHtml(post.title)}</a></li>`).join("")}</ul></section>`).join("");
-  return staticShell("blog-index", `<h1>Practical guides for growing your business online.</h1><p>${escapeHtml(seoPages.blog.description)}</p>${sections}<p><a href="/services">Explore website services</a> · <a href="/contact">Contact MSPixelPulse</a></p>`);
+  return staticShell("blog-index", `<h1>Practical guides for growing your business online.</h1><p>${escapeHtml(seoPages.blog.description)}</p>${topicSections}${sections}<p><a href="/services">Explore website services</a> · <a href="/contact">Contact MSPixelPulse</a></p>`);
 }
 
 function renderProjectsSnapshot() {

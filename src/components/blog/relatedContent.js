@@ -1,0 +1,46 @@
+// Shared by the React article page and the static SEO snapshot so both show
+// the same related guides, service and case study for a post.
+import { publishedProjects } from "../../data/projects.js";
+import {
+  servicePages,
+  servicePath,
+  servicePathForEditorialTopic,
+  servicePathForLabel,
+} from "../../data/servicePages.js";
+
+export function relatedPostsFor(post, posts, limit = 3) {
+  const chosen = [];
+  for (const slug of post.related || []) {
+    const match = posts.find((item) => item.slug === slug);
+    if (match && match.slug !== post.slug && !chosen.includes(match)) chosen.push(match);
+  }
+  const samePillar = posts
+    .filter((item) => item.slug !== post.slug && item.pillar === post.pillar && !chosen.includes(item))
+    .sort((a, b) => (a.popularRank || 99) - (b.popularRank || 99));
+  return [...chosen, ...samePillar].slice(0, limit);
+}
+
+export function relatedServiceFor(post) {
+  const path = post.relatedService?.to || servicePathForEditorialTopic(post);
+  const service = servicePages.find((item) => servicePath(item.slug) === path);
+  return {
+    path,
+    name: post.relatedService?.label || service?.name || "MSPixelPulse services",
+    summary:
+      post.relatedService?.body ||
+      service?.summary ||
+      "Compare the website, platform, and support services MSPixelPulse provides.",
+  };
+}
+
+export function relatedProjectFor(post, servicePathValue) {
+  if (post.relatedProject) {
+    const chosen = publishedProjects.find((project) => project.slug === post.relatedProject);
+    if (chosen) return chosen;
+  }
+  return (
+    publishedProjects.find((project) =>
+      project.services?.some((service) => servicePathForLabel(service) === servicePathValue),
+    ) || publishedProjects.find((project) => project.classification === "live")
+  );
+}

@@ -1,18 +1,19 @@
 /* ─────────────────────────────────────────────────────────────────────────
    Homepage hero showcase: a laptop and a phone showing real captures of
    published projects, floating over the footage with no card, caption or
-   blur behind them (see HeroShowcase.jsx). Both devices are drawn in CSS.
+   blur behind them (see HeroShowcase.jsx). The frames are images drawn by
+   DeviceMockup.jsx and device-mockup.css (shared with the industry
+   showcase).
 
    Imported by HeroShowcase.jsx, so it loads with that chunk and stays out of
    the render-blocking stylesheet. The stage that holds the devices' space
-   (.hx-hero-showcase-stage) is in home-experience.css; the laptop and phone
-   drawing itself is in device-mockup.css (shared with the industry showcase).
+   (.hx-hero-showcase-stage) is in home-experience.css.
 
-   Geometry: every size is a multiple of --lw, the laptop lid's width. The
-   composition is 1.25 × 0.725 --lw: the laptop (1.14 wide with its base) on
-   the left, raised 0.03, and the phone (0.27 wide) standing in front of its
-   right corner. Each screen takes the capture's own aspect ratio (16:10 and
-   390:844), so a capture is never stretched or cropped.
+   Geometry: every size is a multiple of --lw. The composition is
+   1.25 x 0.725 --lw: the laptop (0.93 wide, 0.703 tall) from 0.105 to 1.035,
+   raised 0.02, and the phone (0.27 wide, 0.563 tall) standing at the right,
+   in front of the laptop's right corner. Each capture keeps its own aspect
+   ratio: it is only scaled uniformly into its screen.
    ───────────────────────────────────────────────────────────────────────── */
 
 /* Phones and tablets: the devices fill the stage under the hero copy. */
@@ -32,12 +33,21 @@
    that overlaps the hero's bottom edge), and their height is capped so their
    top stays 1rem below that line at rest (0.6rem at the top of the float):
    100cqh − 0.25rem − (56cqh − 0.1rem + 1rem) = 44cqh − 1.15rem. */
-@media (min-width: 1024px) {
+@media (min-width: 1024px), (orientation: landscape) and (min-width: 560px) and (max-width: 1023px) and (max-height: 560px) {
   .hx-hero-showcase-devices {
     --lw: calc(min(44cqh - 1.15rem, 58cqw) / 0.725);
     inset: auto 0 0.25rem auto;
     width: calc(var(--lw) * 1.25);
     height: calc(var(--lw) * 0.725);
+  }
+}
+
+/* Phones held sideways use the laptop layout with a shorter hero (6rem top
+   and 5.5rem bottom padding, see home-experience.css), so 56% of the hero is
+   56cqh + 0.44rem in stage units and the cap becomes 44cqh − 1.69rem. */
+@media (orientation: landscape) and (min-width: 560px) and (max-width: 1023px) and (max-height: 560px) {
+  .hx-hero-showcase-devices {
+    --lw: calc(min(44cqh - 1.69rem, 58cqw) / 0.725);
   }
 }
 
@@ -47,9 +57,9 @@
 }
 
 .hx-hero-showcase-item--desktop {
-  bottom: calc(var(--lw) * 0.03);
-  left: 0;
-  width: calc(var(--lw) * 1.14);
+  bottom: calc(var(--lw) * 0.02);
+  left: calc(var(--lw) * 0.105);
+  width: calc(var(--lw) * 0.93);
 }
 
 .hx-hero-showcase-item--phone {
@@ -61,12 +71,12 @@
 
 .hx-hero-showcase-link {
   display: block;
-  border-radius: calc(var(--lw) * 0.03);
+  border-radius: calc(var(--lw) * 0.02);
   color: inherit;
 }
 
 .hx-hero-showcase-item--phone .hx-hero-showcase-link {
-  border-radius: calc(var(--lw) * 0.046);
+  border-radius: calc(var(--lw) * 0.045);
 }
 
 .hx-hero-showcase-link:focus-visible {

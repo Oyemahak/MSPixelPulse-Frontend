@@ -16,19 +16,13 @@ import "@/styles/hero-showcase.css";
 // stage keeps its size from the first render (Home.jsx renders the same empty
 // stage while this chunk loads), so nothing moves when the devices appear.
 //
-// The laptop and phone are drawn in CSS (DeviceMockup.jsx, shared with the
-// industry showcase; no frame images). Each slot can still take frame artwork
-// through the `frames` prop:
-//   frame: {
-//     src: "/media/devices/laptop.webp",              // frame artwork, transparent screen
-//     width: 2000, height: 1180,                       // intrinsic size of the artwork
-//     screen: { x: 0.105, y: 0.064, w: 0.79, h: 0.79 }, // screen rect, 0–1 of the artwork
-//     radius: "0.6%",                                  // optional screen corner radius
-//   }
+// The laptop and phone frames are images (DeviceMockup.jsx, shared with the
+// industry showcase): original artwork with no logo, loaded lazily with this
+// chunk, which itself arrives only after the page has loaded.
 const SLOTS = [
   { slug: "nexus-education-private-school", screen: "home-desktop", role: "desktop" },
   // `bar`: the phone's status strip takes the page's top colour, as in a
-  // mobile browser, so the camera never sits over the capture.
+  // mobile browser, so the camera island never sits over the capture.
   { slug: "unity-and-hope-home-care", screen: "home-mobile", role: "phone", bar: "#ffffff" },
 ];
 
@@ -56,8 +50,8 @@ function resolveSlot(slot) {
   };
 }
 
-export default function HeroShowcase({ frames = {} }) {
-  const items = SLOTS.map(resolveSlot).filter(Boolean).map((item) => ({ ...item, frame: frames[item.role] }));
+export default function HeroShowcase() {
+  const items = SLOTS.map(resolveSlot).filter(Boolean);
   if (items.length < 2) return null;
   const [desktop, phone] = items;
   const kinds = new Set(items.map((item) => item.kind));

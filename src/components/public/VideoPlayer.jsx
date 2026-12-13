@@ -86,6 +86,15 @@ export default function VideoPlayer({
   const [videoFullscreen, setVideoFullscreen] = useState(false);
   const [iosFullscreen, setIosFullscreen] = useState(false);
 
+  function setCaptions(next) {
+    setCaptionsOn(next);
+    try {
+      window.sessionStorage.setItem(CAPTIONS_KEY, next ? "on" : "off");
+    } catch {
+      // Storage blocked: the choice lasts for this page only.
+    }
+  }
+
   // The visitor's choice for this session (off unless they turned it on).
   useEffect(() => {
     setCaptionsOn(storedCaptions());
@@ -95,11 +104,17 @@ export default function VideoPlayer({
   // in native video fullscreen (iPhone, or a browser's own fullscreen button),
   // where the caption bar can't be seen: then, and only then, "showing".
   const nativeFullscreen = videoFullscreen || iosFullscreen;
+  // The mode this player last wrote, so the "change" listener below can tell
+  // its own writes from the browser's captions menu.
+  const expectedMode = useRef("disabled");
+  const nativeFullscreenRef = useRef(false);
+  nativeFullscreenRef.current = nativeFullscreen;
   useEffect(() => {
     const video = videoRef.current;
     if (!video?.textTracks) return undefined;
     const tracks = Array.from(video.textTracks).filter((track) => track.kind === "captions" || track.kind === "subtitles");
     const mode = !captionsOn ? "disabled" : nativeFullscreen ? "showing" : "hidden";
+    expectedMode.current = mode;
     const update = (event) => setCaption(cueText(event.currentTarget));
     tracks.forEach((track, index) => {
       track.mode = index === 0 ? mode : "disabled";
@@ -108,6 +123,37 @@ export default function VideoPlayer({
     setCaption(captionsOn ? cueText(tracks[0]) : "");
     return () => tracks.forEach((track) => track.removeEventListener("cuechange", update));
   }, [captionsOn, nativeFullscreen]);
+
+  // The browser's own captions menu (Chrome's ⋮ > Captions, Safari's CC
+  // button) sets a track to "showing", which would draw cues over the picture
+  // (and twice with the bar on). Outside native fullscreen, take that as the
+  // visitor's choice: put the track back to "hidden" and switch the bar on;
+  // the menu's Off switches the bar off. Writes that match what this player
+  // set are its own and are ignored, so this can't loop.
+  useEffect(() => {
+    const list = videoRef.current?.textTracks;
+    if (!list?.addEventListener) return undefined;
+    const onChange = () => {
+      if (nativeFullscreenRef.current) return;
+      const tracks = Array.from(list).filter((track) => track.kind === "captions" || track.kind === "subtitles");
+      const showing = tracks.find((track) => track.mode === "showing");
+      if (showing) {
+        expectedMode.current = "hidden";
+        tracks.forEach((track, index) => {
+          track.mode = index === 0 ? "hidden" : "disabled";
+        });
+        setCaptions(true);
+        return;
+      }
+      const mode = tracks[0]?.mode;
+      if (mode && mode !== expectedMode.current && mode === "disabled") {
+        expectedMode.current = "disabled";
+        setCaptions(false);
+      }
+    };
+    list.addEventListener("change", onChange);
+    return () => list.removeEventListener("change", onChange);
+  }, []);
 
   // Which fullscreen is active: our frame (captions stay in their bar) or the
   // bare video element / iOS native player (captions drawn natively).
@@ -191,13 +237,7 @@ export default function VideoPlayer({
   }
 
   function toggleCaptions() {
-    const next = !captionsOn;
-    setCaptionsOn(next);
-    try {
-      window.sessionStorage.setItem(CAPTIONS_KEY, next ? "on" : "off");
-    } catch {
-      // Storage blocked: the choice lasts for this page only.
-    }
+    setCaptions(!captionsOn);
   }
 
   function toggleFullscreen() {
@@ -279,21 +319,29 @@ export default function VideoPlayer({
             {captions && <track kind="captions" src={captionsDisplay || captions} srcLang="en" label="English" />}
           </video>
           <div className="hx-video-cover" aria-hidden={playing || undefined}>
+            {/* Shown on the branded panel until the poster image (inside the
+                button, above it) arrives. Outside the button so its text never
+                competes with the button's accessible name. */}
+            <span className="hx-video-placeholder" aria-hidden="true">
+              <small>MSPixelPulse</small>
+              {title}
+            </span>
             <button
               ref={startRef}
               type="button"
               className="hx-video-start"
               onClick={start}
               tabIndex={playing ? -1 : undefined}
-              aria-label={`${state === "error" ? "Try again: play video" : "Play video"}: ${title}${duration ? ` (${duration})` : ""}`}
+              // Starts with the visible pill text ("Play video", duration) so
+              // the name contains the label people see (WCAG 2.5.3).
+              aria-label={
+                state === "error"
+                  ? `Try again: play video: ${title}`
+                  : `Play video${duration ? `, ${duration}` : ""}: ${title}`
+              }
               aria-busy={state === "loading" || undefined}
               data-analytics-ignore
             >
-              {/* Shown on the branded panel until the poster image arrives. */}
-              <span className="hx-video-placeholder" aria-hidden="true">
-                <small>MSPixelPulse</small>
-                {title}
-              </span>
               <img
                 src={poster}
                 alt={posterAlt}
@@ -306,6 +354,8 @@ export default function VideoPlayer({
               <span className="hx-video-cta" aria-hidden="true">
                 <span className="hx-video-play"><LuPlay /></span>
                 <span className="hx-video-cta-label">{state === "error" ? "Try again" : "Play video"}</span>
+                {/* A real space (collapsed in the flex row) so the visible text reads
+                    "Play video 0:38", which the accessible name begins with. */}{" "}
                 {duration && state !== "error" && <span className="hx-video-duration">{duration}</span>}
               </span>
             </button>

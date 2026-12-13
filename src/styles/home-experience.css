@@ -1855,22 +1855,31 @@ html[data-theme="light"] .hx-final-contact {
 
 /* ── Video player ──────────────────────────────────────────────────────── */
 
-/* The frame is a branded panel (never black), the designed poster covers it
-   until the first frame is playing, then fades away. */
+/* The frame is a branded panel (never black) holding the picture, the
+   caption bar (only while captions are on) and a slim toolbar. The designed
+   poster covers the picture until the first frame is playing. */
 .hx-video {
   margin: 0;
 }
 
 .hx-video-frame {
   position: relative;
+  display: flex;
   overflow: hidden;
+  flex-direction: column;
   container: hx-video / inline-size;
   border: 1px solid var(--surface-border);
   border-radius: 1.25rem;
+  background: #070d1c;
+  box-shadow: var(--surface-shadow);
+}
+
+.hx-video-screen {
+  position: relative;
+  overflow: hidden;
   background:
     radial-gradient(120% 90% at 20% 15%, rgba(59, 130, 246, 0.28), transparent 60%),
     linear-gradient(140deg, #0d1c3a 0%, #0a1630 55%, #10264d 100%);
-  box-shadow: var(--surface-shadow);
   aspect-ratio: 16 / 9;
 }
 
@@ -1879,8 +1888,120 @@ html[data-theme="light"] .hx-final-contact {
   margin-inline: auto;
 }
 
-.hx-video--portrait .hx-video-frame {
+.hx-video--portrait .hx-video-screen {
   aspect-ratio: 9 / 16;
+}
+
+/* Captions: below the picture, never over it or its controls. Sized for two
+   lines so the layout doesn't jump between cues; only there while on. */
+.hx-video-captions {
+  display: grid;
+  min-height: calc(2 * 1.4em + 1.2rem);
+  padding: 0.6rem 1rem;
+  place-items: center;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  background: #070d1c;
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: clamp(0.9375rem, 0.88rem + 0.3vw, 1.125rem);
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.hx-video-captions p {
+  display: -webkit-box;
+  overflow: hidden;
+  max-width: 42em;
+  margin: 0;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  text-wrap: balance;
+}
+
+.hx-video-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  padding: 0.4rem 0.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: #070d1c;
+}
+
+.hx-video-tool {
+  display: inline-flex;
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0 0.8rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  background: transparent;
+  color: #e5edff;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease;
+}
+
+.hx-video-tool--icon {
+  padding: 0;
+}
+
+.hx-video-tool svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  flex: none;
+}
+
+.hx-video-tool:hover {
+  border-color: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.hx-video-tool[aria-pressed="true"] {
+  border-color: #60a5fa;
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.hx-video-tool:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+/* Full screen takes the whole frame: picture on top, caption bar and
+   toolbar below it, so captions still never cover the picture. */
+.hx-video-frame:fullscreen {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+}
+
+.hx-video-frame:-webkit-full-screen {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+}
+
+.hx-video-frame[data-fullscreen] .hx-video-screen {
+  flex: 1 1 auto;
+  min-height: 0;
+  aspect-ratio: auto;
+}
+
+.hx-video-frame[data-fullscreen] .hx-video-captions {
+  font-size: clamp(1.125rem, 0.9rem + 1vw, 1.75rem);
+}
+
+.hx-video-frame[data-fullscreen] .hx-video-toolbar {
+  padding: 0.6rem max(0.9rem, env(safe-area-inset-right)) max(0.7rem, env(safe-area-inset-bottom)) 0.9rem;
 }
 
 .hx-video-frame video,

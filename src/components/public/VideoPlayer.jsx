@@ -1,10 +1,10 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { LuPlay } from "react-icons/lu";
+import { LuCaptions, LuMaximize, LuMinimize, LuPlay } from "react-icons/lu";
 import { trackEvent } from "@/lib/analytics.js";
 
 // Click-to-play player for locally hosted marketing videos.
-// - Nothing but the poster (and the small captions file) downloads until the
-//   visitor presses play; sound never starts on its own.
+// - Nothing but the poster (and, with captions on, the small captions file)
+//   downloads until the visitor presses play; sound never starts on its own.
 // - The designed poster covers the player until the first frame is actually
 //   playing, so there is never a black or grey rectangle: not before the
 //   poster image arrives (the frame itself is a branded panel), not while the
@@ -12,9 +12,46 @@ import { trackEvent } from "@/lib/analytics.js";
 //   way to read the transcript instead).
 // - play() is called directly inside the click handler, so Safari treats it as
 //   a user gesture and plays with sound.
-// - Captions are on by default and a text transcript is available beside it.
 // - Keyboard focus follows the content: from the play button to the video when
 //   it starts, or to the message if it fails.
+//
+// Video caption standard (every video on the site):
+// - Captions are off by default; the Captions button turns them on, and the
+//   choice is remembered for the session.
+// - The browser never draws captions over the picture. Tracks stay "hidden"
+//   and the active cue is shown in a caption bar below the picture, inside
+//   the player frame: at most two lines, never over the video or its controls.
+// - Full screen fullscreens the whole frame (picture plus caption bar). Only
+//   where that is impossible (iPhone native video fullscreen) is the track
+//   shown natively, and only while that fullscreen lasts.
+// - Point `captions` at the original .vtt (linked as the text alternative);
+//   if any cue needs more than two lines at a 320px viewport, add a
+//   *.display.vtt copy with those cues split and pass it as
+//   `captionsDisplay`. Videos are never re-rendered with burned-in text.
+// - A transcript beside the player is kept as it is.
+const CAPTIONS_KEY = "mspixelpulse-video-captions";
+
+function storedCaptions() {
+  try {
+    return window.sessionStorage.getItem(CAPTIONS_KEY) === "on";
+  } catch {
+    return false;
+  }
+}
+
+function cueText(track) {
+  return Array.from(track?.activeCues || [])
+    .map((cue) => cue.text || "")
+    .join(" ")
+    .replace(/<[^>]+>/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function fullscreenElement() {
+  return document.fullscreenElement || document.webkitFullscreenElement || null;
+}
+
 export default function VideoPlayer({
   id,
   title,
@@ -23,6 +60,7 @@ export default function VideoPlayer({
   posterAlt = "",
   posterLoading = "lazy",
   captions,
+  captionsDisplay,
   transcript = [],
   duration,
   orientation = "landscape",
@@ -40,7 +78,59 @@ export default function VideoPlayer({
   const attempt = useRef(0);
   const [failure, setFailure] = useState("load");
   const milestones = useRef(new Set());
+  const frameRef = useRef(null);
   const uid = useId();
+  const [captionsOn, setCaptionsOn] = useState(false);
+  const [caption, setCaption] = useState("");
+  const [frameFullscreen, setFrameFullscreen] = useState(false);
+  const [videoFullscreen, setVideoFullscreen] = useState(false);
+  const [iosFullscreen, setIosFullscreen] = useState(false);
+
+  // The visitor's choice for this session (off unless they turned it on).
+  useEffect(() => {
+    setCaptionsOn(storedCaptions());
+  }, []);
+
+  // Tracks are never drawn by the browser over the picture ("hidden"), except
+  // in native video fullscreen (iPhone, or a browser's own fullscreen button),
+  // where the caption bar can't be seen: then, and only then, "showing".
+  const nativeFullscreen = videoFullscreen || iosFullscreen;
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video?.textTracks) return undefined;
+    const tracks = Array.from(video.textTracks).filter((track) => track.kind === "captions" || track.kind === "subtitles");
+    const mode = !captionsOn ? "disabled" : nativeFullscreen ? "showing" : "hidden";
+    const update = (event) => setCaption(cueText(event.currentTarget));
+    tracks.forEach((track, index) => {
+      track.mode = index === 0 ? mode : "disabled";
+      track.addEventListener("cuechange", update);
+    });
+    setCaption(captionsOn ? cueText(tracks[0]) : "");
+    return () => tracks.forEach((track) => track.removeEventListener("cuechange", update));
+  }, [captionsOn, nativeFullscreen]);
+
+  // Which fullscreen is active: our frame (captions stay in their bar) or the
+  // bare video element / iOS native player (captions drawn natively).
+  useEffect(() => {
+    const video = videoRef.current;
+    const onChange = () => {
+      const element = fullscreenElement();
+      setFrameFullscreen(Boolean(element) && element === frameRef.current);
+      setVideoFullscreen(Boolean(element) && element === videoRef.current);
+    };
+    const onBegin = () => setIosFullscreen(true);
+    const onEnd = () => setIosFullscreen(false);
+    document.addEventListener("fullscreenchange", onChange);
+    document.addEventListener("webkitfullscreenchange", onChange);
+    video?.addEventListener("webkitbeginfullscreen", onBegin);
+    video?.addEventListener("webkitendfullscreen", onEnd);
+    return () => {
+      document.removeEventListener("fullscreenchange", onChange);
+      document.removeEventListener("webkitfullscreenchange", onChange);
+      video?.removeEventListener("webkitbeginfullscreen", onBegin);
+      video?.removeEventListener("webkitendfullscreen", onEnd);
+    };
+  }, []);
 
   // Move focus once the new state is on screen, but only if the visitor was
   // on the play button (never steal focus from elsewhere on the page).
@@ -83,12 +173,6 @@ export default function VideoPlayer({
     setState("loading");
     trackEvent("video_start", eventBase);
     video.muted = false;
-    // Safari only honours `default` on a captions track when the visitor's
-    // system caption setting asks for it; turn them on explicitly (they can
-    // still be switched off from the player controls).
-    for (const track of video.textTracks || []) {
-      if (track.kind === "captions") track.mode = "showing";
-    }
     const current = ++attempt.current;
     const request = video.play();
     if (request?.catch) {
@@ -103,6 +187,42 @@ export default function VideoPlayer({
         }
         fail(error?.name === "NotAllowedError" ? "start" : "load");
       });
+    }
+  }
+
+  function toggleCaptions() {
+    const next = !captionsOn;
+    setCaptionsOn(next);
+    try {
+      window.sessionStorage.setItem(CAPTIONS_KEY, next ? "on" : "off");
+    } catch {
+      // Storage blocked: the choice lasts for this page only.
+    }
+  }
+
+  function toggleFullscreen() {
+    const frame = frameRef.current;
+    const video = videoRef.current;
+    if (!frame || !video) return;
+    if (fullscreenElement()) {
+      (document.exitFullscreen || document.webkitExitFullscreen)?.call(document);
+      return;
+    }
+    const request = frame.requestFullscreen || frame.webkitRequestFullscreen;
+    if (request && (document.fullscreenEnabled || document.webkitFullscreenEnabled)) {
+      const result = request.call(frame);
+      if (result?.catch) result.catch(() => {});
+      return;
+    }
+    // iPhone: only the video element itself can go fullscreen (native player,
+    // native captions while it lasts; see the track effect above).
+    if (video.webkitEnterFullscreen) {
+      if (state === "idle" || state === "error") start();
+      try {
+        video.webkitEnterFullscreen();
+      } catch {
+        // Not ready yet; playback has started and the button works next time.
+      }
     }
   }
 
@@ -127,72 +247,108 @@ export default function VideoPlayer({
 
   return (
     <figure className={`hx-video${vertical ? " hx-video--portrait" : ""} ${className}`.trim()}>
-      <div className="hx-video-frame" data-state={state}>
-        <video
-          ref={videoRef}
-          controls={playing}
-          playsInline
-          preload="none"
-          poster={poster}
-          width={width}
-          height={height}
-          aria-label={title}
-          tabIndex={playing ? 0 : -1}
-          onPlaying={() => setState("playing")}
-          onTimeUpdate={onTimeUpdate}
-          onEnded={() => trackEvent("video_complete", eventBase)}
-          onError={() => fail()}
-        >
-          {sources.map((source, index) => (
-            // A missing file fires "error" on its <source>, not on <video>.
-            <source key={source.src} src={source.src} type={source.type} onError={index === sources.length - 1 ? () => fail() : undefined} />
-          ))}
-          {captions && <track kind="captions" src={captions} srcLang="en" label="English" default />}
-        </video>
-        <div className="hx-video-cover" aria-hidden={playing || undefined}>
+      <div ref={frameRef} className="hx-video-frame" data-state={state} data-fullscreen={frameFullscreen || undefined}>
+        <div className="hx-video-screen">
+          <video
+            ref={videoRef}
+            controls={playing}
+            playsInline
+            preload="none"
+            poster={poster}
+            width={width}
+            height={height}
+            aria-label={title}
+            // Captions live outside the picture, so the browser's own
+            // fullscreen and picture-in-picture (which would drop them) are off;
+            // the player's Full screen button takes the whole frame instead.
+            controlsList="nofullscreen"
+            disablePictureInPicture
+            tabIndex={playing ? 0 : -1}
+            onPlaying={() => setState("playing")}
+            onTimeUpdate={onTimeUpdate}
+            onEnded={() => trackEvent("video_complete", eventBase)}
+            onError={() => fail()}
+          >
+            {sources.map((source, index) => (
+              // A missing file fires "error" on its <source>, not on <video>.
+              <source key={source.src} src={source.src} type={source.type} onError={index === sources.length - 1 ? () => fail() : undefined} />
+            ))}
+            {captions && <track kind="captions" src={captionsDisplay || captions} srcLang="en" label="English" />}
+          </video>
+          <div className="hx-video-cover" aria-hidden={playing || undefined}>
+            <button
+              ref={startRef}
+              type="button"
+              className="hx-video-start"
+              onClick={start}
+              tabIndex={playing ? -1 : undefined}
+              aria-label={`${state === "error" ? "Try again: play video" : "Play video"}: ${title}${duration ? ` (${duration})` : ""}`}
+              aria-busy={state === "loading" || undefined}
+              data-analytics-ignore
+            >
+              {/* Shown on the branded panel until the poster image arrives. */}
+              <span className="hx-video-placeholder" aria-hidden="true">
+                <small>MSPixelPulse</small>
+                {title}
+              </span>
+              <img
+                src={poster}
+                alt={posterAlt}
+                loading={posterLoading}
+                decoding="async"
+                width={width}
+                height={height}
+              />
+              {/* Bottom-left, so it never covers the title designed into the poster. */}
+              <span className="hx-video-cta" aria-hidden="true">
+                <span className="hx-video-play"><LuPlay /></span>
+                <span className="hx-video-cta-label">{state === "error" ? "Try again" : "Play video"}</span>
+                {duration && state !== "error" && <span className="hx-video-duration">{duration}</span>}
+              </span>
+            </button>
+            {state === "error" && (
+              <div ref={errorRef} className="hx-video-error" role="alert" tabIndex={-1}>
+                <p>{failure === "start" ? "The video couldn’t start." : "The video couldn’t load."}</p>
+                <button type="button" onClick={start}>Try again</button>
+                {transcript.length > 0 ? (
+                  <button type="button" onClick={openTranscript} aria-controls={transcriptId}>
+                    Read the transcript instead
+                  </button>
+                ) : (
+                  captions && <a href={captions}>Open the captions</a>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+        {captionsOn && (
+          // Visual captions only: the audio and the transcript carry the same
+          // words for assistive tech, so this bar is not announced.
+          <div className="hx-video-captions" aria-hidden="true">
+            <p>{caption}</p>
+          </div>
+        )}
+        <div className="hx-video-toolbar">
           <button
-            ref={startRef}
             type="button"
-            className="hx-video-start"
-            onClick={start}
-            tabIndex={playing ? -1 : undefined}
-            aria-label={`${state === "error" ? "Try again: play video" : "Play video"}: ${title}${duration ? ` (${duration})` : ""}`}
-            aria-busy={state === "loading" || undefined}
+            className="hx-video-tool"
+            aria-pressed={captionsOn}
+            onClick={toggleCaptions}
             data-analytics-ignore
           >
-            {/* Shown on the branded panel until the poster image arrives. */}
-            <span className="hx-video-placeholder" aria-hidden="true">
-              <small>MSPixelPulse</small>
-              {title}
-            </span>
-            <img
-              src={poster}
-              alt={posterAlt}
-              loading={posterLoading}
-              decoding="async"
-              width={width}
-              height={height}
-            />
-            {/* Bottom-left, so it never covers the title designed into the poster. */}
-            <span className="hx-video-cta" aria-hidden="true">
-              <span className="hx-video-play"><LuPlay /></span>
-              <span className="hx-video-cta-label">{state === "error" ? "Try again" : "Play video"}</span>
-              {duration && state !== "error" && <span className="hx-video-duration">{duration}</span>}
-            </span>
+            <LuCaptions aria-hidden="true" />
+            <span>Captions</span>
           </button>
-          {state === "error" && (
-            <div ref={errorRef} className="hx-video-error" role="alert" tabIndex={-1}>
-              <p>{failure === "start" ? "The video couldn’t start." : "The video couldn’t load."}</p>
-              <button type="button" onClick={start}>Try again</button>
-              {transcript.length > 0 ? (
-                <button type="button" onClick={openTranscript} aria-controls={transcriptId}>
-                  Read the transcript instead
-                </button>
-              ) : (
-                captions && <a href={captions}>Open the captions</a>
-              )}
-            </div>
-          )}
+          <button
+            type="button"
+            className="hx-video-tool hx-video-tool--icon"
+            onClick={toggleFullscreen}
+            aria-label={frameFullscreen ? "Exit full screen" : "Full screen"}
+            title={frameFullscreen ? "Exit full screen" : "Full screen"}
+            data-analytics-ignore
+          >
+            {frameFullscreen ? <LuMinimize aria-hidden="true" /> : <LuMaximize aria-hidden="true" />}
+          </button>
         </div>
       </div>
       <figcaption>

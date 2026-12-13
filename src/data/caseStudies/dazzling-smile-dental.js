@@ -5,7 +5,7 @@ export default {
     "A WordPress website for a Toronto dental hygiene clinic, with a home page organised around services, hours, hygienists and appointment requests.",
   overview: [
     "Dazzling Smile presented itself as a dental hygiene clinic on Wilson Avenue in Toronto. This case study describes its WordPress website as preserved in an Internet Archive snapshot of the home page from April 2025, the most recent copy available.",
-    "Mahak Patel, who later founded MSPixelPulse, built the site as his own freelance work before the agency existed, and the archived footer credits him personally. It was not contracted through MSPixelPulse. The original domain no longer serves the website, and only the home page was archived, so this summary is limited to what that one page shows.",
+    "Mahak Patel, who later founded MSPixelPulse, built the site as personal freelance work before the agency existed, and the archived footer credits Mahak Patel personally. It was not contracted through MSPixelPulse. The original domain no longer serves the website, and only the home page was archived, so this summary is limited to what that one page shows.",
   ],
   problem: [
     "People looking for a dental hygienist usually want quick answers: which services are offered, when the clinic is open, whether there is help in an emergency and how to book. A clinic website that hides hours or contact details, or asks visitors to hunt through several pages before booking, makes that harder than it needs to be.",

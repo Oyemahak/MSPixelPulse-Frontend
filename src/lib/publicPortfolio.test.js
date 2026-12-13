@@ -218,6 +218,42 @@ test("CanSTEM stays labeled as the founder's in-house work even when the API rec
   assert.equal(entry.repo, "");
 });
 
+test("Founder freelance projects keep their label and disclosure when the API record says otherwise", () => {
+  const [aimze, dazzling] = normalizePublicProjects([
+    {
+      _id: "aimze-api",
+      slug: "aimze-salon",
+      title: "Aimze Studio Salon & Spa",
+      projectClassification: "live",
+      liveUrl: "https://www.aimzestudio.com/",
+      resultSummary: "Client website delivered by MSPixelPulse.",
+    },
+    {
+      _id: "dazzling-api",
+      slug: "dazzling-smile-dental",
+      title: "Dazzling Smile Dental Clinic",
+      projectClassification: "live",
+      liveUrl: "https://dazzlingsmile.example/",
+      technologies: ["Wix"],
+      resultSummary: "Live client website.",
+    },
+  ]);
+
+  for (const entry of [aimze, dazzling]) {
+    assert.equal(entry.label, "Founder freelance project", entry.slug);
+    assert.equal(entry.relationship, "founder-freelance", entry.slug);
+    assert.equal(entry.category, "freelance", entry.slug);
+    assert.match(entry.disclosure, /Not contracted through MSPixelPulse\./, entry.slug);
+    assert.equal(entry.servicesHeading, "Related MSPixelPulse services", entry.slug);
+    assert.doesNotMatch(entry.result, /client website/i, entry.slug);
+  }
+  assert.equal(aimze.live, "https://www.aimzestudio.com/");
+  // The Dazzling Smile domain no longer serves the site, so no live link is published.
+  assert.equal(dazzling.live, "");
+  assert.equal(dazzling.liveStatus, "Live site unavailable (archived April 2025)");
+  assert.ok(!dazzling.stack.includes("Wix"));
+});
+
 test("private GitHub repositories are never linked from public project pages", async () => {
   const { normalizePublicProject, fallbackPublicProjects } = await import("./publicPortfolio.js");
   const fromApi = normalizePublicProject({

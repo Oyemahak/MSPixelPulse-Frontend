@@ -1,6 +1,6 @@
 // Honest portfolio classification. Every published project belongs to exactly
 // one of these six categories, so counts never blend MSPixelPulse client work
-// with the founder's own freelance work, his employment, internal projects,
+// with the founder's own freelance work, the founder's employment, internal projects,
 // concepts or fictional demos.
 export const PORTFOLIO_CATEGORIES = [
   {
@@ -14,14 +14,14 @@ export const PORTFOLIO_CATEGORIES = [
     label: "Founder freelance project",
     plural: "Founder freelance work",
     description:
-      "Built by founder Mahak Patel as his own freelance work, before or alongside MSPixelPulse. Real businesses, but not contracted through the agency.",
+      "Built by founder Mahak Patel as personal freelance work, before or alongside MSPixelPulse. Real businesses, but not contracted through the agency.",
   },
   {
     id: "employment",
     label: "Founder's in-house work",
     plural: "Founder's in-house work",
     description:
-      "Work by founder Mahak Patel in his in-house role at an employer. Not an MSPixelPulse client engagement.",
+      "Work by founder Mahak Patel in an in-house role at an employer. Not an MSPixelPulse client engagement.",
   },
   {
     id: "internal",

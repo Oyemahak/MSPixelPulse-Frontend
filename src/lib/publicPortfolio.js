@@ -158,6 +158,23 @@ function normalizePublicProjectRecord(project = {}, curatedProject = null) {
     };
   }
 
+  // The founder's own freelance work (built before or alongside the agency) is
+  // labelled the same way: an older API record must not turn it back into a
+  // generic "Live Website" or restore a link to a domain that no longer serves it.
+  if (curatedProject.relationship === 'founder-freelance') {
+    return {
+      ...merged,
+      classification: curatedProject.classification,
+      label: curatedProject.label,
+      relationship: curatedProject.relationship,
+      disclosure: curatedProject.disclosure,
+      servicesHeading: curatedProject.servicesHeading,
+      live: curatedProject.live || '',
+      liveStatus: curatedProject.liveStatus,
+      result: curatedProject.result,
+    };
+  }
+
   if (!curatedProject.businessDemo) return merged;
 
   // Approved business metadata is release-managed alongside its capture. A stale

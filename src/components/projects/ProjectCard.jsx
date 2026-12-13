@@ -11,7 +11,7 @@ function categoryBadgeLabel(project) {
 }
 
 // Founder freelance work shares the amber "founder's own work" badge colour
-// with his in-house work; the label text tells the two apart.
+// with the founder's in-house work; the label text tells the two apart.
 const badgeTone = { freelance: "employment" };
 
 export function CategoryBadge({ project, className = "" }) {

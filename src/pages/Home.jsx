@@ -34,7 +34,7 @@ import { seoPages } from "@/data/seoPages.js";
 import { applyProjectImageFallback } from "@/lib/projectImageFallback.js";
 import { publishedProjects } from "@/data/projects.js";
 import { isLiveClientWebsite, portfolioStats } from "@/lib/portfolioStats.js";
-import { servicePages } from "@/data/servicePages.js";
+import { hasService, serviceCount, serviceUrl } from "@/data/serviceSlugs.js";
 import { pricingPlans } from "@/data/plans.js";
 import { allFaqs } from "@/data/faqs.js";
 import { agencyPromoVideo, heroMedia } from "@/data/media.js";
@@ -69,9 +69,8 @@ const HeroShowcase = lazy(() =>
     .catch(() => ({ default: () => null })),
 );
 
-const serviceSlugs = new Set(servicePages.map((service) => service.slug));
 // Link to a dedicated service page when it exists, otherwise to its closest parent.
-const servicePath = (slug, fallback) => `/services/${serviceSlugs.has(slug) ? slug : fallback}`;
+const servicePath = (slug, fallback) => serviceUrl(hasService(slug) ? slug : fallback);
 
 const pillars = [
   {
@@ -204,7 +203,7 @@ export default function Home() {
     { value: publishedProjects.filter(isLiveClientWebsite).length, label: "Live client websites" },
     { value: portfolio.demo + portfolio.concept, label: "Industry demos and concepts" },
     { value: portfolio.total, label: "Published case studies" },
-    { value: servicePages.length, label: "Specialist service areas" },
+    { value: serviceCount, label: "Specialist service areas" },
   ];
 
   const corePlans = pricingPlans.filter((plan) => plan.group === "core");
@@ -323,7 +322,7 @@ export default function Home() {
             })}
           </div>
           <p className="hx-center-link">
-            <Link to="/services">Browse all {servicePages.length} services <LuArrowRight aria-hidden="true" /></Link>
+            <Link to="/services">Browse all {serviceCount} services <LuArrowRight aria-hidden="true" /></Link>
           </p>
         </Container>
       </section>

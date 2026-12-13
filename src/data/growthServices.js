@@ -1,4 +1,4 @@
-import { servicePath } from "./servicePages.js";
+import { serviceUrl as servicePath } from "./serviceSlugs.js";
 
 // Homepage "More than websites" section. One honest line per service, each
 // linking to its permanent service page. Shared with the prerendered homepage

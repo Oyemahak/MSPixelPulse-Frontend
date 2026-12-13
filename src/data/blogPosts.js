@@ -8,6 +8,7 @@ import {
   websiteMaintenancePost,
 } from "./blogBusinessPosts.js";
 import { customSystemsBlogPosts } from "./blogCustomSystemsPosts.js";
+import { marketingBlogPosts } from "./blogMarketingPosts.js";
 import { postWordCount } from "../components/blog/richText.js";
 import { blogDemoPath } from "./blogBlocks.js";
 import { curatedGuideLinks } from "./blogArticles/relatedGuides.js";
@@ -703,6 +704,7 @@ const allPosts = [
   ...educationBlogPosts,
   ...businessBlogPosts,
   ...customSystemsBlogPosts,
+  ...marketingBlogPosts,
 ];
 const postTitles = new Map(allPosts.map((post) => [post.slug, post.title]));
 

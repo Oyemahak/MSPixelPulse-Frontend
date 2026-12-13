@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { LuCalendar, LuChevronDown, LuClipboardCheck, LuSend, LuSparkles } from "react-icons/lu";
 import Container from "@/components/layout/Container.jsx";
@@ -23,6 +23,44 @@ import {
   sanitizeBuilderSelection,
 } from "@/lib/planBuilder.js";
 import "@/styles/growth-services.css";
+
+// A stock photo at the top of the reply card. Loaded when it nears the
+// viewport (on phones it sits below the form), with its space held so the
+// card does not shift on wide screens, where it is visible straight away.
+const ContactPhoto = lazy(() => import("@/components/public/ContactPhoto.jsx"));
+const photoReserve = { aspectRatio: "3 / 2", marginBottom: "1.1rem" };
+
+// Kept in this file (not shared) so the page needs no extra chunk to paint.
+function ContactPhotoSlot() {
+  const ref = useRef(null);
+  const [near, setNear] = useState(() => typeof window !== "undefined" && !("IntersectionObserver" in window));
+  useEffect(() => {
+    const node = ref.current;
+    if (near || !node) return undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setNear(true);
+        observer.disconnect();
+      },
+      { rootMargin: "200px 0px" },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [near]);
+  const placeholder = <div style={photoReserve} aria-hidden="true" />;
+  return (
+    <div ref={ref}>
+      {near ? (
+        <Suspense fallback={placeholder}>
+          <ContactPhoto />
+        </Suspense>
+      ) : (
+        placeholder
+      )}
+    </div>
+  );
+}
 
 // Google Ads, social media and bundles: the inquiry is about marketing, not a website build.
 const marketingServiceNames = new Set(servicePages.filter(isConsultationService).map((service) => service.name));
@@ -534,6 +572,7 @@ export default function Contact() {
           </form>
 
           <aside className="contact-side-card">
+            <ContactPhotoSlot />
             <h2>{demoMode ? "What happens next" : "How we’ll respond"}</h2>
             <ul>
               {demoMode ? (

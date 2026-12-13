@@ -18,6 +18,8 @@ import Button from "@/components/ui/Button.jsx";
 import Meta from "@/components/Meta.jsx";
 import ContactActions from "@/components/ContactActions.jsx";
 import VideoPlayer from "@/components/public/VideoPlayer.jsx";
+import HumanPhoto from "@/components/public/HumanPhoto.jsx";
+import { sitePhotos } from "@/data/sitePhotos.js";
 import { API_BASE } from "@/lib/api.js";
 import { formatLeadAttribution, trackEvent } from "@/lib/analytics.js";
 import { applyProjectImageFallback } from "@/lib/projectImageFallback.js";
@@ -354,6 +356,7 @@ export default function FreeWebsiteDemo() {
               <p className="hx-form-privacy">
                 Your details are used only to prepare and discuss this request. Read our <Link to="/privacy">privacy policy</Link>.
               </p>
+              <HumanPhoto photo={sitePhotos.reviewingWebsite} className="hp-photo--demo-form" sizes="(min-width: 1280px) 30rem, 38vw" />
             </div>
 
             <form className="contact-form-panel hx-lp-form" onSubmit={submit} onFocus={markStarted} noValidate>

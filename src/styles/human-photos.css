@@ -1,0 +1,121 @@
+/* Stock photos of people (HumanPhoto.jsx). Loaded with the component's lazy
+   page chunks only: nothing here is in the render-blocking stylesheet. */
+
+.hp-photo {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--borderSoft);
+  border-radius: 1.25rem;
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
+  box-shadow: 0 18px 40px -28px rgba(15, 23, 42, 0.45);
+  isolation: isolate;
+}
+
+.hp-photo-frame {
+  display: block;
+  aspect-ratio: 3 / 2;
+}
+
+.hp-photo-frame picture {
+  display: contents;
+}
+
+.hp-photo-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+html[data-theme="dark"] .hp-photo {
+  border-color: rgba(148, 180, 255, 0.14);
+  box-shadow: 0 18px 40px -26px rgba(0, 0, 0, 0.85);
+}
+
+/* A touch quieter on dark pages, so bright interiors do not glare. */
+html[data-theme="dark"] .hp-photo img {
+  filter: brightness(0.9) saturate(0.95);
+}
+
+.hp-photo-label {
+  position: absolute;
+  bottom: 0.65rem;
+  left: 0.65rem;
+  z-index: 1;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.74);
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+}
+
+/* ── About: photo beside "Who we help" and "How we work" ────────────────── */
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .about-approach-grid--photo .hp-photo {
+    grid-column: 1 / -1;
+  }
+
+  .about-approach-grid--photo .hp-photo-frame {
+    aspect-ratio: 16 / 9;
+  }
+
+  .about-approach-grid--photo .hp-photo img {
+    object-position: 50% 30%;
+  }
+}
+
+@media (min-width: 1024px) {
+  .about-approach-grid--photo {
+    grid-template-columns: minmax(0, 0.95fr) repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .about-approach-grid--photo .hp-photo-frame {
+    aspect-ratio: 4 / 3.4;
+  }
+
+  .about-approach-grid--photo .hp-photo img {
+    object-position: 55% 50%;
+  }
+}
+
+/* ── Free demo: under the request intro, beside the form ────────────────── */
+
+.hp-photo--demo-form {
+  display: none;
+}
+
+/* The intro column is sticky on wide screens, so the photo is shown only
+   where the whole column still fits in the viewport. */
+@media (min-width: 1024px) and (min-height: 840px) {
+  .hp-photo--demo-form {
+    display: block;
+    margin-top: 1.75rem;
+  }
+
+  .hp-photo--demo-form .hp-photo-frame {
+    aspect-ratio: 16 / 10;
+  }
+
+  .hp-photo--demo-form img {
+    object-position: 50% 35%;
+  }
+}
+
+/* ── Contact: top of "How we'll respond" ────────────────────────────────── */
+
+.hp-photo--contact {
+  margin-bottom: 1.1rem;
+  border-radius: 1rem;
+}
+
+/* ── Service pages: under "Who it is for" ───────────────────────────────── */
+
+.hp-photo--service {
+  margin-top: 1.5rem;
+}

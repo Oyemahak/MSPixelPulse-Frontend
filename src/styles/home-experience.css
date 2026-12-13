@@ -105,7 +105,11 @@ html[data-theme="dark"] {
   }
 }
 
+/* 2px shorter than the poster (which sits beneath and fills the gap) so the
+   decorative loop never out-sizes the poster and becomes the page's LCP
+   element after it starts playing. */
 .hx-hero-video {
+  height: calc(100% - 2px);
   opacity: 0;
   transition: opacity 900ms ease;
 }

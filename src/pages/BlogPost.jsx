@@ -1,20 +1,18 @@
+import { use } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   LuArrowRight,
   LuBriefcaseBusiness,
-  LuCalendarDays,
-  LuCircleCheck,
-  LuClock3,
   LuExternalLink,
   LuInfo,
   LuLightbulb,
   LuLink,
   LuList,
   LuSparkles,
-  LuUserRound,
 } from "react-icons/lu";
 import Meta from "@/components/Meta.jsx";
 import ArticleBlocks from "@/components/blog/ArticleBlocks.jsx";
+import { BlogArticleBreadcrumb, BlogArticleHeader } from "@/components/blog/BlogArticleHeader.jsx";
 import RichText from "@/components/blog/RichText.jsx";
 import {
   relatedPostsFor,
@@ -25,9 +23,8 @@ import Container from "@/components/layout/Container.jsx";
 import { ButtonLink } from "@/components/ui/Button.jsx";
 import { blogDemoPath } from "@/data/blogBlocks.js";
 import { serviceCtaLabels } from "@/data/serviceCtaLabels.js";
-import { publishedBlogPosts } from "@/data/blogPosts.js";
+import { blogIndex, blogPostResource } from "@/data/blogCatalog.js";
 import { blogPostSeo } from "@/data/seoPages.js";
-import { ARTICLE_COVER_SIZES, coverSrcSet } from "@/lib/coverImage.js";
 
 function sectionId(heading) {
   return heading
@@ -36,18 +33,9 @@ function sectionId(heading) {
     .replace(/^-|-$/g, "");
 }
 
-function formatDate(value) {
-  return new Intl.DateTimeFormat("en-CA", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(`${value}T00:00:00Z`));
-}
-
 export default function BlogPost() {
   const { slug } = useParams();
-  const post = publishedBlogPosts.find((item) => item.slug === slug);
+  const post = use(blogPostResource(slug));
 
   if (!post) {
     return (
@@ -71,98 +59,19 @@ export default function BlogPost() {
   }
 
   const postMeta = blogPostSeo(post);
-  const relatedPosts = relatedPostsFor(post, publishedBlogPosts, 3);
+  const relatedPosts = relatedPostsFor(post, blogIndex, 3);
   const relatedService = relatedServiceFor(post);
   const relatedProject = relatedProjectFor(post, relatedService.path);
-  const hasNamedAuthor = post.author && post.author !== "MSPixelPulse";
   const finalCtaPath = post.finalCta?.to || blogDemoPath(post.slug);
 
   return (
     <section className="blog-article-page">
       <Meta {...postMeta} />
       <Container>
-        <nav aria-label="Breadcrumb" className="blog-back-link">
-          <Link to="/">Home</Link>
-          <span aria-hidden="true">/</span>
-          <Link to="/blog">Blog</Link>
-          <span aria-hidden="true">/</span>
-          <span aria-current="page">{post.title}</span>
-        </nav>
+        <BlogArticleBreadcrumb post={post} />
 
         <article className="blog-article">
-          <div className="blog-article-header">
-            <div className="blog-article-labels">
-              <span>{post.pillar}</span>
-              <span>{post.category}</span>
-            </div>
-            <h1>{post.title}</h1>
-            <p className="blog-article-deck">{post.excerpt}</p>
-            <div className="blog-article-byline">
-              {hasNamedAuthor ? (
-                <span>
-                  <LuUserRound aria-hidden="true" />
-                  By <Link to="/about">{post.author}</Link>
-                  {post.authorRole ? `, ${post.authorRole}` : ""}
-                </span>
-              ) : null}
-              <span>
-                <LuCalendarDays aria-hidden="true" />
-                Published {formatDate(post.publishedAt)}
-              </span>
-              {post.updatedAt && post.updatedAt !== post.publishedAt ? (
-                <span>
-                  <LuCalendarDays aria-hidden="true" />
-                  Updated {formatDate(post.updatedAt)}
-                </span>
-              ) : null}
-              <span>
-                <LuClock3 aria-hidden="true" />
-                {post.readingTime}
-              </span>
-              {hasNamedAuthor ? null : (
-                <span>
-                  <LuCircleCheck aria-hidden="true" />
-                  MSPixelPulse editorial
-                </span>
-              )}
-            </div>
-
-            <figure className="blog-article-cover">
-              {/* srcset/sizes must stay in step with the preload that
-                  generate-seo.mjs writes into this page's static HTML. */}
-              <img
-                src={post.cover}
-                srcSet={coverSrcSet(post.cover)}
-                sizes={coverSrcSet(post.cover) ? ARTICLE_COVER_SIZES : undefined}
-                alt={post.coverAlt}
-                width="1200"
-                height="675"
-                fetchPriority="high"
-              />
-              {post.coverCredit ? (
-                <figcaption>
-                  Photo by{" "}
-                  <a
-                    href={post.coverCredit.photographerUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {post.coverCredit.photographer}
-                  </a>{" "}
-                  on{" "}
-                  <a
-                    href={post.coverCredit.sourceUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Unsplash
-                  </a>
-                </figcaption>
-              ) : (
-                <figcaption>{post.coverCaption || "MSPixelPulse cover photography"}</figcaption>
-              )}
-            </figure>
-          </div>
+          <BlogArticleHeader post={post} />
 
           <div className="blog-article-layout">
             <aside className="blog-article-sidebar">

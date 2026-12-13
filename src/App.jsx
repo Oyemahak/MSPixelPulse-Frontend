@@ -18,14 +18,14 @@ import { decideAccountTheme } from "@/lib/themePreference.js";
 import { isThemeSessionUser, queueAccountThemeSave, setThemeSessionUser } from "@/lib/accountTheme.js";
 
 import { isPortalPath, portalPathForRole } from "@/lib/portalRoutes.js";
-import { homeFactory } from "./pages/homeLoader.js";
+import { blogPage, blogPostPage, homePage } from "./pages/routeLoaders.js";
 
 /** Public pages */
 // Home is code-split like every other page: the static HTML for "/" preloads
 // its chunk (generate-seo.mjs adds a modulepreload per route), so the homepage
 // still fetches it in parallel with the main bundle, and other pages no longer
 // download the homepage, its data and its video components up front.
-const Home = lazy(homeFactory);
+const Home = homePage.component;
 const Projects = lazy(() => import("./pages/Projects.jsx"));
 const ProjectDetail = lazy(() => import("./pages/ProjectDetail.jsx"));
 const Services = lazy(() => import("./pages/Services.jsx"));
@@ -33,8 +33,8 @@ const ServiceDetail = lazy(() => import("./pages/ServiceDetail.jsx"));
 const Pricing = lazy(() => import("./pages/Pricing.jsx"));
 const Contact = lazy(() => import("./pages/Contact.jsx"));
 const FreeWebsiteDemo = lazy(() => import("./pages/FreeWebsiteDemo.jsx"));
-const Blog = lazy(() => import("./pages/Blog.jsx"));
-const BlogPost = lazy(() => import("./pages/BlogPost.jsx"));
+const Blog = blogPage.component;
+const BlogPost = blogPostPage.component;
 const About = lazy(() => import("./pages/About.jsx"));
 const Faq = lazy(() => import("./pages/Faq.jsx"));
 const WebsiteAudit = lazy(() => import("./pages/WebsiteAudit.jsx"));

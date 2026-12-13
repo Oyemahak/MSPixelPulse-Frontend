@@ -3,11 +3,13 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "path";
 import { fileURLToPath } from "url";
+import blogDataPlugin from "./scripts/vite-blog-data.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig(({ mode }) => ({
-  plugins: [react()],
+  // The blog reaches the browser as a listing index plus one chunk per article.
+  plugins: [react(), blogDataPlugin({ root: __dirname })],
   base: "/",
   resolve: {
     alias: { "@": path.resolve(__dirname, "src") },

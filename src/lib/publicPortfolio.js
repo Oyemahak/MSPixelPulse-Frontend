@@ -91,11 +91,13 @@ function normalizePublicProjectRecord(project = {}, curatedProject = null) {
   const merged = {
     ...curatedProject,
     ...normalized,
-    stack: normalized.stack.length ? normalized.stack : curatedProject.stack,
+    // `factsVerified` records carry release-checked services and stack (for
+    // example a corrected website builder); a stale API record must not undo them.
+    stack: curatedProject.factsVerified ? curatedProject.stack : normalized.stack.length ? normalized.stack : curatedProject.stack,
     // Curated release-tested destinations win over stale API records.
     live: curatedProject.live || normalized.live,
     repo: normalized.repo || curatedProject.repo,
-    services: normalized.services.length ? normalized.services : curatedProject.services,
+    services: curatedProject.factsVerified ? curatedProject.services : normalized.services.length ? normalized.services : curatedProject.services,
     features: normalized.features.length ? normalized.features : curatedProject.features,
     overview: normalized.overview || curatedProject.overview,
     result: normalized.result || curatedProject.result,
@@ -106,6 +108,12 @@ function normalizePublicProjectRecord(project = {}, curatedProject = null) {
     seoTitle: curatedProject.seoTitle,
     metaDescription: curatedProject.metaDescription,
     lastModified: curatedProject.lastModified,
+    // The honest portfolio category is release-managed: an API record can never
+    // turn a demo, concept or employer project into client work.
+    category: curatedProject.category || normalized.category,
+    // Verified platform corrections ship with the release (for example a
+    // stale API record that still names the wrong website builder).
+    platform: curatedProject.platform || normalized.platform,
     // Curated local captures are release-tested and must not be replaced by stale API hosts.
     thumb: curatedProject.thumb || image,
     imageAlt: curatedProject.imageAlt || normalized.imageAlt,

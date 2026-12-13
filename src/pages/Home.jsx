@@ -25,6 +25,7 @@ import { ButtonLink } from "@/components/ui/Button.jsx";
 import { seoPages } from "@/data/seoPages.js";
 import { applyProjectImageFallback } from "@/lib/projectImageFallback.js";
 import { publishedProjects } from "@/data/projects.js";
+import { isLiveClientWebsite, portfolioStats } from "@/lib/portfolioStats.js";
 import { servicePages } from "@/data/servicePages.js";
 import { pricingPlans } from "@/data/plans.js";
 import { allFaqs } from "@/data/faqs.js";
@@ -131,9 +132,7 @@ const homeFaqQuestions = [
   "Does MSPixelPulse develop Moodle LMS websites?",
 ];
 
-const isClientWork = (project) =>
-  project.classification === "live" && project.relationship !== "founder-in-house";
-const isConceptWork = (project) => ["demo", "concept"].includes(project.classification);
+const portfolio = portfolioStats(publishedProjects);
 
 export default function Home() {
   const rootRef = useRef(null);
@@ -157,9 +156,9 @@ export default function Home() {
   // Derived from the published catalogue so the figures stay accurate: client
   // work, demos and concepts are counted separately and never blended.
   const proofStats = [
-    { value: publishedProjects.filter(isClientWork).length, label: "Live client websites" },
-    { value: publishedProjects.filter(isConceptWork).length, label: "Industry demos and concepts" },
-    { value: publishedProjects.length, label: "Published case studies" },
+    { value: publishedProjects.filter(isLiveClientWebsite).length, label: "Live client websites" },
+    { value: portfolio.demo + portfolio.concept, label: "Industry demos and concepts" },
+    { value: portfolio.total, label: "Published case studies" },
     { value: servicePages.length, label: "Specialist service areas" },
   ];
 

@@ -16,6 +16,10 @@ import { locationPages } from "../src/data/locationPages.js";
 import { pricingFaqs, pricingPlans } from "../src/data/plans.js";
 import { publishedProjects } from "../src/data/projects.js";
 import { projectCardSummary } from "../src/lib/projectCardSummary.js";
+import { PORTFOLIO_CATEGORIES, categoryInfo, portfolioStats, projectCategory } from "../src/lib/portfolioStats.js";
+import { caseStudyFor } from "../src/data/caseStudies/index.js";
+import { screensFor } from "../src/data/caseStudies/screens.js";
+import { similarProjectPath } from "../src/components/projects/projectLinks.js";
 import {
   servicePages,
   servicePath,
@@ -319,26 +323,76 @@ function renderBlogIndexSnapshot() {
 }
 
 function renderProjectsSnapshot() {
-  return staticShell("projects-index", `<h1>Web design work and demos for small businesses.</h1><p>${escapeHtml(seoPages.projects.description)}</p><ul>${publishedProjects.map((project) => `<li><a href="/projects/${escapeHtml(project.slug)}">${escapeHtml(project.title)}</a> — ${escapeHtml(projectCardSummary(project))}</li>`).join("")}</ul><p><a href="/services">Explore services</a> · <a href="/contact">Discuss a project</a></p>`);
+  const stats = portfolioStats(publishedProjects);
+  const groups = PORTFOLIO_CATEGORIES.map((category) => ({
+    ...category,
+    projects: publishedProjects.filter((project) => projectCategory(project) === category.id),
+  })).filter((group) => group.projects.length > 0);
+  const counts = groups.map((group) => `${escapeHtml(group.plural)}: ${stats[group.id]}`).join(" · ");
+  return staticShell("projects-index", `<h1>Web design work and demos for small businesses.</h1><p>${escapeHtml(seoPages.projects.description)}</p><p>${stats.total} published case studies. ${counts}.</p>${groups.map((group) => `<section><h2>${escapeHtml(group.plural)}</h2><p>${escapeHtml(group.description)}</p><ul>${group.projects.map((project) => {
+    const cover = screensFor(project.slug).find((screen) => screen.id === "home-desktop");
+    return `<li><a href="/projects/${escapeHtml(project.slug)}">${escapeHtml(project.title)}</a> — ${escapeHtml(categoryBadge(project))}, ${escapeHtml(project.industry || "")}: ${escapeHtml(projectCardSummary(project))}${cover ? ` <img src="${escapeHtml(cover.srcSmall || cover.src)}" alt="${escapeHtml(cover.alt)}" width="${cover.smallWidth || cover.width}" height="${cover.smallHeight || cover.height}" loading="lazy">` : ""}</li>`;
+  }).join("")}</ul></section>`).join("")}<p><a href="/free-website-demo?ref=projects">Get your free website demo</a> · <a href="/services">Explore services</a> · <a href="/contact">Discuss a project</a></p>`);
 }
 
+function categoryBadge(project) {
+  return project.categoryLabel || categoryInfo(projectCategory(project)).label;
+}
+
+const listItems = (items = []) => items.map((item) => `<li>${escapeHtml(item)}</li>`).join("");
+const paragraphs = (items = []) => items.map((item) => `<p>${escapeHtml(item)}</p>`).join("");
+
 function renderProjectSnapshot(project) {
-  const requirements = project.requirements?.length
-    ? `<section><h2>Project requirements</h2><ul>${project.requirements.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul></section>`
+  const study = caseStudyFor(project.slug);
+  const category = projectCategory(project);
+  const fictional = category === "demo" || category === "concept";
+  const screens = screensFor(project.slug);
+  const similar = similarProjectPath(project);
+  const notice = project.disclosure
+    ? `<p><strong>${escapeHtml(project.disclosure)}</strong></p>`
+    : fictional
+      ? `<p><strong>${category === "concept" ? "Concept project" : "Demo website"} for a fictional business, built by MSPixelPulse. Names, prices, reviews and bookings shown on it are illustrative. It is not client work.</strong></p>`
+      : "";
+  const facts = [
+    ["Category", categoryBadge(project)],
+    ["Industry", project.industry],
+    ["Website type", project.websiteType],
+    ["Platform", project.platform],
+    ["Technology", (study?.stack?.length ? study.stack.map((item) => item.name) : [...new Set([project.platform, ...(project.stack || [])].filter(Boolean))]).join(", ")],
+    ["Services", (project.services || []).join(", ")],
+  ].filter(([, value]) => value);
+  const body = study
+    ? `
+    <section><h2>Overview</h2>${paragraphs(study.overview)}</section>
+    <section><h2>${fictional ? "What a business like this needs" : "The business problem"}</h2>${paragraphs(study.problem)}</section>
+    <section><h2>Who it serves</h2><ul>${study.audience.map((item) => `<li><strong>${escapeHtml(item.who)}</strong>: ${escapeHtml(item.need)}</li>`).join("")}</ul></section>
+    <section><h2>Objectives</h2><ul>${listItems(study.objectives)}</ul></section>
+    <section><h2>Design approach</h2>${paragraphs(study.design)}</section>
+    <section><h2>Development approach</h2>${paragraphs(study.development)}<h3>Technology stack</h3><dl>${study.stack.map((item) => `<dt>${escapeHtml(item.name)}</dt><dd>${escapeHtml(item.role)}</dd>`).join("")}</dl></section>
+    <section><h2>Key features</h2><ul>${study.features.map((item) => `<li><strong>${escapeHtml(item.title)}</strong>: ${escapeHtml(item.detail)}</li>`).join("")}</ul></section>
+    <section><h2>Responsive design</h2>${paragraphs(study.responsive)}</section>
+    <section><h2>Accessibility considerations</h2><ul>${listItems(study.accessibility)}</ul></section>
+    <section><h2>Challenges and solutions</h2><ul>${study.challenges.map((item) => `<li><strong>Challenge:</strong> ${escapeHtml(item.challenge)} <strong>Solution:</strong> ${escapeHtml(item.solution)}</li>`).join("")}</ul></section>
+    <section><h2>Outcome</h2><ul>${listItems(study.outcome)}</ul><p>Checked against ${escapeHtml(study.verifiedAgainst || "the live site or project source")} on ${escapeHtml(study.verifiedOn)}. No traffic, ranking or revenue results are claimed.</p></section>`
+    : `<section><h2>Overview</h2><p>${escapeHtml(project.overview || "")}</p><p>${escapeHtml(project.result || "")}</p></section>`;
+  const operations = project.operationsUrl
+    ? `<section><h2>One platform, two connected experiences</h2><h3>Customer experience</h3><ul>${listItems(project.customerExperience)}</ul><h3>Operations experience</h3><ul>${listItems(project.operationsExperience)}</ul><p><a href="${escapeHtml(project.live)}">Restaurant demo</a> · <a href="${escapeHtml(project.operationsUrl)}">Operations dashboard demo</a></p><p>Owner-protected dashboard. Public demo access uses an isolated workspace. No real payments or food delivery.</p></section>`
     : "";
-  const solutionItems = project.solution?.length ? project.solution : project.features || [];
+  const gallery = screens.length
+    ? `<section><h2>Screenshots</h2><p>Captured from the public website.</p>${screens.map((screen) => `<figure><img src="${escapeHtml(screen.src)}" alt="${escapeHtml(screen.alt)}" width="${screen.width}" height="${screen.height}" loading="lazy"><figcaption>${escapeHtml(screen.caption)}</figcaption></figure>`).join("")}</section>`
+    : project.thumbIsIllustration
+      ? `<p>Illustration only. No current screenshot of this project is published.</p>`
+      : "";
   return staticShell("project", `
     <nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/projects">Projects</a> / <span>${escapeHtml(project.title)}</span></nav>
-    <article><header><p>${escapeHtml(project.label)} · ${escapeHtml(project.industry)} · ${escapeHtml(project.websiteType)}</p><h1>${escapeHtml(project.title)}</h1><p>${escapeHtml(project.shortDescription || project.summary || "")}</p>${project.disclosure ? `<p><strong>${escapeHtml(project.disclosure)}</strong></p>` : ""}</header>
-    <section><h2>Problem and project context</h2><p>${escapeHtml(project.overview || "")}</p></section>
-    ${project.operationsUrl ? `<section><h2>Customer experience</h2><ul>${project.customerExperience.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul></section><section><h2>Operations experience</h2><ul>${project.operationsExperience.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul><p><a href="${escapeHtml(project.live)}">Restaurant Demo</a> · <a href="${escapeHtml(project.operationsUrl)}">Operations Dashboard</a></p><p>Owner-protected dashboard. Public demo access uses an isolated workspace. No real payments or food delivery.</p></section>` : ""}
-    ${requirements}
-    <section><h2>Solution and UX/development work</h2><ul>${solutionItems.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul></section>
-    <section><h2>${escapeHtml(project.servicesHeading || "Services connected to this project")}</h2><ul>${(project.services || []).map((item) => `<li><a href="${servicePathForLabel(item)}">${escapeHtml(item)}</a></li>`).join("")}</ul></section>
-    <section><h2>Technology</h2><p>${escapeHtml([project.platform, ...(project.stack || [])].filter(Boolean).join(" · "))}</p></section>
-    <section><h2>Published outcome</h2><p>${escapeHtml(project.result || "")}</p></section>
-    ${project.classification === "live" ? "" : `<aside><h2>Concept transparency note</h2><p>This ${escapeHtml(project.label.toLowerCase())} is not presented as paid client work. It demonstrates design direction, user flow, or technical capability.</p></aside>`}
-    <p><a href="/services">Explore services</a> · <a href="/contact">Start a project</a></p></article>
+    <article><header><p>${escapeHtml(categoryBadge(project))} · ${escapeHtml(project.industry || "")}</p><h1>${escapeHtml(project.title)}</h1><p>${escapeHtml(study?.tagline || project.shortDescription || project.summary || "")}</p>${notice}
+    <p>${project.live ? `<a href="${escapeHtml(project.live)}">Visit the live site</a> · ` : ""}<a href="${escapeHtml(similar)}">Request a similar project</a></p></header>
+    <section><h2>Project facts</h2><dl>${facts.map(([label, value]) => `<dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd>`).join("")}</dl><p>${escapeHtml(categoryInfo(category).description)}</p></section>
+    ${body}
+    ${operations}
+    ${gallery}
+    <section><h2>${escapeHtml(project.servicesHeading || "Related services")}</h2><ul>${(project.services || []).map((item) => `<li><a href="${servicePathForLabel(item)}">${escapeHtml(item)}</a></li>`).join("")}</ul></section>
+    <p><a href="/projects">All projects</a> · <a href="${escapeHtml(similar)}">Get your free website demo</a> · <a href="/contact">Start a project</a></p></article>
   `);
 }
 

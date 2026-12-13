@@ -8,6 +8,7 @@ export const projects = [
   {
     id: "aurel-frame",
     slug: "aurel-frame",
+    category: "demo",
     title: "AUREL FRAME — Wedding & Event Photography",
     summary: "An editorial photography studio demo with curated visual stories and a clear inquiry experience.",
     shortDescription: "A cinematic wedding, event and portrait photography concept with immersive galleries, service discovery and honest demo inquiries.",
@@ -66,6 +67,7 @@ export const projects = [
   {
     id: "lumina-dental-studio",
     slug: "lumina-dental-studio",
+    category: "demo",
     title: "LUMINA Dental Studio",
     summary: "Premium dental clinic website concept with calm service discovery and a demonstration appointment experience.",
     shortDescription: "An editorial dental studio concept with 24 pages, responsive layouts, service discovery, and a demo appointment flow.",
@@ -80,7 +82,7 @@ export const projects = [
     live: "https://dental.mspixelpulse.com",
     repo: "https://github.com/MSPixelPulseAgency/mspixelpulse-demo-lumina-dental",
     thumb: "/projects/mockups/lumina-dental-studio.webp",
-    imageAlt: "Actual LUMINA Dental Studio homepage captured from the completed local website design",
+    imageAlt: "LUMINA Dental Studio homepage shown on desktop and mobile",
     featured: false,
     services: ["Website design", "Frontend development", "Responsive design"],
     features: ["24 service and studio pages", "Accessible responsive navigation", "Demonstration appointment flow"],
@@ -103,8 +105,9 @@ export const projects = [
   {
     id: "canstem-education",
     slug: "canstem-education",
+    category: "employment",
     title: "CanSTEM Education Private School",
-    summary: "WordPress website for a Toronto private STEM school.",
+    summary: "WordPress website for a Brampton private STEM school.",
     shortDescription: "A public school website focused on programs, admissions, and parent trust.",
     seoTitle: "WordPress School Website Case Study | CanSTEM",
     metaDescription: "See how a content-rich WordPress school website organizes programs, courses, admissions, forms, student resources, and ongoing technical support.",
@@ -144,6 +147,7 @@ export const projects = [
   {
     id: "aimze-salon",
     slug: "aimze-salon",
+    category: "client",
     title: "Aimze Studio Salon & Spa",
     summary: "WordPress salon and spa website with services and booking-focused content.",
     shortDescription: "A beauty service website for salon discovery, services, and client booking intent.",
@@ -166,6 +170,10 @@ export const projects = [
   {
     id: "dazzling-smile-dental",
     slug: "dazzling-smile-dental",
+    category: "client",
+    // Counted with client work as before, but the badge does not assert a client
+    // relationship until the owner confirms it (no live link or repository).
+    categoryLabel: "Website work",
     title: "Dazzling Smile Dental Clinic",
     summary: "Dental clinic website focused on local trust and patient-friendly presentation.",
     shortDescription: "A calm dental clinic presence for services, trust, and local discovery.",
@@ -173,13 +181,17 @@ export const projects = [
     label: "Live Website Work",
     industry: "Dental",
     websiteType: "Business Website",
-    platform: "Wix",
-    stack: ["Wix", "Local SEO", "Responsive Design"],
+    platform: "WordPress",
+    stack: ["WordPress", "Elementor", "Contact Form 7"],
+    // Services and stack were corrected from an archived copy of the site; the
+    // API record still names Wix, so these values must win (publicPortfolio.js).
+    factsVerified: true,
     live: "",
     thumb: "/projects/mockups/dazzling-smile-dental.webp",
-    imageAlt: "Fictional dental clinic website concept shown in responsive desktop and mobile frames",
+    imageAlt: "Illustrative dental clinic website image; not a capture of the Dazzling Smile website",
+    thumbIsIllustration: true,
     featured: true,
-    services: ["Wix website setup", "Local SEO structure", "Responsive review"],
+    services: ["WordPress website setup", "Local SEO structure", "Responsive review"],
     features: ["Service overview", "Local SEO positioning", "Trust-first page structure"],
     overview: "A healthcare website built around clarity, reassurance, and local search intent.",
     result: "Listed website work; public live link is paused until the domain certificate mismatch is fixed.",
@@ -188,6 +200,7 @@ export const projects = [
   {
     id: "bloom-by-maryam-flower-boutique",
     slug: "bloom-by-maryam-flower-boutique",
+    category: "demo",
     title: "Bloom by Maryam Flower Boutique",
     summary: "Industry concept storefront for a Canadian flower boutique.",
     shortDescription: "A polished e-commerce concept for flowers, occasions, and event florals.",
@@ -222,6 +235,7 @@ export const projects = [
   {
     id: "stephy-pet-grooming-studio",
     slug: "stephy-pet-grooming-studio",
+    category: "demo",
     title: "Stephy Pet Grooming Studio",
     summary: "Industry concept website for a Toronto pet grooming studio.",
     shortDescription: "A warm grooming concept with services, packages, gallery-style sections, and booking CTAs.",
@@ -256,6 +270,7 @@ export const projects = [
   {
     id: "northstar-home-services",
     slug: "northstar-home-services",
+    category: "demo",
     title: "NorthStar Home Services",
     summary: "Industry concept website for a Canadian home services company.",
     shortDescription: "A conversion-focused local service concept with trust sections and quote CTAs.",
@@ -290,6 +305,7 @@ export const projects = [
   {
     id: "ms-pixelpulse-realty-group",
     slug: "ms-pixelpulse-realty-group",
+    category: "demo",
     title: "MS PixelPulse Realty Group",
     summary: "Industry concept website for a Canadian real estate agent.",
     shortDescription: "A luxury real estate concept with listing-style sections and buyer/seller CTAs.",
@@ -324,6 +340,7 @@ export const projects = [
   {
     "id": "ms-pixelpulse-wellness-studio",
     "slug": "ms-pixelpulse-wellness-studio",
+    "category": "demo",
     "title": "MS PixelPulse Wellness Studio",
     "summary": "Premium Toronto spa and wellness demo with 36 treatments and 50 distinct licensed videos. Email delivery and private feedback storage are NOT CONFIGURED.",
     "shortDescription": "Wellness Studio V4 is a fictional Toronto spa and wellness demo with 36 treatments, 50 unique licensed ambient videos, searchable services, seven-step demo booking requests, clearly labeled sample reviews, feedback previews and wellness tips. Email delivery and private feedback storage are NOT CONFIGURED. No real appointments or verified customer testimonials.",
@@ -361,7 +378,7 @@ export const projects = [
       "Email delivery NOT CONFIGURED; no real reservations"
     ],
     "overview": "Wellness Studio V4 is a fictional Toronto spa and wellness demo with 36 treatments, 50 unique licensed ambient videos, searchable services, seven-step demo booking requests, clearly labeled sample reviews, feedback previews and wellness tips. Email delivery and private feedback storage are NOT CONFIGURED. No real appointments or verified customer testimonials.",
-    "result": "V4 deployed and verified at wellness.mspixelpulse.com. Homepage mobile Lighthouse: Performance 97, Accessibility 100, Best Practices 100, SEO 100. Email delivery and private feedback storage are NOT CONFIGURED.",
+    "result": "V4 deployed and verified at wellness.mspixelpulse.com. Email delivery and private feedback storage are NOT CONFIGURED.",
     "businessDemo": true,
     "existingLiveUrl": "https://mspixelpulse-demo-wellness-studio.vercel.app",
     "plannedCategorySubdomain": "https://wellness.mspixelpulse.com",
@@ -399,6 +416,7 @@ export const projects = [
   {
     id: "brightpath-autism-child-development",
     slug: "brightpath-autism-child-development",
+    category: "concept",
     title: "BrightPath Autism & Child Development Center",
     summary: "Industry concept website for a fictional autism and child development center.",
     shortDescription: "A source-backed resource concept for Ontario autism and child development navigation.",
@@ -434,6 +452,7 @@ export const projects = [
   {
     id: "nexus-education-private-school",
     slug: "nexus-education-private-school",
+    category: "client",
     title: "Nexus Education Private School",
     summary: "Production school website with a large Ontario course catalogue.",
     shortDescription: "A responsive education website with course discovery tools and reusable detail pages.",
@@ -469,6 +488,7 @@ export const projects = [
   {
     id: "unity-and-hope-home-care",
     slug: "unity-and-hope-home-care",
+    category: "client",
     title: "Unity & Hope Home Care",
     summary: "Production website for a non-medical home-care provider.",
     shortDescription: "A clear, mobile-friendly home-care website built from supplied official business materials.",
@@ -504,6 +524,7 @@ export const projects = [
   {
     id: "yemi-hair-affordables",
     slug: "yemi-hair-affordables",
+    category: "demo",
     title: "Yemi Hair Affordables",
     summary: "Agency e-commerce demo for a Canada and Nigeria hair catalogue.",
     shortDescription: "A polished hair catalogue with CAD and NGN views and an inquiry-oriented order flow.",
@@ -538,6 +559,7 @@ export const projects = [
   {
     id: "nexus-education-private-school-lms",
     slug: "nexus-education-private-school-lms",
+    category: "client",
     title: "Nexus Education Private School LMS",
     summary: "Technical Moodle LMS environment for a private-school learning platform.",
     shortDescription: "A Moodle 4.5 LTS environment with persistent services, backups, testing, and deployment guidance.",
@@ -552,7 +574,8 @@ export const projects = [
     live: "",
     repo: "https://github.com/MSPixelPulseAgency/nexus-moodle-lms",
     thumb: "/projects/mockups/nexus-moodle-lms.webp",
-    imageAlt: "Fictional learning portal dashboard shown in responsive desktop and mobile frames",
+    imageAlt: "Illustrative learning portal dashboard; not a capture of the Nexus LMS",
+    thumbIsIllustration: true,
     featured: false,
     services: ["LMS engineering", "Environment automation", "Migration planning"],
     features: ["Persistent service volumes", "Backup and restore workflow", "Redis and Mailpit services"],
@@ -573,8 +596,9 @@ export const projects = [
   {
     id: "serenity-home-care",
     slug: "serenity-home-care",
+    category: "demo",
     title: "Serenity Home Care",
-    summary: "Agency demo for a senior-friendly Canadian home-care website.",
+    summary: "Agency demo for a senior-friendly home-care website.",
     shortDescription: "A calm, accessible home-care demo with service detail pages and honest inquiry handling.",
     classification: "demo",
     label: "Agency Demo",
@@ -607,6 +631,7 @@ export const projects = [
   {
     id: "wedding-and-events",
     slug: "wedding-and-events",
+    category: "demo",
     title: "LUMA Weddings & Events",
     summary: "Premium agency demo for a fictional Toronto wedding and event planning studio.",
     shortDescription: "A cinematic planning website with deep service discovery, editorial portfolios, rich media, and a multi-step inquiry flow.",
@@ -648,6 +673,7 @@ export const projects = [
   {
     id: "aurelia-restaurant-bar",
     slug: "aurelia-restaurant-bar",
+    category: "demo",
     title: "Aurelia Restaurant & Bar",
     summary: "Premium agency demo for a fictional restaurant and bar concept.",
     shortDescription: "A warm editorial hospitality website with menus, reservations, private events, catering, and venue discovery.",

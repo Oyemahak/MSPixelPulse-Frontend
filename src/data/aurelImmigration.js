@@ -1,5 +1,5 @@
 export const aurelImmigrationProject = {
-  id: 'aurel-immigration-legal', slug: 'aurel-immigration-legal',
+  id: 'aurel-immigration-legal', slug: 'aurel-immigration-legal', category: 'demo',
   title: 'Northstead Immigration',
   summary: 'A premium Canadian immigration consultancy website concept with thoughtful service discovery and educational resources.',
   shortDescription: 'A premium Canadian immigration website featuring student resources, immigration pathways, smart search, and consultation experiences.',

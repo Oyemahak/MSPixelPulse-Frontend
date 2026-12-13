@@ -3,6 +3,7 @@ export const restaurantPlatformProjects = [
   {
     "id": "savora-kitchen-table",
     "slug": "savora-kitchen-table",
+    "category": "demo",
     "title": "SAVORA — Restaurant Platform",
     "summary": "A complete restaurant experience, from the first menu browse to the kitchen pass.",
     "shortDescription": "Premium restaurant website, interactive food ordering, demo checkout, live order tracking and connected kitchen management.",

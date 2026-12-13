@@ -14,6 +14,7 @@ import "./styles/premium-refinement.css";
 import "./styles/growth-conversion.css";
 import "./styles/home-experience.css";
 import "./styles/service-pages.css";
+import "./styles/case-studies.css";
 import "./styles/blog-editorial.css";
 
 import { AuthProvider } from "@/context/AuthContext.jsx";

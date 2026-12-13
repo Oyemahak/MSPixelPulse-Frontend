@@ -24,6 +24,7 @@ import {
 import Container from "@/components/layout/Container.jsx";
 import { ButtonLink } from "@/components/ui/Button.jsx";
 import { blogDemoPath } from "@/data/blogBlocks.js";
+import { serviceCtaLabels } from "@/data/serviceCtaLabels.js";
 import { publishedBlogPosts } from "@/data/blogPosts.js";
 import { blogPostSeo } from "@/data/seoPages.js";
 
@@ -402,7 +403,7 @@ export default function BlogPost() {
                   data-analytics-cta={post.finalCta?.analytics || "request_free_demo"}
                   data-analytics-placement="blog_article_final_cta"
                 >
-                  {post.finalCta?.label || "Request my free demo"}
+                  {post.finalCta?.label || serviceCtaLabels.demo}
                   <LuArrowRight aria-hidden="true" />
                 </Link>
               </section>

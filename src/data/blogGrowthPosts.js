@@ -240,6 +240,27 @@ const postSpecs = [
     measurement:
       "Track completed calls and forms, form-start to completion rate, service-page engagement, and lead quality. A lower volume of better-matched inquiries can be a stronger result than more unqualified submissions.",
     resources: [officialResources.pageSpeed, officialResources.wcag, officialResources.helpfulContent],
+    updatedAt: "2026-12-13",
+    extraSections: [
+      {
+        heading: "What the first screen should answer for a Brampton customer",
+        blocks: [
+          "Someone comparing providers on a phone is asking the same four questions, usually in this order. If the first screen answers them, the rest of the page only has to build confidence.",
+          table({
+            caption: "Four first-screen questions and where the answer belongs",
+            columns: ["The visitor wonders", "Where to answer it", "An example of a clear answer"],
+            rows: [
+              ["Do they do what I need?", "The main heading", "“Furnace and air-conditioning repair”, not “Quality you can trust”"],
+              ["Do they come to my area?", "Directly under the heading", "“Serving Brampton, Mississauga and Caledon”, listing only areas you really serve"],
+              ["Can I trust them?", "One line of real proof near the button", "Licence number, years trading, or a link to independent reviews"],
+              ["What do I do next?", "One primary button, plus a phone link", "“Request a quote” with a tap-to-call number beside it"],
+            ],
+            note: "The example wording is illustrative. Use your own services, areas and proof.",
+          }),
+          "To see these patterns working together, the [NorthStar Home Services concept](/projects/northstar-home-services) shows a quote-focused home-services layout. It is a concept for a fictional business, built by MSPixelPulse, not client work. If you want a provider to apply this to your own site, the [web design for Brampton businesses](/web-design-brampton) page explains how MSPixelPulse works with Brampton owners remotely, with published prices and a free demo first.",
+        ],
+      },
+    ],
   },
   {
     slug: "mississauga-local-business-website-search-visibility",
@@ -700,6 +721,27 @@ const postSpecs = [
     measurement:
       "Track image transfer size, Largest Contentful Paint, layout stability, visual defects, and mobile experience. Keep the optimization pipeline repeatable for future uploads.",
     resources: [officialResources.pageSpeed, officialResources.coreWebVitals, officialResources.wcag],
+    updatedAt: "2026-12-13",
+    extraSections: [
+      {
+        heading: "Starting points for export sizes and formats",
+        blocks: [
+          "Most oversized images come from uploading a camera or stock original straight to the website. Exporting at the size the layout actually shows, plus a version for high-density screens, removes most of the waste. These are starting points to adjust to your own layout, not fixed rules.",
+          table({
+            caption: "Common image jobs on a small-business website",
+            columns: ["Image job", "Width to export", "Notes"],
+            rows: [
+              ["Full-width hero", "About 1600–1920 px, plus a smaller mobile version", "Usually the largest element on the page, so never lazy-load it"],
+              ["Image inside an article or service page", "About 1200 px", "Wide enough for most content columns on a laptop"],
+              ["Card or gallery thumbnail", "About 600–800 px", "Shown small; a larger file only adds weight"],
+              ["Logo or icon", "SVG where possible", "Scales to any size without a heavier file"],
+            ],
+            note: "WebP is supported by current major browsers and is usually much smaller than JPEG at similar quality. AVIF can be smaller again but takes longer to export.",
+          }),
+          "After exporting, set the width and height on each image so the page does not jump while it loads, and write alt text that describes what the image shows in context. If your site already has hundreds of heavy images, an image clean-up is a typical [website maintenance](/services/website-maintenance) task: it is billed by the hour and usually comes before any talk of a rebuild. The [hero image LCP checklist](/blog/largest-contentful-paint-hero-image-checklist) covers the first image in more depth.",
+        ],
+      },
+    ],
   },
   {
     slug: "zero-click-search-local-business-strategy",
@@ -824,6 +866,28 @@ const postSpecs = [
     measurement:
       "Report qualified outcomes, query and page trends, visibility gaps, technical issues, and planned actions. Separate observation from causation and never guarantee a future ranking.",
     resources: [officialResources.searchConsole, officialResources.helpfulContent],
+    updatedAt: "2026-12-13",
+    extraResources: [sources.searchConsolePerformance, sources.ga4KeyEvents, sources.ga4Pii],
+    extraSections: [
+      {
+        heading: "A 20-minute monthly measurement routine",
+        blocks: [
+          "Measurement only helps if someone looks at it on a schedule. This routine uses two free Google tools and fits into one sitting a month.",
+          table({
+            caption: "Monthly SEO check for a small business",
+            columns: ["Step", "Where", "What to look for"],
+            rows: [
+              ["1. Compare the last 28 days with the 28 before", "Search Console, Performance report", "Total clicks and impressions, then which pages gained or lost them"],
+              ["2. Group queries by service", "Performance report, Queries tab, with a query filter such as “maintenance”", "Whether each service you sell is being shown in search at all"],
+              ["3. Find near-miss pages", "Performance report, Pages tab, sorted by impressions", "Pages with many impressions but an average position beyond 10: they need better content or links, not a new page"],
+              ["4. Check indexing", "Search Console, Pages report", "New pages listed as “Discovered” or “Crawled – currently not indexed”, which usually need stronger internal links or more useful content"],
+              ["5. Count real enquiries", "Google Analytics, key events", "Form submissions and calls by landing page, compared with what actually arrived in your inbox"],
+            ],
+          }),
+          "Mark only meaningful actions, such as a sent enquiry form, as key events in Google Analytics, and never send names, email addresses or phone numbers to it; Google's own guidance says personally identifiable information must not be collected in Analytics. If you would like help setting this up or reading the results, see [website SEO](/services/website-seo).",
+        ],
+      },
+    ],
   },
   {
     slug: "website-content-refresh-strategy",

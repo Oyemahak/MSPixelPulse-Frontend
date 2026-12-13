@@ -4,6 +4,7 @@ import {
   LuBadgeCheck,
   LuCircleCheck,
   LuHeartHandshake,
+  LuMapPin,
   LuMessagesSquare,
   LuShieldCheck,
   LuSparkles,
@@ -50,17 +51,17 @@ export default function About() {
         <PageHero
           eyebrow="About MSPixelPulse"
           eyebrowIcon={LuHeartHandshake}
-          title="A Toronto web studio built around clear, useful customer journeys."
-          description="MSPixelPulse helps small businesses turn scattered service details into responsive websites that explain what they offer, build trust, and make the next step easy."
+          title="A Canadian web studio built around clear, useful customer journeys."
+          description="MSPixelPulse is an online-first digital agency that helps businesses and schools turn scattered details into websites that explain what they offer, build trust, and make the next step easy. You work directly with the founder, wherever you are in Canada."
           actions={
             <>
               <Link
                 className="btn btn-primary"
-                to="/contact"
-                data-analytics-cta="start_project"
+                to="/free-website-demo?ref=about"
+                data-analytics-cta="request_free_demo"
                 data-analytics-placement="about_hero"
               >
-                Start a project
+                Get Your Free Website Demo
               </Link>
               <ButtonAnchor
                 variant="outline"
@@ -93,7 +94,7 @@ export default function About() {
               <div className="min-w-0">
                 <p className="about-founder-kicker">Founder · Web Developer &amp; UX Designer</p>
                 <h2 className="about-founder-name">Mahak Patel</h2>
-                <p className={`about-founder-role ${muted}`}>MSPixelPulse · Toronto</p>
+                <p className={`about-founder-role ${muted}`}>MSPixelPulse · Online-first, Canada</p>
               </div>
             </div>
             <p className={`about-founder-summary ${muted}`}>
@@ -134,6 +135,20 @@ export default function About() {
               <p>Files, notes, messages, and approvals can stay together in a private client workspace. Page planning, search readiness, and ongoing updates remain part of the agreed scope.</p>
             </div>
             <ButtonLink to="/services/web-development" variant="card" size="compact">See the approach <LuArrowRight aria-hidden="true" /></ButtonLink>
+          </div>
+          <div className="about-handoff">
+            <LuMapPin aria-hidden="true" />
+            <div>
+              <h3>Online-first, serving the GTA and Canada</h3>
+              <p>
+                There is no customer-facing office to visit. Projects for clients in {site.serviceArea} run
+                remotely by video call, phone, WhatsApp, email and a private client portal, and every scope is
+                confirmed in a written quote before work starts.
+              </p>
+            </div>
+            <ButtonLink to="/web-design-brampton" variant="card" size="compact" data-analytics-cta="view_brampton_page" data-analytics-placement="about_online_first">
+              Working with Brampton businesses <LuArrowRight aria-hidden="true" />
+            </ButtonLink>
           </div>
         </section>
 

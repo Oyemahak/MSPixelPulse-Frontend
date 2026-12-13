@@ -492,7 +492,7 @@ export default function AppHeader() {
                     analyticsCta="request_free_demo"
                     analyticsPlacement="header_mobile_menu"
                   >
-                    <LuSparkles className="h-4 w-4 mr-2" /> Get a free website demo
+                    <LuSparkles className="h-4 w-4 mr-2" /> Get Your Free Website Demo
                   </MobileCTA>
                   <MobileCTA
                     to="/contact"

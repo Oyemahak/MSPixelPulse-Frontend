@@ -6,7 +6,12 @@ const publicSiteUrl = (runtimeEnv.VITE_SITE_URL || "https://mspixelpulse.com")
 export const site = {
   name: "MSPixelPulse",
   legalName: "MSPixelPulse",
-  location: "Toronto, Ontario, Canada",
+  // Online-first: there is no customer-facing office and no street address is
+  // published anywhere (owner decision, 13 Dec 2026). Never add one here.
+  location: "Online-first · Serving the GTA and Canada",
+  serviceArea: "Toronto, Brampton, Mississauga, the GTA and clients across Canada",
+  positioning:
+    "MSPixelPulse is an online-first Canadian digital agency serving Toronto, Brampton, Mississauga, the GTA and clients across Canada remotely.",
   phoneDisplay: "+1 (365) 883-0338",
   phoneHref: "tel:+13658830338",
   messagesHref: "sms:+13658830338",
@@ -18,7 +23,7 @@ export const site = {
   emailHref: `mailto:${runtimeEnv.VITE_SUPPORT_EMAIL || "info@mspixelpulse.com"}`,
   url: publicSiteUrl,
   description:
-    "Web design and development agency serving Toronto, Brampton, the GTA, and Canada with WordPress, React, e-commerce, SEO, redesigns, and support.",
+    "Online-first Canadian digital agency serving Toronto, Brampton, Mississauga, the GTA and clients across Canada remotely: web design, development, e-commerce, SEO, maintenance and digital marketing.",
 };
 
 export function supportsNativeMessages() {

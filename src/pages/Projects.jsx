@@ -195,7 +195,7 @@ export default function Projects() {
                 data-analytics-placement="projects_final"
               >
                 <LuSparkles aria-hidden="true" />
-                Get your free website demo
+                Get Your Free Website Demo
               </ButtonLink>
               <ButtonLink size="lg" variant="glass" to="/contact">
                 Request a quote

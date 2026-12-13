@@ -1,5 +1,5 @@
 import { callout, checklist, h3, steps, table, ul } from "../blogBlocks.js";
-import { BATCH_DATE, auditCta, founderByline, illustrationCaption, sources } from "./sources.js";
+import { BATCH_DATE, consultationCta, founderByline, illustrationCaption, sources } from "./sources.js";
 
 const slug = "measure-website-and-ad-performance";
 
@@ -166,8 +166,8 @@ export const measureWebsiteAdPerformancePost = {
     "google-ads-cost-small-business-canada",
     "why-business-website-not-generating-leads",
   ],
-  finalCta: auditCta(slug, {
-    heading: "Start with a quick check of your website",
-    body: "Enter your website address for a free first-pass check of one page: search basics, mobile and accessibility markup, security and speed signals, explained in plain language. No account or email is needed to see the results.",
+  finalCta: consultationCta(slug, "google-ads-management", {
+    heading: "Want help reading your website and ad numbers?",
+    body: "Tell us which tools you use and what you are spending. In a free consultation we will look at how your website and ads are measured, point out the gaps, and suggest a sensible first step, with no promise of results.",
   }),
 };

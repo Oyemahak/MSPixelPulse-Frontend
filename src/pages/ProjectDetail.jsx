@@ -507,8 +507,8 @@ export default function ProjectDetail() {
             <p className="hx-eyebrow hx-eyebrow--light">Free website demo</p>
             <h2 id="project-final-title">Want something like this for your business?</h2>
             <p>
-              Tell us about your business and MSPixelPulse will prepare a free website demo so you can see the direction
-              before you commit.
+              {project.similarPitch ||
+                "Tell us about your business and MSPixelPulse will prepare a free website demo so you can see the direction before you commit."}
             </p>
             <div className="hx-final-actions">
               <ButtonLink

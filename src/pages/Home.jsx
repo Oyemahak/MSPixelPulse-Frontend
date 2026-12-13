@@ -241,7 +241,7 @@ export default function Home() {
         <HeroVideo media={heroMedia} />
         <Container className="hx-hero-inner">
           <div className="hx-hero-copy">
-            <p className="hx-hero-eyebrow">Toronto web design and development agency</p>
+            <p className="hx-hero-eyebrow">Canadian web design and development agency</p>
             <h1 id="home-hero-title">
               <span>Build your brand.</span> <span>Make your business stand out.</span>
             </h1>
@@ -250,7 +250,7 @@ export default function Home() {
               business make a lasting impression.
             </p>
             <p className="hx-hero-sub">
-              Web design and development for small businesses and organizations across Toronto, Brampton and the GTA.
+              Online-first, serving businesses and organizations in Toronto, Brampton, Mississauga, the GTA and across Canada.
             </p>
             <div className="hx-hero-actions">
               <Link
@@ -365,7 +365,7 @@ export default function Home() {
                   data-analytics-cta="request_free_demo"
                   data-analytics-placement="home_demo_offer"
                 >
-                  Request my free demo
+                  Get Your Free Website Demo
                   <LuArrowRight aria-hidden="true" />
                 </ButtonLink>
                 <Link className="hx-demo-link" to={`${freeDemoPath}#how-it-works`}>How it works</Link>
@@ -781,7 +781,7 @@ export default function Home() {
                 data-analytics-placement="home_final"
               >
                 <LuSparkles aria-hidden="true" />
-                Get your free website demo
+                Get Your Free Website Demo
               </ButtonLink>
               <ButtonLink
                 size="lg"

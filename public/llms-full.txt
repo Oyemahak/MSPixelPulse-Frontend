@@ -4,7 +4,8 @@ Canonical domain: https://mspixelpulse.com/
 Canonical organization ID: https://mspixelpulse.com/#organization
 Business name: MSPixelPulse
 Public founder: Mahak Patel, Founder, Web Developer & UX Designer
-Service area: Brampton, Toronto, Mississauga, the Greater Toronto Area, Ontario, Canada, and remote clients across Canada
+Operating model: online-first Canadian digital agency with no physical customer-facing office and no published street address
+Service area: Toronto, Brampton, Mississauga, the Greater Toronto Area, and clients across Canada, served remotely
 Public organization data: https://mspixelpulse.com/api/public/organization
 
 ## What MSPixelPulse Does
@@ -14,7 +15,7 @@ MSPixelPulse plans, designs, develops, improves, and supports responsive website
 ## Primary Pages
 
 - [Home](https://mspixelpulse.com/): Agency overview and primary services.
-- [Web Design Brampton](https://mspixelpulse.com/web-design-brampton): Website design and development for businesses serving Brampton.
+- [Web Design Brampton](https://mspixelpulse.com/web-design-brampton): Website design and development for Brampton businesses, delivered remotely; MSPixelPulse has no Brampton office.
 - [About](https://mspixelpulse.com/about): Company and publicly approved founder information.
 - [Services](https://mspixelpulse.com/services): Directory of permanent service pages.
 - [Projects](https://mspixelpulse.com/projects): Live work and clearly labeled demo or technical projects.
@@ -34,8 +35,8 @@ MSPixelPulse plans, designs, develops, improves, and supports responsive website
 - [UX/UI Design](https://mspixelpulse.com/services/ui-ux-design): MSPixelPulse improves how website and application interfaces are organized, understood, and used across phones, tablets, desktops, keyboards, and assistive technology.
 - [Small Business Websites](https://mspixelpulse.com/services/small-business-websites): MSPixelPulse builds practical small-business websites with published starting prices, so you know the range before you call, and a free demo so you can see a direction before you pay.
 - [Website Redesign](https://mspixelpulse.com/services/website-redesign): MSPixelPulse redesigns websites that have become difficult to understand, use, update, or trust, while protecting valuable content, URLs, and working functionality.
-- [Website Maintenance & Support](https://mspixelpulse.com/services/website-maintenance): MSPixelPulse looks after working websites: content changes, WordPress and plugin updates, speed fixes, and routine checks, billed at a published hourly rate for the time you approve.
-- [Moodle & LMS Development](https://mspixelpulse.com/services/moodle-lms-development): MSPixelPulse sets up, customizes, and supports Moodle learning environments for private schools, online schools, and training providers in Ontario and across Canada.
+- [Website Maintenance & Support](https://mspixelpulse.com/services/website-maintenance): Website maintenance keeps a working site secure, fast and accurate: software and plugin updates, tested backups, form and link checks, speed fixes and content changes. MSPixelPulse provides it remotely for businesses across Toronto, Mississauga, Brampton and the GTA at a published $25 CAD per approved hour, with no monthly contract.
+- [Moodle & LMS Development](https://mspixelpulse.com/services/moodle-lms-development): MSPixelPulse is a Canadian Moodle LMS developer for private schools, online schools and training providers: Moodle implementation, customization, hosting planning, upgrades and ongoing support, delivered remotely across Ontario and Canada.
 - [School Website Development](https://mspixelpulse.com/services/school-websites): MSPixelPulse builds school websites that help families, learners, and staff find programs, courses, admissions steps, fees, policies, and the way into the learning platform.
 - [E-commerce Website Development](https://mspixelpulse.com/services/ecommerce-development): MSPixelPulse plans and builds responsive e-commerce websites for businesses serving Brampton, Toronto, the GTA, and customers across Canada.
 - [Website SEO & Search Readiness](https://mspixelpulse.com/services/website-seo): MSPixelPulse improves the technical and content foundations that help search engines and people understand a website, with Brampton as a primary local focus and the GTA and Canada as broader service areas.
@@ -97,7 +98,7 @@ The complete editorial catalogue is available at https://mspixelpulse.com/blog a
 
 ## Canonical and Privacy Boundaries
 
-Use https://mspixelpulse.com/ as the canonical website. MSPixelPulse serves Brampton but does not claim a Brampton storefront or street address. Public marketing pages are crawlable; admin, client, developer, login, debug, and non-public API paths are not public information sources. Private portal, customer, file, billing, message, and authentication data are excluded.
+Use https://mspixelpulse.com/ as the canonical website. MSPixelPulse is online-first: it serves Toronto, Brampton, Mississauga, the GTA and Canada remotely, and does not claim a storefront, office or street address in any city. Public marketing pages are crawlable; admin, client, developer, login, debug, and non-public API paths are not public information sources. Private portal, customer, file, billing, message, and authentication data are excluded.
 
 ## Machine Discovery
 

@@ -11,6 +11,7 @@ import { customSystemsBlogPosts } from "./blogCustomSystemsPosts.js";
 import { marketingBlogPosts } from "./blogMarketingPosts.js";
 import { postWordCount } from "../components/blog/richText.js";
 import { blogDemoPath } from "./blogBlocks.js";
+import { serviceCtaLabels } from "./serviceCtaLabels.js";
 import { curatedGuideLinks } from "./blogArticles/relatedGuides.js";
 import { servicePages, servicePath } from "./servicePages.js";
 
@@ -201,8 +202,9 @@ const coreBlogPosts = [
     finalCta: {
       heading: "Ready to see your website idea?",
       body: "Tell us about your business and request your free personalized demo.",
-      label: "Request My Free Demo",
+      label: serviceCtaLabels.demo,
       to: blogDemoPath("free-website-demo-before-you-pay"),
+      analytics: "request_free_demo",
     },
   },
   smallBusinessWebsiteCostPost,
@@ -354,7 +356,7 @@ const coreBlogPosts = [
     tags: ["Website redesign", "SEO", "Migration"],
     author: "MSPixelPulse",
     publishedAt: "2026-07-12",
-    updatedAt: "2026-09-12",
+    updatedAt: "2026-12-13",
     readingTime: "9 min read",
     excerpt:
       "Before redesigning your website, audit goals, content, search visibility, forms, redirects, mobile usability, analytics, and launch risk.",
@@ -406,6 +408,23 @@ const coreBlogPosts = [
         paragraphs: [
           "Test the production domain rather than relying only on a local preview. Verify HTTPS, host redirects, trailing-slash behaviour, deep links, missing pages, robots directives, sitemap URLs, canonical tags, structured data, forms, images, and browser console errors.",
           "Then review representative phone and desktop widths, keyboard navigation, reduced-motion behaviour, focus states, and content containment. A successful build is necessary, but a redesign is complete only when the public experience and important business actions also work.",
+        ],
+      },
+      {
+        heading: "Decide between a focused redesign and a full rebuild",
+        paragraphs: [
+          "Not every dated website needs to be rebuilt. If the platform is still supported, the content is mostly accurate and the problems are layout, mobile usability, slow images or unclear calls to action, a focused redesign of the most important templates is usually enough. A rebuild makes sense when the platform itself is the problem: an abandoned theme, a builder you cannot edit, or a structure that cannot hold the services you now offer.",
+          "Price the two options against the same list of pages and features. MSPixelPulse publishes its redesign starting point, from $400 CAD for focused redesign work, and quotes a larger rebuild after reviewing the current site, so the difference between the two is visible before you choose.",
+        ],
+        bullets: [
+          "Redesign when: the platform is supported, the content is mostly right, and a few templates cause most of the problems.",
+          "Rebuild when: the theme or builder is abandoned, editing is painful, or the site structure no longer matches the business.",
+          "Either way: keep the URLs that earn search traffic or links, and redirect the ones that change.",
+        ],
+        links: [
+          { label: "Run a free website audit first", to: "/free-website-audit" },
+          { label: "Redesign or content refresh?", to: "/blog/website-redesign-vs-content-refresh" },
+          { label: "Website redesign pricing", to: "/pricing" },
         ],
       },
     ],
@@ -558,7 +577,7 @@ const coreBlogPosts = [
     tags: ["Mobile design", "Local business", "Responsive websites"],
     author: "MSPixelPulse",
     publishedAt: "2026-07-12",
-    updatedAt: "2026-09-12",
+    updatedAt: "2026-12-13",
     readingTime: "8 min read",
     excerpt:
       "Local customers often compare businesses from a phone. A mobile-friendly website keeps services, trust signals, and contact actions clear when attention is short.",
@@ -610,6 +629,25 @@ const coreBlogPosts = [
         paragraphs: [
           "Review more than one phone width and test the full journey, including menus, accordions, forms, error states, external tools, and confirmation screens. Use performance tools for diagnostics, then confirm the page still feels clear under slower networks and with cached or failed data.",
           "Mobile quality also changes over time. New images, embeds, consent tools, chat widgets, and marketing scripts can add delay or cover content, so important routes need periodic review after launch.",
+        ],
+      },
+      {
+        heading: "A ten-minute phone test you can run today",
+        paragraphs: [
+          "You do not need special tools to find the most damaging mobile problems. Open your website on your own phone, on mobile data rather than office Wi-Fi, and work through these checks as if you were a new customer.",
+        ],
+        bullets: [
+          "Within a few seconds, can you tell what the business does and which area it serves without scrolling?",
+          "Can you call, message or request a quote with one tap from the first screen?",
+          "Does any button, banner or chat bubble cover text or another button?",
+          "Can you read body text without zooming, and does anything scroll sideways?",
+          "Does the contact form work with the phone keyboard, and does a confirmation appear after sending?",
+          "Do the service pages, not only the home page, pass the same checks?",
+        ],
+        links: [
+          { label: "Run a free website audit", to: "/free-website-audit" },
+          { label: "Mobile call-to-action design", to: "/blog/mobile-call-to-action-design-local-business" },
+          { label: "Website design service", to: "/services/website-design" },
         ],
       },
     ],

@@ -37,6 +37,9 @@ export const organizationJsonLd = {
     "UX/UI design",
     "Technical SEO",
     "Website maintenance",
+    "School website development",
+    "Google Ads management",
+    "Social media management",
   ],
   founder: { "@id": founderId },
   areaServed: [
@@ -85,7 +88,7 @@ export const seoPages = {
     path: "/",
     title: "Web Design & Development Toronto | MSPixelPulse",
     description:
-      "Web design and development for Toronto small businesses, organizations, and education teams, including WordPress, React, e-commerce, Moodle, SEO, and support.",
+      "Online-first Canadian web design and development for businesses and schools in Toronto, Brampton, Mississauga and the GTA: WordPress, React, e-commerce, Moodle, SEO and support.",
     canonical: "/",
     image: "/hero/mspixelpulse-web-design-collaboration.webp",
     component: "src/pages/Home.jsx",
@@ -240,9 +243,9 @@ export const seoPages = {
   },
   about: {
     path: "/about",
-    title: "About MSPixelPulse | Website Agency Serving the GTA",
+    title: "About MSPixelPulse | Online-First Canadian Digital Agency",
     description:
-      "Learn about MSPixelPulse, a Toronto website agency serving Brampton, the GTA, and Canada with clear, responsive, maintainable websites and digital platforms.",
+      "MSPixelPulse is an online-first Canadian digital agency serving Toronto, Brampton, Mississauga, the GTA and clients across Canada remotely, led by founder Mahak Patel.",
     canonical: "/about",
     image: "/about/mahak-patel.webp",
     component: "src/pages/About.jsx",
@@ -255,8 +258,8 @@ export const seoPages = {
         { name: "About MSPixelPulse", path: "/about" },
       ]),
     ],
-    // Founder title and CanSTEM attribution corrected 2026-10-27.
-    lastModified: "2026-10-27",
+    // Online-first positioning and remote-working section added 2026-12-13.
+    lastModified: "2026-12-13",
   },
   websiteAudit: {
     path: "/free-website-audit",

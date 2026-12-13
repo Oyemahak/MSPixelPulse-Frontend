@@ -1,6 +1,6 @@
 // src/App.jsx
 // src/App.jsx
-import React, { Suspense, lazy, useEffect, useRef, useState } from "react";
+import React, { Suspense, lazy, useEffect, useState } from "react";
 import { Routes, Route, Navigate, useLocation, Outlet, useSearchParams } from "react-router-dom";
 import AppHeader from "./components/layout/AppHeader.jsx";
 import AppFooter from "./components/layout/AppFooter.jsx";
@@ -11,10 +11,12 @@ import AnalyticsManager from "@/components/AnalyticsManager.jsx";
 import { useAuth } from "@/context/AuthContext.jsx";
 import {
   getPendingAccountTheme,
+  readStoredDeviceTheme,
   ThemeProvider,
   useTheme,
 } from "@/lib/theme.js";
-import { queueAccountThemeSave } from "@/lib/accountTheme.js";
+import { decideAccountTheme } from "@/lib/themePreference.js";
+import { isThemeSessionUser, queueAccountThemeSave, setThemeSessionUser } from "@/lib/accountTheme.js";
 
 import { isPortalPath, portalPathForRole } from "@/lib/portalRoutes.js";
 
@@ -138,34 +140,41 @@ function ProtectedLayout() {
   return <Outlet />;
 }
 
+// Applies the signed-in account's theme only when decideAccountTheme() allows
+// it: the account must record an explicit choice (themePreferenceSetAt) and
+// the device must have none of its own (rules in src/lib/themePreference.js).
+// Also binds theme saves to the current session and retries unsaved choices.
+//
+// Signing out deliberately leaves the visible theme alone, even if it came
+// from the account: switching on sign-out would be another "theme changed by
+// itself". Account themes only apply when explicitly chosen, so what remains
+// is always something this person chose.
 function AccountThemeSync() {
   const { user, updateUser } = useAuth();
-  const { setTheme } = useTheme();
+  const { applyAccountTheme } = useTheme();
   const { pathname } = useLocation();
-  const syncedUserId = useRef("");
+  const userId = String(user?._id || "");
+
+  // First, so saves queued below are bound to this session; a sign-out or a
+  // different account drops the previous account's unsaved choice.
+  useEffect(() => {
+    setThemeSessionUser(userId);
+  }, [userId]);
 
   useEffect(() => {
-    const userId = String(user?._id || "");
+    if (!userId) return;
 
-    if (!userId) {
-      syncedUserId.current = "";
-      return;
-    }
+    const decision = decideAccountTheme({
+      device: readStoredDeviceTheme(),
+      accountTheme: user?.themePreference,
+      accountSetAt: user?.themePreferenceSetAt,
+      pendingTheme: getPendingAccountTheme(userId),
+    });
 
-    const pendingTheme = getPendingAccountTheme(userId);
-    const preferredTheme = pendingTheme || user?.themePreference;
-
-    if (!["light", "dark"].includes(preferredTheme)) return;
-
-    if (syncedUserId.current === userId) return;
-
-    syncedUserId.current = userId;
-
-    setTheme(preferredTheme);
-  }, [setTheme, user?._id, user?.themePreference]);
+    if (decision) applyAccountTheme(decision.theme, decision.source);
+  }, [applyAccountTheme, userId, user?.themePreference, user?.themePreferenceSetAt]);
 
   useEffect(() => {
-    const userId = String(user?._id || "");
     const pendingTheme = getPendingAccountTheme(userId);
 
     if (!userId || !pendingTheme) return;
@@ -174,7 +183,7 @@ function AccountThemeSync() {
 
     void queueAccountThemeSave(userId)
       .then((result) => {
-        if (active && result?.user) {
+        if (active && result?.user && isThemeSessionUser(userId)) {
           updateUser(result.user);
         }
       })
@@ -185,7 +194,7 @@ function AccountThemeSync() {
     return () => {
       active = false;
     };
-  }, [pathname, updateUser, user?._id]);
+  }, [pathname, updateUser, userId]);
 
   return null;
 }

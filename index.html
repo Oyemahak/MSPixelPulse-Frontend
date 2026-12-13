@@ -30,18 +30,24 @@
     <meta name="twitter:description" content="Web design and development for Toronto small businesses, organizations, and education teams, including WordPress, React, e-commerce, Moodle, SEO, and support." />
     <meta name="twitter:image" content="https://mspixelpulse.com/hero/mspixelpulse-web-design-collaboration.webp" />
     <meta name="twitter:image:alt" content="MSPixelPulse web development and UX/UI agency" />
-    <script>
+    <script id="theme-init">
+      // First-paint theme, before any CSS or React. Must agree with
+      // src/lib/themePreference.js: the stored device theme, else light; the
+      // system colour scheme is never consulted. themePreference.test.js runs
+      // this script against the module to keep them in step.
       try {
         const savedTheme = localStorage.getItem("mspixelpulse-theme");
-        const initialTheme = savedTheme === "dark" ? "dark" : "light";
+        const initialTheme = savedTheme === "dark" || savedTheme === "light" ? savedTheme : "light";
         document.documentElement.setAttribute("data-theme", initialTheme);
         document.documentElement.style.colorScheme = initialTheme;
         document.querySelector('meta[name="theme-color"]').setAttribute(
           "content",
           initialTheme === "dark" ? "#030304" : "#f6f8fc"
         );
-        document.querySelector("#site-favicon").setAttribute("href", "/favicon.svg?v=white-tile-v11");
-      } catch {}
+      } catch {
+        document.documentElement.setAttribute("data-theme", "light");
+        document.documentElement.style.colorScheme = "light";
+      }
     </script>
     <title>Web Design &amp; Development Toronto | MSPixelPulse</title>
   </head>

@@ -59,6 +59,11 @@ html[data-theme] body .public-main .cs-page .hx-final h2 {
   text-wrap: balance;
 }
 
+/* The final call-to-action panel is light in light mode (home-experience.css). */
+html[data-theme="light"] body .public-main .cs-page .hx-final h2 {
+  color: var(--ink-strong);
+}
+
 html[data-theme] body .public-main .cs-page h3 {
   margin: 0;
   color: var(--ink-strong);

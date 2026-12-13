@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { publishedBlogPosts } from "../data/blogPosts.js";
-import { servicePages } from "../data/servicePages.js";
+import { publishedBlogPosts, readingTimeFor } from "../data/blogPosts.js";
+import { servicePages, servicePathForLabel } from "../data/servicePages.js";
 import { postWordCount } from "../components/blog/richText.js";
 
 // The Contact page preselects a service only when ?service= matches one of its
@@ -87,4 +87,20 @@ test("reading time reflects the article's length, not a hand-typed estimate", ()
     const minutes = Math.max(1, Math.round(postWordCount(post) / 220));
     assert.equal(post.readingTime, `${minutes} min read`, post.slug);
   }
+});
+
+// Independent of the catalogue: fixed fixtures whose word counts are known.
+test("reading time is about 220 words a minute, with a one-minute floor", () => {
+  const words = (count) => Array.from({ length: count }, () => "word").join(" ");
+  const fixture = (count) => ({ sections: [{ heading: "", body: words(count) }] });
+  assert.equal(readingTimeFor(fixture(100)), "1 min read");
+  assert.equal(readingTimeFor(fixture(660)), "3 min read");
+  assert.equal(readingTimeFor(fixture(1540)), "7 min read");
+});
+
+test("tag-based service mapping matches whole words, so Customer is not custom", () => {
+  assert.notEqual(servicePathForLabel("Customer trust"), "/services/web-development");
+  assert.notEqual(servicePathForLabel("Google reviews Customer trust Canada"), "/services/web-development");
+  assert.equal(servicePathForLabel("Custom software"), "/services/web-development");
+  assert.equal(servicePathForLabel("custom"), "/services/web-development");
 });

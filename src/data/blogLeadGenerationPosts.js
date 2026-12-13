@@ -9,7 +9,7 @@ const resources = {
   aiFeatures: {
     label: "Google: Optimizing for generative AI features",
     url: "https://developers.google.com/search/docs/fundamentals/ai-optimization-guide",
-    note: "Official guidance for AI Overviews and AI Mode, including eligibility, internal links, and measurement.",
+    note: "Official guidance on how AI Overviews and AI Mode use web content, and what site owners do and do not need to do.",
   },
   seoStarter: {
     label: "Google SEO Starter Guide",
@@ -680,8 +680,8 @@ const aiSearchPosts = [
     openingHeading: "Markup cannot make a weak answer more useful",
     challenge: "FAQ sections can help customers understand services, but schema eligibility and search presentation change over time. Adding hidden questions, promotional claims, or duplicated answers to chase a result feature creates maintenance and trust risk.",
     priorities: ["Publish questions that customers genuinely ask and answer them visibly.", "Use semantic headings and accessible accordion controls when interaction is needed.", "Add structured data only when the content and current feature rules support it.", "Validate markup and keep it synchronized with visible answers."],
-    steps: [{ title: "Build the content", body: "Collect real decision questions and write concise, accurate answers with links to deeper context." }, { title: "Review eligibility", body: "Check current Google documentation and choose only supported properties." }, { title: "Maintain parity", body: "Update or remove markup whenever the visible answer changes." }],
-    measurement: "Track reduced support questions, page engagement, internal continuation, validation errors, and search appearance. Rich results and AI inclusion are not guaranteed by FAQ markup.",
+    steps: [{ title: "Build the content", body: "Collect real decision questions and write concise, accurate answers with links to deeper context." }, { title: "Check current documentation", body: "Read Google's current structured data documentation before adding markup. Google removed the FAQ rich result in 2026, so FAQPage markup no longer changes how a page appears in Google Search." }, { title: "Maintain parity", body: "Update or remove markup whenever the visible answer changes." }],
+    measurement: "Track reduced support questions, page engagement, internal continuation, and whether visitors find the answers they need. Do not measure FAQ markup by search appearance: Google no longer shows FAQ rich results, and its AI features guide says no special markup is needed for AI Overviews or AI Mode.",
     nextStep: "Place each FAQ near the service or process it supports rather than creating one oversized site-wide question archive.",
     resourceKeys: ["aiFeatures", "helpfulContent", "searchConsole"],
     updatedAt: "2026-12-12",

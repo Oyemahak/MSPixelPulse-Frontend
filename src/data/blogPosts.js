@@ -685,7 +685,7 @@ function withCuratedLinks(post, titles) {
 }
 
 // Reading time from the article's real word count (about 220 words a minute).
-const readingTimeFor = (post) => `${Math.max(1, Math.round(postWordCount(post) / 220))} min read`;
+export const readingTimeFor = (post) => `${Math.max(1, Math.round(postWordCount(post) / 220))} min read`;
 
 // Unsplash descriptions are short sentences like "woman standing beside the
 // table"; they describe the photo itself, which is what alt text should do.

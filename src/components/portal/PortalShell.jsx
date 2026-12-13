@@ -7,10 +7,7 @@ import "@/portals/academy/academy-shell.css";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@/context/AuthContext.jsx";
-import {
-  useTheme,
-} from "@/lib/theme.js";
-import { queueAccountThemeSave } from "@/lib/accountTheme.js";
+import { useThemeChoice } from "@/lib/useThemeChoice.js";
 import NotificationCenter from "@/components/portal/NotificationCenter.jsx";
 import { studentNavigationPath, studentPages } from "@/portals/academy/studentNavigation.js";
 import {
@@ -166,8 +163,8 @@ function PortalNav({ links, pathname, onNavigate, label = "Portal navigation", c
 }
 
 export default function PortalShell({ children }) {
-  const { role, user, logout, updateUser } = useAuth();
-  const { theme, setTheme } = useTheme();
+  const { role, user, logout } = useAuth();
+  const { theme, chooseTheme } = useThemeChoice();
   const { pathname, search } = useLocation();
   const navigate = useNavigate();
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -247,14 +244,11 @@ export default function PortalShell({ children }) {
     if (themeBusy) return;
 
     const nextTheme = theme === "dark" ? "light" : "dark";
-    const userId = String(user?._id || "");
-    setTheme(nextTheme);
     setThemeBusy(true);
     setThemeError("");
 
     try {
-      const result = await queueAccountThemeSave(userId, nextTheme);
-      updateUser(result.user || { themePreference: nextTheme });
+      await chooseTheme(nextTheme);
     } catch {
       setThemeError("Theme changed on this device. Account sync will retry automatically.");
     } finally {

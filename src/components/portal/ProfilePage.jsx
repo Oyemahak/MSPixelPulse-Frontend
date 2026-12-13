@@ -22,10 +22,7 @@ import {
 
 import { useAuth } from "@/context/AuthContext.jsx";
 import { users } from "@/lib/api.js";
-import {
-  useTheme,
-} from "@/lib/theme.js";
-import { queueAccountThemeSave } from "@/lib/accountTheme.js";
+import { useThemeChoice } from "@/lib/useThemeChoice.js";
 import PresenceIndicator from "@/components/portal/PresenceIndicator.jsx";
 import { formatLocalDateTime } from "@/lib/messageTime.js";
 
@@ -222,8 +219,8 @@ export default function ProfilePage() {
 
   const {
     theme,
-    setTheme,
-  } = useTheme();
+    chooseTheme,
+  } = useThemeChoice();
 
   const [form, setForm] =
     useState(() =>
@@ -367,19 +364,10 @@ export default function ProfilePage() {
   async function changeTheme(
     value,
   ) {
-    const userId = String(user?._id || "");
-    setTheme(value);
     setError("");
 
     try {
-      const data = await queueAccountThemeSave(userId, value);
-
-      updateUser(
-        data.user || {
-          themePreference:
-            value,
-        },
-      );
+      await chooseTheme(value);
     } catch (requestError) {
       setError(
         requestError?.message ||

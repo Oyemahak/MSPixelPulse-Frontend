@@ -3,7 +3,7 @@ import { isPortalPath, portalPathForRole } from "@/lib/portalRoutes.js";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext.jsx";
-import { useTheme } from "@/lib/theme.js";
+import { useThemeChoice } from "@/lib/useThemeChoice.js";
 
 /* Icons */
 import {
@@ -40,7 +40,13 @@ function initials(name = "", email = "") {
 
 export default function AppHeader() {
   const { isAuthed, role, user, logout } = useAuth();
-  const { theme, toggleTheme, setTheme } = useTheme();
+  // Header switches are explicit choices: saved on this device and, when
+  // signed in, to the account (a failed save is retried by AccountThemeSync).
+  const { theme, chooseTheme } = useThemeChoice();
+  const setTheme = (next) => {
+    void chooseTheme(next).catch(() => {});
+  };
+  const toggleTheme = () => setTheme(theme === "dark" ? "light" : "dark");
   const actualIsDark = theme === "dark";
   const isDark = actualIsDark;
   const nav = useNavigate();

@@ -1,6 +1,6 @@
 // src/App.jsx
 // src/App.jsx
-import React, { Suspense, lazy, useEffect, useRef, useState } from "react";
+import React, { Suspense, lazy, useEffect, useState } from "react";
 import { Routes, Route, Navigate, useLocation, Outlet, useSearchParams } from "react-router-dom";
 import AppHeader from "./components/layout/AppHeader.jsx";
 import AppFooter from "./components/layout/AppFooter.jsx";
@@ -11,9 +11,11 @@ import AnalyticsManager from "@/components/AnalyticsManager.jsx";
 import { useAuth } from "@/context/AuthContext.jsx";
 import {
   getPendingAccountTheme,
+  readStoredDeviceTheme,
   ThemeProvider,
   useTheme,
 } from "@/lib/theme.js";
+import { decideAccountTheme } from "@/lib/themePreference.js";
 import { queueAccountThemeSave } from "@/lib/accountTheme.js";
 
 import { isPortalPath, portalPathForRole } from "@/lib/portalRoutes.js";
@@ -138,31 +140,26 @@ function ProtectedLayout() {
   return <Outlet />;
 }
 
+// Applies the signed-in account's theme only when decideAccountTheme() allows
+// it: never over an explicit choice made on this device (see the rule in
+// src/lib/themePreference.js). Also retries any unsaved explicit choice.
 function AccountThemeSync() {
   const { user, updateUser } = useAuth();
-  const { setTheme } = useTheme();
+  const { applyAccountTheme } = useTheme();
   const { pathname } = useLocation();
-  const syncedUserId = useRef("");
 
   useEffect(() => {
     const userId = String(user?._id || "");
+    if (!userId) return;
 
-    if (!userId) {
-      syncedUserId.current = "";
-      return;
-    }
+    const decision = decideAccountTheme({
+      device: readStoredDeviceTheme(),
+      accountTheme: user?.themePreference,
+      pendingTheme: getPendingAccountTheme(userId),
+    });
 
-    const pendingTheme = getPendingAccountTheme(userId);
-    const preferredTheme = pendingTheme || user?.themePreference;
-
-    if (!["light", "dark"].includes(preferredTheme)) return;
-
-    if (syncedUserId.current === userId) return;
-
-    syncedUserId.current = userId;
-
-    setTheme(preferredTheme);
-  }, [setTheme, user?._id, user?.themePreference]);
+    if (decision) applyAccountTheme(decision.theme, decision.source);
+  }, [applyAccountTheme, user?._id, user?.themePreference]);
 
   useEffect(() => {
     const userId = String(user?._id || "");

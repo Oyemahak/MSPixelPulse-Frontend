@@ -232,9 +232,21 @@
    comfortable tap area without changing the line layout. */
 .blog-back-link > a {
   display: inline-flex;
+  flex: none;
   min-width: 1.5rem;
   min-height: 1.75rem;
   align-items: center;
+}
+
+/* A long article title used to squeeze "Home" below its text width on
+   phones, so the word ran into its "/" separator. Only the title may shrink
+   and wrap; the links and separators keep their natural width. */
+.blog-back-link > span[aria-hidden="true"] {
+  flex: none;
+}
+
+.blog-back-link > span[aria-current="page"] {
+  min-width: 0;
 }
 
 .blog-article-byline a,
@@ -759,13 +771,18 @@
   }
 
   .blog-related-guides-grid a {
-    grid-template-columns: 7.5rem minmax(0, 1fr);
+    grid-template-columns: 8.5rem minmax(0, 1fr);
     align-items: center;
   }
 
+  /* Keep the cover's own 16:9 shape. Stretching it to the row height and
+     cropping to roughly square cut the words off covers that carry a title
+     ("ite enance", "eb application"). */
   .blog-related-guides-grid img {
-    height: 100%;
-    aspect-ratio: 4 / 3;
+    height: auto;
+    margin-left: 0.6rem;
+    border-radius: 0.6rem;
+    aspect-ratio: 16 / 9;
   }
 
   .blog-related-service {

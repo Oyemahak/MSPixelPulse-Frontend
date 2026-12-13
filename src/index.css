@@ -3184,11 +3184,6 @@ html:not([data-theme="dark"]) :is(.btn-glass, .btn-outline, .liquid-glass-button
     height: 1.8rem;
   }
 
-  .public-mobile-menu {
-    max-height: calc(100dvh - 5rem);
-    overflow-y: auto;
-  }
-
   .public-mobile-menu nav a,
   .public-mobile-menu nav button {
     min-height: 2.9rem;
@@ -4773,8 +4768,13 @@ html:not([data-theme="dark"]) body::after {
   display: none;
 }
 
+/* One height budget for the mobile menu: the screen minus the floating header
+   (its top offset and height), the sheet's own padding (0.5rem + 0.75rem) and
+   a 0.75rem gap above the bottom edge. The wrapper in AppHeader no longer
+   clips at a different height, so the last items stay reachable by scrolling
+   on short screens (320x640, phone landscape). */
 .public-mobile-menu {
-  max-height: calc(100dvh - 5.75rem);
+  max-height: calc(100dvh - var(--header-top, 0.75rem) - var(--header-height, 4rem) - 2rem);
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -5152,10 +5152,6 @@ html:not([data-theme="dark"]) body::after {
 
 
 @media (max-width: 640px) {
-  .public-mobile-menu {
-    max-height: calc(100dvh - 5.25rem);
-  }
-
 
 
 
@@ -6241,10 +6237,23 @@ html:not([data-theme="dark"]) .service-empty-state {
 }
 
 @media (max-width: 720px) {
+  /* Phones: heading, count and Reset share one row when they fit and wrap
+     as a unit when they do not. Stacking the count over "services" over
+     Reset (the old column layout) left a tall, ragged right edge at 320px. */
+  .service-filter-bar .project-filter-topline {
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 0.5rem;
+  }
+
   .service-filter-meta {
-    align-items: flex-end;
-    flex-direction: column;
-    gap: 0.35rem;
+    margin-left: auto;
+    gap: 0.6rem;
+  }
+
+  .service-filter-bar .project-filter-summary {
+    display: flex;
+    gap: 0.3rem;
   }
 
   .project-filter-row.service-filter-row {

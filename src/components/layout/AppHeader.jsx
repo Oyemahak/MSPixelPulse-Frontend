@@ -413,7 +413,9 @@ export default function AppHeader() {
         inert={!open}
         className={[
           "xl:hidden pointer-events-auto overflow-hidden transition-[max-height,opacity] duration-300",
-          open ? "max-h-[calc(100dvh-5.5rem)] opacity-100" : "max-h-0 opacity-0",
+          // Upper bound for the open animation only; .public-mobile-menu sets the
+          // real height and scrolls, so nothing is clipped here.
+          open ? "max-h-[100dvh] opacity-100" : "max-h-0 opacity-0",
         ].join(" ")}
       >
         <div className="site-mobile-sheet pt-2 pb-3">

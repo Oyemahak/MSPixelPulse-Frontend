@@ -2349,7 +2349,10 @@ html[data-theme] body .public-main .hx-lp-hero h1 {
   height: auto;
   aspect-ratio: 16 / 10;
   object-fit: cover;
-  object-position: top;
+  /* Most previews are 16:10 device mockups and are not cropped at all. The
+     wider homepage screenshots (AUREL FRAME is 1200x612) lose their sides:
+     anchor them left so the headline starts with its first letter. */
+  object-position: left top;
 }
 
 .hx-example span {

@@ -77,8 +77,8 @@ export default function AdminPortalVideo({ variant = "case-study", headingId = "
           <h2 id={headingId}>Prefer to make everyday updates yourself?</h2>
           <p>
             A website can come with its own private dashboard, so you can update content, services and photos without
-            waiting for a developer, and still ask us for help when you need it. The video shows the{" "}
-            <Link to={unityPath}>Unity &amp; Hope Home Care</Link> owner portal with sample data. A dashboard is optional
+            waiting for a developer, and still ask us for help when you need it. The video shows the Unity &amp; Hope Home
+            Care owner portal with sample data. A dashboard is optional
             custom work agreed in your written scope; without one, we make updates for you at $25 CAD per hour.
           </p>
           <Features />
@@ -87,6 +87,14 @@ export default function AdminPortalVideo({ variant = "case-study", headingId = "
               Request your free website demo
               <LuArrowRight aria-hidden="true" />
             </ButtonLink>
+            <Link
+              className="hx-text-link"
+              to={unityPath}
+              data-analytics-cta="view_case_study"
+              data-analytics-placement={placement}
+            >
+              See the Unity &amp; Hope project <LuArrowRight aria-hidden="true" />
+            </Link>
           </div>
         </div>
         <VideoPlayer {...adminPortalVideo} posterLoading="lazy" />

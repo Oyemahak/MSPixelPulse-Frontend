@@ -72,17 +72,29 @@ const HeroShowcase = lazy(() =>
 );
 
 // Industry showcase, "Your control" and trust points (below the fold): loaded
-// after the page has loaded, so their code, captures and stylesheet never
-// compete with the hero. The placeholder keeps roughly their height.
-function afterLoad() {
+// a moment after the page has loaded (like the hero devices on phones), or as
+// soon as the visitor scrolls, so their code, captures and stylesheets never
+// compete with the hero poster, the LCP element. The placeholder keeps
+// roughly their height until they arrive.
+function afterLoadOrScroll() {
   return new Promise((resolve) => {
-    const idle = () => ("requestIdleCallback" in window ? window.requestIdleCallback(resolve, { timeout: 1500 }) : resolve());
-    if (document.readyState === "complete") idle();
-    else window.addEventListener("load", idle, { once: true });
+    let done = false;
+    const go = () => {
+      if (done) return;
+      done = true;
+      window.removeEventListener("scroll", go);
+      resolve();
+    };
+    const later = () => {
+      window.addEventListener("scroll", go, { once: true, passive: true });
+      window.setTimeout(() => ("requestIdleCallback" in window ? window.requestIdleCallback(go, { timeout: 2000 }) : go()), 1500);
+    };
+    if (document.readyState === "complete") later();
+    else window.addEventListener("load", later, { once: true });
   });
 }
 const HomeShowcaseSections = lazy(() =>
-  afterLoad()
+  afterLoadOrScroll()
     .then(() => import("@/components/public/HomeShowcaseSections.jsx"))
     .catch(() => ({ default: () => null })),
 );

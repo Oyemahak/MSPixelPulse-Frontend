@@ -51,7 +51,7 @@ export const schoolAccessibilityPerformancePost = {
           columns: ["Employees in Ontario", "Public website must meet WCAG 2.0 Level AA?", "Other duties to know"],
           rows: [
             ["1 to 19", "Not required by the website rule", "Create accessibility policies; train staff and volunteers; tell the public you will provide accessible formats on request"],
-            ["20 to 49", "Not required by the website rule", "All of the above, plus file an accessibility compliance report every three years. The current deadline is 31 December 2026"],
+            ["20 to 49", "Not required by the website rule", "All of the above, plus file an accessibility compliance report every three years. The next report is due by 31 December 2026 for organizations that must file"],
             ["50 or more", "Yes", "All of the above, plus document your policies, post a multi-year accessibility plan on your website, and review it at least every five years"],
             ["Designated public sector", "Yes, at any size", "Compliance reports every two years"],
           ],

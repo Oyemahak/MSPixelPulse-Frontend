@@ -1,4 +1,6 @@
 import { moodleDeveloperBriefPost } from "./blogEducationPosts.js";
+import { checklist, table, ul } from "./blogBlocks.js";
+import { sources } from "./blogArticles/sources.js";
 
 const officialResources = {
   helpfulContent: {
@@ -53,13 +55,13 @@ const officialResources = {
   },
   privacyCanada: {
     label: "Office of the Privacy Commissioner of Canada",
-    url: "https://www.priv.gc.ca/en/privacy-topics/business-privacy/",
+    url: "https://www.priv.gc.ca/en/privacy-topics/privacy-for-businesses/",
     note: "Official Canadian privacy guidance for businesses handling personal information.",
   },
   merchantCenter: {
-    label: "Google Merchant Center",
-    url: "https://support.google.com/merchants/answer/188924",
-    note: "Official starting guidance for product data used across Google shopping experiences.",
+    label: "Google Merchant Center Help: Product data specification",
+    url: "https://support.google.com/merchants/answer/7052112",
+    note: "Official attribute requirements for product titles, prices, availability and identifiers.",
   },
   articleSchema: {
     label: "Google: Article structured data",
@@ -88,7 +90,7 @@ const postSpecs = [
     readingTime: "7 min read",
     excerpt:
       "AI Overviews and AI-assisted search do not require a secret new tactic. Clear services, original expertise, crawlable pages, useful evidence, and accurate business information still do the heavy lifting.",
-    seoTitle: "AI Search Optimization for Canadian Small Businesses | MSPixelPulse",
+    seoTitle: "AI Search Optimization for Canadian Small Businesses",
     metaDescription:
       "Learn practical AI search optimization for Canadian small businesses using helpful content, technical SEO, clear services, and trustworthy business information.",
     openingHeading: "Start with the same foundations that help people",
@@ -150,7 +152,7 @@ const postSpecs = [
     readingTime: "6 min read",
     excerpt:
       "Your profile can create discovery, but the linked website must continue the same promise with a focused landing experience, clear proof, and a useful contact path.",
-    seoTitle: "Turn Google Business Profile Visits into Website Leads | MSPixelPulse",
+    seoTitle: "Turn Google Business Profile Visits into Website Leads",
     metaDescription:
       "Connect Google Business Profile traffic to better website leads with accurate links, focused landing pages, clear services, proof, and mobile contact paths.",
     openingHeading: "Continue the customer's journey instead of restarting it",
@@ -171,6 +173,42 @@ const postSpecs = [
     measurement:
       "Compare profile interactions with website sessions, calls, completed forms, and qualified bookings. Use consistent campaign labels and judge quality, not only total clicks.",
     resources: [officialResources.localRanking, officialResources.searchConsole, officialResources.pageSpeed],
+    updatedAt: "2026-12-12",
+    extraResources: [sources.gbpPerformance, sources.ga4CampaignUrls],
+    extraSections: [
+      {
+        heading: "Tag the profile link so you can see what it brings",
+        blocks: [
+          "Without a tag, visits from your Business Profile are mixed in with ordinary Google search visits in Google Analytics, so you cannot tell whether the profile sends people who go on to contact you. Google Analytics reads three campaign parameters added to a link: utm_source, utm_medium and utm_campaign. Google's help page says you should always use all three.",
+          "A worked example for a fictional plumbing business. Instead of linking the profile to the bare home page, link it to the drain repair page and add a tag, built in four parts:",
+          ul([
+            "Start with the page address: **example.ca/drain-repair**",
+            "Add **?utm_source=google** to say where the visit came from.",
+            "Add **&utm_medium=organic** to separate it from paid ads, which you would tag differently.",
+            "Add **&utm_campaign=business-profile** as the label you will filter by in Analytics.",
+          ]),
+          "Join the four parts with no spaces and paste the result into the profile's website field. Use lower case and the same spelling every time; Analytics treats “Business-Profile” and “business-profile” as two campaigns.",
+        ],
+      },
+      {
+        heading: "Read the profile and the website numbers together",
+        blocks: [
+          "Each tool sees half of the journey. Google's Business Profile performance report shows how people found the profile and what they did there: views, the searches that showed it, and interactions such as calls, direction requests and website clicks. Analytics shows what those visitors did once they reached your website.",
+          table({
+            caption: "One monthly check across both tools (the counts are invented, to show how to read them)",
+            columns: ["Where to look", "Number", "What it tells you"],
+            rows: [
+              ["Profile: website clicks", "120", "People who chose the website over calling straight from the profile"],
+              ["Profile: calls", "45", "People who did not need the website at all. Keep the profile's phone number and hours correct"],
+              ["Analytics: sessions from the tagged link", "110", "Close to the website clicks, so the tag works. A big gap suggests a broken or untagged link"],
+              ["Analytics: forms sent from those sessions", "3", "The landing page is where people stop. Work on the page before the profile"],
+            ],
+            note: "The two tools count in different ways, so expect small differences. Look for large gaps and month-to-month trends, not exact matches.",
+          }),
+          "If profile calls are healthy but website visits rarely become inquiries, the profile is doing its job and the landing page is the weak link. The [website lead diagnostic](/blog/why-business-website-not-generating-leads) walks through how to find which part of the page to fix first.",
+        ],
+      },
+    ],
   },
   {
     slug: "brampton-web-design-conversion-checklist",
@@ -181,7 +219,7 @@ const postSpecs = [
     readingTime: "6 min read",
     excerpt:
       "A practical checklist for Brampton businesses that want clearer services, stronger mobile contact paths, trustworthy proof, and more qualified website inquiries.",
-    seoTitle: "Brampton Business Website Conversion Checklist | MSPixelPulse",
+    seoTitle: "Brampton Business Website Conversion Checklist",
     metaDescription:
       "Use this Brampton business website conversion checklist to improve service clarity, mobile UX, trust signals, forms, calls to action, and lead quality.",
     openingHeading: "Conversion starts with clarity, not pressure",
@@ -212,7 +250,7 @@ const postSpecs = [
     readingTime: "7 min read",
     excerpt:
       "Improve search visibility with genuinely useful service pages, accurate local information, internal links, technical hygiene, and content that reflects real customer questions.",
-    seoTitle: "Website Search Visibility for Mississauga Businesses | MSPixelPulse",
+    seoTitle: "Website Search Visibility for Mississauga Businesses",
     metaDescription:
       "A practical guide for Mississauga businesses improving search visibility through service pages, local accuracy, technical SEO, helpful content, and measurement.",
     openingHeading: "Build relevance around real services",
@@ -264,6 +302,41 @@ const postSpecs = [
     measurement:
       "Use both lab tools and field data when available. Track load experience together with engagement, completed forms, and errors because one performance number cannot describe the full journey.",
     resources: [officialResources.coreWebVitals, officialResources.pageSpeed, officialResources.searchConsole],
+    updatedAt: "2026-12-12",
+    extraSections: [
+      {
+        heading: "The three numbers and what “good” means",
+        blocks: [
+          "Google's Core Web Vitals are three measurements of how a page feels to a real visitor. Each has a published “good” threshold, assessed at the 75th percentile of real visits, so at least three in four visits should meet it.",
+          table({
+            caption: "Core Web Vitals “good” thresholds (web.dev)",
+            columns: ["Metric", "What it measures", "Good", "A common small-business cause of a poor score"],
+            rows: [
+              ["Largest Contentful Paint (LCP)", "How quickly the main content appears", "2.5 seconds or less", "A large, uncompressed hero photo or background video"],
+              ["Interaction to Next Paint (INP)", "How quickly the page responds to a tap or click", "200 milliseconds or less", "Several chat, booking, analytics and social scripts loading at once"],
+              ["Cumulative Layout Shift (CLS)", "How much the page jumps while loading", "0.1 or less", "Images without set dimensions, and cookie or promo banners pushed in late"],
+            ],
+          }),
+          "Each metric has its own checklist: [largest contentful paint and hero images](/blog/largest-contentful-paint-hero-image-checklist), [interaction to next paint](/blog/interaction-to-next-paint-business-website) and [cumulative layout shift](/blog/cumulative-layout-shift-small-business-site).",
+        ],
+      },
+      {
+        heading: "Read your own report in ten minutes",
+        blocks: [
+          checklist(
+            [
+              "Open PageSpeed Insights and test your most important page, usually a service page rather than the home page.",
+              "Look at the top section first. It shows field data from real visitors when Google has enough of it. Small sites often see “no data”, which is normal.",
+              "Check the mobile tab before desktop. Most local visitors arrive on a phone.",
+              "Use the lower, lab section for clues about causes, not as your score. Lab results change from run to run.",
+              "Fix the one metric that fails, then re-test after a few weeks of real visits.",
+            ],
+            "A ten-minute check",
+          ),
+          "A good result does not guarantee rankings or inquiries. It removes one reason a visitor might give up before they read what you offer.",
+        ],
+      },
+    ],
   },
   {
     slug: "accessible-website-design-ontario-businesses",
@@ -274,9 +347,9 @@ const postSpecs = [
     readingTime: "7 min read",
     excerpt:
       "Plan an accessible business website around readable content, keyboard use, contrast, forms, images, media, mobile layouts, and ongoing testing.",
-    seoTitle: "Accessible Website Design for Ontario Businesses | MSPixelPulse",
+    seoTitle: "Accessible Website Design for Ontario Businesses",
     metaDescription:
-      "A practical accessible website design guide for Ontario businesses covering WCAG, readable content, contrast, keyboard use, forms, media, mobile UX, and testing.",
+      "Accessible website design for Ontario businesses: which AODA rules apply by size, plus WCAG basics for contrast, keyboard use, forms, media and testing.",
     openingHeading: "Accessibility is part of a usable customer experience",
     challenge:
       "Accessibility is not a final checklist added after design. Choices about headings, contrast, labels, keyboard focus, media controls, error messages, motion, and responsive layouts affect whether people can understand and operate a website.",
@@ -295,6 +368,28 @@ const postSpecs = [
     measurement:
       "Track unresolved accessibility issues, form completion, keyboard blockers, contrast defects, content errors, and support feedback. Legal requirements can vary, so confirm current Ontario guidance for the specific organization.",
     resources: [officialResources.wcag, officialResources.ontarioAccessibility, officialResources.helpfulContent],
+    updatedAt: "2026-12-12",
+    extraResources: [sources.ontarioAccessibilityRules, sources.ontarioComplianceReport],
+    extraSections: [
+      {
+        heading: "Which Ontario rules apply to your business",
+        blocks: [
+          "Ontario's guidance says that since 1 January 2021, “a designated public sector organization” and “a business or non-profit organization with 50 or more employees” must make their public websites meet WCAG 2.0 Level AA. The rule applies to websites and web content published after 1 January 2012. Employee count, not revenue, decides what applies to a business.",
+          table({
+            caption: "AODA duties by number of employees in Ontario",
+            columns: ["Employees in Ontario", "Public website must meet WCAG 2.0 Level AA?", "Other duties to know"],
+            rows: [
+              ["1 to 19", "Not required by the website rule", "Create accessibility policies; train staff and volunteers; tell the public you will provide accessible formats on request"],
+              ["20 to 49", "Not required by the website rule", "All of the above, plus file an accessibility compliance report every three years. The next report is due by 31 December 2026 for organizations that must file"],
+              ["50 or more", "Yes", "All of the above, plus document your policies, post a multi-year accessibility plan on your website, and review it at least every five years"],
+              ["Designated public sector", "Yes, at any size", "Compliance reports every two years"],
+            ],
+            note: "Count full-time, part-time, seasonal and contract employees in Ontario. Sources: ontario.ca accessibility pages, checked 12 December 2026. This is general guidance, not legal advice.",
+          }),
+          "A smaller business that is not covered by the website rule still benefits from meeting it. Customers who use a keyboard, a screen reader or zoom are customers, and most accessibility fixes also make a site easier for everyone to use on a phone. A school-specific version of these rules, with a fuller fix list, is in [school website accessibility and performance in Ontario](/blog/school-website-accessibility-performance-ontario).",
+        ],
+      },
+    ],
   },
   {
     slug: "website-security-checklist-small-business-canada",
@@ -305,9 +400,9 @@ const postSpecs = [
     readingTime: "7 min read",
     excerpt:
       "Reduce common website risk with updates, backups, access control, HTTPS, secure forms, dependency review, monitoring, and a clear recovery plan.",
-    seoTitle: "Website Security Checklist for Canadian Small Businesses | MSPixelPulse",
+    seoTitle: "Website Security Checklist for Canadian Small Businesses",
     metaDescription:
-      "Use a practical website security checklist for Canadian small businesses covering updates, backups, access, HTTPS, forms, dependencies, monitoring, and recovery.",
+      "A website security checklist for Canadian small businesses: updates, backups, access, HTTPS, forms, dependencies, monitoring and recovery.",
     openingHeading: "Security needs an operating routine",
     challenge:
       "A website can be visually complete and still be exposed by outdated software, shared administrator accounts, weak recovery planning, leaked credentials, insecure integrations, or unmonitored forms.",
@@ -336,9 +431,9 @@ const postSpecs = [
     readingTime: "7 min read",
     excerpt:
       "Compare e-commerce platforms around catalog complexity, payments, taxes, shipping, editing, integrations, ownership, performance, and maintenance.",
-    seoTitle: "E-commerce Platform Guide for Canadian Small Businesses | MSPixelPulse",
+    seoTitle: "E-commerce Platform Guide for Canadian Small Businesses",
     metaDescription:
-      "Choose an e-commerce platform for a Canadian small business by comparing products, payments, taxes, shipping, editing, integrations, performance, and maintenance.",
+      "Choose an e-commerce platform for a Canadian small business by comparing products, payments, taxes, shipping, editing, integrations and upkeep.",
     openingHeading: "Choose around operations, not the logo on the platform",
     challenge:
       "A store platform affects daily product work, checkout, fulfillment, promotions, reporting, integrations, and maintenance. The cheapest starting plan can become expensive if the operating model requires many add-ons or custom work.",
@@ -367,7 +462,7 @@ const postSpecs = [
     readingTime: "7 min read",
     excerpt:
       "Build service pages that answer who the service is for, what is included, how the process works, what proof exists, and what the customer should do next.",
-    seoTitle: "Service Page Content Strategy for Local Businesses | MSPixelPulse",
+    seoTitle: "Service Page Content Strategy for Local Businesses",
     metaDescription:
       "Plan local-business service pages with clear intent, process, proof, FAQs, internal links, local context, calls to action, and useful SEO structure.",
     openingHeading: "A service page should help a customer make a decision",
@@ -491,7 +586,7 @@ const postSpecs = [
     readingTime: "6 min read",
     excerpt:
       "Use real team, location, product, and process photography to answer customer questions and strengthen trust without sacrificing privacy, accessibility, or performance.",
-    seoTitle: "Authentic Website Photography for Business Trust | MSPixelPulse",
+    seoTitle: "Authentic Website Photography for Business Trust",
     metaDescription:
       "Plan authentic business website photography with real teams, locations, products, consent, useful alt text, image optimization, and trust-focused placement.",
     openingHeading: "Use photography to prove something useful",
@@ -522,9 +617,9 @@ const postSpecs = [
     readingTime: "6 min read",
     excerpt:
       "Use reviews as current, attributable social proof while avoiding fake testimonials, misleading totals, inaccessible widgets, and stale screenshots.",
-    seoTitle: "How to Use Google Reviews on a Business Website | MSPixelPulse",
+    seoTitle: "How to Use Google Reviews on a Business Website",
     metaDescription:
-      "Use Google reviews on a business website with accurate attribution, current ratings, accessible presentation, moderation, performance, and trustworthy social proof.",
+      "Show Google reviews on a business website with accurate attribution, current ratings, accessible presentation, moderation and good performance.",
     openingHeading: "Treat reviews as evidence, not decoration",
     challenge:
       "Reviews can reduce uncertainty, but copied quotes, old screenshots, inflated totals, or inaccessible third-party widgets can weaken trust. The website should represent review information accurately and make the source clear.",
@@ -555,7 +650,7 @@ const postSpecs = [
       "Plan English and French website content with clear URL structure, human-reviewed translation, language switching, metadata, maintenance ownership, and accessibility.",
     seoTitle: "Bilingual Website Planning in Canada | MSPixelPulse",
     metaDescription:
-      "Plan an English-French Canadian website with language URLs, translation workflow, language switching, metadata, maintenance, accessibility, and search considerations.",
+      "Plan an English-French Canadian website: language URLs, translation workflow, language switching, metadata, accessibility and search.",
     openingHeading: "Treat each language as a complete customer experience",
     challenge:
       "A language toggle is not enough if translated pages are incomplete, navigation changes unpredictably, forms stay in one language, or updates reach only the primary version. Bilingual publishing needs an operating model.",
@@ -615,9 +710,9 @@ const postSpecs = [
     readingTime: "7 min read",
     excerpt:
       "Customers may call, navigate, compare, or learn directly from a search result. Keep business information accurate while giving the website a deeper reason to visit.",
-    seoTitle: "Zero-Click Search Strategy for Local Businesses | MSPixelPulse",
+    seoTitle: "Zero-Click Search Strategy for Local Businesses",
     metaDescription:
-      "Plan for zero-click local search with accurate business information, useful profile content, stronger website depth, branded demand, and qualified conversion measurement.",
+      "Plan for zero-click local search with accurate business details, useful profile content, deeper website pages and measurement of qualified inquiries.",
     openingHeading: "A no-click result can still create a business outcome",
     challenge:
       "Some customers complete an action directly from a map, profile, featured result, or AI-assisted answer. The website still matters as the controlled place for deeper service detail, proof, comparison, policies, and conversion.",
@@ -677,7 +772,7 @@ const postSpecs = [
     readingTime: "7 min read",
     excerpt:
       "Connect website inquiries to a CRM with clear purpose, minimal data, secure handling, useful validation, ownership, and tested failure paths.",
-    seoTitle: "Website Form and CRM Integration Planning Guide | MSPixelPulse",
+    seoTitle: "Website Form and CRM Integration Planning Guide",
     metaDescription:
       "Plan a website form and CRM integration with minimal data collection, labels, validation, consent, secure handling, ownership, testing, and privacy review.",
     openingHeading: "Automate the handoff without hiding responsibility",
@@ -741,7 +836,7 @@ const postSpecs = [
       "Refresh content when facts, customer questions, services, examples, links, or intent have changed—not simply to make a page appear newer.",
     seoTitle: "Website Content Refresh Strategy | MSPixelPulse",
     metaDescription:
-      "Use a practical website content refresh strategy to update facts, intent, examples, links, metadata, internal links, and customer answers without fake freshness.",
+      "A website content refresh strategy: update facts, examples, links, metadata and customer answers without faking freshness.",
     openingHeading: "A useful refresh changes the value of the page",
     challenge:
       "Changing a publication date without improving the content can mislead readers. A real refresh corrects outdated facts, strengthens original experience, answers new questions, removes weak sections, and improves the complete customer journey.",
@@ -803,7 +898,7 @@ const postSpecs = [
       "Plan a modern small-business website around audience, services, proof, mobile journeys, accessibility, search, privacy, maintenance, and measurable customer outcomes.",
     seoTitle: "Small Business Website Planning Guide 2026 | MSPixelPulse",
     metaDescription:
-      "Plan a small-business website for 2026 across audience, services, content, mobile UX, accessibility, AI search, privacy, performance, maintenance, and measurement.",
+      "Plan a small-business website for 2026: audience, services, content, mobile UX, accessibility, AI search, privacy, speed, upkeep and measurement.",
     openingHeading: "Start with the business and customer decision",
     challenge:
       "Trends can influence expectations, but a website still needs a clear purpose. The strongest plan identifies who the website helps, what they need to understand, which actions matter, and how the business will keep information accurate after launch.",
@@ -832,11 +927,14 @@ export const growthBlogPosts = postSpecs.map((post) => ({
   aiAssisted: true,
   publishedAt: post.publishedAt || "2026-07-25",
   updatedAt: post.updatedAt || post.publishedAt || "2026-07-25",
+  resources: [...(post.resources || []), ...(post.extraResources || [])],
   sections: post.sections || [
     {
       heading: post.openingHeading,
       body: post.challenge,
     },
+    // Articles revised in the December 2026 audit add sourced sections here.
+    ...(post.extraSections || []),
     {
       heading: "What to prioritize",
       bullets: post.priorities,

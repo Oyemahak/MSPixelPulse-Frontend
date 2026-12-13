@@ -29,7 +29,7 @@ export const sources = {
   },
   ontarioPrivateSchools: {
     label: "Ontario: Private schools",
-    url: "https://www.ontario.ca/page/private-schools-0",
+    url: "https://www.ontario.ca/page/private-schools",
     note: "Ministry of Education overview: requirements, inspections, OSSD credits, and what parents are told to ask.",
   },
   wcagOverview: {
@@ -114,12 +114,12 @@ export const sources = {
   },
   opcConsent: {
     label: "Privacy Commissioner of Canada: Guidelines for obtaining meaningful consent",
-    url: "https://www.priv.gc.ca/en/privacy-topics/collecting-personal-information/consent/gl_omc_201805/",
+    url: "https://www.priv.gc.ca/en/privacy-topics/privacy-for-businesses/appropriate-handling-of-personal-information/collecting-personal-information-and-consent/consent/gl_omc_201805/",
     note: "Consent principles, including the position on children under 13 and parental consent.",
   },
   opcBreach: {
     label: "Privacy Commissioner of Canada: What you need to know about mandatory breach reporting",
-    url: "https://www.priv.gc.ca/en/privacy-topics/business-privacy/breaches-and-safeguards/privacy-breaches-at-your-business/gd_pb_201810/",
+    url: "https://www.priv.gc.ca/en/privacy-topics/privacy-for-businesses/privacy-breaches-at-your-business/gd_pb_201810/",
     note: "Reporting, notification and two-year record-keeping duties after a breach.",
   },
   stripeCa: {
@@ -152,6 +152,16 @@ export const sources = {
     url: "https://support.google.com/analytics/answer/9267568?hl=en",
     note: "How to mark the actions that matter to the business, such as a form submission.",
   },
+  ga4CampaignUrls: {
+    label: "Google Analytics Help: Collect campaign data with custom URLs",
+    url: "https://support.google.com/analytics/answer/10917952?hl=en",
+    note: "The utm_source, utm_medium and utm_campaign parameters and how Analytics reports them.",
+  },
+  gbpPerformance: {
+    label: "Google Business Profile Help: Understand your performance and insights",
+    url: "https://support.google.com/business/answer/9918094?hl=en",
+    note: "What the profile's views, searches and interactions (calls, directions, website clicks) mean.",
+  },
   wordpressUpdating: {
     label: "WordPress: Updating WordPress",
     url: "https://developer.wordpress.org/advanced-administration/upgrade/upgrading/",
@@ -169,7 +179,7 @@ export const sources = {
   },
   excelLimits: {
     label: "Microsoft Support: Excel specifications and limits",
-    url: "https://support.microsoft.com/en-us/office/excel-specifications-and-limits-1672b34d-7043-467e-8e27-269d656771c3",
+    url: "https://support.microsoft.com/en-us/excel/excel-specifications-and-limits",
     note: "Official worksheet size and shared-workbook limits.",
   },
   airtablePricing: {
@@ -184,7 +194,7 @@ export const sources = {
   },
   suitedashPricing: {
     label: "SuiteDash: Pricing",
-    url: "https://www.suitedash.com/pricing/",
+    url: "https://suitedash.com/pricing/",
     note: `Example of flat-rate client portal software pricing (${CHECKED}).`,
   },
 };

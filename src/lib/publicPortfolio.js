@@ -91,11 +91,13 @@ function normalizePublicProjectRecord(project = {}, curatedProject = null) {
   const merged = {
     ...curatedProject,
     ...normalized,
-    stack: normalized.stack.length ? normalized.stack : curatedProject.stack,
+    // `factsVerified` records carry release-checked services and stack (for
+    // example a corrected website builder); a stale API record must not undo them.
+    stack: curatedProject.factsVerified ? curatedProject.stack : normalized.stack.length ? normalized.stack : curatedProject.stack,
     // Curated release-tested destinations win over stale API records.
     live: curatedProject.live || normalized.live,
     repo: normalized.repo || curatedProject.repo,
-    services: normalized.services.length ? normalized.services : curatedProject.services,
+    services: curatedProject.factsVerified ? curatedProject.services : normalized.services.length ? normalized.services : curatedProject.services,
     features: normalized.features.length ? normalized.features : curatedProject.features,
     overview: normalized.overview || curatedProject.overview,
     result: normalized.result || curatedProject.result,

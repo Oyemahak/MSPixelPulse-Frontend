@@ -362,8 +362,9 @@ export default function ProjectDetail() {
                   ))}
                 </ul>
                 <p className="cs-verified">
-                  Every statement on this page was checked against the live site or the project source on{" "}
-                  {formatDate(study.verifiedOn)}. No traffic, ranking or revenue results are claimed.
+                  Every statement on this page was checked against{" "}
+                  {study.verifiedAgainst || "the live site or the project source"} on {formatDate(study.verifiedOn)}. No
+                  traffic, ranking or revenue results are claimed.
                 </p>
               </Section>
 

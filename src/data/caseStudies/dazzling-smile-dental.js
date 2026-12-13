@@ -64,4 +64,5 @@ export default {
     "No inner pages, live behaviour or results can be verified at this time.",
   ],
   verifiedOn: "2026-12-12",
+  verifiedAgainst: "an Internet Archive copy of the home page from April 2025",
 };

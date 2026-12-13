@@ -183,6 +183,9 @@ export const projects = [
     websiteType: "Business Website",
     platform: "WordPress",
     stack: ["WordPress", "Elementor", "Contact Form 7"],
+    // Services and stack were corrected from an archived copy of the site; the
+    // API record still names Wix, so these values must win (publicPortfolio.js).
+    factsVerified: true,
     live: "",
     thumb: "/projects/mockups/dazzling-smile-dental.webp",
     imageAlt: "Illustrative dental clinic website image; not a capture of the Dazzling Smile website",

@@ -237,3 +237,19 @@ test("private GitHub repositories are never linked from public project pages", a
     assert.ok(!/restaurant-orders/.test(project.operationsRepo || ""), project.slug);
   }
 });
+
+test("a stale API record cannot undo release-verified services and stack", () => {
+  const staleApi = {
+    _id: "dazzling-api",
+    slug: "dazzling-smile-dental",
+    projectClassification: "live",
+    platform: "Wix",
+    technologies: ["Wix", "Local SEO", "Responsive Design"],
+    servicesProvided: ["Wix website setup", "Local SEO structure", "Responsive review"],
+  };
+  const merged = normalizePublicProjects([staleApi]).find((project) => project.slug === "dazzling-smile-dental");
+  assert.ok(merged, "Dazzling Smile stays published");
+  assert.equal(merged.platform, "WordPress");
+  assert.ok(!merged.stack.some((item) => /wix/i.test(item)), `stack still names Wix: ${merged.stack}`);
+  assert.ok(!merged.services.some((item) => /wix/i.test(item)), `services still name Wix: ${merged.services}`);
+});

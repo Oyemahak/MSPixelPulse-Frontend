@@ -735,6 +735,11 @@ html[data-theme] body .public-main .cs-hero h1 {
   font-size: 0.84rem;
 }
 
+/* Keep the page still while the screenshot viewer is open. */
+html:has(dialog.cs-lightbox[open]) {
+  overflow: hidden;
+}
+
 .cs-lightbox {
   width: min(94vw, 76rem);
   max-width: none;

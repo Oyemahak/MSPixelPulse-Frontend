@@ -1,6 +1,7 @@
 import { site } from "./site.js";
 import { pricingFaqs } from "./plans.js";
 import { freeDemoFaqs } from "./freeDemo.js";
+import { caseStudyFor } from "./caseStudies/index.js";
 
 const absolute = (path = "/") => (path.startsWith("http") ? path : `${site.url}${path}`);
 export const organizationId = `${site.url}/#organization`;
@@ -104,7 +105,7 @@ export const seoPages = {
         { name: "Website projects", path: "/projects" },
       ]),
     ],
-    lastModified: "2026-08-27",
+    lastModified: "2026-12-12",
   },
   services: {
     path: "/services",
@@ -345,7 +346,7 @@ export function projectSeo(project) {
     canonical: path,
     image: project.thumb,
     component: "src/pages/ProjectDetail.jsx",
-    lastModified: project.lastModified || seoReleaseDate,
+    lastModified: [project.lastModified || seoReleaseDate, caseStudyFor(project.slug)?.verifiedOn].filter(Boolean).sort().at(-1),
     jsonLd: [
       {
         "@context": "https://schema.org",

@@ -373,7 +373,7 @@ function renderProjectSnapshot(project) {
     <section><h2>Responsive design</h2>${paragraphs(study.responsive)}</section>
     <section><h2>Accessibility considerations</h2><ul>${listItems(study.accessibility)}</ul></section>
     <section><h2>Challenges and solutions</h2><ul>${study.challenges.map((item) => `<li><strong>Challenge:</strong> ${escapeHtml(item.challenge)} <strong>Solution:</strong> ${escapeHtml(item.solution)}</li>`).join("")}</ul></section>
-    <section><h2>Outcome</h2><ul>${listItems(study.outcome)}</ul><p>Checked against the live site or project source on ${escapeHtml(study.verifiedOn)}. No traffic, ranking or revenue results are claimed.</p></section>`
+    <section><h2>Outcome</h2><ul>${listItems(study.outcome)}</ul><p>Checked against ${escapeHtml(study.verifiedAgainst || "the live site or project source")} on ${escapeHtml(study.verifiedOn)}. No traffic, ranking or revenue results are claimed.</p></section>`
     : `<section><h2>Overview</h2><p>${escapeHtml(project.overview || "")}</p><p>${escapeHtml(project.result || "")}</p></section>`;
   const operations = project.operationsUrl
     ? `<section><h2>One platform, two connected experiences</h2><h3>Customer experience</h3><ul>${listItems(project.customerExperience)}</ul><h3>Operations experience</h3><ul>${listItems(project.operationsExperience)}</ul><p><a href="${escapeHtml(project.live)}">Restaurant demo</a> · <a href="${escapeHtml(project.operationsUrl)}">Operations dashboard demo</a></p><p>Owner-protected dashboard. Public demo access uses an isolated workspace. No real payments or food delivery.</p></section>`

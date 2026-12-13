@@ -83,7 +83,7 @@ export default function Projects() {
           eyebrow="Portfolio"
           eyebrowIcon={LuSparkles}
           title="Web design work and demos for small businesses."
-          description="Every project is labelled for what it is: client work, the founder's in-house work, or a demo or concept for a fictional business. Each case study is written from the live site and the project source."
+          description="Every project is labelled for what it is: client work, the founder's in-house work, or a demo or concept for a fictional business. Each case study is written from the live site and the project source, or from archived public records where neither is available."
         />
 
         <dl className="cs-stats" aria-label="Portfolio at a glance">

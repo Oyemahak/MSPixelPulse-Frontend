@@ -214,7 +214,7 @@ export default function FreeWebsiteDemo() {
             </div>
             <div className="hx-lp-hero-visual">
               {freeDemoPromoVideo ? (
-                <VideoPlayer {...freeDemoPromoVideo} />
+                <VideoPlayer {...freeDemoPromoVideo} posterLoading="eager" />
               ) : (
                 <figure className="hx-lp-photo">
                   <img

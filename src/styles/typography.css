@@ -482,7 +482,7 @@ html[data-theme] body .public-main .svc-cta .svc-cta-button,
   .cs-category, .cs-chip, .cs-card-flag, .cs-card-industry, .hx-badge, .hx-showcase-tab-label, .svc-label,
   .service-catalogue-category, .blog-card-pillar, .blog-popular-rank, .blog-section-nav-label,
   .blog-card-meta, .blog-article-labels, .blog-article-tags, .blog-hero-meta, .service-catalogue-tags,
-  .pricing-card-topline, .project-filter-summary, .svc-group-count, .hx-video-duration
+  .pricing-card-topline, .project-filter-summary, .svc-group-count
 ),
 .public-main :is(
   .cs-category, .cs-chip, .blog-card-meta, .blog-article-labels, .blog-article-tags, .blog-hero-meta,

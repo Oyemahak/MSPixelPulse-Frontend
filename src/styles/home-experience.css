@@ -24,24 +24,38 @@ html[data-theme="dark"] {
 
 /* ── Hero ──────────────────────────────────────────────────────────────── */
 
+/* The footage stays visible: the overlay is light overall and darkens only
+   behind the copy (a soft scrim on .hx-hero-copy), so white text keeps AA
+   contrast over the brightest frames. If the video is skipped or fails, the
+   poster image fills the same layer, and the base colour sits under both. */
+/* Phones and tablets: the footage is a band at the top (people stay in
+   view) that fades into the hero's base colour, and the copy sits mostly
+   below it. Laptops and up: full-bleed footage, copy left, showcase right. */
 .hx-hero {
+  --hx-hero-band: clamp(19rem, 44svh, 26rem);
   position: relative;
   isolation: isolate;
   display: grid;
   align-items: end;
-  min-height: clamp(35rem, 88svh, 48rem);
   margin-top: -5rem;
   overflow: hidden;
   border-radius: 0 0 1.5rem 1.5rem;
-  background: #0a1222;
+  background: linear-gradient(180deg, #0b1424 0%, #0c1a33 60%, #10224a 100%);
   color: #ffffff;
 }
 
 @media (min-width: 768px) {
   .hx-hero {
     margin-top: -6rem;
-    align-items: center;
     border-radius: 0 0 2.25rem 2.25rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hx-hero {
+    align-items: center;
+    min-height: clamp(38rem, 86svh, 46rem);
+    background: #0b1424;
   }
 }
 
@@ -60,10 +74,35 @@ html[data-theme="dark"] {
   z-index: -1;
 }
 
+@media (max-width: 1023px) {
+  .hx-hero-media {
+    height: var(--hx-hero-band);
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 62%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 0%, #000 62%, transparent 100%);
+  }
+}
+
+/* Framing: phones use the vertical cut (subjects in the upper half, copy
+   below). Wider screens use the 16:9 cut; where it is cropped, keep the
+   people on the right, away from the copy. */
 .hx-hero-poster,
 .hx-hero-video {
   object-fit: cover;
-  object-position: center;
+  object-position: 50% 14%;
+}
+
+@media (min-width: 768px) {
+  .hx-hero-poster,
+  .hx-hero-video {
+    object-position: 60% 22%;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hx-hero-poster,
+  .hx-hero-video {
+    object-position: 64% 30%;
+  }
 }
 
 .hx-hero-video {
@@ -76,89 +115,140 @@ html[data-theme="dark"] {
 }
 
 .hx-hero-shade {
-  background:
-    linear-gradient(180deg, rgba(6, 11, 24, 0.72) 0%, rgba(6, 11, 24, 0.5) 34%, rgba(6, 11, 24, 0.9) 100%);
+  background: linear-gradient(180deg, rgba(6, 11, 24, 0.4) 0%, rgba(6, 11, 24, 0.04) 30%, rgba(6, 11, 24, 0.08) 60%, rgba(6, 11, 24, 0.55) 100%);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .hx-hero-shade {
     background:
-      linear-gradient(90deg, rgba(6, 11, 24, 0.92) 0%, rgba(6, 11, 24, 0.74) 42%, rgba(6, 11, 24, 0.28) 100%),
-      linear-gradient(180deg, rgba(6, 11, 24, 0.55) 0%, transparent 28%, transparent 70%, rgba(6, 11, 24, 0.6) 100%);
+      linear-gradient(90deg, rgba(6, 11, 24, 0.66) 0%, rgba(6, 11, 24, 0.5) 32%, rgba(6, 11, 24, 0.2) 52%, rgba(6, 11, 24, 0.04) 72%, rgba(6, 11, 24, 0.1) 100%),
+      linear-gradient(180deg, rgba(6, 11, 24, 0.4) 0%, transparent 22%, transparent 62%, rgba(6, 11, 24, 0.55) 100%);
   }
 }
 
 .hx-hero-inner {
   position: relative;
   width: 100%;
-  padding-top: 7.5rem;
-  padding-bottom: 5.5rem;
+  padding-top: calc(var(--hx-hero-band) - 4.5rem);
+  padding-bottom: 5rem;
 }
 
 @media (min-width: 768px) {
   .hx-hero-inner {
-    padding-top: 9rem;
-    padding-bottom: 7rem;
+    padding-top: calc(var(--hx-hero-band) - 3.5rem);
+    padding-bottom: 5.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hx-hero-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
+    gap: clamp(2rem, 4vw, 4.5rem);
+    align-items: center;
+    padding-top: 8.5rem;
+    padding-bottom: 6.5rem;
   }
 }
 
 .hx-hero-copy {
-  max-width: 46rem;
+  position: relative;
+  max-width: 34rem;
+}
+
+/* Scrim: darkest right behind the words, fading out well before the
+   footage's subjects. Follows the copy at every breakpoint. */
+.hx-hero-copy::before {
+  position: absolute;
+  inset: -20% -30% -30% -45%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(farthest-side, rgba(6, 11, 24, 0.62), rgba(6, 11, 24, 0.56) 50%, rgba(6, 11, 24, 0.34) 76%, transparent);
+  content: "";
+  pointer-events: none;
+}
+
+@media (min-width: 1024px) {
+  .hx-hero-copy {
+    max-width: 35rem;
+  }
 }
 
 .hx-hero-eyebrow {
   display: inline-flex;
   align-items: center;
   margin: 0 0 1.1rem;
-  padding: 0.4rem 0.8rem;
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  padding: 0.42rem 0.8rem;
+  border: 1px solid rgba(255, 255, 255, 0.24);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.1);
-  color: #dbe7ff;
-  font-size: 0.72rem;
-  font-weight: 750;
-  letter-spacing: 0.09em;
-  line-height: 1.2;
+  background: rgba(6, 11, 24, 0.38);
+  color: #e3ecff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.25;
   text-transform: uppercase;
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
 }
 
 html[data-theme] body .public-main .hx-hero h1 {
+  max-width: none;
   margin: 0;
   color: #ffffff;
-  font-size: clamp(2.2rem, 1.1rem + 4.2vw, 4rem);
-  font-weight: 800;
-  line-height: 1.06;
-  letter-spacing: -0.032em;
+  font-size: var(--type-display);
+  font-weight: var(--weight-display);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+  text-shadow: 0 2px 24px rgba(6, 11, 24, 0.35);
   text-wrap: balance;
 }
 
+/* Two statements, one per line; the second wraps greedily so it reads
+   "Make your business / stand out." rather than splitting "Make your". */
+html[data-theme] body .public-main .hx-hero h1 span {
+  display: block;
+  text-wrap: wrap;
+}
+
 .hx-hero-lead {
-  max-width: 39rem;
-  margin: 1.25rem 0 0;
-  color: rgba(255, 255, 255, 0.88);
-  font-size: clamp(1.02rem, 0.95rem + 0.4vw, 1.2rem);
+  max-width: 34rem;
+  margin: 1.15rem 0 0;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: var(--type-lead);
   line-height: 1.6;
+  text-shadow: 0 1px 12px rgba(6, 11, 24, 0.45);
+  text-wrap: pretty;
+}
+
+.hx-hero-sub {
+  max-width: 34rem;
+  margin: 0.6rem 0 0;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: var(--type-small, 0.9375rem);
+  line-height: 1.55;
+  text-shadow: 0 1px 10px rgba(6, 11, 24, 0.5);
 }
 
 .hx-hero-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
-  margin-top: 1.9rem;
+  margin-top: 1.75rem;
 }
 
 html[data-theme] body .public-main .hx-hero .hx-hero-secondary {
-  border-color: rgba(255, 255, 255, 0.34);
-  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.4);
+  background: rgba(6, 11, 24, 0.32);
   color: #ffffff;
   box-shadow: none;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
 
 html[data-theme] body .public-main .hx-hero .hx-hero-secondary:hover {
-  border-color: rgba(255, 255, 255, 0.6);
-  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.7);
+  background: rgba(6, 11, 24, 0.5);
 }
 
 .hx-hero .btn svg {
@@ -173,8 +263,9 @@ html[data-theme] body .public-main .hx-hero .hx-hero-secondary:hover {
   align-items: center;
   gap: 0.4rem 1rem;
   margin: 1.1rem 0 0;
-  color: rgba(255, 255, 255, 0.8);
-  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: var(--type-note, 0.875rem);
+  text-shadow: 0 1px 10px rgba(6, 11, 24, 0.5);
 }
 
 .hx-hero-note > svg {
@@ -185,18 +276,173 @@ html[data-theme] body .public-main .hx-hero .hx-hero-secondary:hover {
 
 .hx-hero-watch {
   display: inline-flex;
+  min-height: 1.75rem;
   align-items: center;
   gap: 0.4rem;
   color: #ffffff;
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: underline;
-  text-decoration-color: rgba(255, 255, 255, 0.45);
+  text-decoration-color: rgba(255, 255, 255, 0.5);
   text-underline-offset: 0.25em;
 }
 
 .hx-hero-watch svg {
   width: 0.95rem;
   height: 0.95rem;
+}
+
+/* Showcase: real captures of published projects, frameless until the
+   device artwork ships (see HeroShowcase.jsx). Desktop and laptop only. */
+.hx-hero-showcase-stage {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .hx-hero-showcase-stage {
+    position: relative;
+    display: block;
+    align-self: end;
+    width: 100%;
+    max-width: 31rem;
+    aspect-ratio: 31 / 20;
+    margin-left: auto;
+  }
+}
+
+.hx-hero-showcase-item {
+  position: absolute;
+  margin: 0;
+}
+
+.hx-hero-showcase-item--desktop {
+  top: 0;
+  left: 0;
+  width: 86%;
+}
+
+.hx-hero-showcase-item--phone {
+  right: 0;
+  bottom: -1.25rem;
+  width: 23%;
+}
+
+.hx-hero-showcase-screen,
+.hx-hero-showcase-device-screen {
+  overflow: hidden;
+  background: #0b1424;
+}
+
+.hx-hero-showcase-screen {
+  border-radius: 0.85rem;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.16),
+    0 30px 60px -22px rgba(0, 0, 0, 0.7),
+    0 12px 24px -12px rgba(0, 0, 0, 0.45);
+}
+
+.hx-hero-showcase-item--phone .hx-hero-showcase-screen {
+  border-radius: 1.15rem;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.22),
+    0 0 0 5px rgba(6, 11, 24, 0.55),
+    0 28px 50px -18px rgba(0, 0, 0, 0.75);
+}
+
+.hx-hero-showcase-screen img,
+.hx-hero-showcase-device-screen img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+.hx-hero-showcase-item--desktop .hx-hero-showcase-screen {
+  aspect-ratio: 16 / 10;
+}
+
+.hx-hero-showcase-item--phone .hx-hero-showcase-screen {
+  aspect-ratio: 9 / 18;
+}
+
+/* Device artwork slot: the capture sits in the screen rect, the frame on top. */
+.hx-hero-showcase-device {
+  position: relative;
+}
+
+.hx-hero-showcase-device-screen {
+  position: absolute;
+}
+
+.hx-hero-showcase-device-frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+
+.hx-hero-showcase-item figcaption {
+  margin-top: 0.7rem;
+}
+
+.hx-hero-showcase-item--phone figcaption {
+  display: flex;
+  justify-content: flex-end;
+  white-space: nowrap;
+}
+
+.hx-hero-showcase-tag {
+  display: inline-flex;
+  flex: none;
+  min-height: 2rem;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  background: rgba(6, 11, 24, 0.55);
+  color: #ffffff;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.2;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  transition: background 160ms ease, border-color 160ms ease;
+}
+
+.hx-hero-showcase-tag span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hx-hero-showcase-tag small {
+  flex: none;
+  color: #bcd3ff;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.hx-hero-showcase-tag svg {
+  width: 0.85rem;
+  height: 0.85rem;
+  flex: none;
+}
+
+.hx-hero-showcase-tag:hover {
+  border-color: rgba(255, 255, 255, 0.45);
+  background: rgba(6, 11, 24, 0.75);
+}
+
+.hx-hero-showcase-tag:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+/* The phone caption sits under a narrow card: show the label only. */
+.hx-hero-showcase-item--phone .hx-hero-showcase-tag span {
+  display: none;
 }
 
 .hx-hero-toggle {
@@ -232,10 +478,25 @@ html[data-theme] body .public-main .hx-hero .hx-hero-secondary:hover {
   height: 1.05rem;
 }
 
+/* Phones and tablets: on the footage band, clear of the copy. */
+@media (max-width: 1023px) {
+  .hx-hero-toggle {
+    top: calc(var(--hx-hero-band) - 8rem);
+    bottom: auto;
+  }
+}
+
 @media (min-width: 768px) {
   .hx-hero-toggle {
     right: 2rem;
-    bottom: 5rem;
+  }
+}
+
+/* Laptops and up: top right, over the footage and clear of the showcase. */
+@media (min-width: 1024px) {
+  .hx-hero-toggle {
+    top: 7rem;
+    bottom: auto;
   }
 }
 
@@ -1048,8 +1309,19 @@ html[data-theme="light"] .hx-final-contact {
   }
 
   .hx-split--video {
-    grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    align-items: start;
   }
+
+  /* Line the heading up with the player, not with player + caption. */
+  .hx-split--video > .hx-heading {
+    padding-top: clamp(1rem, 4vw, 4rem);
+  }
+}
+
+/* The promo section needs less air than a full content section. */
+.hx-section--video {
+  padding-block: clamp(2.5rem, 1.5rem + 3.5vw, 4.5rem);
 }
 
 .hx-media-card {
@@ -1493,6 +1765,8 @@ html[data-theme="light"] .hx-final-contact {
 
 /* ── Video player ──────────────────────────────────────────────────────── */
 
+/* The frame is a branded panel (never black), the designed poster covers it
+   until the first frame is playing, then fades away. */
 .hx-video {
   margin: 0;
 }
@@ -1500,9 +1774,12 @@ html[data-theme="light"] .hx-final-contact {
 .hx-video-frame {
   position: relative;
   overflow: hidden;
+  container: hx-video / inline-size;
   border: 1px solid var(--surface-border);
-  border-radius: 1.4rem;
-  background: #05080f;
+  border-radius: 1.25rem;
+  background:
+    radial-gradient(120% 90% at 20% 15%, rgba(59, 130, 246, 0.28), transparent 60%),
+    linear-gradient(140deg, #0d1c3a 0%, #0a1630 55%, #10264d 100%);
   box-shadow: var(--surface-shadow);
   aspect-ratio: 16 / 9;
 }
@@ -1525,55 +1802,126 @@ html[data-theme="light"] .hx-final-contact {
 }
 
 .hx-video-frame video {
-  background: #05080f;
+  position: absolute;
+  inset: 0;
+  background: transparent;
   object-fit: contain;
 }
 
 .hx-video-start {
-  position: relative;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
   padding: 0;
   border: 0;
   background: none;
   cursor: pointer;
+  transition: opacity 420ms ease, visibility 0s linear 0s;
+}
+
+.hx-video-frame:is([data-state="playing"], [data-state="ready"]) .hx-video-start {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 420ms ease, visibility 0s linear 420ms;
 }
 
 .hx-video-start img {
+  position: relative;
   object-fit: cover;
+}
+
+.hx-video-placeholder {
+  position: absolute;
+  top: 1.1rem;
+  left: 1.25rem;
+  display: grid;
+  gap: 0.3rem;
+  max-width: 60%;
+  color: #ffffff;
+  font-size: clamp(1rem, 0.8rem + 1vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  text-align: left;
+}
+
+.hx-video-placeholder small {
+  color: #a5c8ff;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .hx-video-start::after {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(6, 11, 24, 0.05), rgba(6, 11, 24, 0.45));
+  background: linear-gradient(180deg, rgba(6, 11, 24, 0) 55%, rgba(6, 11, 24, 0.38));
   content: "";
 }
 
-.hx-video-play {
+.hx-video-cta {
   position: absolute;
-  top: 50%;
-  left: 50%;
+  bottom: clamp(0.65rem, 0.4rem + 1vw, 1.1rem);
+  left: clamp(0.65rem, 0.4rem + 1vw, 1.1rem);
   z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.3rem 0.85rem 0.3rem 0.3rem;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  background: rgba(6, 11, 24, 0.62);
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1;
+  box-shadow: 0 14px 32px -12px rgba(6, 11, 24, 0.6);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  transition: background 200ms ease, border-color 200ms ease;
+}
+
+.hx-video-play {
+  position: relative;
   display: grid;
-  width: 4.5rem;
-  height: 4.5rem;
+  width: clamp(2.5rem, 2.1rem + 1.2vw, 3rem);
+  height: clamp(2.5rem, 2.1rem + 1.2vw, 3rem);
+  flex: none;
   place-items: center;
   border-radius: 999px;
   background: #ffffff;
   color: #1d4ed8;
-  box-shadow: 0 18px 40px rgba(6, 11, 24, 0.45);
-  transform: translate(-50%, -50%);
   transition: transform 220ms var(--ease-out);
 }
 
 .hx-video-play svg {
-  width: 1.6rem;
-  height: 1.6rem;
-  margin-left: 0.2rem;
+  width: 42%;
+  height: 42%;
+  margin-left: 8%;
   fill: currentColor;
+  transition: opacity 160ms ease;
+}
+
+.hx-video-duration {
+  color: rgba(255, 255, 255, 0.78);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.hx-video-cta-label + .hx-video-duration::before {
+  margin-right: 0.6rem;
+  color: rgba(255, 255, 255, 0.4);
+  content: "·";
+}
+
+.hx-video-start:hover .hx-video-cta {
+  border-color: rgba(255, 255, 255, 0.45);
+  background: rgba(6, 11, 24, 0.8);
 }
 
 .hx-video-start:hover .hx-video-play {
-  transform: translate(-50%, -50%) scale(1.07);
+  transform: scale(1.06);
 }
 
 .hx-video-start:focus-visible {
@@ -1581,46 +1929,85 @@ html[data-theme="light"] .hx-final-contact {
   outline-offset: -4px;
 }
 
-.hx-video-duration {
+/* Buffering after the press: the play icon becomes a quiet ring. */
+.hx-video-frame[data-state="loading"] .hx-video-play svg {
+  opacity: 0;
+}
+
+.hx-video-frame[data-state="loading"] .hx-video-play::after {
   position: absolute;
-  right: 0.85rem;
-  bottom: 0.85rem;
-  z-index: 1;
-  padding: 0.25rem 0.55rem;
-  border-radius: 0.5rem;
-  background: rgba(6, 11, 24, 0.78);
-  color: #ffffff;
-  font-size: 0.78rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
+  inset: 26%;
+  border: 2.5px solid rgba(29, 78, 216, 0.2);
+  border-top-color: #1d4ed8;
+  border-radius: 999px;
+  content: "";
+}
+
+/* Small players (phones): icon and duration only. */
+@container hx-video (max-width: 26rem) {
+  .hx-video-cta {
+    right: 0.6rem;
+    bottom: 0.6rem;
+    left: auto;
+    gap: 0.45rem;
+    padding: 0.2rem 0.65rem 0.2rem 0.2rem;
+    font-size: 0.8125rem;
+  }
+
+  .hx-video-play {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  .hx-video-cta-label {
+    display: none;
+  }
+
+  .hx-video-cta-label + .hx-video-duration::before {
+    content: none;
+  }
 }
 
 .hx-video figcaption {
   display: grid;
-  gap: 0.2rem;
-  margin-top: 0.8rem;
+  gap: 0.25rem;
+  margin-top: 0.9rem;
   color: var(--ink-strong);
-  font-size: 0.95rem;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.hx-video figcaption strong {
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 .hx-video figcaption span {
+  max-width: 62ch;
   color: var(--ink-soft);
-  font-size: 0.82rem;
-  line-height: 1.45;
+  font-size: 0.8125rem;
+  line-height: 1.5;
 }
 
 .hx-video-transcript {
-  margin-top: 0.6rem;
+  margin-top: 0.5rem;
   color: var(--ink-muted);
-  font-size: 0.92rem;
+  font-size: 0.9375rem;
   line-height: 1.65;
 }
 
 .hx-video-transcript summary {
+  display: inline-flex;
+  min-height: 2rem;
+  align-items: center;
   width: fit-content;
   color: var(--hx-accent);
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
+}
+
+.hx-video-transcript[open] {
+  max-width: 68ch;
 }
 
 .hx-video-transcript p {
@@ -1884,6 +2271,36 @@ html[data-theme] body .public-main .hx-lp-hero h1 {
   .hx-showcase-frame img,
   .hx-showcase-copy {
     animation: hx-fade 420ms ease both;
+  }
+
+  @keyframes hx-hero-float {
+    from {
+      transform: translateY(0);
+    }
+
+    to {
+      transform: translateY(-0.5rem);
+    }
+  }
+
+  .hx-hero-showcase-item {
+    animation:
+      hx-rise 900ms var(--ease-out) 260ms both,
+      hx-hero-float 7s ease-in-out 1.2s infinite alternate;
+  }
+
+  .hx-hero-showcase-item--phone {
+    animation-delay: 420ms, 2.6s;
+  }
+
+  @keyframes hx-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .hx-video-frame[data-state="loading"] .hx-video-play::after {
+    animation: hx-spin 900ms linear infinite;
   }
 
   .hx-will-reveal {

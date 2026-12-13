@@ -19,6 +19,7 @@ import Feedback from "@/components/Feedback.jsx";
 import { usePublicPortfolio } from "@/hooks/usePublicPortfolio.js";
 import Meta from "@/components/Meta.jsx";
 import ContactActions from "@/components/ContactActions.jsx";
+import HeroShowcase from "@/components/public/HeroShowcase.jsx";
 import HeroVideo from "@/components/public/HeroVideo.jsx";
 import VideoPlayer from "@/components/public/VideoPlayer.jsx";
 import { ButtonLink } from "@/components/ui/Button.jsx";
@@ -180,11 +181,14 @@ export default function Home() {
           <div className="hx-hero-copy">
             <p className="hx-hero-eyebrow">Toronto web design and development agency</p>
             <h1 id="home-hero-title">
-              Web design and development that helps your business get seen, trusted and chosen.
+              <span>Build your brand.</span> <span>Make your business stand out.</span>
             </h1>
             <p className="hx-hero-lead">
-              MSPixelPulse designs, builds and looks after websites, school platforms and custom business systems for
-              small businesses and organizations across Toronto, Brampton, the GTA and Canada.
+              Professional websites, memorable brand experiences and powerful digital solutions designed to help your
+              business make a lasting impression.
+            </p>
+            <p className="hx-hero-sub">
+              Web design and development for small businesses and organizations across Toronto, Brampton and the GTA.
             </p>
             <div className="hx-hero-actions">
               <Link
@@ -194,7 +198,7 @@ export default function Home() {
                 data-analytics-placement="home_hero"
               >
                 <LuSparkles aria-hidden="true" />
-                Get your free website demo
+                Get Your Free Website Demo
               </Link>
               <Link
                 className="btn btn-lg hx-hero-secondary"
@@ -202,7 +206,7 @@ export default function Home() {
                 data-analytics-cta="view_work"
                 data-analytics-placement="home_hero"
               >
-                See our work
+                Explore Our Work
                 <LuArrowRight aria-hidden="true" />
               </Link>
             </div>
@@ -215,6 +219,7 @@ export default function Home() {
               )}
             </p>
           </div>
+          <HeroShowcase />
         </Container>
       </section>
 
@@ -395,7 +400,7 @@ export default function Home() {
 
       {/* ── Agency video ─────────────────────────────────────── */}
       {agencyPromoVideo && (
-        <section data-reveal className="hx-section" id="agency-video" aria-labelledby="home-video-title">
+        <section data-reveal className="hx-section hx-section--video" id="agency-video" aria-labelledby="home-video-title">
           <Container>
             <div className="hx-split hx-split--video">
               <header className="hx-heading">

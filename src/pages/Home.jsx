@@ -35,8 +35,12 @@ import { projectCardSummary } from "@/lib/projectCardSummary.js";
 import { useScrollReveal } from "@/hooks/useScrollReveal.js";
 
 // Desktop-only decoration: loaded on demand so phones never download it and
-// the capture catalogue stays out of the main bundle.
-const HeroShowcase = lazy(() => import("@/components/public/HeroShowcase.jsx"));
+// the capture catalogue stays out of the main bundle. If its chunk fails to
+// load (e.g. an old page after a deploy), it renders nothing, so the hero copy
+// and buttons always stay up.
+const HeroShowcase = lazy(() =>
+  import("@/components/public/HeroShowcase.jsx").catch(() => ({ default: () => null })),
+);
 const SHOWCASE_QUERY = "(min-width: 1024px)";
 
 function useMediaQuery(query) {
@@ -243,6 +247,7 @@ export default function Home() {
             </Suspense>
           )}
         </Container>
+        <p className="hx-hero-credit">Background footage: stock actors</p>
       </section>
 
       {/* ── Proof strip ──────────────────────────────────────── */}

@@ -94,6 +94,17 @@ export default function HeroVideo({ media, className = "" }) {
     }
   }
 
+  // The rest of the hero's motion (the floating project cards) runs only
+  // while the background video plays, so the one pause control stops it all.
+  useEffect(() => {
+    const hero = wrapRef.current?.closest(".hx-hero");
+    if (!hero) return undefined;
+    hero.dataset.heroMotion = ready && !paused ? "playing" : "paused";
+    return () => {
+      delete hero.dataset.heroMotion;
+    };
+  }, [ready, paused]);
+
   const source = variant ? media[variant] : null;
 
   // The pause control is rendered beside (not inside) the media layer: the

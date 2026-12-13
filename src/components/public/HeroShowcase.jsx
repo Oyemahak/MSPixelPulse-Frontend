@@ -78,29 +78,39 @@ export default function HeroShowcase({ frames = {} }) {
   const items = SLOTS.map(resolveSlot).filter(Boolean).map((item) => ({ ...item, frame: frames[item.role] }));
   if (items.length < 2) return null;
   const [desktop, phone] = items;
+  // One shared label ("Client project") reads as a heading for the links;
+  // if the projects differ, each link carries its own.
+  const shared = items.every((item) => item.label === desktop.label) ? desktop.label : "";
 
+  // A self-contained card, set below the people in the background footage
+  // (see .hx-hero-showcase-* in home-experience.css), so a project label never
+  // sits beside a stock actor.
   return (
-    <div className="hx-hero-showcase-stage" aria-label="Recent websites by MSPixelPulse" role="group">
-      <figure className="hx-hero-showcase-item hx-hero-showcase-item--desktop">
-        <Capture item={desktop} sizes="(min-width: 1280px) 34rem, 28rem" />
-        <figcaption>
-          <Link to={desktop.href} className="hx-hero-showcase-tag">
-            <span>{desktop.title}</span>
-            <small>{desktop.label}</small>
-            <LuArrowUpRight aria-hidden="true" />
-          </Link>
-        </figcaption>
-      </figure>
-      <figure className="hx-hero-showcase-item hx-hero-showcase-item--phone">
-        <Capture item={phone} />
-        <figcaption>
-          <Link to={phone.href} className="hx-hero-showcase-tag">
-            <span>{phone.title}</span>
-            <small>{phone.label}</small>
-            <LuArrowUpRight aria-hidden="true" />
-          </Link>
-        </figcaption>
-      </figure>
+    <div className="hx-hero-showcase-stage">
+      <div className="hx-hero-showcase-panel" role="group" aria-label="Recent websites by MSPixelPulse">
+        <div className="hx-hero-showcase-caption">
+          {shared && <p className="hx-hero-showcase-kind">{shared}s</p>}
+          <ul>
+            {items.map((item) => (
+              <li key={item.slug}>
+                <Link to={item.href} className="hx-hero-showcase-link">
+                  {item.title}
+                  {shared ? <span className="sr-only">, {shared.toLowerCase()}</span> : <small>{item.label}</small>}
+                  <LuArrowUpRight aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="hx-hero-showcase-visual">
+          <div className="hx-hero-showcase-item hx-hero-showcase-item--desktop">
+            <Capture item={desktop} sizes="(min-width: 1280px) 26rem, 22rem" />
+          </div>
+          <div className="hx-hero-showcase-item hx-hero-showcase-item--phone">
+            <Capture item={phone} />
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

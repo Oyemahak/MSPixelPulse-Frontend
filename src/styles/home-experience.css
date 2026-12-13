@@ -98,10 +98,24 @@ html[data-theme="dark"] {
   }
 }
 
+/* Laptops and up: the footage is height-fitted on the right (16:9 at the
+   hero's height, never wider than the hero) and fades into the base colour
+   on the left. So the people always sit right of the copy, and their faces
+   always end above 56% of the hero's height, where the showcase card starts.
+   Where the hero is narrower than 16:9, the crop trims the right edge. */
 @media (min-width: 1024px) {
+  .hx-hero-media {
+    left: auto;
+    width: auto;
+    max-width: 100%;
+    aspect-ratio: 16 / 9;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 clamp(6rem, 16%, 15rem));
+    mask-image: linear-gradient(90deg, transparent 0, #000 clamp(6rem, 16%, 15rem));
+  }
+
   .hx-hero-poster,
   .hx-hero-video {
-    object-position: 64% 30%;
+    object-position: 18% 50%;
   }
 }
 
@@ -147,6 +161,7 @@ html[data-theme="dark"] {
 @media (min-width: 1024px) {
   .hx-hero-inner {
     display: grid;
+    align-self: stretch;
     grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
     gap: clamp(2rem, 4vw, 4.5rem);
     align-items: center;
@@ -295,8 +310,18 @@ html[data-theme] body .public-main .hx-hero .hx-hero-secondary:hover {
   height: 0.95rem;
 }
 
-/* Showcase: real captures of published projects, frameless until the
-   device artwork ships (see HeroShowcase.jsx). Desktop and laptop only. */
+/* Showcase: real captures of published projects in a small card, frameless
+   until the device artwork ships (see HeroShowcase.jsx). Laptops and up only.
+
+   The card sits below the people in the footage, never beside or over a
+   face: the footage is height-fitted (see .hx-hero-media), so every face in
+   the poster and the loop ends above 56% of the hero's height. The stage is
+   the grid's right column stretched to the hero minus the inner padding
+   (8.5rem top, 6.5rem bottom), so 56% of the hero is 56cqh + 0.56 × 15rem −
+   8.5rem = 56cqh − 0.1rem in stage units; the card never reaches above
+   1rem below that. It sits just above the pause control and the
+   stock-footage credit, which clear the proof strip that overlaps the
+   hero's bottom edge. */
 .hx-hero-showcase-stage {
   display: none;
 }
@@ -305,12 +330,39 @@ html[data-theme] body .public-main .hx-hero .hx-hero-secondary:hover {
   .hx-hero-showcase-stage {
     position: relative;
     display: block;
-    align-self: end;
-    width: 100%;
-    max-width: 31rem;
-    aspect-ratio: 31 / 20;
-    margin-left: auto;
+    align-self: stretch;
+    container: hx-stage / size;
   }
+
+  .hx-hero-showcase-panel {
+    /* Capture height: what is left of the stage below the faces (down to
+       just above the credit), or what the column width allows beside the
+       caption. */
+    --hx-shot: min(calc(44cqh - 2.7rem), calc((100cqw - 13.3rem) / 1.88), 14rem);
+    position: absolute;
+    right: 0;
+    /* Just above the pause control and credit (hero bottom − 6.75rem); at
+       its tallest the card reaches up to 56cqh + 0.9rem, 1rem below the
+       faces. */
+    bottom: 0.25rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.7rem 0.7rem 0.7rem 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 1.15rem;
+    background: rgba(6, 11, 24, 0.66);
+    box-shadow: 0 30px 60px -28px rgba(0, 0, 0, 0.75);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+}
+
+.hx-hero-showcase-visual {
+  position: relative;
+  width: calc(var(--hx-shot) * 1.88);
+  height: var(--hx-shot);
+  flex: none;
 }
 
 .hx-hero-showcase-item {
@@ -321,13 +373,13 @@ html[data-theme] body .public-main .hx-hero .hx-hero-secondary:hover {
 .hx-hero-showcase-item--desktop {
   top: 0;
   left: 0;
-  width: 86%;
+  width: calc(var(--hx-shot) * 1.6);
 }
 
 .hx-hero-showcase-item--phone {
   right: 0;
-  bottom: -1.25rem;
-  width: 23%;
+  bottom: 0;
+  width: calc(var(--hx-shot) * 0.46);
 }
 
 .hx-hero-showcase-screen,
@@ -337,19 +389,18 @@ html[data-theme] body .public-main .hx-hero .hx-hero-secondary:hover {
 }
 
 .hx-hero-showcase-screen {
-  border-radius: 0.85rem;
+  border-radius: 0.6rem;
   box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.16),
-    0 30px 60px -22px rgba(0, 0, 0, 0.7),
-    0 12px 24px -12px rgba(0, 0, 0, 0.45);
+    0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 18px 36px -18px rgba(0, 0, 0, 0.7);
 }
 
 .hx-hero-showcase-item--phone .hx-hero-showcase-screen {
-  border-radius: 1.15rem;
+  border-radius: 0.85rem;
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.22),
-    0 0 0 5px rgba(6, 11, 24, 0.55),
-    0 28px 50px -18px rgba(0, 0, 0, 0.75);
+    0 0 0 4px rgba(6, 11, 24, 0.7),
+    0 18px 36px -14px rgba(0, 0, 0, 0.75);
 }
 
 .hx-hero-showcase-screen img,
@@ -386,67 +437,79 @@ html[data-theme] body .public-main .hx-hero .hx-hero-secondary:hover {
   pointer-events: none;
 }
 
-.hx-hero-showcase-item figcaption {
-  margin-top: 0.7rem;
-}
-
-.hx-hero-showcase-item--phone figcaption {
-  display: flex;
-  justify-content: flex-end;
-  white-space: nowrap;
-}
-
-.hx-hero-showcase-tag {
-  display: inline-flex;
+/* "Client projects" with one link per project. */
+.hx-hero-showcase-caption {
+  width: 10.5rem;
   flex: none;
-  min-height: 2rem;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.3rem 0.7rem;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 999px;
-  background: rgba(6, 11, 24, 0.55);
-  color: #ffffff;
   font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.hx-hero-showcase-kind {
+  margin: 0 0 0.45rem;
+  color: #bcd3ff;
+  font-size: 0.6875rem;
   font-weight: 600;
-  line-height: 1.2;
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  transition: background 160ms ease, border-color 160ms ease;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
-.hx-hero-showcase-tag span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.hx-hero-showcase-caption ul {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.hx-hero-showcase-tag small {
-  flex: none;
+.hx-hero-showcase-link {
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.35);
+  text-underline-offset: 0.2em;
+}
+
+.hx-hero-showcase-link small {
+  display: block;
   color: #bcd3ff;
   font-size: 0.75rem;
   font-weight: 500;
 }
 
-.hx-hero-showcase-tag svg {
-  width: 0.85rem;
-  height: 0.85rem;
-  flex: none;
+.hx-hero-showcase-link svg {
+  display: inline;
+  width: 0.8rem;
+  height: 0.8rem;
+  margin-left: 0.2rem;
+  vertical-align: -0.1em;
 }
 
-.hx-hero-showcase-tag:hover {
-  border-color: rgba(255, 255, 255, 0.45);
-  background: rgba(6, 11, 24, 0.75);
+.hx-hero-showcase-link:hover {
+  text-decoration-color: currentColor;
 }
 
-.hx-hero-showcase-tag:focus-visible {
+.hx-hero-showcase-link:focus-visible {
+  border-radius: 0.25rem;
   outline: 3px solid #93c5fd;
   outline-offset: 2px;
 }
 
-/* The phone caption sits under a narrow card: show the label only. */
-.hx-hero-showcase-item--phone .hx-hero-showcase-tag span {
-  display: none;
+/* Stock-footage credit: always shown with the footage (or its poster). */
+.hx-hero-credit {
+  position: absolute;
+  z-index: 2;
+  margin: 0;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(6, 11, 24, 0.62);
+  color: #dbe6fb;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
 
 .hx-hero-toggle {
@@ -496,11 +559,33 @@ html[data-theme] body .public-main .hx-hero .hx-hero-secondary:hover {
   }
 }
 
-/* Laptops and up: top right, over the footage and clear of the showcase. */
+/* Laptops and up: bottom right, below the faces in the footage, beside
+   the credit and under the showcase card. */
 @media (min-width: 1024px) {
   .hx-hero-toggle {
-    top: 7rem;
-    bottom: auto;
+    right: max(2rem, calc((100% - 80rem) / 2 + 2rem));
+    bottom: 3.4rem;
+  }
+}
+
+/* The credit sits beside the pause control: on the footage band on phones
+   and tablets, bottom right (under the showcase card) from laptops up. */
+.hx-hero-credit {
+  top: calc(var(--hx-hero-band) - 7.3rem);
+  right: 4.25rem;
+}
+
+@media (min-width: 768px) {
+  .hx-hero-credit {
+    right: 5.25rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hx-hero-credit {
+    top: auto;
+    right: max(5.25rem, calc((100% - 80rem) / 2 + 5.25rem));
+    bottom: 4.1rem;
   }
 }
 
@@ -1812,22 +1897,90 @@ html[data-theme="light"] .hx-final-contact {
   object-fit: contain;
 }
 
-.hx-video-start {
+/* The cover (poster, play button and any error message) stays up until the
+   video is actually playing, including when it fails to load. */
+.hx-video-cover {
   position: absolute;
   inset: 0;
   z-index: 1;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
   transition: opacity 420ms ease, visibility 0s linear 0s;
 }
 
-.hx-video-frame:is([data-state="playing"], [data-state="ready"]) .hx-video-start {
+.hx-video-frame[data-state="playing"] .hx-video-cover {
   visibility: hidden;
   opacity: 0;
   pointer-events: none;
   transition: opacity 420ms ease, visibility 0s linear 420ms;
+}
+
+.hx-video-start {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+/* Failed to load: the poster stays, with a short message and the transcript. */
+.hx-video-error {
+  position: absolute;
+  bottom: clamp(0.65rem, 0.4rem + 1vw, 1.1rem);
+  left: clamp(0.65rem, 0.4rem + 1vw, 1.1rem);
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.85rem;
+  max-width: calc(100% - 1.3rem);
+  padding: 0.6rem 0.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 0.85rem;
+  background: rgba(6, 11, 24, 0.86);
+  color: #ffffff;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  box-shadow: 0 14px 32px -12px rgba(6, 11, 24, 0.6);
+}
+
+.hx-video-error:focus {
+  outline: none;
+}
+
+.hx-video-error:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+.hx-video-error p {
+  margin: 0;
+  font-weight: 600;
+}
+
+.hx-video-error :is(a, button) {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #bfdbfe;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+
+.hx-video-error :is(a, button):hover {
+  color: #ffffff;
+}
+
+.hx-video-error :is(a, button):focus-visible {
+  border-radius: 0.25rem;
+  outline: 3px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+.hx-video-frame[data-state="error"] .hx-video-cta {
+  display: none;
 }
 
 .hx-video-start img {
@@ -2295,6 +2448,16 @@ html[data-theme] body .public-main .hx-lp-hero h1 {
 
   .hx-hero-showcase-item--phone {
     animation-delay: 420ms, 2.6s;
+  }
+
+  /* The float runs only while the background video plays, so the hero's
+     pause control (and a video that never starts) stops all hero motion. */
+  .hx-hero .hx-hero-showcase-item {
+    animation-play-state: running, paused;
+  }
+
+  .hx-hero[data-hero-motion="playing"] .hx-hero-showcase-item {
+    animation-play-state: running, running;
   }
 
   @keyframes hx-spin {

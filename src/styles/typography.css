@@ -1,0 +1,526 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   Site typography system.
+
+   One family (Geist, self-hosted, variable 100–900, Latin subset) and one
+   responsive type scale for every public page. Loaded last so it is the
+   single place that decides font sizes, weights, tracking, line heights and
+   text measures on public pages. Colour lives in the other stylesheets; this
+   file never sets colour.
+
+   Scale (rem at 16px root; clamp() grows fluidly between ~390px and ~1440px):
+     display  32 → 52px  homepage and landing-page hero H1
+     h1       30 → 44px  every other page H1
+     h2       26 → 36px  section headings
+     h2-sm    22 → 28px  headings inside articles, case studies and CTA cards
+     h3       17 → 19px  card and list titles
+     h3-lg    19 → 24px  featured card titles
+     lead     17 → 19px  intro paragraphs under an H1
+     body     16 → 17px  running text
+     prose    17 → 18px  long-form article text
+     small    15px       card text and supporting copy
+     note     14px       notes, captions, fine print
+     eyebrow  12px       uppercase labels
+   ───────────────────────────────────────────────────────────────────────── */
+
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../assets/fonts/geist-latin-wght-normal.woff2") format("woff2-variations"),
+    url("../assets/fonts/geist-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Local Arial scaled to Geist's width and vertical metrics, so text keeps
+   its size and line breaks while the web font loads (no layout shift). */
+@font-face {
+  font-family: "Geist Fallback";
+  src: local("Arial"), local("ArialMT"), local("Helvetica");
+  size-adjust: 104.6%;
+  ascent-override: 96.1%;
+  descent-override: 28.2%;
+  line-gap-override: 0%;
+}
+
+:root {
+  --font-sans: "Geist", "Geist Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial,
+    sans-serif;
+
+  --type-display: clamp(2rem, 1.25rem + 2.2vw, 3.25rem);
+  --type-h1: clamp(1.875rem, 1.35rem + 1.55vw, 2.75rem);
+  --type-h2: clamp(1.625rem, 1.2rem + 1vw, 2.25rem);
+  --type-h2-sm: clamp(1.375rem, 1.2rem + 0.5vw, 1.75rem);
+  --type-h3: clamp(1.0625rem, 1rem + 0.2vw, 1.1875rem);
+  --type-h3-lg: clamp(1.1875rem, 1.05rem + 0.45vw, 1.5rem);
+  --type-lead: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --type-body: clamp(1rem, 0.97rem + 0.12vw, 1.0625rem);
+  --type-prose: clamp(1.0625rem, 1.02rem + 0.15vw, 1.125rem);
+  --type-small: 0.9375rem;
+  --type-note: 0.875rem;
+  --type-eyebrow: 0.75rem;
+  --type-button: 0.9375rem;
+  --type-button-lg: 1rem;
+
+  --weight-display: 600;
+  --weight-heading: 600;
+  --weight-strong: 600;
+  --weight-label: 600;
+  --weight-button: 600;
+
+  --leading-display: 1.06;
+  --leading-h1: 1.1;
+  --leading-h2: 1.16;
+  --leading-h3: 1.3;
+  --leading-body: 1.65;
+  --leading-tight-body: 1.55;
+
+  --tracking-display: -0.035em;
+  --tracking-h1: -0.03em;
+  --tracking-h2: -0.025em;
+  --tracking-h3: -0.012em;
+  --tracking-eyebrow: 0.08em;
+  --tracking-button: -0.005em;
+
+  --measure-display: 18ch;
+  --measure-h1: 22ch;
+  --measure-h2: 26ch;
+  --measure-body: 68ch;
+
+  /* Existing public-system.css hooks now point at the scale. */
+  --public-h1-size: var(--type-h1);
+  --public-h1-weight: var(--weight-heading);
+  --public-h1-line-height: var(--leading-h1);
+}
+
+html {
+  font-family: var(--font-sans);
+  font-optical-sizing: auto;
+  text-rendering: optimizeLegibility;
+}
+
+/* ── Headings ──────────────────────────────────────────────────────────── */
+
+/* Safety net: no public heading is heavier than the system weight. */
+.public-main :is(h1, h2, h3, h4, h5, h6),
+.public-main :is(h1, h2, h3, h4).font-black,
+.public-main .font-black,
+.public-main .font-extrabold {
+  font-weight: var(--weight-heading);
+}
+
+.public-main :is(h1, h2, h3) {
+  text-wrap: balance;
+}
+
+/* H1 on every page except the heroes below. */
+.public-main h1,
+.public-main h1[class],
+.public-page-title,
+.blog-page .blog-hero-copy .public-page-title,
+.blog-hero-copy h1,
+.blog-page .blog-hero-copy h1,
+.blog-article-header h1,
+.pricing-page h1,
+.not-found-card h1,
+html[data-theme] body .public-main .cs-hero h1 {
+  font-size: var(--type-h1);
+  font-weight: var(--weight-heading);
+  line-height: var(--leading-h1);
+  letter-spacing: var(--tracking-h1);
+}
+
+/* Long left-aligned page titles read better on two or three short lines. */
+.public-page-hero:not(.public-page-hero--center) .public-page-title,
+.svc-hero-copy .public-page-title {
+  max-width: var(--measure-h1);
+}
+
+.public-page-hero--center .public-page-title {
+  max-width: 28ch;
+  margin-inline: auto;
+}
+
+/* Landing-page heroes (free website demo, free website audit). */
+html[data-theme] body .public-main .hx-lp-hero h1 {
+  max-width: var(--measure-display);
+  font-size: var(--type-display);
+  font-weight: var(--weight-display);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+}
+
+/* Section headings. */
+.public-section-title,
+html[data-theme] body .public-main .hx-heading h2,
+html[data-theme] body .public-main .hx-founder h2,
+html[data-theme] body .public-main :is(.hx-demo, .hx-final) h2,
+html[data-theme] body .public-main .cs-page .hx-final h2,
+.about-approach-intro h2,
+.about-work-copy h2,
+.svc-h2,
+.pricing-section-heading h2,
+.plan-builder-header h2,
+.blog-section-heading h2,
+.blog-library-header h2,
+.blog-page .blog-section-heading h2,
+.blog-page .blog-library-header h2 {
+  font-size: var(--type-h2);
+  font-weight: var(--weight-heading);
+  line-height: var(--leading-h2);
+  letter-spacing: var(--tracking-h2);
+}
+
+/* Smaller section headings: inside articles, case studies and CTA cards. */
+html[data-theme] body .public-main .cs-page h2,
+.blog-article-prose h2,
+.blog-article-cta h2,
+.blog-next-steps h2,
+.svc-cta h2,
+.contact-project-copy h2,
+.pricing-terms h2,
+.pricing-final-cta h2 {
+  font-size: var(--type-h2-sm);
+  font-weight: var(--weight-heading);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+/* Card-sized H2s (sidebars, profile cards, small panels). */
+.about-founder-name,
+.contact-side-card h2,
+.blog-related-service h2,
+.blog-related-guides h2,
+.blog-resource-heading h2,
+.svc-research h2,
+.about-value-card h2,
+html[data-theme] body .public-main .audit-page .audit-form h2 {
+  font-weight: var(--weight-heading);
+  letter-spacing: -0.015em;
+}
+
+/* Card and list titles. */
+.hx-pillar h3,
+.hx-compare-col h3,
+.hx-steps h3,
+.hx-price h3,
+.about-approach-grid h3,
+.about-handoff h3,
+.service-catalogue-heading h3,
+.svc-problem h3,
+.svc-deliverable h3,
+.svc-topic h3,
+.svc-step h3,
+.svc-prep-card h3,
+.svc-work-body h3,
+.svc-price h3,
+.svc-service-link h3,
+html[data-theme] body .public-main .cs-page h3,
+html[data-theme] body .public-main .cs-page .cs-card-title,
+.pricing-core-card h3,
+.pricing-specialized-card h3,
+.pricing-factors-grid h3,
+.blog-topic-group > header h3,
+.blog-card h3,
+.article-step-list h3,
+html[data-theme] body .public-main .audit-page .audit-scope h3 {
+  font-size: var(--type-h3);
+  font-weight: var(--weight-heading);
+  line-height: var(--leading-h3);
+  letter-spacing: var(--tracking-h3);
+}
+
+.hx-showcase-copy h3,
+.blog-card-featured h3 {
+  font-size: var(--type-h3-lg);
+  font-weight: var(--weight-heading);
+  line-height: 1.22;
+  letter-spacing: -0.018em;
+}
+
+/* ── Eyebrows and small uppercase labels ───────────────────────────────── */
+
+.hx-eyebrow,
+.hx-pillar-eyebrow,
+.public-page-eyebrow,
+.demo-eyebrow,
+.blog-eyebrow,
+.blog-library-kicker,
+.blog-section-heading p,
+.blog-page .blog-eyebrow,
+.blog-page .blog-section-heading p,
+.blog-page .blog-library-kicker,
+.blog-topic-group > header p,
+.blog-related-service-kicker,
+.about-founder-kicker,
+.cs-toc p,
+.cs-facts dt,
+.svc-audience h3,
+.svc-research h3,
+.project-filter-heading h2,
+.blog-article-sidebar h2 {
+  font-size: var(--type-eyebrow);
+  font-weight: var(--weight-label);
+  letter-spacing: var(--tracking-eyebrow);
+}
+
+/* ── Paragraphs ────────────────────────────────────────────────────────── */
+
+/* Intro paragraphs directly under a page title. */
+.public-page-description,
+.public-main .public-page-description,
+.blog-hero-intro,
+.blog-page .blog-hero-intro,
+.blog-article-deck,
+.cs-hero-lead,
+.hx-lp-lead,
+.not-found-card > p {
+  font-size: var(--type-lead);
+  line-height: 1.6;
+}
+
+.public-page-hero:not(.public-page-hero--center) .public-page-description,
+.cs-hero-lead,
+.hx-lp-lead {
+  max-width: 62ch;
+}
+
+.public-page-hero--center .public-page-description {
+  max-width: 64ch;
+}
+
+/* Running text. */
+.public-section-description,
+.hx-heading > p:not(.hx-eyebrow),
+.hx-founder p:not(.hx-eyebrow),
+.hx-demo-copy > p:not(.hx-eyebrow),
+.hx-final > p:not(.hx-eyebrow),
+.hx-faq-list details p,
+.about-approach-intro > p:last-child,
+.about-work-copy > p:not(.public-page-eyebrow),
+.about-audience li,
+.about-process li,
+.svc-lead,
+.svc-cta p,
+.svc-topic > p,
+.svc-prep-card > p,
+.svc-faq-answer,
+.cs-section > p,
+.cs-section .cs-verified,
+.blog-next-steps > div > p:not(.blog-library-kicker),
+.contact-project-copy p {
+  font-size: var(--type-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+}
+
+.public-section-description,
+.hx-heading > p:not(.hx-eyebrow),
+.svc-lead,
+.cs-section > p {
+  max-width: var(--measure-body);
+}
+
+/* Long-form reading. */
+.blog-article-prose > section > p,
+.blog-article-prose .article-bullet-list li,
+.blog-article-prose .article-number-list li {
+  font-size: var(--type-prose);
+  line-height: 1.75;
+}
+
+/* Card text and supporting copy. */
+.hx-pillar > p:not(.hx-pillar-eyebrow),
+.hx-showcase-copy p,
+.hx-steps p,
+.hx-price > p:not(.hx-price-value),
+.project-showcase-copy > p,
+.service-catalogue-description,
+.blog-card-content > p,
+.blog-card-featured .blog-card-content > p,
+.about-value-card p,
+.about-founder-summary,
+.svc-group-head p,
+.svc-problem p,
+.svc-deliverable p,
+.svc-step p,
+.svc-work-body p,
+.svc-price p,
+.svc-service-link p,
+.cs-card-summary,
+.cs-audience p,
+.cs-features p,
+.pricing-section-heading > p,
+.pricing-plan-audience,
+.pricing-core-card > p:not(.pricing-card-price),
+.pricing-specialized-copy > p:not(.pricing-card-price),
+.plan-builder-header p:not(.demo-eyebrow),
+.pricing-factors-grid p,
+.pricing-faq-list details p,
+.pricing-terms > p,
+.pricing-final-cta p:not(.demo-eyebrow),
+.blog-topic-group-description,
+.blog-section-heading > span,
+.blog-library-header > p,
+.blog-page .blog-section-heading > span,
+.blog-page .blog-library-header > p,
+.blog-editorial-note,
+.blog-related-service p:not(.blog-related-service-kicker),
+.blog-article-cta p,
+.article-step-list p,
+.audit-page .audit-scope p {
+  font-size: var(--type-small);
+  line-height: 1.6;
+}
+
+/* Notes, captions and fine print. */
+.hx-hero-note,
+.hx-proof-note,
+.hx-compare-note,
+.svc-hero-note,
+.svc-cta-contact,
+.svc-pricing-note,
+.svc-transparency,
+.cs-facts-note,
+.cs-devices-note,
+.cs-gallery-caption,
+.audit-page .audit-privacy,
+.builder-hint,
+.form-upload-note,
+.blog-ai-disclosure p,
+.blog-results-summary,
+.blog-page .blog-results-summary,
+.blog-topic-services,
+.about-founder-role {
+  font-size: var(--type-note);
+  line-height: 1.55;
+}
+
+/* ── Figures and stats ─────────────────────────────────────────────────── */
+
+.hx-proof-stat dd,
+.cs-stats dd,
+.hx-price-value {
+  font-weight: var(--weight-display);
+  letter-spacing: -0.03em;
+}
+
+.cs-facts dd,
+.cs-challenge,
+.hx-lp-points li,
+.hx-proof-stat dt,
+.cs-stats dt {
+  font-weight: 500;
+}
+
+/* ── Buttons, links and disclosure summaries ───────────────────────────── */
+
+html[data-theme] body :is(.public-main, .app-footer) :is(.btn, .liquid-glass-button) {
+  font-size: var(--type-button);
+  font-weight: var(--weight-button);
+  letter-spacing: var(--tracking-button);
+}
+
+html[data-theme] body :is(.public-main, .app-footer) .btn.btn-lg {
+  font-size: var(--type-button-lg);
+}
+
+html[data-theme] body :is(.public-main, .app-footer) .btn.btn-compact,
+.btn-card,
+.card-action-control {
+  font-size: var(--type-note);
+  font-weight: var(--weight-button);
+}
+
+.blog-card-read,
+.article-internal-links a,
+.contact-project-actions a,
+.hx-proof-note a,
+.hx-hero-watch {
+  font-weight: var(--weight-button);
+}
+
+.hx-faq-list summary,
+.svc-faq-item summary,
+.pricing-faq-list summary,
+.form-details summary,
+.hx-video-transcript summary {
+  font-weight: var(--weight-strong);
+}
+
+.pricing-faq-list summary {
+  font-size: var(--type-small);
+}
+
+/* ── UI text: links, labels, chips, badges, prices ─────────────────────── */
+
+/* Interactive text and inline emphasis use the same 600 weight as buttons. */
+html[data-theme] body .public-main :is(
+  .hx-text-link, .hx-center-link, .hx-demo-link, .svc-text-link, .svc-cta-button, .cs-card-link,
+  .blog-secondary-action, .blog-section-nav-library, .blog-load-more-button, .pricing-plan-button,
+  .service-filter-reset, .not-found-primary, .not-found-help-link
+),
+.public-main :is(
+  .blog-back-link, .blog-hero-story, .blog-next-steps-links, .blog-section-nav-links, .blog-topic-services,
+  .hx-compare-note, .hx-form-privacy, .pricing-related-links, .svc-cta-contact, .svc-hero-note,
+  .pricing-specialized-copy, .blog-category-switch, .cs-pager-link, .hx-showcase-tab, .hx-media-caption,
+  .hx-industry-copy, .blog-category-control
+) :is(a, button, span, strong),
+.public-main :is(strong, b, dt, legend),
+.public-main .builder-fieldset legend,
+.public-main :is(.form-field, .blog-search-field, .auth-form-field) label,
+.public-main :is(.auth-eyebrow, .auth-status, .pricing-include-item, .plan-builder-time, .not-found-code),
+.public-main .pricing-include-strip span,
+html[data-theme] body .public-main .svc-cta .svc-cta-button,
+.app-footer .agency-footer-location {
+  font-weight: var(--weight-strong);
+}
+
+/* Uppercase chips, badges and meta labels: one size, one weight. */
+.public-main :is(
+  .cs-category, .cs-chip, .cs-card-flag, .cs-card-industry, .hx-badge, .hx-showcase-tab-label, .svc-label,
+  .service-catalogue-category, .blog-card-pillar, .blog-popular-rank, .blog-section-nav-label,
+  .blog-card-meta, .blog-article-labels, .blog-article-tags, .blog-hero-meta, .service-catalogue-tags,
+  .pricing-card-topline, .project-filter-summary, .svc-group-count, .hx-video-duration
+),
+.public-main :is(
+  .cs-category, .cs-chip, .blog-card-meta, .blog-article-labels, .blog-article-tags, .blog-hero-meta,
+  .service-catalogue-tags, .service-catalogue-heading, .pricing-card-topline, .pricing-card-price, .blog-article-byline,
+  .cs-challenge, .cs-solution
+) :is(span, li, small, strong),
+.public-main :is(.blog-hero-meta, .service-catalogue-tags) li,
+.public-main .is-current small {
+  font-weight: var(--weight-label);
+}
+
+.public-main :is(.service-catalogue-tags li, .blog-article-labels span, .blog-article-tags span, .blog-card-pillar, .blog-popular-rank, .hx-showcase-tab-label) {
+  font-size: 0.72rem;
+}
+
+.public-main .blog-article-cover figcaption {
+  font-size: 0.75rem;
+}
+
+/* Plan feature lists are real content, not fine print. */
+.public-main .pricing-core-card ul {
+  font-size: var(--type-note);
+}
+
+/* Prices and figures. */
+.public-main :is(.pricing-card-price strong, .svc-price strong) {
+  font-weight: var(--weight-display);
+  letter-spacing: -0.02em;
+}
+
+/* Header and footer: the same family and weights as the page. */
+html[data-theme] body .public-site-header .site-brand-name,
+.app-footer .agency-footer-logo,
+.app-footer .agency-footer-logo span {
+  font-weight: 700;
+}
+
+html[data-theme] body .app-footer .agency-footer-column h2 {
+  font-weight: var(--weight-label);
+  letter-spacing: var(--tracking-eyebrow);
+}

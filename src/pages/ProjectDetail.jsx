@@ -1,27 +1,85 @@
-import { openCleanExternal } from "../lib/cleanExternalLink";
 import { Link, Navigate, useParams } from "react-router-dom";
-import Container from "../components/layout/Container.jsx";
-import Meta from "../components/Meta.jsx";
-import { usePublicPortfolio } from "@/hooks/usePublicPortfolio.js";
-import { useTheme } from "@/lib/theme.js";
-import { LuArrowRight, LuExternalLink, LuGithub } from "react-icons/lu";
+import {
+  LuArrowLeft,
+  LuArrowRight,
+  LuCheck,
+  LuExternalLink,
+  LuGithub,
+  LuInfo,
+  LuSparkles,
+} from "react-icons/lu";
+import Container from "@/components/layout/Container.jsx";
+import Meta from "@/components/Meta.jsx";
 import ContactActions from "@/components/ContactActions.jsx";
-import DemoOffer from "@/components/DemoOffer.jsx";
+import { ButtonAnchor, ButtonLink } from "@/components/ui/Button.jsx";
+import ProjectVideo from "@/components/public/ProjectVideo.jsx";
+import DeviceShowcase from "@/components/projects/DeviceShowcase.jsx";
+import ScreenshotGallery from "@/components/projects/ScreenshotGallery.jsx";
+import ProjectCard, { CategoryBadge } from "@/components/projects/ProjectCard.jsx";
+import { similarProjectPath } from "@/components/projects/projectLinks.js";
+import { caseStudyFor } from "@/data/caseStudies/index.js";
+import { screensFor } from "@/data/caseStudies/screens.js";
 import { projectSeo } from "@/data/seoPages.js";
 import { servicePathForLabel } from "@/data/servicePages.js";
-import { applyProjectImageFallback } from "@/lib/projectImageFallback.js";
+import { usePublicPortfolio } from "@/hooks/usePublicPortfolio.js";
+import { openCleanExternal } from "@/lib/cleanExternalLink";
+import { categoryInfo, projectCategory } from "@/lib/portfolioStats.js";
+
+const isFictional = (category) => category === "demo" || category === "concept";
+
+function formatDate(value) {
+  if (!value) return "";
+  const date = new Date(`${value}T12:00:00Z`);
+  return Number.isNaN(date.getTime())
+    ? value
+    : date.toLocaleDateString("en-CA", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
+}
+
+function hostOf(url = "") {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return "";
+  }
+}
+
+function Paragraphs({ items = [] }) {
+  return items.map((text) => <p key={text}>{text}</p>);
+}
+
+function Section({ id, eyebrow, title, children, className = "" }) {
+  return (
+    <section id={id} className={`cs-section ${className}`.trim()} aria-labelledby={`${id}-title`}>
+      {eyebrow && <p className="hx-eyebrow">{eyebrow}</p>}
+      <h2 id={`${id}-title`}>{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+function relatedProjectsFor(project, projects) {
+  const category = projectCategory(project);
+  const others = projects.filter((item) => item.slug !== project.slug);
+  const score = (item) =>
+    (item.industry && item.industry === project.industry ? 2 : 0) + (projectCategory(item) === category ? 1 : 0);
+  return [...others].sort((a, b) => score(b) - score(a)).slice(0, 3);
+}
 
 export default function ProjectDetail() {
   const { id } = useParams();
-  const { theme } = useTheme();
-  const isDark = theme === "dark";
   const { projects: publishedProjects, loading } = usePublicPortfolio();
   const project = publishedProjects.find((item) => item.slug === id || item.id === id);
 
   if (id === "savora-restaurant-operations") return <Navigate to="/projects/savora-kitchen-table" replace />;
 
   if (!project && loading) {
-    return <section className="section"><Container><div className="card-surface p-8" role="status">Loading project…</div></Container></section>;
+    return (
+      <section className="section">
+        <Container>
+          <div className="card-surface p-8" role="status">Loading project…</div>
+        </Container>
+      </section>
+    );
   }
 
   if (!project) {
@@ -33,37 +91,65 @@ export default function ProjectDetail() {
           robots="noindex, nofollow"
         />
         <Container>
-          <div className={isDark ? "card-surface p-8 text-center" : "rounded-2xl bg-white p-8 text-center shadow-sm"}>
-            <h1 className={isDark ? "text-3xl font-black" : "text-3xl font-black text-slate-950"}>Project not found</h1>
-            <Link to="/projects" className="btn btn-primary mt-5">
-              Back to projects
-            </Link>
+          <div className="cs-empty">
+            <h1>Project not found</h1>
+            <ButtonLink to="/projects" className="mt-5">Back to projects</ButtonLink>
           </div>
         </Container>
       </section>
     );
   }
 
-  const isLive = project.classification === "live";
-  const projectMeta = projectSeo(project);
-  const caseStudyRequirements = Array.isArray(project.requirements) ? project.requirements : [];
-  const caseStudySolution = Array.isArray(project.solution) ? project.solution : [];
-  const projectFeatures = Array.isArray(project.features) ? project.features : [];
-  const projectTechnology = [...new Set([project.platform, ...(project.stack || [])].filter(Boolean))].join(" · ");
-  const hasDetailedCaseStudy = caseStudyRequirements.length > 0 || caseStudySolution.length > 0;
-  const classificationClass = isLive
-    ? isDark
-      ? "border-emerald-300/20 bg-emerald-500/15 text-emerald-200"
-      : "border-emerald-200 bg-emerald-50 text-emerald-700"
-    : isDark
-      ? "border-primary/30 bg-primary/15 text-blue-100"
-      : "border-blue-200 bg-blue-50 text-blue-700";
+  const study = caseStudyFor(project.slug);
+  const category = projectCategory(project);
+  const info = categoryInfo(category);
+  const screens = screensFor(project.slug);
+  const desktop = screens.find((screen) => screen.id === "home-desktop");
+  const mobile = screens.find((screen) => screen.id === "home-mobile");
+  const fictional = isFictional(category);
+  const projectIndex = publishedProjects.findIndex((item) => item.slug === project.slug);
+  const previous = projectIndex > 0 ? publishedProjects[projectIndex - 1] : publishedProjects[publishedProjects.length - 1];
+  const next = publishedProjects[(projectIndex + 1) % publishedProjects.length];
+  const related = relatedProjectsFor(project, publishedProjects);
+  const similarPath = similarProjectPath(project);
+  // Prefer the verified case-study stack over the older card tags.
+  const stack = study?.stack?.length
+    ? study.stack.map((item) => item.name)
+    : [...new Set([project.platform, ...(project.stack || [])].filter(Boolean))];
+  const services = Array.isArray(project.services) ? project.services : [];
+  const facts = [
+    ["Category", project.categoryLabel || info.label],
+    ["Industry", project.industry],
+    ["Website type", project.websiteType],
+    ["Platform", project.platform],
+    ["Technology", stack.join(", ")],
+    ["Services", services.join(", ")],
+    ["Public link", hostOf(project.live) || "Not publicly linked"],
+    ["Last verified", formatDate(study?.verifiedOn)],
+  ].filter(([, value]) => value);
+  const toc = study
+    ? [
+        ["overview", "Overview"],
+        ["problem", fictional ? "What this business needs" : "The business problem"],
+        ["audience", "Who it serves"],
+        ["objectives", "Objectives"],
+        ["design", "Design approach"],
+        ["development", "Development approach"],
+        ["features", "Key features"],
+        ["responsive", "Responsive design"],
+        ["accessibility", "Accessibility"],
+        ["challenges", "Challenges and solutions"],
+        ["outcome", "Outcome"],
+        ...(screens.length ? [["screenshots", "Screenshots"]] : []),
+      ]
+    : [];
+
   return (
-    <section className="project-detail-page section">
-      <Meta {...projectMeta} />
+    <div className="cs-page">
+      <Meta {...projectSeo(project)} />
 
       <Container>
-        <nav aria-label="Breadcrumb" className={isDark ? "flex flex-wrap items-center gap-2 text-sm text-white/65" : "flex flex-wrap items-center gap-2 text-sm text-slate-600"}>
+        <nav aria-label="Breadcrumb" className="cs-breadcrumb">
           <Link to="/">Home</Link>
           <span aria-hidden="true">/</span>
           <Link to="/projects">Projects</Link>
@@ -71,216 +157,349 @@ export default function ProjectDetail() {
           <span aria-current="page">{project.title}</span>
         </nav>
 
-        <div className="mt-6 grid gap-8 lg:grid-cols-[1.05fr_.95fr] lg:items-start">
-          <div>
-            <div className="mb-4 flex flex-wrap gap-2">
-              <span className={`rounded-full border px-3 py-1 text-xs font-bold ${classificationClass}`}>
-                {project.label}
-              </span>
-              <span className={isDark ? "badge" : "rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600"}>
-                {project.industry}
-              </span>
-              <span className={isDark ? "badge" : "rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600"}>
-                {project.websiteType}
-              </span>
-              {project.previewStatus && (
-                <span className={isDark ? "badge" : "rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600"}>
-                  {project.previewStatus}
-                </span>
-              )}
+        {/* ── Hero ─────────────────────────────────────────── */}
+        <header className="cs-hero">
+          <div className="cs-hero-copy">
+            <div className="cs-hero-badges">
+              <CategoryBadge project={project} />
+              {project.industry && <span className="cs-chip">{project.industry}</span>}
             </div>
+            <h1>{project.title}</h1>
+            <p className="cs-hero-lead">{study?.tagline || project.shortDescription || project.summary}</p>
 
-            <h1 className={isDark ? "text-4xl font-black leading-tight md:text-5xl" : "text-4xl font-black leading-tight text-slate-950 md:text-5xl"}>
-              {project.title}
-            </h1>
-            <p className={isDark ? "mt-5 text-lg leading-8 text-textSub" : "mt-5 text-lg leading-8 text-slate-600"}>
-              {project.shortDescription || project.summary}
-            </p>
-            {project.disclosure && (
-              <p className={isDark ? "mt-4 text-sm font-semibold leading-6 text-white/80" : "mt-4 text-sm font-semibold leading-6 text-slate-700"}>
-                {project.disclosure}
+            {project.disclosure ? (
+              <p className="cs-notice">
+                <LuInfo aria-hidden="true" />
+                <span>{project.disclosure}</span>
               </p>
-            )}
+            ) : fictional ? (
+              <p className="cs-notice">
+                <LuInfo aria-hidden="true" />
+                <span>
+                  {category === "concept" ? "Concept project" : "Demo website"} for a fictional business, built by MSPixelPulse.
+                  Names, prices, reviews and bookings shown on it are illustrative. It is not client work.
+                </span>
+              </p>
+            ) : !project.live ? (
+              <p className="cs-notice">
+                <LuInfo aria-hidden="true" />
+                <span>No public link is listed for this project, so it is described from verifiable records only.</span>
+              </p>
+            ) : null}
 
-            <div className="mt-6 flex flex-wrap gap-3">
+            <div className="cs-hero-actions">
               {project.live && (
-                <a
+                <ButtonAnchor
                   href={project.live}
                   target="_blank"
-                  rel="noreferrer"
-                  className="btn btn-primary"
+                  rel="noopener noreferrer"
+                  onClick={openCleanExternal}
+                  aria-label={`Visit ${project.operationsUrl ? "the restaurant demo" : "the live site"}: ${project.title} (opens in a new tab)`}
                   data-analytics-cta={`visit_live_project_${project.slug}`}
                   data-analytics-placement="project_detail"
-                  onClick={openCleanExternal}
                 >
-                  {project.operationsUrl ? "Restaurant Demo" : "Visit live site"} <LuExternalLink className="ml-2 h-4 w-4" />
-                </a>
+                  {project.operationsUrl ? "Visit the restaurant demo" : "Visit the live site"}
+                  <LuExternalLink aria-hidden="true" />
+                </ButtonAnchor>
               )}
-              {project.operationsUrl && (
-                <a href={project.operationsUrl} target="_blank" rel="noopener noreferrer" className="btn btn-glass" onClick={openCleanExternal}>
-                  Operations Dashboard <LuExternalLink className="ml-2 h-4 w-4" aria-hidden="true" />
-                </a>
-              )}
-              {project.repo && (
-                <a
-                  href={project.repo}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn btn-glass"
-                  data-analytics-cta={`view_project_repository_${project.slug}`}
-                  data-analytics-placement="project_detail"
-                >
-                  Repository <LuGithub className="ml-2 h-4 w-4" />
-                </a>
-              )}
-              <ContactActions
-                dark={isDark}
-                showPhone={false}
-                analyticsPlacement="project_detail"
-                whatsappLabel="Build similar"
-                message={`Hi MSPixelPulse, I want to build a website like ${project.title}.`}
-              />
+              <ButtonLink
+                to={similarPath}
+                variant="glass"
+                data-analytics-cta="request_similar_project"
+                data-analytics-placement="project_detail_hero"
+              >
+                <LuSparkles aria-hidden="true" />
+                Request a similar project
+              </ButtonLink>
             </div>
-            {project.operationsUrl && <p className="mt-4 text-sm leading-6">Owner-protected operations. Use “Explore the live demo” for an isolated demo workspace; owner access requires authorization. No real payments or food delivery.</p>}
+            {(project.operationsUrl || project.repo) && (
+              <p className="cs-hero-links">
+                {project.operationsUrl && (
+                  <a href={project.operationsUrl} target="_blank" rel="noopener noreferrer" onClick={openCleanExternal}>
+                    Operations dashboard demo <LuExternalLink aria-hidden="true" />
+                  </a>
+                )}
+                {project.repo && (
+                  <a
+                    href={project.repo}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-analytics-cta={`view_project_repository_${project.slug}`}
+                    data-analytics-placement="project_detail"
+                  >
+                    <LuGithub aria-hidden="true" /> Source repository
+                  </a>
+                )}
+              </p>
+            )}
           </div>
 
-          <div className={isDark ? "project-detail-preview overflow-hidden rounded-2xl border border-white/10 bg-white/[0.045]" : "project-detail-preview overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"}>
-            <div className="browser-toolbar" aria-hidden="true">
-              <span /><span /><span />
-              <span className="browser-address">project preview</span>
-            </div>
-            <img
-              src={project.thumb}
-              alt={project.imageAlt || `${project.title} website screenshot`}
-              className="aspect-[16/10] w-full object-cover object-top"
-              decoding="async"
-              fetchPriority="high"
-              sizes="(min-width: 1024px) 46vw, 100vw"
-              width="1200"
-              height="750"
-              onError={(event) => applyProjectImageFallback(event, project.title)}
-            />
-          </div>
-        </div>
+          <DeviceShowcase project={project} desktop={desktop} mobile={mobile} />
+        </header>
 
-        {project.operationsUrl && (
-          <>
-            <div className="mt-12 grid gap-6 lg:grid-cols-2">
-              <ListPanel title="Customer experience" items={project.customerExperience} isDark={isDark} />
-              <ListPanel title="Operations experience" items={project.operationsExperience} isDark={isDark} />
-            </div>
-            <section className="mt-10" aria-labelledby="platform-screenshots">
-              <h2 id="platform-screenshots" className="text-2xl font-bold">One platform, two connected experiences</h2>
-              <p className="mt-3 leading-7">Current production captures. Operations images show the supported isolated public demo, not a private owner account.</p>
-              <div className="mt-6 grid items-start gap-6 md:grid-cols-2">
-                {(project.screenshots || []).map((image) => <figure key={image.src} className={isDark ? "overflow-hidden rounded-2xl border border-white/10 bg-white/5" : "overflow-hidden rounded-2xl border border-slate-200 bg-white"}>
-                  <div className={image.width === 390 ? "flex h-[360px] justify-center overflow-hidden bg-black/5 sm:h-[420px]" : "aspect-[36/25] overflow-hidden bg-black/5"}><img src={image.src} alt={image.alt} width={image.width} height={image.height} loading="lazy" decoding="async" className="h-full max-w-full object-contain object-top" /></div>
-                  <figcaption className="p-4 text-sm leading-6">{image.caption} · {image.width === 390 ? "Mobile" : "Desktop"}</figcaption>
-                </figure>)}
+        {/* ── Facts ────────────────────────────────────────── */}
+        <section className="cs-facts" aria-labelledby="project-facts-title">
+          <h2 id="project-facts-title" className="sr-only">Project facts</h2>
+          <dl>
+            {facts.map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
               </div>
-            </section>
-          </>
+            ))}
+          </dl>
+          {!project.disclosure && <p className="cs-facts-note">{info.description}</p>}
+        </section>
+
+        {study ? (
+          <div className="cs-layout">
+            <nav className="cs-toc" aria-label="On this page">
+              <p>On this page</p>
+              <ol>
+                {toc.map(([anchor, label]) => (
+                  <li key={anchor}>
+                    <a href={`#${anchor}`}>{label}</a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+
+            <article className="cs-article">
+              <Section id="overview" eyebrow="Case study" title="Overview">
+                <Paragraphs items={study.overview} />
+              </Section>
+
+              <Section id="problem" title={fictional ? "What a business like this needs" : "The business problem"}>
+                <Paragraphs items={study.problem} />
+              </Section>
+
+              <Section id="audience" title="Who it serves">
+                <ul className="cs-audience">
+                  {study.audience.map((item) => (
+                    <li key={item.who}>
+                      <h3>{item.who}</h3>
+                      <p>{item.need}</p>
+                    </li>
+                  ))}
+                </ul>
+              </Section>
+
+              <Section id="objectives" title="Objectives">
+                <ul className="hx-checks cs-checks">
+                  {study.objectives.map((item) => (
+                    <li key={item}>
+                      <LuCheck aria-hidden="true" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </Section>
+
+              <Section id="design" title="Design approach">
+                <Paragraphs items={study.design} />
+              </Section>
+
+              <Section id="development" title="Development approach">
+                <Paragraphs items={study.development} />
+                <h3 className="cs-subheading">Technology stack</h3>
+                <dl className="cs-stack">
+                  {study.stack.map((item) => (
+                    <div key={item.name}>
+                      <dt>{item.name}</dt>
+                      <dd>{item.role}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </Section>
+
+              <Section id="features" title="Key features">
+                <ul className="cs-features">
+                  {study.features.map((item) => (
+                    <li key={item.title}>
+                      <h3>{item.title}</h3>
+                      <p>{item.detail}</p>
+                    </li>
+                  ))}
+                </ul>
+              </Section>
+
+              <Section id="responsive" title="Responsive design">
+                <Paragraphs items={study.responsive} />
+              </Section>
+
+              <Section id="accessibility" title="Accessibility considerations">
+                <ul className="cs-bullets">
+                  {study.accessibility.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </Section>
+
+              <Section id="challenges" title="Challenges and solutions">
+                <ul className="cs-challenges">
+                  {study.challenges.map((item) => (
+                    <li key={item.challenge}>
+                      <p className="cs-challenge">
+                        <span>Challenge</span>
+                        {item.challenge}
+                      </p>
+                      <p className="cs-solution">
+                        <span>Solution</span>
+                        {item.solution}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </Section>
+
+              <Section id="outcome" title="Outcome" className="cs-outcome">
+                <ul className="hx-checks cs-checks">
+                  {study.outcome.map((item) => (
+                    <li key={item}>
+                      <LuCheck aria-hidden="true" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="cs-verified">
+                  Every statement on this page was checked against the live site or the project source on{" "}
+                  {formatDate(study.verifiedOn)}. No traffic, ranking or revenue results are claimed.
+                </p>
+              </Section>
+
+              {project.operationsUrl && (
+                <Section id="platform" title="One platform, two connected experiences">
+                  <div className="cs-split-lists">
+                    <div>
+                      <h3>Customer experience</h3>
+                      <ul className="cs-bullets">
+                        {(project.customerExperience || []).map((item) => (
+                          <li key={item}>{item}</li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div>
+                      <h3>Operations experience</h3>
+                      <ul className="cs-bullets">
+                        {(project.operationsExperience || []).map((item) => (
+                          <li key={item}>{item}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                  <p className="cs-verified">
+                    Owner-protected operations. The public operations demo uses an isolated workspace; owner access requires
+                    authorization. No real payments or food delivery.
+                  </p>
+                </Section>
+              )}
+
+              {screens.length > 0 && (
+                <Section id="screenshots" title="Screenshots">
+                  <p>Captured from the public website. Select a screenshot to view it larger.</p>
+                  <ScreenshotGallery screens={screens} projectTitle={project.title} />
+                </Section>
+              )}
+
+              {project.video && (
+                <Section id="video" title="Video walkthrough">
+                  <ProjectVideo video={project.video} projectTitle={project.title} className="cs-video" />
+                </Section>
+              )}
+            </article>
+          </div>
+        ) : (
+          <section className="cs-section cs-fallback" aria-labelledby="project-overview-title">
+            <h2 id="project-overview-title">Overview</h2>
+            <p>{project.overview}</p>
+            {project.result && <p>{project.result}</p>}
+            {project.video && <ProjectVideo video={project.video} projectTitle={project.title} className="cs-video" />}
+          </section>
         )}
 
-        {project.slug === "ms-pixelpulse-wellness-studio" && project.screenshots?.length > 0 && (
-          <section className="mt-10" aria-labelledby="wellness-responsive-previews">
-            <h2 id="wellness-responsive-previews" className="text-2xl font-bold">The experience, across screens</h2>
-            <p className="mt-3 leading-7">Actual captures of the deployed V4 homepage. Email delivery and private feedback storage are not configured.</p>
-            <div className="mt-6 grid items-start gap-6 md:grid-cols-2">
-              {project.screenshots.map(image => (
-                <figure key={image.src} className={isDark ? "overflow-hidden rounded-2xl border border-white/10 bg-white/5" : "overflow-hidden rounded-2xl border border-slate-200 bg-white"}>
-                  <div className={image.width === 390 ? "flex h-[480px] justify-center overflow-hidden bg-black/5" : "aspect-[36/25] overflow-hidden bg-black/5"}>
-                    <img src={image.src} alt={image.alt} width={image.width} height={image.height} loading="lazy" decoding="async" className="h-full max-w-full object-contain object-top" />
-                  </div>
-                  <figcaption className="p-4 text-sm leading-6">{image.caption}</figcaption>
-                </figure>
+        {/* ── Related services ─────────────────────────────── */}
+        {services.length > 0 && (
+          <section className="cs-services" aria-labelledby="project-services-title">
+            <h2 id="project-services-title">{project.servicesHeading || "Related services"}</h2>
+            <ul>
+              {services.map((item) => (
+                <li key={item}>
+                  <Link to={servicePathForLabel(item)}>
+                    {item} <LuArrowRight aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {/* ── Previous / next and related work ─────────────── */}
+        {publishedProjects.length > 1 && (
+          <nav className="cs-pager" aria-label="More case studies">
+            <Link to={`/projects/${previous.slug}`} className="cs-pager-link">
+              <span>
+                <LuArrowLeft aria-hidden="true" /> Previous
+              </span>
+              <strong>{previous.title}</strong>
+            </Link>
+            <Link to={`/projects/${next.slug}`} className="cs-pager-link cs-pager-link--next">
+              <span>
+                Next <LuArrowRight aria-hidden="true" />
+              </span>
+              <strong>{next.title}</strong>
+            </Link>
+          </nav>
+        )}
+
+        {related.length > 0 && (
+          <section className="cs-related" aria-labelledby="related-projects-title">
+            <div className="cs-related-head">
+              <h2 id="related-projects-title">Related projects</h2>
+              <Link to="/projects" className="hx-text-link">
+                All projects <LuArrowRight aria-hidden="true" />
+              </Link>
+            </div>
+            <div className="cs-grid">
+              {related.map((item) => (
+                <ProjectCard key={item.slug} project={item} placement="project_detail_related" />
               ))}
             </div>
           </section>
         )}
 
-        {hasDetailedCaseStudy ? (
-          <>
-            <div className="mt-12 grid gap-6 lg:grid-cols-2">
-              <CopyPanel title="Problem and project context" value={project.overview} isDark={isDark} />
-              <ListPanel title="Project requirements" items={caseStudyRequirements} isDark={isDark} />
-            </div>
-            <div className="mt-6 grid gap-6 lg:grid-cols-2">
-              <ListPanel title="Solution and UX/development work" items={caseStudySolution.length > 0 ? caseStudySolution : projectFeatures} isDark={isDark} />
-              <CopyPanel title="Technology" value={projectTechnology} isDark={isDark} />
-            </div>
-            <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_.8fr]">
-              <CopyPanel title="Published outcome" value={project.result} isDark={isDark} />
-              <ServiceLinks title={project.servicesHeading || "Services connected to this project"} items={project.services} isDark={isDark} />
-            </div>
-          </>
-        ) : (
-          <>
-            <div className="mt-12 grid gap-6 lg:grid-cols-3">
-              <CopyPanel title="Project context" value={project.overview} isDark={isDark} />
-              <CopyPanel title="Published outcome" value={project.result} isDark={isDark} />
-              <CopyPanel title="Technology" value={projectTechnology} isDark={isDark} />
-            </div>
-            <div className="mt-6 grid gap-6 lg:grid-cols-2">
-              <ListPanel title="Solution and UX decisions" items={projectFeatures} isDark={isDark} />
-              <ServiceLinks title={project.servicesHeading || "Services connected to this project"} items={project.services} isDark={isDark} />
-            </div>
-          </>
-        )}
-
-        {!isLive && (
-          <div className={isDark ? "mt-8 rounded-2xl border border-primary/20 bg-primary/10 p-6" : "mt-8 rounded-2xl border border-blue-100 bg-blue-50 p-6"}>
-            <h2 className={isDark ? "font-black" : "font-black text-slate-950"}>Concept transparency note</h2>
-            <p className={isDark ? "mt-2 text-sm leading-6 text-textSub" : "mt-2 text-sm leading-6 text-slate-700"}>
-              This is labeled as {project.label.toLowerCase()} and is not presented as paid client work. It exists to show design direction, user flow, and technical capability.
+        {/* ── Final CTA ────────────────────────────────────── */}
+        <section className="cs-final-wrap" aria-labelledby="project-final-title">
+          <div className="hx-final">
+            <p className="hx-eyebrow hx-eyebrow--light">Free website demo</p>
+            <h2 id="project-final-title">Want something like this for your business?</h2>
+            <p>
+              Tell us about your business and MSPixelPulse will prepare a free website demo so you can see the direction
+              before you commit.
             </p>
+            <div className="hx-final-actions">
+              <ButtonLink
+                size="lg"
+                to={similarPath}
+                data-analytics-cta="request_similar_project"
+                data-analytics-placement="project_detail_final"
+              >
+                <LuSparkles aria-hidden="true" />
+                Request a similar project
+              </ButtonLink>
+              <ButtonLink size="lg" variant="glass" to="/projects">
+                Browse all projects
+              </ButtonLink>
+            </div>
+            <ContactActions
+              className="hx-final-contact"
+              showPhone={false}
+              analyticsPlacement="project_detail_final"
+              whatsappLabel="Chat on WhatsApp"
+              message={`Hi MSPixelPulse, I would like a website like ${project.title}.`}
+            />
           </div>
-        )}
-
-        <DemoOffer compact className="mt-8" />
+        </section>
       </Container>
-    </section>
-  );
-}
-
-function CopyPanel({ title, value, isDark }) {
-  return (
-    <article className={isDark ? "card-surface p-6" : "rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"}>
-      <h2 className={isDark ? "font-black" : "font-black text-slate-950"}>{title}</h2>
-      <p className={isDark ? "mt-2 text-sm leading-6 text-textSub" : "mt-2 text-sm leading-6 text-slate-600"}>{value}</p>
-    </article>
-  );
-}
-
-function ListPanel({ title, items = [], isDark }) {
-  return (
-    <div className={isDark ? "card-surface p-6" : "rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"}>
-      <h2 className={isDark ? "font-black" : "font-black text-slate-950"}>{title}</h2>
-      <ul className={isDark ? "mt-4 space-y-3 text-sm text-textSub" : "mt-4 space-y-3 text-sm text-slate-600"}>
-        {items.map((item) => (
-          <li key={item} className="flex gap-3">
-            <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
-            <span>{item}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-function ServiceLinks({ title, items = [], isDark }) {
-  return (
-    <div className={isDark ? "card-surface p-6" : "rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"}>
-      <h2 className={isDark ? "font-black" : "font-black text-slate-950"}>{title}</h2>
-      <ul className="mt-4 space-y-3 text-sm">
-        {items.map((item) => (
-          <li key={item}>
-            <Link className={isDark ? "inline-flex items-center gap-2 font-bold text-blue-300 hover:underline" : "inline-flex items-center gap-2 font-bold text-blue-700 hover:underline"} to={servicePathForLabel(item)}>
-              {item} <LuArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }

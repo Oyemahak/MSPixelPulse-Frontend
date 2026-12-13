@@ -106,6 +106,12 @@ function normalizePublicProjectRecord(project = {}, curatedProject = null) {
     seoTitle: curatedProject.seoTitle,
     metaDescription: curatedProject.metaDescription,
     lastModified: curatedProject.lastModified,
+    // The honest portfolio category is release-managed: an API record can never
+    // turn a demo, concept or employer project into client work.
+    category: curatedProject.category || normalized.category,
+    // Verified platform corrections ship with the release (for example a
+    // stale API record that still names the wrong website builder).
+    platform: curatedProject.platform || normalized.platform,
     // Curated local captures are release-tested and must not be replaced by stale API hosts.
     thumb: curatedProject.thumb || image,
     imageAlt: curatedProject.imageAlt || normalized.imageAlt,

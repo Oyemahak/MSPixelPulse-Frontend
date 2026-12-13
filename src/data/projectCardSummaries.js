@@ -13,7 +13,7 @@ export const projectCardSummaries = {
   "aimze-salon":
     "A WordPress salon and spa website featuring service-led navigation, clear branding, and booking-focused contact paths.",
   "dazzling-smile-dental":
-    "A calm Wix dental clinic website featuring a clear service overview, trust-first structure, and local search positioning.",
+    "A calm WordPress dental clinic website featuring a clear service overview, trust-first structure, and local search positioning.",
   "nexus-education-private-school":
     "A private school website featuring a large Ontario course catalogue, discovery tools, course outlines, and a course cart.",
   "unity-and-hope-home-care":

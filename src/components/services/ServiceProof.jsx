@@ -5,8 +5,8 @@ import { projectCardSummary } from "@/lib/projectCardSummary.js";
 
 /**
  * Related-work row. Each card shows the project's own category label
- * (live client work, founder's in-house work, demo, concept, technical
- * project) and its disclosure, so examples are never blended into one claim.
+ * (live client work, founder freelance or in-house work, demo, concept,
+ * technical project) and its disclosure, so examples are never blended into one claim.
  */
 export function RelatedWork({ projects = [], placement = "service_related_work" }) {
   if (!projects.length) return null;

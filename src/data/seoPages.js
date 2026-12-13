@@ -7,6 +7,8 @@ const absolute = (path = "/") => (path.startsWith("http") ? path : `${site.url}$
 export const organizationId = `${site.url}/#organization`;
 const websiteId = `${site.url}/#website`;
 const founderId = `${site.url}/about#mahak-patel`;
+// Project relationships whose work is credited to the founder rather than the agency.
+const founderCredited = new Set(["founder-in-house", "founder-freelance"]);
 export const seoReleaseDate = "2026-09-17";
 
 export const organizationJsonLd = {
@@ -358,8 +360,9 @@ export function projectSeo(project) {
         image: absolute(project.thumb),
         genre: project.websiteType,
         about: project.industry,
-        // Founder in-house (employer) work is credited to the founder, not the agency.
-        creator: { "@id": project.relationship === "founder-in-house" ? founderId : organizationId },
+        // Founder in-house (employer) work and the founder's own freelance work are
+        // credited to the founder, not the agency.
+        creator: { "@id": founderCredited.has(project.relationship) ? founderId : organizationId },
         keywords: [...(project.stack || []), ...(project.services || [])].join(", "),
       },
       {

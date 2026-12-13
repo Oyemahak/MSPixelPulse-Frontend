@@ -118,7 +118,7 @@ export const projects = [
     relationship: "founder-in-house",
     label: "Founder's in-house work",
     disclosure:
-      "Work by MSPixelPulse founder Mahak Patel in his in-house role at CanSTEM Education (UX Designer, later Web Developer & Programmer). Not an MSPixelPulse client engagement.",
+      "Work by MSPixelPulse founder Mahak Patel in an in-house role at CanSTEM Education (UX Designer, later Web Developer & Programmer). Not an MSPixelPulse client engagement.",
     servicesHeading: "Related MSPixelPulse services",
     industry: "Education",
     websiteType: "Business Website",
@@ -147,12 +147,19 @@ export const projects = [
   {
     id: "aimze-salon",
     slug: "aimze-salon",
-    category: "client",
+    // Founder freelance work, not an agency engagement: the live footer credits
+    // Mahak Patel personally, and the repository (the founder's personal GitHub account)
+    // starts in July 2025, before MSPixelPulse launched in September 2025.
+    category: "freelance",
+    relationship: "founder-freelance",
     title: "Aimze Studio Salon & Spa",
     summary: "WordPress salon and spa website with services and booking-focused content.",
     shortDescription: "A beauty service website for salon discovery, services, and client booking intent.",
     classification: "live",
-    label: "Live Website Work",
+    label: "Founder freelance project",
+    disclosure:
+      "Founder freelance project: built by Mahak Patel from July 2025, before and alongside the launch of MSPixelPulse. The live site credits Mahak Patel personally. Not contracted through MSPixelPulse.",
+    servicesHeading: "Related MSPixelPulse services",
     industry: "Beauty & Salon",
     websiteType: "Business Website",
     platform: "WordPress",
@@ -170,15 +177,21 @@ export const projects = [
   {
     id: "dazzling-smile-dental",
     slug: "dazzling-smile-dental",
-    category: "client",
-    // Counted with client work as before, but the badge does not assert a client
-    // relationship until the owner confirms it (no live link or repository).
-    categoryLabel: "Website work",
+    // Founder freelance work from before MSPixelPulse existed: the April 2025
+    // archived footer reads "Designed by Mahak Patel" and links to the founder's personal
+    // portfolio, which lists Dazzling Smile as freelance work.
+    category: "freelance",
+    relationship: "founder-freelance",
     title: "Dazzling Smile Dental Clinic",
-    summary: "Dental clinic website focused on local trust and patient-friendly presentation.",
-    shortDescription: "A calm dental clinic presence for services, trust, and local discovery.",
+    summary: "WordPress website for a Toronto dental hygiene clinic, described from an archived copy.",
+    shortDescription: "A dental hygiene clinic home page built around services, hours and appointment requests.",
     classification: "live",
-    label: "Live Website Work",
+    label: "Founder freelance project",
+    disclosure:
+      "Founder freelance project: built by Mahak Patel before MSPixelPulse was founded. The archived site credits Mahak Patel personally. Not contracted through MSPixelPulse.",
+    servicesHeading: "Related MSPixelPulse services",
+    // The domain no longer serves the site; the only public copy is archived.
+    liveStatus: "Live site unavailable (archived April 2025)",
     industry: "Dental",
     websiteType: "Business Website",
     platform: "WordPress",
@@ -191,10 +204,11 @@ export const projects = [
     imageAlt: "Illustrative dental clinic website image; not a capture of the Dazzling Smile website",
     thumbIsIllustration: true,
     featured: true,
-    services: ["WordPress website setup", "Local SEO structure", "Responsive review"],
-    features: ["Service overview", "Local SEO positioning", "Trust-first page structure"],
-    overview: "A healthcare website built around clarity, reassurance, and local search intent.",
-    result: "Listed website work; public live link is paused until the domain certificate mismatch is fixed.",
+    // Limited to what the archived home page shows (see the case study).
+    services: ["WordPress website build", "Elementor page layout", "Appointment request form"],
+    features: ["Hours and emergency panel", "Service cards", "Hygienist profiles"],
+    overview: "A dental hygiene clinic home page organised around services, opening hours, hygienists and appointment requests.",
+    result: "Live site unavailable: the domain no longer serves the website. Described from an Internet Archive copy of the home page from April 2025.",
     published: true,
   },
   {

@@ -124,7 +124,7 @@ export default function ProjectDetail() {
     ["Platform", project.platform],
     ["Technology", stack.join(", ")],
     ["Services", services.join(", ")],
-    ["Public link", hostOf(project.live) || "Not publicly linked"],
+    ["Public link", hostOf(project.live) || project.liveStatus || "Not publicly linked"],
     ["Last verified", formatDate(study?.verifiedOn)],
   ].filter(([, value]) => value);
   const toc = study

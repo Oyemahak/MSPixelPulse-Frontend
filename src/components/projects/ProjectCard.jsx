@@ -10,10 +10,17 @@ function categoryBadgeLabel(project) {
   return project.categoryLabel || categoryInfo(projectCategory(project)).label;
 }
 
+// Founder freelance work shares the amber "founder's own work" badge colour
+// with the founder's in-house work; the label text tells the two apart.
+const badgeTone = { freelance: "employment" };
+
 export function CategoryBadge({ project, className = "" }) {
   const category = projectCategory(project);
+  const tone = badgeTone[category] || category;
   return (
-    <span className={`cs-category cs-category--${category} ${className}`.trim()}>{categoryBadgeLabel(project)}</span>
+    <span className={`cs-category cs-category--${tone} ${className}`.trim()} data-category={category}>
+      {categoryBadgeLabel(project)}
+    </span>
   );
 }
 
@@ -64,6 +71,11 @@ export default function ProjectCard({ project, headingLevel = "h3", placement = 
           >
             Read the case study <LuArrowRight aria-hidden="true" />
           </Link>
+          {!project.live && project.liveStatus && (
+            <span className="cs-card-industry" style={{ alignSelf: "center" }}>
+              {project.liveStatus}
+            </span>
+          )}
           {project.live && (
             <a
               href={project.live}

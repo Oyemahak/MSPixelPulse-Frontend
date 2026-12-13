@@ -1,12 +1,11 @@
 export default {
   slug: "dazzling-smile-dental",
-  category: "client",
-  categoryNote: "Client relationship and live URL await owner confirmation.",
+  category: "freelance",
   tagline:
-    "Dental clinic website work: a WordPress home page for a Toronto dental hygiene clinic, organised around services, hours, hygienists and appointment requests.",
+    "A WordPress website for a Toronto dental hygiene clinic, with a home page organised around services, hours, hygienists and appointment requests.",
   overview: [
     "Dazzling Smile presented itself as a dental hygiene clinic on Wilson Avenue in Toronto. This case study describes its WordPress website as preserved in an Internet Archive snapshot of the home page from April 2025, the most recent copy available.",
-    "The footer of that archived page credits the site's design to the founder of MSPixelPulse. The original domain no longer serves the website, and only the home page was archived, so this summary is limited to what that one page shows.",
+    "Mahak Patel, who later founded MSPixelPulse, built the site as personal freelance work before the agency existed; the archived footer credits the founder by name. It was not contracted through MSPixelPulse. The original domain no longer serves the website, and only the home page was archived, so this summary is limited to what that one page shows.",
   ],
   problem: [
     "People looking for a dental hygienist usually want quick answers: which services are offered, when the clinic is open, whether there is help in an emergency and how to book. A clinic website that hides hours or contact details, or asks visitors to hunt through several pages before booking, makes that harder than it needs to be.",
@@ -59,8 +58,9 @@ export default {
     },
   ],
   outcome: [
-    "The public link is currently unavailable: the original domain fails a certificate check and returns a not-found page.",
-    "An Internet Archive copy of the home page from April 2025 shows the WordPress site and its footer design credit.",
+    "Live site unavailable: the original domain fails a certificate check and no longer serves the website.",
+    "An Internet Archive copy of the home page from April 2025 shows the WordPress site and its footer credit to Mahak Patel.",
+    "The archive did not keep the site's stylesheets, so no faithful screenshot can be made from it; the card image remains an illustration.",
     "No inner pages, live behaviour or results can be verified at this time.",
   ],
   verifiedOn: "2026-12-12",

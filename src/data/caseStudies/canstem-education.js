@@ -5,7 +5,7 @@ export default {
     "In-house work on the WordPress website of a Brampton private school, organising programs, course pages and student-service information.",
   overview: [
     "CanSTEM Education Private School is a Ministry-inspected private school in Brampton, Ontario, offering high school credits, full-time school, AP preparation, adult education and tutoring. Its public website is a large WordPress site with program pages, student-service guides and a catalogue of course pages.",
-    "CanSTEM Education is the employer of MSPixelPulse founder Mahak Patel, who works there in-house, first as UX Designer and later as Web Developer & Programmer. It is not an MSPixelPulse client. This case study covers his contributions to the public website as part of a wider school team, described only from pages anyone can visit.",
+    "CanSTEM Education is the employer of MSPixelPulse founder Mahak Patel, who works there in-house, first as UX Designer and later as Web Developer & Programmer. It is not an MSPixelPulse client. This case study covers the founder's contributions to the public website as part of a wider school team, described only from pages anyone can visit.",
   ],
   problem: [
     "One school website serves very different visitors. A Grade 12 student may want a single university-preparation credit, a parent may be checking whether the school is inspected, an adult learner may need an OSSD pathway, and a current student may need exam or course-change information. Each needs a short route to the right page.",

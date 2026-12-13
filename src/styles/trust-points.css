@@ -30,10 +30,21 @@
   list-style: none;
 }
 
-/* Six items: two even rows of three on wide screens instead of 4 + 2. */
+/* Wide screens: even rows instead of an orphan (six as 3 + 3, five in one
+   row, four in one row). */
 @media (min-width: 1100px) {
   .trust-points-list[data-count="6"] {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1280px) {
+  .trust-points-list[data-count="5"] {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .trust-points-list[data-count="4"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 

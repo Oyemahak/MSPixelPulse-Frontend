@@ -13,7 +13,7 @@ import { projectScreens } from "../src/data/caseStudies/screens.js";
 import { faqSeo, locationSeoEntries, serviceSeoEntries } from "../src/data/discoverabilitySeo.js";
 import { legalPages } from "../src/data/legalPages.js";
 import { publishedProjects } from "../src/data/projects.js";
-import { projectVideosFor } from "../src/data/showcaseVideos.js";
+import { projectPageVideosFor } from "../src/data/showcaseVideos.js";
 import { blogPostSeo, legalSeo, projectSeo, seoPages } from "../src/data/seoPages.js";
 import { site } from "../src/data/site.js";
 
@@ -50,7 +50,7 @@ export function allSeoEntries() {
     ...locationSeoEntries,
     ...serviceSeoEntries,
     portalShellSeo,
-    ...publishedProjects.map((project) => projectSeo(project, projectVideosFor(project))),
+    ...publishedProjects.map((project) => projectSeo(project, projectPageVideosFor(project))),
     ...publishedBlogPosts.map(blogPostSeo),
     ...Object.entries(legalPages).map(([page, content]) => legalSeo(page, content)),
   ];
@@ -92,7 +92,7 @@ export function sitemapGroups() {
 
   const serviceEntries = serviceSeoEntries.filter((entry) => !isNoindex(entry));
   const projectEntries = publishedProjects.map((project) => ({
-    ...projectSeo(project, projectVideosFor(project)),
+    ...projectSeo(project, projectPageVideosFor(project)),
     sitemapImages: projectSitemapImages(project),
   }));
   const blogEntries = publishedBlogPosts.map((post) => ({

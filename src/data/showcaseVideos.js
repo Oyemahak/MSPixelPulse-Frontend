@@ -11,6 +11,8 @@
 // (text-to-speech) voice and is never described as a human recording; the
 // walkthroughs show public pages and fictional demo data only.
 
+import { adminPortalVideo } from "./media.js";
+
 const uploadDate = "2026-12-13T00:00:00-05:00";
 const narration = "Narration is synthetic (text-to-speech).";
 const liveNote = `Live client website, public pages only. ${narration}`;
@@ -231,4 +233,22 @@ export function projectVideosFor(project = {}) {
   if (showcase?.length) return showcase;
   const legacy = legacyProjectVideo(project);
   return legacy ? [legacy] : [];
+}
+
+// Feature videos: shown in their own section of a project page, after the
+// walkthroughs, because they explain something other than the public site.
+// Unity & Hope: the website admin portal promo (its owner portal with sample
+// data). Described with VideoObject JSON-LD alongside the walkthroughs.
+export const projectFeatureVideos = {
+  "unity-and-hope-home-care": [adminPortalVideo],
+};
+
+/** Feature videos for a project page, as VideoPlayer props (plus SEO fields). */
+export function projectFeatureVideosFor(project = {}) {
+  return projectFeatureVideos[project.slug] || [];
+}
+
+/** Every video on a project page, for its JSON-LD and lastmod (projectSeo). */
+export function projectPageVideosFor(project = {}) {
+  return [...projectVideosFor(project), ...projectFeatureVideosFor(project)];
 }

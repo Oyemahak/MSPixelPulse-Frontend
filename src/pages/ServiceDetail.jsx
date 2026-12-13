@@ -32,6 +32,7 @@ import { PricingGuidance, RelatedWork } from "@/components/services/ServiceProof
 import ServiceShowcase from "@/components/services/ServiceShowcase.jsx";
 import ServiceVideo from "@/components/services/ServiceVideo.jsx";
 import PortalExperience from "@/components/public/PortalExperience.jsx";
+import AdminPortalVideo from "@/components/public/AdminPortalVideo.jsx";
 import {
   freeAuditPath,
   freeDemoPath,
@@ -292,6 +293,17 @@ export default function ServiceDetail({ slug: slugOverride }) {
           placement="service_portal"
           demoTo={freeDemoPath(service.slug)}
         />
+
+        {/* Website maintenance: the option to make everyday updates yourself
+            (the website admin portal video, Unity & Hope with sample data). */}
+        {service.slug === "website-maintenance" && (
+          <AdminPortalVideo
+            variant="embedded"
+            headingId="service-admin-portal-title"
+            placement="service_admin_portal"
+            demoTo={freeDemoPath(service.slug)}
+          />
+        )}
 
         {service.video ? (
           <section className="svc-section" aria-labelledby="service-video-title">

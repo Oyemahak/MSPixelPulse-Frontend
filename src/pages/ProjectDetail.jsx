@@ -13,6 +13,7 @@ import Meta from "@/components/Meta.jsx";
 import ContactActions from "@/components/ContactActions.jsx";
 import { ButtonAnchor, ButtonLink } from "@/components/ui/Button.jsx";
 import ProjectVideo from "@/components/public/ProjectVideo.jsx";
+import AdminPortalVideo from "@/components/public/AdminPortalVideo.jsx";
 import DeviceShowcase from "@/components/projects/DeviceShowcase.jsx";
 import ScreenshotGallery from "@/components/projects/ScreenshotGallery.jsx";
 import ProjectCard, { CategoryBadge } from "@/components/projects/ProjectCard.jsx";
@@ -20,7 +21,7 @@ import { similarProjectPath } from "@/components/projects/projectLinks.js";
 import { caseStudyFor } from "@/data/caseStudies/index.js";
 import { screensFor } from "@/data/caseStudies/screens.js";
 import { projectSeo } from "@/data/seoPages.js";
-import { projectVideosFor } from "@/data/showcaseVideos.js";
+import { projectFeatureVideosFor, projectVideosFor } from "@/data/showcaseVideos.js";
 import { servicePathForLabel } from "@/data/servicePages.js";
 import { usePublicPortfolio } from "@/hooks/usePublicPortfolio.js";
 import { openCleanExternal } from "@/lib/cleanExternalLink";
@@ -138,6 +139,8 @@ export default function ProjectDetail() {
   const info = categoryInfo(category);
   const screens = screensFor(project.slug);
   const videos = projectVideosFor(project);
+  // Unity & Hope: the website admin portal video, in its own section.
+  const hasOwnerPortalVideo = projectFeatureVideosFor(project).some((video) => video.id === "website-admin-portal");
   const desktop = screens.find((screen) => screen.id === "home-desktop");
   const mobile = screens.find((screen) => screen.id === "home-mobile");
   const fictional = isFictional(category);
@@ -171,6 +174,7 @@ export default function ProjectDetail() {
         ["development", "Development approach"],
         ["features", "Key features"],
         ...(videos.length ? [["project-video", videos.length > 1 ? "Video walkthroughs" : "Video walkthrough"]] : []),
+        ...(hasOwnerPortalVideo ? [["owner-portal", "The owner portal"]] : []),
         ["responsive", "Responsive design"],
         ["accessibility", "Accessibility"],
         ["challenges", "Challenges and solutions"],
@@ -181,7 +185,7 @@ export default function ProjectDetail() {
 
   return (
     <div className="cs-page">
-      <Meta {...projectSeo(project, videos)} />
+      <Meta {...projectSeo(project, [...videos, ...projectFeatureVideosFor(project)])} />
 
       <Container>
         <nav aria-label="Breadcrumb" className="cs-breadcrumb">
@@ -361,6 +365,8 @@ export default function ProjectDetail() {
               {/* After the features it walks through, and far enough down the
                   page that its lazy poster never competes with the hero (LCP). */}
               <ProjectVideos videos={videos} />
+
+              {hasOwnerPortalVideo && <AdminPortalVideo />}
 
               <Section id="responsive" title="Responsive design">
                 <Paragraphs items={study.responsive} />

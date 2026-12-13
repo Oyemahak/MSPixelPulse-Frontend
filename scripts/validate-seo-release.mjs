@@ -24,11 +24,12 @@ const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const distDir = path.join(rootDir, "dist");
 // Derived from the content catalogues, so adding a page, service, project or
 // article never requires editing a hard-coded total here. (+1 is /faq.)
+// Noindex entries are excluded the same way the sitemap builder excludes them.
 const expectedRouteCount =
-  Object.values(seoPages).filter((entry) => !entry.robots?.startsWith("noindex")).length +
+  Object.values(seoPages).filter((entry) => !isNoindex(entry)).length +
   1 +
-  locationSeoEntries.length +
-  serviceSeoEntries.length +
+  locationSeoEntries.filter((entry) => !isNoindex(entry)).length +
+  serviceSeoEntries.filter((entry) => !isNoindex(entry)).length +
   publishedProjects.length +
   publishedBlogPosts.length;
 const requiredRoutes = new Set([
@@ -237,8 +238,9 @@ async function htmlFiles(dir) {
 }
 for (const filePath of await htmlFiles(distDir)) {
   const relative = path.relative(distDir, filePath);
-  // Search Console ownership file; it is plain text, not a page.
-  if (/^google[0-9a-f]+\.html$/.test(relative)) continue;
+  // Search-engine and platform ownership files are plain verification tokens,
+  // not pages (Google, Yandex, Pinterest and similar naming patterns).
+  if (/^(?:google[0-9a-f]+|yandex_[0-9a-f]+|pinterest-[0-9a-f]+)\.html$/.test(relative)) continue;
   const route = relative === "index.html" ? "/" : `/${relative.replace(/\.html$/, "")}`;
   if (sitemapRouteSet.has(route)) continue;
   const html = await readFile(filePath, "utf8");

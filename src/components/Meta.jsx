@@ -2,6 +2,8 @@
 import { useEffect } from "react";
 import { site } from "@/data/site.js";
 
+const DEFAULT_SHARE_IMAGE = "/hero/mspixelpulse-web-design-collaboration.webp";
+
 export default function Meta({
   title,
   description,
@@ -46,9 +48,12 @@ export default function Meta({
     const absoluteUrl = canonical?.startsWith("http")
       ? canonical
       : `${site.url}${canonical || window.location.pathname}`;
+    // Social networks do not render SVG previews, so pages without their own
+    // share image use the same raster fallback as the static heads
+    // (scripts/generate-seo.mjs defaultImage).
     const absoluteImage = image?.startsWith("http")
       ? image
-      : `${site.url}${image || "/logo.svg?v=black-light-mark-v9"}`;
+      : `${site.url}${image || DEFAULT_SHARE_IMAGE}`;
 
     setMeta('meta[property="og:title"]', { property: "og:title" }, title);
     setMeta('meta[property="og:description"]', { property: "og:description" }, description);

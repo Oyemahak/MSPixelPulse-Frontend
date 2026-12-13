@@ -59,14 +59,16 @@ const isLocalPublicImage = (src) =>
   typeof src === "string" && /^\/(?!\/)[^?#]+\.(?:avif|gif|jpe?g|png|webp)$/i.test(src);
 
 /**
- * Images that are actually rendered on a project page: the real screenshots
- * when the case study has captures, otherwise the single cover frame
- * (see DeviceShowcase and ScreenshotGallery). Only local, public files under
- * /public are listed; remote or Blob URLs are skipped because they can change.
+ * Images that are actually rendered on a project page when it loads: the real
+ * screenshots when the case study has captures, otherwise the single cover
+ * frame. ScreenshotGallery renders `srcSmall` (falling back to `src`) in its
+ * grid, and the full-size file appears only in the lightbox after a click, so
+ * the grid file is the one listed. Only local, public files under /public are
+ * listed; remote or Blob URLs are skipped because they can change.
  */
 export function projectSitemapImages(project) {
   const screens = projectScreens[project.slug] || [];
-  const sources = screens.length ? screens.map((screen) => screen.src) : [project.thumb];
+  const sources = screens.length ? screens.map((screen) => screen.srcSmall || screen.src) : [project.thumb];
   return [...new Set(sources.filter(isLocalPublicImage))];
 }
 
@@ -96,13 +98,23 @@ export function sitemapGroups() {
     ...blogPostSeo(post),
     sitemapImages: blogSitemapImages(post, coverUseCounts),
   }));
-  // A listing page changes when an item it lists is added or updated, so its
-  // lastmod is the newest of its own date and its items' dates.
-  const listedBy = { "/services": serviceEntries, "/projects": projectEntries, "/blog": blogEntries };
+  // A listing page changes when an item it shows is added or its card changes.
+  // Only dates that reflect what the listing renders count: a body-only edit to
+  // one article or a re-verified case study does not change /blog or /projects.
+  //  - /blog cards show title, excerpt and cover, and new articles are added by
+  //    publishedAt, so the article publish date counts (not updatedAt).
+  //  - /projects cards come from the project record (project.lastModified),
+  //    not from the case-study verification date.
+  //  - /services cards come from the service record (its lastModified).
+  const listedDates = {
+    "/services": serviceEntries.map((entry) => entry.lastModified),
+    "/projects": publishedProjects.map((project) => project.lastModified),
+    "/blog": publishedBlogPosts.map((post) => post.publishedAt),
+  };
   const pageEntries = [...Object.values(seoPages), faqSeo, ...locationSeoEntries]
     .filter((entry) => !isNoindex(entry))
-    .map((entry) => (listedBy[entry.path]
-      ? { ...entry, lastModified: latestLastModified([entry, ...listedBy[entry.path]]) }
+    .map((entry) => (listedDates[entry.path]
+      ? { ...entry, lastModified: latestLastModified([entry, ...listedDates[entry.path].map((lastModified) => ({ lastModified }))]) }
       : entry));
 
   return [
@@ -139,6 +151,9 @@ function urlElement(entry, withImages) {
 }
 
 export function buildUrlset(entries, { images = false } = {}) {
+  // An empty child sitemap means a catalogue failed to load or everything was
+  // noindexed by mistake; fail the build instead of publishing it.
+  if (!entries.length) throw new Error("A child sitemap would be empty; check the content catalogues.");
   if (entries.length > MAX_SITEMAP_URLS) {
     throw new Error(`A child sitemap would hold ${entries.length} URLs; split it below ${MAX_SITEMAP_URLS}.`);
   }

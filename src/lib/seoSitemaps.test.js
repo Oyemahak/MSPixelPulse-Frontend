@@ -92,9 +92,17 @@ test("lastmod values are real content dates, never build time", () => {
   }
   const byPath = new Map(sitemapGroups().flatMap(({ entries }) => entries.map((entry) => [entry.path, entry.lastModified])));
   for (const post of publishedBlogPosts) assert.equal(byPath.get(`/blog/${post.slug}`), post.updatedAt, `${post.slug}: lastmod must be the article's updated date`);
-  for (const [listing, prefix] of [["/blog", "/blog/"], ["/projects", "/projects/"], ["/services", "/services/"]]) {
-    const newest = [...byPath].filter(([path]) => path.startsWith(prefix)).map(([, date]) => date).sort().at(-1);
-    assert.ok(byPath.get(listing) >= newest, `${listing} lastmod must not be older than the newest item it lists`);
+  // A listing's lastmod follows what its cards show: article publish dates,
+  // project record dates and service dates. A body-only article edit (updatedAt)
+  // or a re-verified case study must not move the listing.
+  const listedDates = {
+    "/blog": publishedBlogPosts.map((post) => post.publishedAt),
+    "/projects": publishedProjects.map((project) => project.lastModified),
+    "/services": [...byPath].filter(([path]) => path.startsWith("/services/")).map(([, date]) => date),
+  };
+  for (const [listing, dates] of Object.entries(listedDates)) {
+    const newest = dates.filter(Boolean).sort().at(-1);
+    assert.ok(byPath.get(listing) >= newest, `${listing} lastmod must not be older than the newest card it shows`);
   }
   for (const { file, entries } of sitemapGroups()) {
     const newest = entries.map((entry) => entry.lastModified).sort().at(-1);
@@ -107,7 +115,9 @@ test("image entries are local public files shown on the page", () => {
   for (const project of publishedProjects) {
     const entry = groups["sitemap-projects.xml"].entries.find((item) => item.path === `/projects/${project.slug}`);
     const screens = projectScreens[project.slug] || [];
-    const shown = screens.length ? screens.map((screen) => screen.src) : [project.thumb];
+    // ScreenshotGallery's grid renders srcSmall (falling back to src) on load;
+    // the full-size file appears only in the lightbox after a click.
+    const shown = screens.length ? screens.map((screen) => screen.srcSmall || screen.src) : [project.thumb];
     assert.ok(entry.sitemapImages.length > 0, `${project.slug}: expected at least one image entry`);
     for (const src of entry.sitemapImages) {
       assert.ok(shown.includes(src), `${project.slug}: ${src} is not rendered on the project page`);

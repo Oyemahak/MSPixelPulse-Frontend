@@ -27,9 +27,12 @@ const vercel = JSON.parse(readFileSync(repoFile("vercel.json"), "utf8"));
 const redirectSources = new Set(vercel.redirects.filter((rule) => !rule.has).map((rule) => rule.source));
 
 // Dynamic routes in App.jsx and the catalogue that must supply their pages.
+// A catalogue item whose SEO entry is deliberately noindex is left out of the
+// sitemaps on purpose, so it is not required here.
+const noindexPathSet = new Set(entries.filter(isNoindex).map((entry) => entry.path));
 const dynamicRouteCatalogues = {
   "/projects/:id": publishedProjects.map((project) => `/projects/${project.slug}`),
-  "/services/:slug": servicePages.map((service) => servicePath(service.slug)),
+  "/services/:slug": servicePages.map((service) => servicePath(service.slug)).filter((path) => !noindexPathSet.has(path)),
   "/blog/:slug": publishedBlogPosts.map((post) => `/blog/${post.slug}`),
 };
 
@@ -164,4 +167,15 @@ test("private workspaces send a noindex header", () => {
   for (const entry of entries.filter((item) => PRIVATE_PATH_PATTERN.test(item.path))) {
     assert.ok(isNoindex(entry), `${entry.path} is private and must be noindex`);
   }
+});
+
+test("the browser-side share image fallback matches the static head fallback and is raster", () => {
+  const meta = readFileSync(repoFile("src/components/Meta.jsx"), "utf8");
+  const generator = readFileSync(repoFile("scripts/generate-seo.mjs"), "utf8");
+  const runtime = meta.match(/const DEFAULT_SHARE_IMAGE = "([^"]+)"/)?.[1];
+  const staticDefault = generator.match(/const defaultImage = "([^"]+)"/)?.[1];
+  assert.ok(runtime && staticDefault, "both fallbacks must be declared");
+  assert.equal(runtime, staticDefault);
+  assert.doesNotMatch(runtime, /\.svg/i);
+  assert.ok(existsSync(publicFile(runtime)), `${runtime} must exist in public/`);
 });

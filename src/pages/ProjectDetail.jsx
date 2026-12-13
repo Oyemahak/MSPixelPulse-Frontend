@@ -20,6 +20,7 @@ import { similarProjectPath } from "@/components/projects/projectLinks.js";
 import { caseStudyFor } from "@/data/caseStudies/index.js";
 import { screensFor } from "@/data/caseStudies/screens.js";
 import { projectSeo } from "@/data/seoPages.js";
+import { projectVideosFor } from "@/data/showcaseVideos.js";
 import { servicePathForLabel } from "@/data/servicePages.js";
 import { usePublicPortfolio } from "@/hooks/usePublicPortfolio.js";
 import { openCleanExternal } from "@/lib/cleanExternalLink";
@@ -53,6 +54,38 @@ function Section({ id, eyebrow, title, children, className = "" }) {
       {eyebrow && <p className="hx-eyebrow">{eyebrow}</p>}
       <h2 id={`${id}-title`}>{title}</h2>
       {children}
+    </section>
+  );
+}
+
+// Walkthrough video(s) for the page. The stable id lets other pages link
+// straight to it (/projects/<slug>#project-video). The honesty label that is
+// on screen for the whole clip ("Live website" / "Demo website") is repeated
+// above the player, and each player keeps its synthetic-narration note.
+function ProjectVideos({ videos }) {
+  if (!videos.length) return null;
+  const labels = [...new Set(videos.map((video) => video.label).filter(Boolean))];
+  const several = videos.length > 1;
+  return (
+    <section id="project-video" className="cs-section cs-video-section" aria-labelledby="project-video-title">
+      <div className="cs-video-head">
+        <h2 id="project-video-title">{several ? "Video walkthroughs" : "Video walkthrough"}</h2>
+        {labels.map((label) => (
+          <span key={label} className={`cs-category cs-category--${label === "Live website" ? "client" : "demo"}`}>
+            {label}
+          </span>
+        ))}
+      </div>
+      <p>
+        {several
+          ? "Two short narrated tours: the customer storefront first, then the staff operations dashboard."
+          : "A short narrated tour of the site’s strongest features, on a laptop and a phone screen."}
+      </p>
+      <div className="cs-video-list">
+        {videos.map((video) => (
+          <ProjectVideo key={video.id || video.title} video={video} className="cs-video" />
+        ))}
+      </div>
     </section>
   );
 }
@@ -104,6 +137,7 @@ export default function ProjectDetail() {
   const category = projectCategory(project);
   const info = categoryInfo(category);
   const screens = screensFor(project.slug);
+  const videos = projectVideosFor(project);
   const desktop = screens.find((screen) => screen.id === "home-desktop");
   const mobile = screens.find((screen) => screen.id === "home-mobile");
   const fictional = isFictional(category);
@@ -136,6 +170,7 @@ export default function ProjectDetail() {
         ["design", "Design approach"],
         ["development", "Development approach"],
         ["features", "Key features"],
+        ...(videos.length ? [["project-video", videos.length > 1 ? "Video walkthroughs" : "Video walkthrough"]] : []),
         ["responsive", "Responsive design"],
         ["accessibility", "Accessibility"],
         ["challenges", "Challenges and solutions"],
@@ -146,7 +181,7 @@ export default function ProjectDetail() {
 
   return (
     <div className="cs-page">
-      <Meta {...projectSeo(project)} />
+      <Meta {...projectSeo(project, videos)} />
 
       <Container>
         <nav aria-label="Breadcrumb" className="cs-breadcrumb">
@@ -323,6 +358,10 @@ export default function ProjectDetail() {
                 </ul>
               </Section>
 
+              {/* After the features it walks through, and far enough down the
+                  page that its lazy poster never competes with the hero (LCP). */}
+              <ProjectVideos videos={videos} />
+
               <Section id="responsive" title="Responsive design">
                 <Paragraphs items={study.responsive} />
               </Section>
@@ -401,12 +440,6 @@ export default function ProjectDetail() {
                   <ScreenshotGallery screens={screens} projectTitle={project.title} />
                 </Section>
               )}
-
-              {project.video && (
-                <Section id="video" title="Video walkthrough">
-                  <ProjectVideo video={project.video} projectTitle={project.title} className="cs-video" />
-                </Section>
-              )}
             </article>
           </div>
         ) : (
@@ -414,7 +447,7 @@ export default function ProjectDetail() {
             <h2 id="project-overview-title">Overview</h2>
             <p>{project.overview}</p>
             {project.result && <p>{project.result}</p>}
-            {project.video && <ProjectVideo video={project.video} projectTitle={project.title} className="cs-video" />}
+            <ProjectVideos videos={videos} />
           </section>
         )}
 

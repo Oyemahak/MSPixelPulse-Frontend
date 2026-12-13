@@ -90,7 +90,8 @@ export const seoPages = {
     image: "/hero/mspixelpulse-web-design-collaboration.webp",
     component: "src/pages/Home.jsx",
     jsonLd: [organizationJsonLd, websiteJsonLd],
-    lastModified: seoReleaseDate,
+    // Homepage redesign and free-demo promotion shipped 2026-12-12.
+    lastModified: "2026-12-12",
   },
   projects: {
     path: "/projects",
@@ -254,7 +255,8 @@ export const seoPages = {
         { name: "About MSPixelPulse", path: "/about" },
       ]),
     ],
-    lastModified: seoReleaseDate,
+    // Founder title and CanSTEM attribution corrected 2026-10-27.
+    lastModified: "2026-10-27",
   },
   websiteAudit: {
     path: "/free-website-audit",

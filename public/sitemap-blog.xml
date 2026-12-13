@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url><loc>https://mspixelpulse.com/blog/free-website-demo-before-you-pay</loc><lastmod>2026-07-18</lastmod></url>
   <url><loc>https://mspixelpulse.com/blog/small-business-website-cost-canada</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://mspixelpulse.com/blog/wordpress-vs-react-business-website</loc><lastmod>2026-09-12</lastmod></url>
@@ -33,7 +33,7 @@
   <url><loc>https://mspixelpulse.com/blog/website-content-refresh-strategy</loc><lastmod>2026-07-25</lastmod></url>
   <url><loc>https://mspixelpulse.com/blog/website-redesign-seo-migration-plan</loc><lastmod>2026-07-25</lastmod></url>
   <url><loc>https://mspixelpulse.com/blog/small-business-website-2026-planning-guide</loc><lastmod>2026-07-25</lastmod></url>
-  <url><loc>https://mspixelpulse.com/blog/custom-moodle-lms-development-canada</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://mspixelpulse.com/blog/custom-moodle-lms-development-canada</loc><lastmod>2026-12-12</lastmod><image:image><image:loc>https://mspixelpulse.com/blog/covers/custom-moodle-lms-development-canada.webp</image:loc></image:image></url>
   <url><loc>https://mspixelpulse.com/blog/google-business-profile-categories-service-business</loc><lastmod>2026-08-10</lastmod></url>
   <url><loc>https://mspixelpulse.com/blog/service-area-pages-without-doorway-content</loc><lastmod>2026-08-10</lastmod></url>
   <url><loc>https://mspixelpulse.com/blog/local-seo-audit-gta-small-business</loc><lastmod>2026-08-10</lastmod></url>
@@ -94,13 +94,13 @@
   <url><loc>https://mspixelpulse.com/blog/honest-case-studies-demo-labels-website-agency</loc><lastmod>2026-08-10</lastmod></url>
   <url><loc>https://mspixelpulse.com/blog/plain-language-service-page-copy</loc><lastmod>2026-08-10</lastmod></url>
   <url><loc>https://mspixelpulse.com/blog/bilingual-website-content-governance-canada</loc><lastmod>2026-08-10</lastmod></url>
-  <url><loc>https://mspixelpulse.com/blog/private-school-website-cost-canada</loc><lastmod>2026-12-12</lastmod></url>
-  <url><loc>https://mspixelpulse.com/blog/moodle-lms-setup-private-schools</loc><lastmod>2026-12-12</lastmod></url>
-  <url><loc>https://mspixelpulse.com/blog/moodle-customization-vs-custom-learning-platform</loc><lastmod>2026-12-12</lastmod></url>
-  <url><loc>https://mspixelpulse.com/blog/online-enrolment-systems-private-schools</loc><lastmod>2026-12-12</lastmod></url>
-  <url><loc>https://mspixelpulse.com/blog/school-website-accessibility-performance-ontario</loc><lastmod>2026-12-12</lastmod></url>
-  <url><loc>https://mspixelpulse.com/blog/affordable-website-design-brampton-budget-guide</loc><lastmod>2026-12-12</lastmod></url>
-  <url><loc>https://mspixelpulse.com/blog/why-business-website-not-generating-leads</loc><lastmod>2026-12-12</lastmod></url>
-  <url><loc>https://mspixelpulse.com/blog/when-business-needs-custom-client-portal</loc><lastmod>2026-12-12</lastmod></url>
-  <url><loc>https://mspixelpulse.com/blog/replace-spreadsheets-with-web-application</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://mspixelpulse.com/blog/private-school-website-cost-canada</loc><lastmod>2026-12-12</lastmod><image:image><image:loc>https://mspixelpulse.com/blog/covers/private-school-website-cost-canada.webp</image:loc></image:image></url>
+  <url><loc>https://mspixelpulse.com/blog/moodle-lms-setup-private-schools</loc><lastmod>2026-12-12</lastmod><image:image><image:loc>https://mspixelpulse.com/blog/covers/moodle-lms-setup-private-schools.webp</image:loc></image:image></url>
+  <url><loc>https://mspixelpulse.com/blog/moodle-customization-vs-custom-learning-platform</loc><lastmod>2026-12-12</lastmod><image:image><image:loc>https://mspixelpulse.com/blog/covers/moodle-customization-vs-custom-learning-platform.webp</image:loc></image:image></url>
+  <url><loc>https://mspixelpulse.com/blog/online-enrolment-systems-private-schools</loc><lastmod>2026-12-12</lastmod><image:image><image:loc>https://mspixelpulse.com/blog/covers/online-enrolment-systems-private-schools.webp</image:loc></image:image></url>
+  <url><loc>https://mspixelpulse.com/blog/school-website-accessibility-performance-ontario</loc><lastmod>2026-12-12</lastmod><image:image><image:loc>https://mspixelpulse.com/blog/covers/school-website-accessibility-performance-ontario.webp</image:loc></image:image></url>
+  <url><loc>https://mspixelpulse.com/blog/affordable-website-design-brampton-budget-guide</loc><lastmod>2026-12-12</lastmod><image:image><image:loc>https://mspixelpulse.com/blog/covers/affordable-website-design-brampton-budget-guide.webp</image:loc></image:image></url>
+  <url><loc>https://mspixelpulse.com/blog/why-business-website-not-generating-leads</loc><lastmod>2026-12-12</lastmod><image:image><image:loc>https://mspixelpulse.com/blog/covers/why-business-website-not-generating-leads.webp</image:loc></image:image></url>
+  <url><loc>https://mspixelpulse.com/blog/when-business-needs-custom-client-portal</loc><lastmod>2026-12-12</lastmod><image:image><image:loc>https://mspixelpulse.com/blog/covers/when-business-needs-custom-client-portal.webp</image:loc></image:image></url>
+  <url><loc>https://mspixelpulse.com/blog/replace-spreadsheets-with-web-application</loc><lastmod>2026-12-12</lastmod><image:image><image:loc>https://mspixelpulse.com/blog/covers/replace-spreadsheets-with-web-application.webp</image:loc></image:image></url>
 </urlset>

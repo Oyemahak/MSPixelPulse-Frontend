@@ -1,4 +1,4 @@
-import { blogDemoPath } from "./blogBlocks.js";
+import { blogDemoPath, ul } from "./blogBlocks.js";
 
 const resources = {
   helpfulContent: {
@@ -7,8 +7,8 @@ const resources = {
     note: "Official guidance for useful, original content written for people rather than ranking manipulation.",
   },
   aiFeatures: {
-    label: "Google: AI features and your website",
-    url: "https://developers.google.com/search/docs/appearance/ai-features",
+    label: "Google: Optimizing for generative AI features",
+    url: "https://developers.google.com/search/docs/fundamentals/ai-optimization-guide",
     note: "Official guidance for AI Overviews and AI Mode, including eligibility, internal links, and measurement.",
   },
   seoStarter: {
@@ -86,9 +86,19 @@ const resources = {
     url: "https://www.ontario.ca/page/how-make-websites-accessible",
     note: "Ontario guidance for reviewing current AODA web accessibility requirements.",
   },
+  searchUpdates: {
+    label: "Google Search Central: Latest documentation updates",
+    url: "https://developers.google.com/search/updates",
+    note: "Google's change log, including the 2026 llms.txt clarification and the removal of FAQ rich results.",
+  },
+  caslConsent: {
+    label: "Government of Canada: Getting consent to send email (CASL)",
+    url: "https://ised-isde.canada.ca/site/canada-anti-spam-legislation/en/getting-consent-send-email",
+    note: "Express and implied consent, required sender details, and the 10-business-day unsubscribe rule.",
+  },
   privacyCanada: {
-    label: "Office of the Privacy Commissioner of Canada: Business privacy",
-    url: "https://www.priv.gc.ca/en/privacy-topics/business-privacy/",
+    label: "Office of the Privacy Commissioner of Canada: Privacy for businesses",
+    url: "https://www.priv.gc.ca/en/privacy-topics/privacy-for-businesses/",
     note: "Official Canadian privacy guidance for organizations handling personal information.",
   },
 };
@@ -140,12 +150,18 @@ const makePost = (post) => {
     author: "MSPixelPulse",
     aiAssisted: true,
     publishedAt: "2026-08-10",
-    updatedAt: "2026-08-10",
+    // Only bumped when an article's visible guidance was substantively revised.
+    updatedAt: post.updatedAt || "2026-08-10",
     cover: settings.cover,
     coverAlt: `Editorial website planning cover for ${post.title}`,
-    resources: post.resourceKeys.map((key) => resources[key]),
+    resources: [
+      ...post.resourceKeys.map((key) => resources[key]),
+      ...(post.extraResources || []),
+    ],
     sections: [
       { heading: post.openingHeading, body: post.challenge },
+      // Revised articles add sourced sections here; `blocks` render rich text.
+      ...(post.extraSections || []),
       { heading: "What to review", bullets: post.priorities },
       { heading: "A practical implementation plan", steps: post.steps },
       { heading: "What to measure", body: post.measurement },
@@ -632,12 +648,24 @@ const aiSearchPosts = [
     seoTitle: "Does a Small Business Website Need llms.txt?",
     metaDescription: "Understand llms.txt, what Google says AI features require, and why crawlability, indexing, useful content, links, and accurate data come first.",
     openingHeading: "Do not let an optional file replace core website work",
-    challenge: "New AI-discovery files can sound urgent, but Google states that no special AI text file or markup is needed to appear in AI Overviews or AI Mode. A small business should not delay fixing inaccessible pages, weak services, poor internal links, or inaccurate details to add an experimental file.",
+    challenge: "New AI-discovery files can sound urgent, but Google states that no special AI text file or markup is needed to appear in Google Search, including its AI Overviews and AI Mode. A small business should not delay fixing inaccessible pages, weak services, poor internal links, or inaccurate details to add an experimental file.",
     priorities: ["Confirm which search or AI system the file is intended to serve.", "Read current provider documentation before treating adoption as a requirement.", "Keep the file accurate, public-safe, and maintainable if experimenting.", "Prioritize robots, indexability, snippets, internal links, page experience, and useful textual content."],
     steps: [{ title: "Define the purpose", body: "Write what the file should improve and which supported system will consume it." }, { title: "Check opportunity cost", body: "Compare the experiment with unresolved technical, content, and conversion work." }, { title: "Monitor responsibly", body: "Document the implementation, avoid secrets, and remove stale or misleading entries." }],
     measurement: "Measure ordinary search and conversion outcomes while acknowledging that a direct effect may not be observable. Do not claim the file increases Google rankings or AI inclusion without evidence.",
     nextStep: "Keep a current sitemap, clear internal links, accurate metadata, and helpful service content as the discoverability foundation.",
     resourceKeys: ["aiFeatures", "seoStarter", "searchConsole"],
+    updatedAt: "2026-12-12",
+    extraResources: [resources.searchUpdates],
+    extraSections: [
+      {
+        heading: "What Google has said about llms.txt",
+        blocks: [
+          "Google's guide to optimizing for generative AI features says you “don't need to create new machine readable files, AI text files, markup, or Markdown to appear in Google Search”. In June 2026 Google added a note to that guide about llms.txt. Its change log says these files “aren't needed for Google Search”, will not help or hurt visibility or rankings there, and are fine to keep “for other services or systems that use them”.",
+          "So for Google, the answer is settled: an llms.txt file is optional. Other AI tools may or may not read one, and each provider decides that for itself. Check that provider's own documentation before treating the file as a requirement.",
+          "A worked example: this website publishes an llms.txt file because it is cheap: the build generates it from the same service, project and guide data as the sitemap, so it stays current without extra work. We treat it as a low-cost courtesy to tools that read it, not as a ranking tactic, and we would not recommend paying for one ahead of fixing a broken contact form or a missing service page.",
+        ],
+      },
+    ],
   },
   {
     slug: "faq-schema-ai-search-myths",
@@ -646,7 +674,7 @@ const aiSearchPosts = [
     pillar: "AI & Search",
     tags: ["FAQ schema", "AI search", "Structured data"],
     readingTime: "7 min read",
-    excerpt: "Write useful visible answers first, use only supported accurate markup, and do not expect FAQ schema to unlock AI visibility or guaranteed rich results.",
+    excerpt: "Write useful visible answers first, use only supported accurate markup, and do not expect FAQ schema to unlock AI visibility or rich results, which Google stopped showing in 2026.",
     seoTitle: "FAQ Schema and AI Search for Small Businesses",
     metaDescription: "Use FAQ content and structured data with visible answers, supported markup, validation, internal links, and realistic AI-search expectations.",
     openingHeading: "Markup cannot make a weak answer more useful",
@@ -656,6 +684,22 @@ const aiSearchPosts = [
     measurement: "Track reduced support questions, page engagement, internal continuation, validation errors, and search appearance. Rich results and AI inclusion are not guaranteed by FAQ markup.",
     nextStep: "Place each FAQ near the service or process it supports rather than creating one oversized site-wide question archive.",
     resourceKeys: ["aiFeatures", "helpfulContent", "searchConsole"],
+    updatedAt: "2026-12-12",
+    extraResources: [resources.searchUpdates],
+    extraSections: [
+      {
+        heading: "Google no longer shows FAQ rich results",
+        blocks: [
+          "Many older guides promise that FAQ markup will add expandable questions under your listing. That is out of date. Google's documentation change log records that the FAQ rich result was deprecated in May 2026, with the feature no longer appearing in Google Search from 7 May 2026. In June 2026 Google removed the FAQ rich result documentation because the feature “is no longer shown in Google Search results”.",
+          "Google's guide to generative AI features adds that structured data “isn't required for generative AI search, and there's no special schema.org markup you need to add.” Put together, FAQPage markup is no longer a route to extra space in Google's results or to AI inclusion.",
+          ul([
+            "**Still worth doing:** answering real customer questions in visible text, near the service they relate to.",
+            "**Not worth paying for:** adding or “optimizing” FAQ markup as a search feature.",
+            "**If you already have it:** keep it accurate to the visible answers or remove it during routine maintenance. Other systems may still read it, so check before deleting.",
+          ]),
+        ],
+      },
+    ],
   },
   {
     slug: "search-console-content-gap-analysis",
@@ -802,6 +846,23 @@ const platformPosts = [
     measurement: "Review delivery, unsubscribes, complaints, completed purchases, mistaken reminders, support load, and data-retention compliance. Revenue attribution should not override privacy or customer trust.",
     nextStep: "Provide a clear cart and checkout experience first; reminders cannot repair hidden fees, account friction, or confusing delivery information.",
     resourceKeys: ["privacyCanada", "waiForms", "ecommerce"],
+    updatedAt: "2026-12-12",
+    extraResources: [resources.caslConsent],
+    extraSections: [
+      {
+        heading: "Cart reminders and Canada's anti-spam law",
+        blocks: [
+          "A cart reminder encourages a purchase, so it is likely to be a commercial electronic message under Canada's anti-spam legislation (CASL). Innovation, Science and Economic Development Canada explains that CASL requires consent before sending commercial electronic messages such as emails or texts, and that senders should be ready to prove that consent.",
+          ul([
+            "**Express consent** means the person agreed, verbally or in writing, to receive messages from you. An opt-in choice at checkout that the shopper selects themselves is the clearest record.",
+            "**Implied consent** applies only in limited situations, such as an existing business relationship, and is time-limited: the government's guidance says it may be valid for up to 2 years, or 6 months for inquiries or applications. Whether an unfinished checkout counts is a question for qualified advice.",
+            "**Every message** must name your business, give a current mailing address plus a phone number, email or website address, and include an unsubscribe mechanism.",
+            "**Unsubscribe requests** must be actioned within 10 business days, at no cost to the recipient.",
+          ]),
+          "CASL applies alongside PIPEDA, the federal privacy law that governs how the cart and email data is collected, used and kept. This is general guidance, not legal advice.",
+        ],
+      },
+    ],
   },
   {
     slug: "checkout-trust-canadian-online-store",

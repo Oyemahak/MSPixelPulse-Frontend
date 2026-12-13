@@ -1,4 +1,6 @@
 import { moodleDeveloperBriefPost } from "./blogEducationPosts.js";
+import { checklist, table, ul } from "./blogBlocks.js";
+import { sources } from "./blogArticles/sources.js";
 
 const officialResources = {
   helpfulContent: {
@@ -53,13 +55,13 @@ const officialResources = {
   },
   privacyCanada: {
     label: "Office of the Privacy Commissioner of Canada",
-    url: "https://www.priv.gc.ca/en/privacy-topics/business-privacy/",
+    url: "https://www.priv.gc.ca/en/privacy-topics/privacy-for-businesses/",
     note: "Official Canadian privacy guidance for businesses handling personal information.",
   },
   merchantCenter: {
-    label: "Google Merchant Center",
-    url: "https://support.google.com/merchants/answer/188924",
-    note: "Official starting guidance for product data used across Google shopping experiences.",
+    label: "Google Merchant Center Help: Product data specification",
+    url: "https://support.google.com/merchants/answer/7052112",
+    note: "Official attribute requirements for product titles, prices, availability and identifiers.",
   },
   articleSchema: {
     label: "Google: Article structured data",
@@ -171,6 +173,42 @@ const postSpecs = [
     measurement:
       "Compare profile interactions with website sessions, calls, completed forms, and qualified bookings. Use consistent campaign labels and judge quality, not only total clicks.",
     resources: [officialResources.localRanking, officialResources.searchConsole, officialResources.pageSpeed],
+    updatedAt: "2026-12-12",
+    extraResources: [sources.gbpPerformance, sources.ga4CampaignUrls],
+    extraSections: [
+      {
+        heading: "Tag the profile link so you can see what it brings",
+        blocks: [
+          "Without a tag, visits from your Business Profile are mixed in with ordinary Google search visits in Google Analytics, so you cannot tell whether the profile sends people who go on to contact you. Google Analytics reads three campaign parameters added to a link: utm_source, utm_medium and utm_campaign. Google's help page says you should always use all three.",
+          "A worked example for a fictional plumbing business. Instead of linking the profile to the bare home page, link it to the drain repair page with a tag:",
+          "**example.ca/drain-repair?utm_source=google&utm_medium=organic&utm_campaign=business-profile**",
+          ul([
+            "**utm_source=google** says where the visit came from.",
+            "**utm_medium=organic** separates it from paid ads, which you would tag differently.",
+            "**utm_campaign=business-profile** is the label you will filter by in Analytics.",
+          ]),
+          "Use lower case and the same spelling every time; Analytics treats “Business-Profile” and “business-profile” as two campaigns.",
+        ],
+      },
+      {
+        heading: "Read the profile and the website numbers together",
+        blocks: [
+          "Each tool sees half of the journey. Google's Business Profile performance report shows how people found the profile and what they did there: views, the searches that showed it, and interactions such as calls, direction requests and website clicks. Analytics shows what those visitors did once they reached your website.",
+          table({
+            caption: "One monthly check across both tools (the counts are invented, to show how to read them)",
+            columns: ["Where to look", "Number", "What it tells you"],
+            rows: [
+              ["Profile: website clicks", "120", "People who chose the website over calling straight from the profile"],
+              ["Profile: calls", "45", "People who did not need the website at all. Keep the profile's phone number and hours correct"],
+              ["Analytics: sessions from the tagged link", "110", "Close to the website clicks, so the tag works. A big gap suggests a broken or untagged link"],
+              ["Analytics: forms sent from those sessions", "3", "The landing page is where people stop. Work on the page before the profile"],
+            ],
+            note: "The two tools count in different ways, so expect small differences. Look for large gaps and month-to-month trends, not exact matches.",
+          }),
+          "If profile calls are healthy but website visits rarely become inquiries, the profile is doing its job and the landing page is the weak link. The [website lead diagnostic](/blog/why-business-website-not-generating-leads) walks through how to find which part of the page to fix first.",
+        ],
+      },
+    ],
   },
   {
     slug: "brampton-web-design-conversion-checklist",
@@ -264,6 +302,41 @@ const postSpecs = [
     measurement:
       "Use both lab tools and field data when available. Track load experience together with engagement, completed forms, and errors because one performance number cannot describe the full journey.",
     resources: [officialResources.coreWebVitals, officialResources.pageSpeed, officialResources.searchConsole],
+    updatedAt: "2026-12-12",
+    extraSections: [
+      {
+        heading: "The three numbers and what “good” means",
+        blocks: [
+          "Google's Core Web Vitals are three measurements of how a page feels to a real visitor. Each has a published “good” threshold, assessed at the 75th percentile of real visits, so at least three in four visits should meet it.",
+          table({
+            caption: "Core Web Vitals “good” thresholds (web.dev)",
+            columns: ["Metric", "What it measures", "Good", "A common small-business cause of a poor score"],
+            rows: [
+              ["Largest Contentful Paint (LCP)", "How quickly the main content appears", "2.5 seconds or less", "A large, uncompressed hero photo or background video"],
+              ["Interaction to Next Paint (INP)", "How quickly the page responds to a tap or click", "200 milliseconds or less", "Several chat, booking, analytics and social scripts loading at once"],
+              ["Cumulative Layout Shift (CLS)", "How much the page jumps while loading", "0.1 or less", "Images without set dimensions, and cookie or promo banners pushed in late"],
+            ],
+          }),
+          "Each metric has its own checklist: [largest contentful paint and hero images](/blog/largest-contentful-paint-hero-image-checklist), [interaction to next paint](/blog/interaction-to-next-paint-business-website) and [cumulative layout shift](/blog/cumulative-layout-shift-small-business-site).",
+        ],
+      },
+      {
+        heading: "Read your own report in ten minutes",
+        blocks: [
+          checklist(
+            [
+              "Open PageSpeed Insights and test your most important page, usually a service page rather than the home page.",
+              "Look at the top section first. It shows field data from real visitors when Google has enough of it. Small sites often see “no data”, which is normal.",
+              "Check the mobile tab before desktop. Most local visitors arrive on a phone.",
+              "Use the lower, lab section for clues about causes, not as your score. Lab results change from run to run.",
+              "Fix the one metric that fails, then re-test after a few weeks of real visits.",
+            ],
+            "A ten-minute check",
+          ),
+          "A good result does not guarantee rankings or inquiries. It removes one reason a visitor might give up before they read what you offer.",
+        ],
+      },
+    ],
   },
   {
     slug: "accessible-website-design-ontario-businesses",
@@ -295,6 +368,28 @@ const postSpecs = [
     measurement:
       "Track unresolved accessibility issues, form completion, keyboard blockers, contrast defects, content errors, and support feedback. Legal requirements can vary, so confirm current Ontario guidance for the specific organization.",
     resources: [officialResources.wcag, officialResources.ontarioAccessibility, officialResources.helpfulContent],
+    updatedAt: "2026-12-12",
+    extraResources: [sources.ontarioAccessibilityRules, sources.ontarioComplianceReport],
+    extraSections: [
+      {
+        heading: "Which Ontario rules apply to your business",
+        blocks: [
+          "Ontario's guidance says that since 1 January 2021, “a designated public sector organization” and “a business or non-profit organization with 50 or more employees” must make their public websites meet WCAG 2.0 Level AA. The rule applies to websites and web content published after 1 January 2012. Employee count, not revenue, decides what applies to a business.",
+          table({
+            caption: "AODA duties by number of employees in Ontario",
+            columns: ["Employees in Ontario", "Public website must meet WCAG 2.0 Level AA?", "Other duties to know"],
+            rows: [
+              ["1 to 19", "Not required by the website rule", "Create accessibility policies; train staff and volunteers; tell the public you will provide accessible formats on request"],
+              ["20 to 49", "Not required by the website rule", "All of the above, plus file an accessibility compliance report every three years. The current deadline is 31 December 2026"],
+              ["50 or more", "Yes", "All of the above, plus document your policies, post a multi-year accessibility plan on your website, and review it at least every five years"],
+              ["Designated public sector", "Yes, at any size", "Compliance reports every two years"],
+            ],
+            note: "Count full-time, part-time, seasonal and contract employees in Ontario. Sources: ontario.ca accessibility pages, checked 12 December 2026. This is general guidance, not legal advice.",
+          }),
+          "A smaller business that is not covered by the website rule still benefits from meeting it. Customers who use a keyboard, a screen reader or zoom are customers, and most accessibility fixes also make a site easier for everyone to use on a phone. A school-specific version of these rules, with a fuller fix list, is in [school website accessibility and performance in Ontario](/blog/school-website-accessibility-performance-ontario).",
+        ],
+      },
+    ],
   },
   {
     slug: "website-security-checklist-small-business-canada",
@@ -832,11 +927,14 @@ export const growthBlogPosts = postSpecs.map((post) => ({
   aiAssisted: true,
   publishedAt: post.publishedAt || "2026-07-25",
   updatedAt: post.updatedAt || post.publishedAt || "2026-07-25",
+  resources: [...(post.resources || []), ...(post.extraResources || [])],
   sections: post.sections || [
     {
       heading: post.openingHeading,
       body: post.challenge,
     },
+    // Articles revised in the December 2026 audit add sourced sections here.
+    ...(post.extraSections || []),
     {
       heading: "What to prioritize",
       bullets: post.priorities,

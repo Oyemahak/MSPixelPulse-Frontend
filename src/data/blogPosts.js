@@ -10,6 +10,8 @@ import {
 import { customSystemsBlogPosts } from "./blogCustomSystemsPosts.js";
 import { postWordCount } from "../components/blog/richText.js";
 import { blogDemoPath } from "./blogBlocks.js";
+import { curatedGuideLinks } from "./blogArticles/relatedGuides.js";
+import { servicePages, servicePath } from "./servicePages.js";
 
 const resourceLinks = {
   googleSeoStarter: {
@@ -655,16 +657,57 @@ const fallbackCovers = {
   "Website Growth": "/blog/small-business-website-features.webp",
 };
 
+const genericLinkTargets = "/services|/projects|/pricing";
+const isGenericLinkSet = (links = []) => links.map((link) => link.to).join("|") === genericLinkTargets;
+
+// The short July–August guides get curated "keep reading" links in their last
+// section (replacing the generic services/projects/pricing trio) and, where
+// the tag-based mapping chose poorly, an explicit related service.
+function withCuratedLinks(post, titles) {
+  const curated = curatedGuideLinks[post.slug];
+  if (!curated) return post;
+  const serviceSlug = curated.service;
+  const service = serviceSlug ? servicePages.find((page) => page.slug === serviceSlug) : null;
+  const guideLinks = curated.related.slice(0, 2).map((slug) => ({ label: titles.get(slug), to: `/blog/${slug}` }));
+  const sections = post.sections.map((section, index) => {
+    if (index !== post.sections.length - 1) {
+      return isGenericLinkSet(section.links) ? { ...section, links: undefined } : section;
+    }
+    const kept = isGenericLinkSet(section.links) ? [] : section.links || [];
+    return { ...section, links: [...kept, ...guideLinks] };
+  });
+  return {
+    ...post,
+    sections,
+    related: post.related || curated.related,
+    relatedService: post.relatedService || (service ? { to: servicePath(service.slug) } : undefined),
+  };
+}
+
+// Reading time from the article's real word count (about 220 words a minute).
+const readingTimeFor = (post) => `${Math.max(1, Math.round(postWordCount(post) / 220))} min read`;
+
+// Unsplash descriptions are short sentences like "woman standing beside the
+// table"; they describe the photo itself, which is what alt text should do.
+const photoAlt = (photo) => {
+  const text = (photo.description || "Small-business owner at work").trim().replace(/\.$/, "");
+  return `Stock photo: ${text.charAt(0).toUpperCase()}${text.slice(1)}`;
+};
+
 // New posts are appended so the index-based cover photo mapping below stays
 // stable for the earlier articles.
-export const blogPosts = [
+const allPosts = [
   ...coreBlogPosts,
   ...growthBlogPosts,
   ...leadGenerationBlogPosts,
   ...educationBlogPosts,
   ...businessBlogPosts,
   ...customSystemsBlogPosts,
-].map((post, index) => {
+];
+const postTitles = new Map(allPosts.map((post) => [post.slug, post.title]));
+
+export const blogPosts = allPosts.map((sourcePost, index) => {
+  const post = withCuratedLinks(sourcePost, postTitles);
   const coverPhoto = index === 0 ? null : humanBlogCoverPhotos[index - 1];
   const pillar = post.pillar || existingPillars[post.category] || "Website Growth";
   const fallbackCover = fallbackCovers[pillar];
@@ -672,14 +715,12 @@ export const blogPosts = [
   return {
     ...post,
     pillar,
-    // Long-form guides built from rich blocks get a reading time from their
-    // real word count instead of a hand-typed estimate.
-    readingTime: post.readingTime || `${Math.max(3, Math.round(postWordCount(post) / 220))} min read`,
+    readingTime: readingTimeFor(post),
     popularRank: popularRanks[post.slug] || null,
     cover: coverPhoto?.url || post.cover || fallbackCover,
     coverPreview: coverPhoto?.previewUrl || post.cover || fallbackCover,
     coverAlt: coverPhoto
-      ? `A real small-business professional featured on the cover of ${post.title}`
+      ? photoAlt(coverPhoto)
       : post.coverAlt || `Editorial website planning cover for ${post.title}`,
     coverCredit: coverPhoto
       ? {

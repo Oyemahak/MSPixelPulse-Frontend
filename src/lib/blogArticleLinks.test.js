@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { publishedBlogPosts } from "../data/blogPosts.js";
 import { servicePages } from "../data/servicePages.js";
+import { postWordCount } from "../components/blog/richText.js";
 
 // The Contact page preselects a service only when ?service= matches one of its
 // options exactly; servicePages names are among those options.
@@ -24,5 +25,66 @@ test("article free-demo links carry the blog reference", () => {
     const to = post.finalCta?.to;
     if (typeof to !== "string" || !to.startsWith("/free-website-demo")) continue;
     assert.equal(new URLSearchParams(to.split("?")[1]).get("ref"), `blog:${post.slug}`, post.slug);
+  }
+});
+
+// Every internal link written inside an article, its section link buttons,
+// its curated related guides and its related service must point at a page
+// that exists, so audits do not have to re-check them by hand.
+const blogSlugs = new Set(publishedBlogPosts.map((post) => post.slug));
+const serviceSlugs = new Set(servicePages.map((page) => page.slug));
+
+function collectStrings(value, out = []) {
+  if (typeof value === "string") out.push(value);
+  else if (Array.isArray(value)) value.forEach((item) => collectStrings(item, out));
+  else if (value && typeof value === "object") Object.values(value).forEach((item) => collectStrings(item, out));
+  return out;
+}
+
+function internalLinksOf(post) {
+  const text = collectStrings([post.sections, post.faq, post.shortAnswer]).join("\n");
+  const inline = [...text.matchAll(/\]\((\/[^)\s]+)\)/g)].map((match) => match[1]);
+  const buttons = post.sections.flatMap((section) => (section.links || []).map((link) => link.to));
+  return [...inline, ...buttons];
+}
+
+test("article links to guides and services point at pages that exist", () => {
+  for (const post of publishedBlogPosts) {
+    for (const href of internalLinksOf(post)) {
+      const route = href.split(/[?#]/)[0];
+      if (route.startsWith("/blog/")) assert.ok(blogSlugs.has(route.slice(6)), `${post.slug}: ${href}`);
+      if (route.startsWith("/services/")) assert.ok(serviceSlugs.has(route.slice(10)), `${post.slug}: ${href}`);
+      if (route === "/free-website-demo") {
+        assert.equal(new URLSearchParams(href.split("?")[1]).get("ref"), `blog:${post.slug}`, `${post.slug}: ${href}`);
+      }
+    }
+    for (const slug of post.related || []) {
+      assert.ok(blogSlugs.has(slug) && slug !== post.slug, `${post.slug}: related "${slug}"`);
+    }
+    if (post.relatedService?.to) {
+      assert.ok(serviceSlugs.has(post.relatedService.to.replace("/services/", "")), `${post.slug}: ${post.relatedService.to}`);
+    }
+  }
+});
+
+test("every short guide has curated related reading and in-article guide links", () => {
+  for (const post of publishedBlogPosts.filter((item) => !item.shortAnswer)) {
+    assert.ok((post.related || []).length >= 2, `${post.slug} has no curated related guides`);
+    assert.ok(internalLinksOf(post).some((href) => href.startsWith("/blog/")), `${post.slug} links to no other guide`);
+  }
+});
+
+test("article sources are unique per article and use https", () => {
+  for (const post of publishedBlogPosts) {
+    const urls = (post.resources || []).map((resource) => resource.url);
+    assert.equal(new Set(urls).size, urls.length, `${post.slug} lists a source twice`);
+    for (const url of urls) assert.match(url, /^https:\/\//, `${post.slug}: ${url}`);
+  }
+});
+
+test("reading time reflects the article's length, not a hand-typed estimate", () => {
+  for (const post of publishedBlogPosts) {
+    const minutes = Math.max(1, Math.round(postWordCount(post) / 220));
+    assert.equal(post.readingTime, `${minutes} min read`, post.slug);
   }
 });

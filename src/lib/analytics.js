@@ -7,16 +7,18 @@ export const ANALYTICS_PREFERENCES_EVENT = "mspixelpulse:open-analytics-preferen
 const runtimeEnv = import.meta.env || {};
 const mode = String(runtimeEnv.VITE_ANALYTICS_MODE || "direct").toLowerCase();
 
-export const ANALYTICS_MEASUREMENT_ID = String(
-  runtimeEnv.VITE_GA_MEASUREMENT_ID || "G-02FD3CJQ9V",
-).trim();
-
-// The GA4 property the owner's Google account can open ("MSPixelPulse
-// Website", stream G-NE4X6VC7BV). The original ID above belongs to a property
-// that account cannot see, so every hit goes to both until the owner decides
-// which one to keep. Extra IDs can be added with VITE_GA_EXTRA_MEASUREMENT_IDS
-// (comma separated).
+// Primary reporting property: "MSPixelPulse Website" (account 403241195,
+// stream G-NE4X6VC7BV), which the owner's Google account can open.
 export const OWNER_VISIBLE_MEASUREMENT_ID = "G-NE4X6VC7BV";
+
+// An earlier build sent hits to G-02FD3CJQ9V. Its ownership could not be
+// verified (13 Dec 2026), so it is never used, even if an environment variable
+// still names it.
+const UNVERIFIED_MEASUREMENT_IDS = new Set(["G-02FD3CJQ9V"]);
+
+export const ANALYTICS_MEASUREMENT_ID = String(
+  runtimeEnv.VITE_GA_MEASUREMENT_ID || OWNER_VISIBLE_MEASUREMENT_ID,
+).trim();
 const measurementIdPattern = /^G-[A-Z0-9]+$/i;
 export const ANALYTICS_MEASUREMENT_IDS = [
   ...new Set(
@@ -26,7 +28,7 @@ export const ANALYTICS_MEASUREMENT_IDS = [
       ...String(runtimeEnv.VITE_GA_EXTRA_MEASUREMENT_IDS || "").split(","),
     ]
       .map((id) => String(id || "").trim())
-      .filter((id) => measurementIdPattern.test(id)),
+      .filter((id) => measurementIdPattern.test(id) && !UNVERIFIED_MEASUREMENT_IDS.has(id.toUpperCase())),
   ),
 ];
 

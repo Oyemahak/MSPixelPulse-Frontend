@@ -1,3 +1,4 @@
+import { Suspense, lazy } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import {
   LuArrowLeft,
@@ -13,7 +14,6 @@ import Meta from "@/components/Meta.jsx";
 import ContactActions from "@/components/ContactActions.jsx";
 import { ButtonAnchor, ButtonLink } from "@/components/ui/Button.jsx";
 import ProjectVideo from "@/components/public/ProjectVideo.jsx";
-import AdminPortalVideo from "@/components/public/AdminPortalVideo.jsx";
 import DeviceShowcase from "@/components/projects/DeviceShowcase.jsx";
 import ScreenshotGallery from "@/components/projects/ScreenshotGallery.jsx";
 import ProjectCard, { CategoryBadge } from "@/components/projects/ProjectCard.jsx";
@@ -26,6 +26,34 @@ import { servicePathForLabel } from "@/data/servicePages.js";
 import { usePublicPortfolio } from "@/hooks/usePublicPortfolio.js";
 import { openCleanExternal } from "@/lib/cleanExternalLink";
 import { categoryInfo, projectCategory } from "@/lib/portfolioStats.js";
+
+// Resolves 1.5 s after the load event (then idle), or on the first scroll,
+// like Home's afterLoadOrScroll. Kept inline so it adds no request of its own.
+// `hash`: resolve at once when the page is opened at that anchor.
+function afterPageLoad({ hash } = {}) {
+  return new Promise((resolve) => {
+    if (typeof window === "undefined") return resolve();
+    if (hash && window.location.hash === hash) return resolve();
+    const go = () => {
+      window.removeEventListener("scroll", go);
+      resolve();
+    };
+    const later = () => {
+      window.addEventListener("scroll", go, { once: true, passive: true });
+      window.setTimeout(() => ("requestIdleCallback" in window ? window.requestIdleCallback(go, { timeout: 2000 }) : go()), 1500);
+    };
+    if (document.readyState === "complete") later();
+    else window.addEventListener("load", later, { once: true });
+  });
+}
+
+// Below the fold and on one page: loaded after the page has loaded (or on
+// the first scroll), so it never competes with the hero for LCP.
+const AdminPortalVideo = lazy(() =>
+  afterPageLoad({ hash: "#owner-portal" })
+    .then(() => import("@/components/public/AdminPortalVideo.jsx"))
+    .catch(() => ({ default: () => null })),
+);
 
 const isFictional = (category) => category === "demo" || category === "concept";
 
@@ -366,7 +394,11 @@ export default function ProjectDetail() {
                   page that its lazy poster never competes with the hero (LCP). */}
               <ProjectVideos videos={videos} />
 
-              {hasOwnerPortalVideo && <AdminPortalVideo />}
+              {hasOwnerPortalVideo && (
+                <Suspense fallback={null}>
+                  <AdminPortalVideo />
+                </Suspense>
+              )}
 
               <Section id="responsive" title="Responsive design">
                 <Paragraphs items={study.responsive} />

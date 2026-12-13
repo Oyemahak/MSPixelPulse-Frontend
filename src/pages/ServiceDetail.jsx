@@ -1,3 +1,4 @@
+import { Suspense, lazy } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   LuArrowRight,
@@ -32,7 +33,6 @@ import { PricingGuidance, RelatedWork } from "@/components/services/ServiceProof
 import ServiceShowcase from "@/components/services/ServiceShowcase.jsx";
 import ServiceVideo from "@/components/services/ServiceVideo.jsx";
 import PortalExperience from "@/components/public/PortalExperience.jsx";
-import AdminPortalVideo from "@/components/public/AdminPortalVideo.jsx";
 import {
   freeAuditPath,
   freeDemoPath,
@@ -55,6 +55,34 @@ import {
 import { packageRules } from "@/data/growthPackages.js";
 import { serviceAreaLinksFor } from "@/data/serviceAreaLinks.js";
 import "@/styles/growth-services.css";
+
+// Resolves 1.5 s after the load event (then idle), or on the first scroll,
+// like Home's afterLoadOrScroll. Kept inline so it adds no request of its own.
+// `hash`: resolve at once when the page is opened at that anchor.
+function afterPageLoad({ hash } = {}) {
+  return new Promise((resolve) => {
+    if (typeof window === "undefined") return resolve();
+    if (hash && window.location.hash === hash) return resolve();
+    const go = () => {
+      window.removeEventListener("scroll", go);
+      resolve();
+    };
+    const later = () => {
+      window.addEventListener("scroll", go, { once: true, passive: true });
+      window.setTimeout(() => ("requestIdleCallback" in window ? window.requestIdleCallback(go, { timeout: 2000 }) : go()), 1500);
+    };
+    if (document.readyState === "complete") later();
+    else window.addEventListener("load", later, { once: true });
+  });
+}
+
+// Below the fold and on one page: loaded after the page has loaded (or on
+// the first scroll), so it never competes with the hero for LCP.
+const AdminPortalVideo = lazy(() =>
+  afterPageLoad()
+    .then(() => import("@/components/public/AdminPortalVideo.jsx"))
+    .catch(() => ({ default: () => null })),
+);
 
 const assurances = [
   "Founder-led: you brief the person who plans and builds the work",
@@ -297,12 +325,14 @@ export default function ServiceDetail({ slug: slugOverride }) {
         {/* Website maintenance: the option to make everyday updates yourself
             (the website admin portal video, Unity & Hope with sample data). */}
         {service.slug === "website-maintenance" && (
-          <AdminPortalVideo
-            variant="embedded"
-            headingId="service-admin-portal-title"
-            placement="service_admin_portal"
-            demoTo={freeDemoPath(service.slug)}
-          />
+          <Suspense fallback={null}>
+            <AdminPortalVideo
+              variant="embedded"
+              headingId="service-admin-portal-title"
+              placement="service_admin_portal"
+              demoTo={freeDemoPath(service.slug)}
+            />
+          </Suspense>
         )}
 
         {service.video ? (

@@ -87,7 +87,7 @@ export const seoPages = {
     path: "/",
     title: "Web Design & Development Toronto | MSPixelPulse",
     description:
-      "Online-first Canadian web design and development for businesses and schools in Toronto, Brampton, Mississauga and the GTA: WordPress, React, e-commerce, Moodle, SEO and support.",
+      "Online-first Canadian web design for businesses and schools in Toronto, Brampton, Mississauga and the GTA: WordPress, React, e-commerce, Moodle and SEO.",
     canonical: "/",
     image: "/hero/mspixelpulse-web-design-collaboration.webp",
     component: "src/pages/Home.jsx",
@@ -116,7 +116,7 @@ export const seoPages = {
     path: "/services",
     title: "Website Services Toronto | Design, Development & SEO",
     description:
-      "Explore Toronto website services for design, development, WordPress, React, e-commerce, SEO, Google Ads, social media, video, maintenance, Moodle LMS and education platforms.",
+      "Toronto web services: design, development, WordPress, React, e-commerce, SEO, Google Ads, social media, video, maintenance, Moodle LMS and education platforms.",
     canonical: "/services",
     component: "src/pages/Services.jsx",
     jsonLd: [
@@ -140,7 +140,7 @@ export const seoPages = {
     path: "/pricing",
     title: "Website Design Pricing & Cost Calculator | MSPixelPulse",
     description:
-      "Compare website design pricing in CAD and build a plan for a new website, redesign, WordPress, e-commerce, Moodle LMS, custom development, or $25/hour maintenance.",
+      "Compare website pricing in CAD and plan a new website, redesign, WordPress, e-commerce, Moodle LMS, custom development or $25/hour maintenance.",
     canonical: "/pricing",
     component: "src/pages/Pricing.jsx",
     jsonLd: [
@@ -244,7 +244,7 @@ export const seoPages = {
     path: "/about",
     title: "About MSPixelPulse | Online-First Canadian Digital Agency",
     description:
-      "MSPixelPulse is an online-first Canadian digital agency serving Toronto, Brampton, Mississauga, the GTA and clients across Canada remotely, led by founder Mahak Patel.",
+      "MSPixelPulse is an online-first Canadian digital agency led by founder Mahak Patel, serving Toronto, Brampton, Mississauga, the GTA and clients across Canada.",
     canonical: "/about",
     image: "/about/mahak-patel.webp",
     component: "src/pages/About.jsx",
@@ -264,7 +264,7 @@ export const seoPages = {
     path: "/free-website-audit",
     title: "Free Website Audit | No Account Needed | MSPixelPulse",
     description:
-      "Run a free website audit without an account. Enter a page address for a plain-language report on search basics, mobile and accessibility markup, security, and speed signals.",
+      "Run a free website audit without an account: a plain-language report on any page's search basics, mobile and accessibility markup, security and speed signals.",
     canonical: "/free-website-audit",
     component: "src/pages/WebsiteAudit.jsx",
     jsonLd: [
@@ -377,6 +377,14 @@ export function videoObjectJsonLd(video, { pageUrl, about } = {}) {
 // caseStudies/index.js). Both are passed in rather than imported here, so the
 // video catalogue and the case-study copy stay out of the main bundle that
 // every page loads (this module is part of it).
+// Search engines show about 160 characters of a meta description, and Bing
+// reports longer ones as an error. Add the suffix only when it still fits.
+export const META_DESCRIPTION_MAX = 160;
+function withinDescriptionLimit(base, suffix) {
+  const full = `${base}${suffix}`;
+  return full.length <= META_DESCRIPTION_MAX ? full : base;
+}
+
 export function projectSeo(project, videos = [], { verifiedOn } = {}) {
   const path = `/projects/${project.slug}`;
   const projectId = `${absolute(path)}#project`;
@@ -385,7 +393,7 @@ export function projectSeo(project, videos = [], { verifiedOn } = {}) {
     title: project.seoTitle || `${project.title} | MSPixelPulse Portfolio`,
     description:
       project.metaDescription ||
-      `${project.shortDescription || project.summary} See the context, solution, technology, and outcome.`,
+      withinDescriptionLimit(project.shortDescription || project.summary, " See the context, solution, technology, and outcome."),
     canonical: path,
     image: project.thumb,
     component: "src/pages/ProjectDetail.jsx",

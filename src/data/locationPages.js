@@ -17,7 +17,7 @@ export const locationPages = [
       "Brampton customers often compare several providers on their phone before they call. A useful local-business website makes the offer, the areas you serve, real proof and the next step obvious on that small screen. MSPixelPulse combines content structure, responsive design, development, search foundations and launch testing in one practical workflow.",
     seoTitle: "Web Design Brampton | Website Design & Development | MSPixelPulse",
     metaDescription:
-      "Brampton web design and development from an online-first Canadian agency: websites from $1,000 CAD, WordPress, e-commerce, redesigns, local SEO and a free website demo.",
+      "Brampton web design from an online-first Canadian agency: websites from $1,000 CAD, WordPress, e-commerce, redesigns, local SEO and a free website demo.",
     image: "/hero/mspixelpulse-web-design-collaboration.webp",
     imageAlt: "A business owner and web designer planning a responsive website on a laptop and phone",
     heroProjects: ["unity-and-hope-home-care", "aimze-salon"],

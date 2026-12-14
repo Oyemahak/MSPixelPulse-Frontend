@@ -187,7 +187,7 @@ export const servicePages = [
     primaryIntent: "website design Toronto",
     seoTitle: "Website Design Toronto | Custom Design for Organizations | MSPixelPulse",
     metaDescription:
-      "Custom website design in Toronto for established businesses and organizations: page structure, visual direction, responsive layouts, and accessible design systems.",
+      "Custom Toronto website design for established businesses and organizations: page structure, visual direction, responsive layouts and accessible design systems.",
     eyebrow: "Custom website design",
     headline: "Custom website design for Toronto organizations that have outgrown a template.",
     summary:
@@ -843,7 +843,7 @@ export const servicePages = [
     primaryIntent: "website maintenance Toronto",
     seoTitle: "Website Maintenance & Support Toronto & GTA | MSPixelPulse",
     metaDescription:
-      "Website support and maintenance for Toronto, Mississauga and GTA businesses at a published $25 CAD per hour: updates, backups, speed fixes, content changes and form checks.",
+      "Website maintenance for Toronto, Mississauga and GTA businesses at a published $25 CAD per hour: updates, backups, speed fixes, content changes and form checks.",
     eyebrow: "Website support and maintenance",
     headline: "Website maintenance and support for Toronto, Mississauga and GTA businesses.",
     summary:
@@ -1433,7 +1433,7 @@ export const servicePages = [
     primaryIntent: "education technology services Ontario",
     seoTitle: "Education Technology Services Ontario | Schools | MSPixelPulse",
     metaDescription:
-      "Education technology for Ontario schools and training providers: school websites, Moodle LMS, enrolment workflows, parent and student portals, and accessibility.",
+      "Education technology for Ontario schools and training providers: school websites, Moodle LMS, enrolment workflows, parent and student portals and accessibility.",
     eyebrow: "Education technology",
     headline: "Education technology for Ontario schools: website, LMS, enrolment, and portals that work together.",
     summary:
@@ -1798,7 +1798,7 @@ export const servicePages = [
     primaryIntent: "AODA website compliance Ontario",
     seoTitle: "AODA Website Compliance Ontario | WCAG Audits & Fixes | MSPixelPulse",
     metaDescription:
-      "AODA and WCAG website accessibility audits and fixes for Ontario businesses, non-profits, and schools: who must comply, what is tested, and how issues get fixed.",
+      "AODA and WCAG website accessibility audits and fixes for Ontario businesses, non-profits and schools: who must comply, what is tested and how issues get fixed.",
     eyebrow: "Website accessibility",
     headline: "AODA and WCAG website accessibility audits and fixes for Ontario organizations.",
     summary:
@@ -1934,7 +1934,7 @@ export const servicePages = [
     primaryIntent: "Google Ads management Toronto",
     seoTitle: "Google Ads Management Toronto | Small Business PPC | MSPixelPulse",
     metaDescription:
-      "Google Ads management for Toronto and GTA small businesses, in your own account. Published packages from $450 CAD a month; your ad budget is paid directly to Google.",
+      "Google Ads management for Toronto and GTA small businesses, in your own account. Packages from $450 CAD a month; your ad budget is paid directly to Google.",
     eyebrow: "Google Ads management",
     headline: "Google Ads management for small businesses in Toronto and the GTA.",
     summary:
@@ -2093,7 +2093,7 @@ export const servicePages = [
     primaryIntent: "social media management Toronto",
     seoTitle: "Social Media Management for Small Businesses | MSPixelPulse",
     metaDescription:
-      "Social media management for Toronto and GTA small businesses: content calendars, branded posts and short videos, published after your approval. Packages from $600 CAD a month.",
+      "Social media management for Toronto and GTA businesses: content calendars, branded posts and short videos, published after your approval. From $600 CAD a month.",
     eyebrow: "Social media management",
     headline: "Social media management for small businesses.",
     summary:
@@ -2323,7 +2323,7 @@ export const servicePages = [
     primaryIntent: "video production for small businesses Toronto",
     seoTitle: "Video Production for Small Businesses | MSPixelPulse",
     metaDescription:
-      "Remote video production for Toronto and GTA small businesses: promotional videos, website walkthroughs, social media cuts, voice-over and motion graphics. Pricing on request.",
+      "Remote video production for Toronto and GTA businesses: promo videos, website walkthroughs, social cuts, voice-over and motion graphics, priced on request.",
     eyebrow: "Video production",
     headline: "Video production for small businesses, produced remotely.",
     summary:
@@ -2469,7 +2469,7 @@ export const servicePages = [
     primaryIntent: "website and digital marketing bundles",
     seoTitle: "Website and Digital Marketing Bundles | MSPixelPulse",
     metaDescription:
-      "Website and digital marketing bundles for small businesses: a website, Google Ads, social media and local SEO planned together by one founder-led studio, at published prices.",
+      "Website and marketing bundles for small businesses: a website, Google Ads, social media and local SEO planned together by one studio, at published prices.",
     eyebrow: "Website and digital marketing bundles",
     headline: "Website and digital marketing bundles for small businesses.",
     summary:

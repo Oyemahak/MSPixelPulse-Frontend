@@ -157,7 +157,7 @@ for (const route of routes) {
   assert(title, `Missing title on ${route}.`);
   assert(description, `Missing description on ${route}.`);
   assert(title.length >= 25 && title.length <= 72, `Title length outside the release range on ${route}: ${title.length}`);
-  assert(description.length >= 70 && description.length <= 190, `Description length outside the release range on ${route}: ${description.length}`);
+  assert(description.length >= 70 && description.length <= 160, `Description length outside the release range on ${route}: ${description.length}`);
   assert(canonical === `${site.url}${route}`, `Canonical mismatch on ${route}: ${canonical}`);
   assert(!robots.includes("noindex"), `Indexable route is noindex: ${route}`);
   assert(h1, `Missing crawlable H1 on ${route}.`);

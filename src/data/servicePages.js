@@ -264,6 +264,8 @@ export const servicePages = [
       { slug: "small-business-homepage-first-screen-checklist", label: "Homepage first-screen checklist" },
       { slug: "website-navigation-small-business-ux", label: "Website navigation that people can follow" },
       { slug: "mobile-friendly-website-design-local-businesses", label: "Mobile-friendly design and a ten-minute phone test" },
+      { slug: "alt-text-local-business-website-images", label: "Writing useful alt text for your photos" },
+      { slug: "bilingual-website-planning-canada", label: "Planning a bilingual website" },
     ],
     faq: [
       { question: "Does website design include mobile layouts?", answer: "Yes. Website design considers phone, tablet, and desktop layouts, including navigation, content order, forms, touch targets, and responsive spacing." },
@@ -585,6 +587,9 @@ export const servicePages = [
       { slug: "mobile-friendly-website-design-local-businesses", label: "Mobile-friendly design for local businesses" },
       { slug: "contact-form-conversion-lead-quality", label: "Contact forms that bring better enquiries" },
       { slug: "service-page-content-strategy-local-business", label: "Service pages that bring qualified enquiries" },
+      { slug: "website-navigation-small-business-ux", label: "Planning website navigation" },
+      { slug: "keyboard-accessible-mobile-menu-checklist", label: "Keyboard-accessible mobile menus" },
+      { slug: "small-business-pricing-page-trust", label: "Publishing prices buyers trust" },
     ],
     faq: [
       { question: "What is the difference between UX and UI design?", answer: "UX design focuses on structure, tasks, content, and ease of use. UI design focuses on the visual and interactive component system that communicates that structure." },
@@ -651,6 +656,7 @@ export const servicePages = [
         links: [
           { to: "/pricing", label: "Compare packages and build an estimate" },
           { to: "/blog/small-business-website-cost-canada", label: "What a small-business website costs in Canada" },
+          { to: "/blog/small-business-website-2026-planning-guide", label: "Plan your pages before choosing a package" },
         ],
       },
       {
@@ -814,6 +820,7 @@ export const servicePages = [
       { slug: "website-redesign-seo-migration-plan", label: "SEO migration plan for a redesign" },
       { slug: "website-redesign-vs-content-refresh", label: "Redesign or content refresh?" },
       { slug: "website-image-optimization-guide", label: "Image optimization before and after a redesign" },
+      { slug: "third-party-script-audit-small-business", label: "Audit scripts before the redesign" },
     ],
     faq: [
       { question: "How much does a website redesign cost?", answer: "Focused redesign work starts at $400 CAD. A smaller approved update may cost less at $25 CAD per hour, and a larger redesign is quoted separately after the current site is reviewed. A full rebuild is scoped like a new website, where published plans start from $2,000 CAD for up to five core pages." },
@@ -897,6 +904,8 @@ export const servicePages = [
           { to: "/blog/core-web-vitals-small-business-websites", label: "Core Web Vitals for small-business websites" },
           { to: "/blog/third-party-script-audit-small-business", label: "How to audit third-party scripts" },
           { to: "/blog/website-image-optimization-guide", label: "Website image optimization guide" },
+          { to: "/blog/interaction-to-next-paint-business-website", label: "Slow taps and menus (INP)" },
+          { to: "/blog/website-performance-budget-before-redesign", label: "Setting a performance budget" },
         ],
       },
       {
@@ -1371,7 +1380,7 @@ export const servicePages = [
         heading: "Search and AI discovery share foundations",
         body: "Clear facts, one focused page per topic, crawlable content, accurate structured data, and honest sourcing help both conventional search and AI-assisted answers. Inclusion or citation in an AI answer is never guaranteed.",
         links: [
-          { to: "/blog/ai-search-optimization-small-business-canada", label: "AI search optimization for Canadian small businesses" },
+          { to: "/blog/ai-search-optimization-small-business-canada", label: "AI search readiness checklist" },
           { to: "/blog/measure-website-and-ad-performance", label: "Measuring search visibility, inquiries and lead quality" },
         ],
       },
@@ -1403,6 +1412,8 @@ export const servicePages = [
       { slug: "local-business-schema-markup-guide", label: "Local business schema markup guide" },
       { slug: "measure-website-and-ad-performance", label: "Measuring SEO with Search Console and Analytics" },
       { slug: "local-seo-audit-gta-small-business", label: "Local SEO audit for GTA businesses" },
+      { slug: "local-keyword-research-customer-questions", label: "Keyword research from customer questions" },
+      { slug: "content-clusters-local-service-website", label: "Content clusters for service websites" },
     ],
     faq: [
       { question: "Does MSPixelPulse guarantee first-place rankings?", answer: "No. Search results depend on competition, authority, relevance, reviews, links, platform changes, and many factors outside the website. MSPixelPulse can improve truthful technical and content foundations but cannot guarantee a ranking." },
@@ -1648,6 +1659,7 @@ export const servicePages = [
       { slug: "website-form-crm-lead-routing", label: "Routing form leads without silent failures" },
       { slug: "website-security-checklist-small-business-canada", label: "Website security checklist" },
       { slug: "privacy-friendly-analytics-cookie-consent-canada", label: "Privacy-friendly analytics and consent" },
+      { slug: "website-backup-recovery-plan-small-business", label: "Backups for portals that hold client files" },
     ],
     faq: [
       { question: "How much does it cost to build a client portal?", answer: "A custom portal is custom development, which starts from $4,000 CAD plus custom scoping in the MSPixelPulse pricing builder. The price depends on the number of roles, record types, document workflows, and integrations, and is confirmed in a written quote after a scope call." },
@@ -1865,6 +1877,7 @@ export const servicePages = [
           { to: "/blog/accessible-contact-form-small-business", label: "Accessible contact forms" },
           { to: "/blog/accessible-brand-colour-contrast-palette", label: "Colour contrast and brand palettes" },
           { to: "/blog/alt-text-local-business-website-images", label: "Writing alternative text for images" },
+          { to: "/blog/accessible-online-store-product-cart-checkout", label: "Accessible product, cart and checkout pages" },
         ],
       },
     ],
@@ -1894,8 +1907,8 @@ export const servicePages = [
     relatedServices: ["ui-ux-design", "website-maintenance", "school-websites", "website-redesign"],
     guideSlug: "accessible-website-design-ontario-businesses",
     guides: [
+      { slug: "aoda-wcag-website-procurement-checklist", label: "AODA website procurement checklist" },
       { slug: "accessible-website-design-ontario-businesses", label: "Accessible website design for Ontario businesses" },
-      { slug: "aoda-wcag-website-procurement-checklist", label: "AODA and WCAG procurement checklist" },
       { slug: "faq-section-conversion-accessibility", label: "Accessible FAQ sections" },
     ],
     faq: [
@@ -1993,6 +2006,7 @@ export const servicePages = [
         body: "Each month you receive a short report in plain language: what Google charged, which searches showed your ads, which calls and forms were tracked, and what we changed and why. The figures come from your own Google Ads and Analytics accounts, so you can check every number yourself.",
         links: [
           { to: "/blog/measure-website-and-ad-performance", label: "Measuring website and ad performance" },
+          { to: "/blog/privacy-friendly-analytics-cookie-consent-canada", label: "Consent-aware tracking" },
         ],
       },
       {

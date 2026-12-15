@@ -275,6 +275,12 @@ export default function Pricing() {
             <Link to="/blog">Read website guides</Link>
             <Link to="/free-website-demo?ref=pricing" data-analytics-cta="request_free_demo" data-analytics-placement="pricing_resources">Request a free demo</Link>
           </nav>
+          <nav className="pricing-related-links pricing-planning-guides" aria-labelledby="pricing-planning-guides-title">
+            <span id="pricing-planning-guides-title">Planning guides:</span>
+            <Link to="/blog/small-business-pricing-page-trust">How we decided what to publish on this page</Link>
+            <Link to="/blog/small-business-website-2026-planning-guide">Website planning checklist</Link>
+            <Link to="/blog/small-business-website-cost-canada">What a small-business website costs in Canada</Link>
+          </nav>
         </section>
 
         <section className="pricing-faq" aria-labelledby="pricing-faq-title">

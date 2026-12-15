@@ -216,6 +216,13 @@ html[data-theme] body .public-main .audit-page .audit-scope h3 {
   color: var(--ink-muted);
 }
 
+.audit-page .audit-scope-limits a {
+  color: var(--hx-accent);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 /* ── Status chips ──────────────────────────────────────────────────────── */
 
 .audit-page .audit-chip {

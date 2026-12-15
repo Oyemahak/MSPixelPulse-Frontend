@@ -633,7 +633,7 @@ export const contactCta = (slug, serviceSlug, overrides = {}) => {
     heading: "Want a second opinion on your plan?",
     body: "Share what you are trying to do and what you use today. You will get a plain-language reply about a sensible first step, with no obligation.",
     label: "Start a conversation",
-    to: `/contact?service=${encodeURIComponent(service)}&source=blog&article=${slug}`,
+    to: `/contact?service=${encodeURIComponent(service)}&interest=${serviceSlug}&source=blog&article=${slug}`,
     analytics: "contact_from_article",
     ...overrides,
   };

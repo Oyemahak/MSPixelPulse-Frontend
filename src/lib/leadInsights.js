@@ -63,6 +63,7 @@ const LEAD_TYPE_LABELS = new Map(LEAD_TYPES.map((type) => [type.key, type.label]
 const SOURCE_LEAD_TYPES = new Map([
   ["free-demo-request", "free-demo"],
   ["free-website-demo", "free-demo"],
+  ["free-website-demo-page", "free-demo"],
   ["website-audit", "website-audit"],
   ["pricing-plan-builder", "quote"],
   ["contact-page", "inquiry"],
@@ -78,7 +79,8 @@ function lower(value) {
  * `inquiryType` wording for sources this release does not know about.
  */
 export function deriveLeadType(lead) {
-  const bySource = SOURCE_LEAD_TYPES.get(lower(lead?.source));
+  // Newer forms may write underscores (free_website_demo_page); match both.
+  const bySource = SOURCE_LEAD_TYPES.get(lower(lead?.source)) || SOURCE_LEAD_TYPES.get(lower(lead?.source).replace(/_/g, "-"));
   if (bySource && bySource !== "inquiry") return bySource;
 
   const inquiry = lower(lead?.inquiryType);
@@ -536,4 +538,92 @@ export function leadNotes(lead) {
   const value = lead?.notes;
   if (value === undefined || value === null || value === "") return "";
   return typeof value === "string" ? value : messageText(value);
+}
+
+/* ---------------------------------------------------------
+   Contact details, interest and attribution fields
+   ---------------------------------------------------------
+   QuickContact leads (Dec 2026) may have only an email or only a phone, a
+   preferred contact method, the package or service they asked about and
+   first-visit attribution as fields. Older leads have none of these, and the
+   API may name them slightly differently, so every read has fallbacks. */
+
+function firstText(...values) {
+  for (const value of values) {
+    if (typeof value === "string" && value.trim()) return value.trim();
+  }
+  return "";
+}
+
+export const PREFERRED_CONTACT_LABELS = Object.freeze({
+  email: "Email",
+  phone: "Phone call",
+  text: "Text message",
+});
+
+function normalizePreferred(value) {
+  const text = lower(value);
+  if (!text) return "";
+  if (/^(e-?mail)$/.test(text)) return "email";
+  if (/^(phone|call|phone[ _-]?call|telephone)$/.test(text)) return "phone";
+  if (/^(text|sms|text[ _-]?message)$/.test(text)) return "text";
+  return "";
+}
+
+/** Email, phone and the preferred method for one lead. */
+export function leadContact(lead) {
+  const email = firstText(lead?.email, lead?.contact?.email);
+  const phone = firstText(lead?.phone, lead?.contact?.phone);
+  const preferred = normalizePreferred(
+    firstText(lead?.preferredContact, lead?.preferredContactMethod, lead?.contactPreference, lead?.contact?.preferred),
+  );
+  return {
+    email,
+    phone,
+    preferred,
+    preferredLabel: preferred ? PREFERRED_CONTACT_LABELS[preferred] : "",
+  };
+}
+
+/** A readable name for lists: the name, else the email, else the phone. */
+export function leadDisplayName(lead) {
+  const { email, phone } = leadContact(lead);
+  return firstText(lead?.name) || email || phone || "Unnamed inquiry";
+}
+
+/** The package or service the visitor asked about, if recorded. */
+export function leadInterestLabel(lead) {
+  return firstText(
+    lead?.interestLabel,
+    lead?.packageLabel,
+    lead?.package?.label,
+    lead?.package?.name,
+    typeof lead?.package === "string" ? lead.package : "",
+    lead?.interest,
+  );
+}
+
+/**
+ * Attribution stored as fields (QuickContact) for the detail view. Falls back
+ * to nested `attribution` / `utm` objects and camelCase names.
+ */
+export function leadAttributionFields(lead) {
+  const nested = lead?.attribution && typeof lead.attribution === "object" ? lead.attribution : {};
+  const utm = lead?.utm && typeof lead.utm === "object" ? lead.utm : {};
+  const pick = (snake, camel, short) => firstText(lead?.[snake], lead?.[camel], nested[snake], nested[camel], utm[short]);
+  const campaign = {
+    source: pick("utm_source", "utmSource", "source"),
+    medium: pick("utm_medium", "utmMedium", "medium"),
+    campaign: pick("utm_campaign", "utmCampaign", "campaign"),
+    term: pick("utm_term", "utmTerm", "term"),
+    content: pick("utm_content", "utmContent", "content"),
+  };
+  const campaignSummary = [campaign.source, campaign.medium, campaign.campaign].filter(Boolean).join(" / ");
+  return {
+    landingPage: firstText(lead?.landingPage, lead?.landing_page, nested.landingPage, nested.landing_page),
+    referrer: firstText(lead?.referrer, lead?.referer, nested.referrer, nested.referringDomain),
+    campaign,
+    campaignSummary,
+    paidClick: Boolean(firstText(lead?.gclid, nested.gclid)),
+  };
 }

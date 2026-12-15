@@ -793,7 +793,7 @@ export default function Home() {
                 data-analytics-cta="start_project"
                 data-analytics-placement="home_final"
               >
-                Request a quote
+                Talk to Us
               </ButtonLink>
             </div>
             <ContactActions

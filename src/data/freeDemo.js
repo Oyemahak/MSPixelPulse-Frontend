@@ -20,14 +20,30 @@ export const freeDemoNotIncluded = [
   "Unlimited revisions or ongoing free design work",
 ];
 
+// The short request form on the demo page (QuickContact). The demo is a
+// concept of a home-page direction, never presented as a finished website.
+export const freeDemoForm = {
+  heading: "See what your business could look like online.",
+  description: "Leave your email or phone number. We'll get in touch, learn about your business and help you take the first step.",
+  submitLabel: "Get My Free Website Demo",
+  reassurance: "No payment. No commitment. Just a conversation.",
+  honestyNote:
+    "Your free demo is a personalized concept of your home-page direction: a preview of layout, colours and key sections to help you decide. It is not a complete, launch-ready website, and it may use temporary text or sample images.",
+  nextSteps: [
+    "A person reads every request and gets in touch the way you prefer",
+    "We learn about your business before anything is designed",
+    "You decide whether to continue once you have seen the concept",
+  ],
+};
+
 export const freeDemoSteps = [
   {
-    title: "Tell us about your business",
-    body: "Share what you do, who you help and what the website should achieve. It takes a few minutes and you do not need an account.",
+    title: "Leave your email or phone number",
+    body: "That is all we need to start. There is no long form, no payment and you do not need an account.",
   },
   {
-    title: "We review your request",
-    body: "A person reads every request. If something important is missing, we ask before starting, so the concept reflects your real business.",
+    title: "We learn about your business",
+    body: "A person gets in touch the way you prefer and asks what you do, who you help and what the website should achieve, so the concept reflects your real business.",
   },
   {
     title: "We prepare your concept",
@@ -80,17 +96,17 @@ export const freeDemoFaqs = [
   {
     question: "How long does it take?",
     answer:
-      "It depends on the request and our current workload. We confirm that your request arrived by email, review it, and tell you when to expect the concept once we have the details we need.",
+      "It depends on the request and our current workload. Once we have talked about your business and have the details we need, we tell you when to expect the concept.",
   },
   {
     question: "Do I need a logo, photos or written content first?",
     answer:
-      "No. Share what you have. A logo, colours, service details or websites you like all help, but a short description of your business is enough to begin.",
+      "No. Share what you have. A logo, colours, service details or websites you like all help, but a short conversation about your business is enough to begin.",
   },
   {
     question: "I already have a website. Can I still request a demo?",
     answer:
-      "Yes. Add your current website address to the form and tell us what is not working. The concept can show a possible redesign direction.",
+      "Yes. Add your current website address in the optional message, or share it when we talk, and tell us what is not working. The concept can show a possible redesign direction.",
   },
   {
     question: "What happens to the information I send?",

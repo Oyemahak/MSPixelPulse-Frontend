@@ -19,7 +19,7 @@ import { decideAccountTheme } from "@/lib/themePreference.js";
 import { isThemeSessionUser, queueAccountThemeSave, setThemeSessionUser } from "@/lib/accountTheme.js";
 
 import { isPortalPath, portalPathForRole } from "@/lib/portalRoutes.js";
-import { blogPage, blogPostPage, homePage } from "./pages/routeLoaders.js";
+import { blogPage, blogPostPage, contactPage, freeDemoPage, homePage } from "./pages/routeLoaders.js";
 
 /** Public pages */
 // Home is code-split like every other page: the static HTML for "/" preloads
@@ -32,8 +32,8 @@ const ProjectDetail = lazy(() => import("./pages/ProjectDetail.jsx"));
 const Services = lazy(() => import("./pages/Services.jsx"));
 const ServiceDetail = lazy(() => import("./pages/ServiceDetail.jsx"));
 const Pricing = lazy(() => import("./pages/Pricing.jsx"));
-const Contact = lazy(() => import("./pages/Contact.jsx"));
-const FreeWebsiteDemo = lazy(() => import("./pages/FreeWebsiteDemo.jsx"));
+const Contact = contactPage.component;
+const FreeWebsiteDemo = freeDemoPage.component;
 const Blog = blogPage.component;
 const BlogPost = blogPostPage.component;
 const About = lazy(() => import("./pages/About.jsx"));

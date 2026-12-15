@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { LuArchive, LuCalendarClock, LuEye, LuMail, LuRefreshCw, LuTriangleAlert, LuX } from "react-icons/lu";
+import { LuArchive, LuCalendarClock, LuEye, LuMail, LuMessageSquare, LuPhone, LuRefreshCw, LuTriangleAlert, LuX } from "react-icons/lu";
 
 import SearchField from "@/components/ui/SearchField.jsx";
 import { admin } from "@/lib/api.js";
@@ -17,6 +17,10 @@ import {
   isFollowUpDue,
   isOpenLead,
   isTestLead,
+  leadAttributionFields,
+  leadContact,
+  leadDisplayName,
+  leadInterestLabel,
   leadNotes,
   leadStatusMeta,
   leadTypeLabel,
@@ -58,6 +62,16 @@ function leadTimestamp(lead) {
 
 function serviceLabel(lead) {
   return lead?.service || lead?.inquiryType || "General inquiry";
+}
+
+function PreferredBadge({ contact }) {
+  if (!contact.preferredLabel) return null;
+  return <span className="badge lead-preferred-badge">Prefers {contact.preferredLabel.toLowerCase()}</span>;
+}
+
+// Phone numbers as typed by visitors; keep digits and a leading + for links.
+function phoneHref(phone, scheme = "tel") {
+  return `${scheme}:${String(phone).replace(/[^\d+]/g, "")}`;
 }
 
 function formatDay(day) {
@@ -111,6 +125,10 @@ function LeadDetails({ lead, busy, onClose, onStatusChange, onSaveFollowUp }) {
   const dialogRef = usePortalDialog(onClose);
   const parsed = useMemo(() => parseLeadAttribution(lead.message), [lead.message]);
   const chips = useMemo(() => attributionChips(parsed.attribution), [parsed.attribution]);
+  const contact = leadContact(lead);
+  const interestLabel = leadInterestLabel(lead);
+  const fields = leadAttributionFields(lead);
+  const landingPage = fields.landingPage || parsed.attribution?.landingPage || "";
   const savedNotes = leadNotes(lead);
   const savedDay = followUpDay(lead);
   const [notes, setNotes] = useState(savedNotes);
@@ -142,18 +160,34 @@ function LeadDetails({ lead, busy, onClose, onStatusChange, onSaveFollowUp }) {
         <header className="portal-detail-head">
           <div>
             <div className="text-muted-xs">{leadTypeLabel(lead)}</div>
-            <h2 id="lead-detail-title" className="card-title">{lead.name || "Unnamed inquiry"}</h2>
+            <h2 id="lead-detail-title" className="card-title">{leadDisplayName(lead)}</h2>
           </div>
           <button type="button" className="portal-icon-button" onClick={onClose} aria-label="Close lead details" autoFocus><LuX aria-hidden="true" /></button>
         </header>
 
         <dl className="lead-detail-list">
-          <div><dt>Email</dt><dd>{lead.email ? <a className="subtle-link" href={`mailto:${lead.email}`}>{lead.email}</a> : "Not provided"}</dd></div>
-          <div><dt>Phone</dt><dd>{lead.phone ? <a className="subtle-link" href={`tel:${lead.phone}`}>{lead.phone}</a> : "Not provided"}</dd></div>
+          <div><dt>Email</dt><dd>{contact.email ? <a className="subtle-link" href={`mailto:${contact.email}`}>{contact.email}</a> : "Not provided"}</dd></div>
+          <div><dt>Phone</dt><dd>{contact.phone ? <a className="subtle-link" href={phoneHref(contact.phone)}>{contact.phone}</a> : "Not provided"}</dd></div>
+          <div><dt>Preferred contact</dt><dd>{contact.preferredLabel ? <PreferredBadge contact={contact} /> : "Not recorded"}</dd></div>
+          <div><dt>Name</dt><dd>{lead.name || "Not provided"}</dd></div>
           <div><dt>Business</dt><dd>{lead.businessName || "Not provided"}</dd></div>
           <div><dt>Service</dt><dd>{serviceLabel(lead)}</dd></div>
+          {interestLabel ? <div><dt>Asked about</dt><dd>{interestLabel}</dd></div> : null}
           <div><dt>Form</dt><dd>{lead.source || "Not recorded"}{lead.sourceTitle ? ` · ${lead.sourceTitle}` : ""}</dd></div>
           <div><dt>Submitted from</dt><dd>{lead.sourceUrl ? <a className="subtle-link" href={lead.sourceUrl} target="_blank" rel="noreferrer">{lead.sourceUrl.replace(/^https?:\/\/[^/]+/, "") || "/"}</a> : "Not recorded"}</dd></div>
+          <div><dt>Landing page</dt><dd>{landingPage || "Not recorded"}</dd></div>
+          {fields.referrer ? <div><dt>Referrer</dt><dd>{fields.referrer}</dd></div> : null}
+          {fields.campaignSummary || fields.paidClick ? (
+            <div>
+              <dt>Campaign (UTM)</dt>
+              <dd>
+                {fields.campaignSummary || "No UTM tags"}
+                {fields.campaign.term ? ` · term: ${fields.campaign.term}` : ""}
+                {fields.campaign.content ? ` · content: ${fields.campaign.content}` : ""}
+                {fields.paidClick ? " · Google Ads click (gclid recorded)" : ""}
+              </dd>
+            </div>
+          ) : null}
           <div><dt>Team email</dt><dd>{lead.emailDeliveryStatus || "unknown"}{lead.confirmationEmailStatus ? ` · confirmation ${lead.confirmationEmailStatus}` : ""}</dd></div>
           <div><dt>Received</dt><dd>{formatLocalDateTime(lead.createdAt || lead.submittedAt, "Timestamp pending")}</dd></div>
         </dl>
@@ -210,7 +244,11 @@ function LeadDetails({ lead, busy, onClose, onStatusChange, onSaveFollowUp }) {
           ) : null}
         </form>
 
-        {lead.email ? <a className="btn btn-primary" href={`mailto:${lead.email}`}><LuMail aria-hidden="true" /> Email lead</a> : null}
+        <div className="lead-contact-actions">
+          {contact.email ? <a className={`btn ${contact.preferred === "email" || !contact.phone ? "btn-primary" : "btn-outline"}`} href={`mailto:${contact.email}`}><LuMail aria-hidden="true" /> Email lead</a> : null}
+          {contact.phone ? <a className={`btn ${contact.preferred === "phone" || (!contact.email && contact.preferred !== "text") ? "btn-primary" : "btn-outline"}`} href={phoneHref(contact.phone)}><LuPhone aria-hidden="true" /> Call</a> : null}
+          {contact.phone ? <a className={`btn ${contact.preferred === "text" ? "btn-primary" : "btn-outline"}`} href={phoneHref(contact.phone, "sms")}><LuMessageSquare aria-hidden="true" /> Text</a> : null}
+        </div>
       </section>
     </div>
   );
@@ -274,6 +312,8 @@ export default function Leads() {
       type: deriveLeadType(lead),
       area: serviceAreaOf(lead),
       alsoInterested: alsoInterestedAreas(lead),
+      contact: leadContact(lead),
+      interestLabel: leadInterestLabel(lead),
       chips: attributionChips(parseLeadAttribution(lead.message).attribution),
       due: isFollowUpDue(lead),
     })),
@@ -302,7 +342,7 @@ export default function Leads() {
         (!type || rowType === type) &&
         (!dueOnly || due) &&
         (!status || leadStatusMeta(lead).value === status) &&
-        (!needle || `${lead.name || ""} ${lead.email || ""} ${lead.businessName || ""} ${serviceLabel(lead)} ${lead.message || ""}`.toLowerCase().includes(needle))
+        (!needle || `${lead.name || ""} ${lead.email || ""} ${lead.phone || ""} ${lead.businessName || ""} ${serviceLabel(lead)} ${leadInterestLabel(lead)} ${lead.message || ""}`.toLowerCase().includes(needle))
       ))
       .slice()
       .sort((left, right) => leadTimestamp(right.lead) - leadTimestamp(left.lead));
@@ -341,7 +381,7 @@ export default function Leads() {
   }
 
   async function archive(lead) {
-    if (!window.confirm(`Archive the inquiry from ${lead.name || lead.email}? It remains in the database for business history.`)) return;
+    if (!window.confirm(`Archive the inquiry from ${leadDisplayName(lead)}? It remains in the database for business history.`)) return;
     setBusyId(lead._id);
     setError("");
     setNotice("");
@@ -395,7 +435,7 @@ export default function Leads() {
       </div>
 
       <div className="card-surface lead-filter-row lead-filter-row--three">
-        <SearchField label="Search inquiries" placeholder="Search name, email, business, service, or message" value={query} onValueChange={setQuery} />
+        <SearchField label="Search inquiries" placeholder="Search name, email, phone, business, service, or message" value={query} onValueChange={setQuery} />
         <label className="form-field"><span className="sr-only">Filter by status</span>
           <select value={status} onChange={(event) => setStatus(event.target.value)} aria-label="Filter by status">
             <option value="">All statuses</option>
@@ -424,22 +464,26 @@ export default function Leads() {
         <table className="table leads-table">
           <thead><tr><th>Name / business</th><th>Type</th><th>Source</th><th>Status</th><th>Received</th><th className="actions-head">Actions</th></tr></thead>
           <tbody>
-            {visibleRows.map(({ lead, type: rowType, chips, due }) => {
+            {visibleRows.map(({ lead, type: rowType, chips, due, contact, interestLabel }) => {
               const day = followUpDay(lead);
               return (
                 <tr key={lead._id} className="table-row-hover">
                   <td className="lead-name-cell" data-label="Name / business">
                     <button type="button" className="lead-name-button" onClick={() => setSelectedId(String(lead._id))}>
-                      {lead.name || "Unnamed inquiry"}
+                      {leadDisplayName(lead)}
                     </button>
                     <div className="row-sub">{lead.businessName || "No business name"}</div>
-                    {lead.email ? <a className="subtle-link row-sub" href={`mailto:${lead.email}`}>{lead.email}</a> : null}
+                    {contact.email ? <a className="subtle-link row-sub" href={`mailto:${contact.email}`}>{contact.email}</a> : null}
+                    {contact.phone ? <a className="subtle-link row-sub" href={phoneHref(contact.phone)}>{contact.phone}</a> : null}
+                    {/* The API defaults older leads to "email"; the badge only helps when a phone exists. */}
+                    {contact.phone ? <PreferredBadge contact={contact} /> : null}
                     {isTestLead(lead) ? <div className="row-sub">Test lead · left out of the growth report</div> : null}
                   </td>
                   <td data-label="Type">
                     <div className="lead-type-cell">
                       <span className="badge">{leadTypeLabel(rowType)}</span>
                       <span className="row-sub">{serviceLabel(lead)}</span>
+                      {interestLabel && interestLabel !== serviceLabel(lead) ? <span className="row-sub">Asked about: {interestLabel}</span> : null}
                     </div>
                   </td>
                   <td className="lead-source-cell" data-label="Source">
@@ -460,9 +504,10 @@ export default function Leads() {
                   </td>
                   <td data-label="Received"><span className="lead-received">{formatLocalDateTime(lead.createdAt || lead.submittedAt, "Timestamp pending")}</span></td>
                   <td className="actions-cell" data-label="Actions">
-                    <button type="button" className="icon-btn" onClick={() => setSelectedId(String(lead._id))} title="View details" aria-label={`View details for ${lead.name || lead.email}`}><LuEye aria-hidden="true" /></button>
-                    {lead.email ? <a className="icon-btn" href={`mailto:${lead.email}`} title="Email lead" aria-label={`Email ${lead.name || lead.email}`}><LuMail aria-hidden="true" /></a> : null}
-                    {leadStatusMeta(lead).value !== "archived" ? <button type="button" className="icon-btn" onClick={() => void archive(lead)} disabled={busyId === lead._id} title="Archive lead" aria-label={`Archive ${lead.name || lead.email}`}><LuArchive aria-hidden="true" /></button> : null}
+                    <button type="button" className="icon-btn" onClick={() => setSelectedId(String(lead._id))} title="View details" aria-label={`View details for ${leadDisplayName(lead)}`}><LuEye aria-hidden="true" /></button>
+                    {contact.email ? <a className="icon-btn" href={`mailto:${contact.email}`} title="Email lead" aria-label={`Email ${leadDisplayName(lead)}`}><LuMail aria-hidden="true" /></a> : null}
+                    {contact.phone ? <a className="icon-btn" href={phoneHref(contact.phone)} title="Call lead" aria-label={`Call ${leadDisplayName(lead)}`}><LuPhone aria-hidden="true" /></a> : null}
+                    {leadStatusMeta(lead).value !== "archived" ? <button type="button" className="icon-btn" onClick={() => void archive(lead)} disabled={busyId === lead._id} title="Archive lead" aria-label={`Archive ${leadDisplayName(lead)}`}><LuArchive aria-hidden="true" /></button> : null}
                   </td>
                 </tr>
               );

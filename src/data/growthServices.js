@@ -61,8 +61,8 @@ export const growthServices = [
 export const growthConsultCard = {
   title: "Not sure where to start?",
   body: "Tell us about your business and we will suggest the right mix, in writing, before anything starts.",
-  ctaLabel: "Request a Free Consultation",
-  to: "/contact",
+  ctaLabel: "Help Me Choose",
+  to: "/contact?interest=help-me-choose",
 };
 
 export const growthPackagesIntro = {

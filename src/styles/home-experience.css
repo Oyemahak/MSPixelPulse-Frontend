@@ -2389,10 +2389,23 @@ html[data-theme] body .public-main .hx-lp-hero h1 {
     grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
   }
 
+  /* The short request form comes first, so phones reach it straight away. */
+  .hx-lp-form-grid--form-first {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  }
+
   .hx-lp-form-grid .hx-heading {
     position: sticky;
     top: calc(var(--header-top) + var(--header-height) + 1.5rem);
   }
+}
+
+.hx-demo-form-subtitle {
+  margin: 0.35rem 0 0.6rem;
+  color: var(--textMain);
+  font-size: clamp(1.15rem, 1.05rem + 0.5vw, 1.45rem);
+  font-weight: 750;
+  line-height: 1.25;
 }
 
 .hx-form-privacy {

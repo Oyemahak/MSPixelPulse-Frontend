@@ -1,6 +1,6 @@
 # MSPixelPulse
 
-> MSPixelPulse is an online-first Canadian digital agency serving Toronto, Brampton, Mississauga, the GTA and clients across Canada remotely. It has no physical customer-facing office. Services include website design, WordPress, React, e-commerce, website SEO, redesigns, small-business websites, and maintenance, Google Ads and social media management (priced on request), plus education technology (school websites, Moodle LMS), custom systems (client portals, business process automation), and website accessibility.
+> MSPixelPulse is an online-first Canadian digital agency serving Toronto, Brampton, Mississauga, the GTA and clients across Canada remotely. It has no physical customer-facing office. Services include website design, WordPress, React, e-commerce, website SEO, redesigns, small-business websites, and maintenance, Google Ads and social media management (published packages; ad spend paid directly to Google or Meta), plus education technology (school websites, Moodle LMS), custom systems (client portals, business process automation), and website accessibility.
 
 Canonical website: https://mspixelpulse.com/
 Public organization data: https://mspixelpulse.com/api/public/organization

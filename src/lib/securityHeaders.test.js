@@ -61,6 +61,9 @@ test("the full policy allows the API, analytics and private Academy media", () =
   const policy = directives(header("Content-Security-Policy-Report-Only"));
   assert.ok(policy["connect-src"].includes("https://api.mspixelpulse.com"));
   assert.ok(policy["connect-src"].includes("https://*.google-analytics.com"));
+  // gtag.js retries a failed collect hit on www.google.com/g/collect (Google signals: *.g.doubleclick.net).
+  assert.ok(policy["connect-src"].includes("https://www.google.com"));
+  assert.ok(policy["connect-src"].includes("https://*.g.doubleclick.net"));
   assert.ok(policy["script-src"].includes("https://*.googletagmanager.com"));
   assert.ok(policy["media-src"].includes("https://api.mspixelpulse.com"));
   assert.ok(policy["media-src"].includes("blob:"));

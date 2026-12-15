@@ -183,9 +183,9 @@ export const servicePages = [
     catalogueDescription: "Custom page systems, content hierarchy, and responsive visual direction for businesses and organizations that have outgrown a template.",
     tags: ["Custom visual direction", "Content hierarchy", "Design systems"],
     keywords: ["custom website design", "information architecture", "wireframes", "design system", "website strategy"],
-    lastModified: "2026-12-12",
+    lastModified: "2026-12-15",
     primaryIntent: "website design Toronto",
-    seoTitle: "Website Design Toronto | Custom Design for Organizations | MSPixelPulse",
+    seoTitle: "Website Design Toronto | Custom & Responsive | MSPixelPulse",
     metaDescription:
       "Custom Toronto website design for established businesses and organizations: page structure, visual direction, responsive layouts and accessible design systems.",
     eyebrow: "Custom website design",
@@ -220,6 +220,32 @@ export const servicePages = [
         links: [
           { to: "/services/wordpress-development", label: "WordPress development" },
           { to: "/services/web-development", label: "Web development" },
+        ],
+      },
+      {
+        heading: "Design decisions in published work",
+        body: "Three published websites show the kind of decisions this service makes before anything is built. Each is labelled for what it is.",
+        bullets: [
+          "Unity & Hope Home Care (live client website): headings use Atkinson Hyperlegible, a typeface designed for readers with low vision, and a top bar keeps the phone number visible. The home page follows the order a family tends to think in, from services and reasons to trust the provider to payment options and frequently asked questions",
+          "Nexus Education Private School (live client website): navy with a warm orange accent, the Manrope typeface and rounded cards. Every course page follows the same order: breadcrumbs, a summary of code, grade, type and credit, the prerequisite, a link to the outline, curriculum sources, questions and related courses",
+          "Aimze Studio Salon & Spa (founder freelance project, not contracted through MSPixelPulse): a deep purple palette with soft lilac backgrounds and white cards, and a short header of Home, Services & Pricing, Special Offers, Certificate Courses and About Us, with a phone button",
+        ],
+        links: [
+          { to: "/projects/unity-and-hope-home-care", label: "Unity & Hope Home Care case study" },
+          { to: "/projects/nexus-education-private-school", label: "Nexus Education case study" },
+          { to: "/projects/aimze-salon", label: "Aimze Studio Salon & Spa case study" },
+        ],
+      },
+      {
+        heading: "Responsive design: phone layouts are designed, not squeezed",
+        body: "Representative layouts are drawn for phone and desktop before the build, so the mobile version is a design decision rather than whatever the desktop layout collapses into.",
+        bullets: [
+          "Navigation, content order, forms, touch targets and spacing are decided for phone, tablet and desktop",
+          "Layouts are reviewed for readability, accessibility and mobile behaviour before the design is handed over for the build",
+          "Published case studies record the width they were checked at: the Unity & Hope and Nexus Education home pages, for example, did not scroll sideways at 390 pixels wide",
+        ],
+        links: [
+          { to: "/blog/mobile-friendly-website-design-local-businesses", label: "Mobile-friendly design and a ten-minute phone test" },
         ],
       },
       {

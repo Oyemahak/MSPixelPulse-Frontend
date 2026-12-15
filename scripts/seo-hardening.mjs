@@ -14,6 +14,8 @@ import { resolveTopicGroups } from "../src/data/blogTopicGroups.js";
 import { faqGroups } from "../src/data/faqs.js";
 import { locationPages } from "../src/data/locationPages.js";
 import { pricingFaqs, pricingPlans } from "../src/data/plans.js";
+import { estimateSection, helpMeChoose, pricingCtas, pricingHero, pricingTerms, pricingTrustStrip } from "../src/data/pricingCatalog.js";
+import { contactHrefFor } from "../src/lib/contactHref.js";
 import { publishedProjects } from "../src/data/projects.js";
 import { projectCardSummary } from "../src/lib/projectCardSummary.js";
 import { PORTFOLIO_CATEGORIES, categoryInfo, portfolioStats, projectCategory } from "../src/lib/portfolioStats.js";
@@ -78,10 +80,11 @@ const vite = await createServer({
   server: { middlewareMode: true, hmr: false },
   optimizeDeps: { noDiscovery: true, include: [] },
 });
-const [{ default: BlogHero }, { BlogArticleBreadcrumb, BlogArticleHeader }, { default: BlogAllGuides }] = await Promise.all([
+const [{ default: BlogHero }, { BlogArticleBreadcrumb, BlogArticleHeader }, { default: BlogAllGuides }, { default: PricingCategories, PricingCategoryNav }] = await Promise.all([
   vite.ssrLoadModule("/src/components/blog/BlogHero.jsx"),
   vite.ssrLoadModule("/src/components/blog/BlogArticleHeader.jsx"),
   vite.ssrLoadModule("/src/components/blog/BlogAllGuides.jsx"),
+  vite.ssrLoadModule("/src/components/pricing/PricingCategories.jsx"),
 ]);
 // React adds a <link rel="preload"> for a high-priority image to the markup it
 // renders; the page head already preloads the cover (generate-seo.mjs), so drop it.
@@ -370,24 +373,23 @@ function renderServiceSnapshot(service) {
   `);
 }
 
+// /pricing: the category cards are rendered from the same React component the
+// browser uses (src/components/pricing/PricingCategories.jsx), so the
+// crawlable HTML carries every price, category heading and the full package
+// details inside <details>. Copy comes from src/data/pricingCatalog.js.
 function renderPricingSnapshot() {
-  const cad = new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD", maximumFractionDigits: 0 });
-  const priceLine = (plan) => [plan.pricePrefix, cad.format(plan.price), plan.priceSuffix].filter(Boolean).join(" ");
+  const list = (items) => `<ul>${items.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`;
   return staticShell("pricing", `
     <nav aria-label="Breadcrumb"><a href="/">Home</a> / <span>Website pricing</span></nav>
-    <header><h1>Website Pricing Made Simple</h1><p>Choose a starting package or build your own custom website plan. Every final scope is reviewed and confirmed in writing before work begins.</p><p><a href="#plan-builder">Build My Plan</a> · <a href="/contact">Talk to MSPixelPulse</a></p></header>
-    <section><h2>Website plans and specialized services</h2>${pricingPlans.map((plan) => `<article><h3>${escapeHtml(plan.name)}</h3><p><strong>${escapeHtml(priceLine(plan))}</strong>. ${escapeHtml(plan.summary)}</p>${plan.bestFor ? `<p><strong>Best for:</strong> ${escapeHtml(plan.bestFor)}</p>` : ""}${plan.boundary ? `<p>${escapeHtml(plan.boundary)}</p>` : ""}</article>`).join("")}</section>
-    <section id="digital-marketing-pricing"><h2>Google Ads, social media, video and packages</h2><p>Google Ads, social media and the packages have published monthly and setup fees in CAD, plus applicable taxes. Video production is quoted after a free consultation. Ad budgets are paid directly to Google or Meta and are never part of our fee.</p>${servicePages.filter((service) => isConsultationService(service) && !service.packages?.length).map((service) => {
-      const tiers = marketingPriceCards(service.slug);
-      const body = tiers.length
-        ? `<p>${escapeHtml(marketingFromLine(service.slug))}, CAD. ${escapeHtml(service.catalogueDescription)}</p><ul>${tiers.map((card) => `<li>${escapeHtml(card.name)}: ${escapeHtml(card.price)} + ${escapeHtml(card.setup)}</li>`).join("")}</ul><p>${escapeHtml(tiers[0].adSpendNote)}</p>`
-        : `<p>Pricing on request. ${escapeHtml(service.catalogueDescription)}</p><p>${escapeHtml(service.pricing.highlightsTitle)}:</p><ul>${service.pricing.highlights.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul><p>${escapeHtml(adSpendNotes.none)}</p>`;
-      return `<article><h3><a href="${servicePath(service.slug)}">${escapeHtml(service.name)}</a></h3>${body}<p><a href="/contact?service=${encodeURIComponent(service.name)}">${escapeHtml(service.ctaLabel)}</a></p></article>`;
-    }).join("")}<h3>Website and marketing packages</h3><p>Three ways to combine your website and marketing, each scoped in writing to what one founder-led studio can deliver well. <a href="${servicePath("digital-growth-bundles")}">Compare the packages in detail</a>.</p>${renderPackages({ detailed: false, level: 4 })}<h3>Every written plan states</h3><ul>${writtenPlanContents.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul><h3>Why start with a free consultation</h3><ul>${consultationBenefits.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul></section>
-    <section id="plan-builder"><h2>Build a practical website plan</h2><p>The four-step pricing builder helps visitors choose a service, page count, real add-ons, and a transparent estimate before carrying the summary into the contact form.</p><ol><li>Choose a service type</li><li>Select a page count</li><li>Add optional project work</li><li>Review the estimate and request a written quote</li></ol><p><a href="/contact?inquiry=builder">Start a website quote request</a></p></section>
+    <header><p>${escapeHtml(pricingHero.eyebrow)}</p><h1>${escapeHtml(pricingHero.title)}</h1><p>${escapeHtml(pricingHero.description)}</p><p><a href="#${helpMeChoose.id}">${escapeHtml(pricingCtas.helpMeChoose)}</a> · <a href="/contact">${escapeHtml(pricingCtas.talkToUs)}</a></p></header>
+    ${renderComponent(PricingCategoryNav, {})}
+    <ul aria-label="How we work">${pricingTrustStrip.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
+    ${renderComponent(PricingCategories, {})}
+    <section id="${helpMeChoose.id}"><h2>${escapeHtml(helpMeChoose.title)}</h2><p>${escapeHtml(helpMeChoose.body)}</p>${list(helpMeChoose.benefits)}<p><a href="${contactHrefFor(helpMeChoose.interest)}">${escapeHtml(pricingCtas.helpMeChoose)}</a></p></section>
+    <section id="plan-builder"><h2>${escapeHtml(estimateSection.title)}</h2><p>${escapeHtml(estimateSection.description)}</p><ol><li>Choose a service type</li><li>Select a page count</li><li>Add optional project work</li><li>Review the estimate and request a written quote</li></ol><p><a href="/contact?inquiry=builder">Start a website quote request</a></p></section>
     <section><h2>What affects website pricing?</h2><p>Page count, content readiness, custom design, products, integrations, user roles, migration, accessibility requirements, and launch support can change the final scope.</p><p><a href="/services/website-redesign">Website redesign</a> · <a href="/services/wordpress-development">WordPress development</a> · <a href="/services/ecommerce-development">E-commerce development</a> · <a href="/services/moodle-lms-development">Moodle LMS development</a> · <a href="/services/website-maintenance">Website maintenance</a></p><p>Planning guides: <a href="/blog/small-business-pricing-page-trust">How we decided what to publish on this page</a> · <a href="/blog/small-business-website-2026-planning-guide">Website planning checklist</a> · <a href="/blog/small-business-website-cost-canada">What a small-business website costs in Canada</a></p></section>
     <section><h2>Website pricing questions</h2>${pricingFaqs.map((item) => `<h3>${escapeHtml(item.question)}</h3><p>${escapeHtml(item.answer)}</p>`).join("")}</section>
-    <section><h2>Your written quote confirms the complete scope</h2><p>All prices are in CAD and exclude applicable tax unless stated otherwise. Hosting, domains, paid tools, subscriptions, and third-party fees are separate unless specifically included. Maintenance is billed only for approved time.</p></section>
+    <section><h2>${escapeHtml(pricingTerms.title)}</h2><p>${escapeHtml(pricingTerms.body)}</p><p>${escapeHtml(pricingTerms.writtenPlanTitle)}:</p>${list(pricingTerms.writtenPlan)}</section>
     <p><a href="/services">Compare services</a> · <a href="/projects">Review website projects</a> · <a href="/contact">Request a quote</a></p>
   `);
 }

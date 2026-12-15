@@ -4,6 +4,7 @@ import {
   LuArrowLeft,
   LuArrowRight,
   LuCheck,
+  LuChevronDown,
   LuClipboardCheck,
   LuCodeXml,
   LuGraduationCap,
@@ -43,7 +44,22 @@ const serviceIcons = {
 
 const stepLabels = ["Service", "Page size", "Add-ons", "Estimate"];
 
-export default function PlanBuilder({ preset, startSignal }) {
+/**
+ * The step-by-step estimate builder. Optional props (all backward compatible):
+ * - eyebrow, title, description: the header copy
+ * - collapsible: hide the steps behind a disclosure (open when the visitor
+ *   arrives at #plan-builder or already has a saved draft past step 1)
+ * - toggleLabel: the disclosure's label
+ */
+export default function PlanBuilder({
+  preset,
+  startSignal,
+  eyebrow = "Custom plan builder",
+  title = "Build a practical website plan",
+  description = "Choose what you need and carry the complete summary into the inquiry form.",
+  collapsible = false,
+  toggleLabel = "Open the plan builder",
+}) {
   const navigate = useNavigate();
   const initialDraftRef = useRef(null);
   const stageRef = useRef(null);
@@ -53,6 +69,9 @@ export default function PlanBuilder({ preset, startSignal }) {
   const [selection, setSelection] = useState(() => sanitizeBuilderSelection(initialDraftRef.current));
   const startedRef = useRef(false);
   const estimateViewedRef = useRef("");
+  const [open, setOpen] = useState(() => !collapsible
+    || (initialDraftRef.current.step || 1) > 1
+    || (typeof window !== "undefined" && window.location.hash === "#plan-builder"));
   const estimate = useMemo(() => calculatePlanEstimate(selection), [selection]);
   const summary = useMemo(() => buildPlanSummary(selection), [selection]);
 
@@ -66,7 +85,17 @@ export default function PlanBuilder({ preset, startSignal }) {
   }, [step]);
 
   useEffect(() => {
+    if (!collapsible) return undefined;
+    const openFromHash = () => {
+      if (window.location.hash === "#plan-builder") setOpen(true);
+    };
+    window.addEventListener("hashchange", openFromHash);
+    return () => window.removeEventListener("hashchange", openFromHash);
+  }, [collapsible]);
+
+  useEffect(() => {
     if (!startSignal?.requestId) return undefined;
+    setOpen(true);
     markStarted(startSignal.source);
     const frame = window.requestAnimationFrame(() => stageRef.current?.focus({ preventScroll: true }));
     return () => window.cancelAnimationFrame(frame);
@@ -74,6 +103,7 @@ export default function PlanBuilder({ preset, startSignal }) {
 
   useEffect(() => {
     if (!preset?.serviceId) return;
+    setOpen(true);
     const presetService = planBuilderServices.find((service) => service.id === preset.serviceId);
     setSelection((current) => {
       const next = sanitizeBuilderSelection({
@@ -162,18 +192,32 @@ export default function PlanBuilder({ preset, startSignal }) {
   const canContinue = step === 1 ? Boolean(selection.serviceId) : step === 2 ? Boolean(selection.pageSizeId) : true;
   const hourlyService = estimate.kind === pricingModes.HOURLY;
   const customService = estimate.kind === pricingModes.CUSTOM;
+  const hourlyRate = planBuilderServices.find((service) => service.mode === pricingModes.HOURLY)?.hourlyRate;
+  const builderBody = renderBody();
 
   return (
     <section id="plan-builder" className="plan-builder" aria-labelledby="plan-builder-title">
       <header className="plan-builder-header">
         <div>
-          <p className="demo-eyebrow">Custom plan builder</p>
-          <h2 id="plan-builder-title">Build a practical website plan</h2>
-          <p>Choose what you need and carry the complete summary into the inquiry form.</p>
+          {eyebrow ? <p className="demo-eyebrow">{eyebrow}</p> : null}
+          <h2 id="plan-builder-title">{title}</h2>
+          {description ? <p>{description}</p> : null}
         </div>
         <span className="plan-builder-time">About 2 minutes</span>
       </header>
 
+      {collapsible ? (
+        <details className="plan-builder-toggle" open={open} onToggle={(event) => setOpen(event.currentTarget.open)}>
+          <summary>{toggleLabel} <LuChevronDown aria-hidden="true" /></summary>
+          {open ? builderBody : null}
+        </details>
+      ) : builderBody}
+    </section>
+  );
+
+  function renderBody() {
+    return (
+      <>
       <ol className="plan-builder-progress" aria-label="Plan builder progress">
         {stepLabels.map((label, index) => {
           const number = index + 1;
@@ -239,7 +283,7 @@ export default function PlanBuilder({ preset, startSignal }) {
               {hourlyService ? (
                 <div className="builder-scope-notice" role="note">
                   <strong>Routine maintenance stays hourly.</strong>
-                  <p>Approved small updates are billed at $25 CAD per hour. New features, integrations, large content work, and other development are quoted separately—describe those needs in the final notes step.</p>
+                  <p>Approved small updates are billed at ${hourlyRate} CAD per hour. New features, integrations, large content work, and other development are quoted separately—describe those needs in the final notes step.</p>
                 </div>
               ) : (
                 <div className="builder-choice-grid builder-addon-grid">
@@ -324,6 +368,7 @@ export default function PlanBuilder({ preset, startSignal }) {
           </Button>
         )}
       </footer>
-    </section>
-  );
+      </>
+    );
+  }
 }

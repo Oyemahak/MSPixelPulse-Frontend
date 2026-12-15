@@ -140,7 +140,7 @@ export const seoPages = {
     path: "/pricing",
     title: "Website Design Pricing & Cost Calculator | MSPixelPulse",
     description:
-      "Compare website pricing in CAD and plan a new website, redesign, WordPress, e-commerce, Moodle LMS, custom development or $25/hour maintenance.",
+      "Published CAD prices for websites, online stores, website support, Google Ads, social media and growth packages, with setup fees and ad spend shown.",
     canonical: "/pricing",
     component: "src/pages/Pricing.jsx",
     jsonLd: [
@@ -163,7 +163,7 @@ export const seoPages = {
         })),
       },
     ],
-    lastModified: "2026-12-13",
+    lastModified: "2026-12-15",
   },
   contact: {
     path: "/contact",

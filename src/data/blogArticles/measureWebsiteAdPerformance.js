@@ -184,7 +184,7 @@ export const measureWebsiteAdPerformancePost = {
   ],
   relatedService: { to: "/services/google-ads-management" },
   related: [
-    "search-console-content-gap-analysis",
+    "local-keyword-research-customer-questions",
     "google-ads-cost-small-business-canada",
     "why-business-website-not-generating-leads",
   ],

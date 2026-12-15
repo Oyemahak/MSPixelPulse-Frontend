@@ -107,6 +107,41 @@
       "source": "/blog/website-form-crm-integration-privacy",
       "destination": "/blog/website-form-crm-lead-routing",
       "statusCode": 301
+    },
+    {
+      "source": "/blog/ai-overviews-readiness-audit-small-business",
+      "destination": "/blog/ai-search-optimization-small-business-canada",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/ai-mode-query-fan-out-content-strategy",
+      "destination": "/blog/ai-search-optimization-small-business-canada",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/ai-assisted-content-quality-workflow",
+      "destination": "/blog/original-evidence-eeat-small-business-content",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/business-entity-consistency-ai-search",
+      "destination": "/blog/local-citation-nap-cleanup-checklist",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/comparison-pages-ai-search-customer-decisions",
+      "destination": "/blog/content-clusters-local-service-website",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/location-pages-vs-service-pages-local-seo",
+      "destination": "/blog/service-area-pages-without-doorway-content",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/search-console-content-gap-analysis",
+      "destination": "/blog/local-keyword-research-customer-questions",
+      "statusCode": 301
     }
   ],
   "headers": [

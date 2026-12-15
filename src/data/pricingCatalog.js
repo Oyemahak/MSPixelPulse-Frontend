@@ -3,7 +3,8 @@
 // costs (setup fees, ad spend, minimum terms, taxes), a few short benefits,
 // a "Get Started" link to the Contact page and the full details.
 //
-// Each card names its cover drawing (`cover`), defined in
+// Each card names its cover (`cover`): a real photo or screenshot, with the
+// platform's logo where the card sells that platform, defined in
 // src/data/pricingCovers.js.
 //
 // This file holds copy only. Every figure is read from the approved sources:
@@ -418,6 +419,11 @@ export function pricingCards(categories = pricingCategories) {
 export function cardContactHref(card) {
   return contactHrefFor(card.id);
 }
+
+// The last line of the page, and of its prerendered snapshot: the logos on
+// the cards are other companies' trademarks.
+export const pricingTrademarkNote =
+  "Google Ads, Meta, Facebook, Instagram and Moodle are trademarks of their respective owners. MSPixelPulse is an independent agency and is not affiliated with or endorsed by them.";
 
 // Shown under the cards, before the FAQ.
 export const pricingTerms = {

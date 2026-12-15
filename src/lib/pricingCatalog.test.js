@@ -33,6 +33,7 @@ import {
   pricingTrustStrip,
 } from "../data/pricingCatalog.js";
 import { contactHrefFor, resolveInterestId } from "./contactInterest.js";
+import { coverLabels, coverSizes, pricingCovers } from "../data/pricingCovers.js";
 import { packageRules } from "../data/growthPackages.js";
 import { trustPointItems } from "../data/trustPoints.js";
 
@@ -230,6 +231,9 @@ const html = render(PricingCategories);
 const navHtml = render(PricingCategoryNav);
 const decode = (text) => text.replaceAll("&amp;", "&").replaceAll("&#x27;", "'").replaceAll("&quot;", '"');
 const text = decode(html);
+// React escapes "&" and "'" in attributes; match the alt as rendered.
+const decodeless = (alt) => alt.replaceAll("&", "&amp;").replaceAll("'", "&#x27;").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const category = (card) => pricingCategories.find((item) => item.id === card.category);
 
 test("rendered cards show every price, heading, button and details", () => {
   for (const category of pricingCategories) {
@@ -256,18 +260,32 @@ test("rendered cards show every price, heading, button and details", () => {
   assert.equal((html.match(/<h4/g) || []).length, 0, "cards use H3 only");
 });
 
-test("each card opens with one decorative cover; the heading still names the card", () => {
+test("each card opens with one real photo or screenshot; the heading still names the card", () => {
   const articles = html.split("<article ").slice(1);
   assert.equal(articles.length, cards.length);
   for (const [index, article] of articles.entries()) {
     const card = cards[index];
+    const cover = pricingCovers[card.cover];
+    const figure = article.slice(article.indexOf("<figure"), article.indexOf("</figure>") + 9);
     assert.equal((article.match(/class="pc-cover"/g) || []).length, 1, `${card.name} has one cover`);
-    assert.ok(article.includes(`class="pc-cover" data-cover="${card.cover}" aria-hidden="true"`), `${card.name} cover is hidden from assistive technology`);
+    assert.ok(article.includes(`<figure class="pc-cover" data-cover="${card.cover}" data-kind="${cover.kind}">`), `${card.name} cover`);
     assert.ok(article.startsWith(`class="pc-card${card.highlight ? " is-highlighted" : ""}" aria-labelledby="pc-${card.id}"`), `${card.name} is named by its heading`);
     assert.ok(article.indexOf("pc-cover") < article.indexOf("<h3"), `${card.name} cover sits above the heading`);
-    assert.doesNotMatch(article.slice(article.indexOf("pc-cover"), article.indexOf("<h3")), /<h\d|<a |<button|tabindex/, `${card.name} cover has no heading or control`);
+    assert.doesNotMatch(figure, /<h\d|<a |<button|tabindex/, `${card.name} cover has no heading or control`);
+    // AVIF first, then WebP, a sized lazy image and its honesty label.
+    assert.ok(figure.indexOf('type="image/avif"') < figure.indexOf('type="image/webp"'), `${card.name}: AVIF before WebP`);
+    assert.match(figure, new RegExp(`<img src="${cover.src}-800\\.webp" alt="${decodeless(cover.alt)}" width="800" height="533" loading="lazy" decoding="async"`), `${card.name}: sized, lazy image with alt`);
+    assert.ok(figure.includes(`sizes="${coverSizes(category(card).cards.length)}"`), `${card.name}: sizes for its grid`);
+    assert.ok(decode(figure).includes(`<figcaption class="pc-cover-label">${coverLabels[cover.kind]}</figcaption>`), `${card.name}: "${coverLabels[cover.kind]}" label`);
+    if (cover.kind === "stock") assert.ok(figure.includes(">Stock photo</figcaption>"), `${card.name}: stock photo label`);
+    // Logos: only the expected ones, hidden from assistive technology (the card text names the service).
+    const logos = [...figure.matchAll(/data-logo="([^"]+)"/g)].map((match) => match[1]);
+    assert.deepEqual(logos, cover.logos || [], `${card.name} logos`);
+    if (logos.length) assert.match(figure, /<span class="pc-cover-logos" aria-hidden="true">/);
+    assert.doesNotMatch(figure, /<script|\son[a-z]+=|javascript:/i, `${card.name}: cover markup is inert`);
   }
   const plain = renderToStaticMarkup(createElement(MemoryRouter, null, createElement(PricingCategories, { covers: false })));
   assert.ok(!plain.includes("pc-cover"), "the prerendered text snapshot leaves the covers out");
-  assert.equal(plain.replace(/<div class="pc-cover"[\s\S]*?<\/svg><\/div>/g, ""), html.replace(/<div class="pc-cover"[\s\S]*?<\/svg><\/div>/g, ""), "covers change nothing else");
+  assert.equal(plain, html.replace(/<figure class="pc-cover"[\s\S]*?<\/figure>/g, ""), "covers change nothing else");
 });
+

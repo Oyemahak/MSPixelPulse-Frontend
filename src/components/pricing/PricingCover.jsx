@@ -1,38 +1,81 @@
-import { pricingCoverArt, pricingCoverViewBox } from "@/data/pricingCovers.js";
+import { useEffect, useRef, useState } from "react";
+import { brandLogos } from "@/data/brandLogos.js";
+import { coverLabel, coverSizes, coverSrcSet, pricingCovers } from "@/data/pricingCovers.js";
 
 /**
- * The decorative cover band at the top of a /pricing card. The drawing is
- * plain data from src/data/pricingCovers.js; colours come from the site
- * tokens in pricing-simple.css, so it follows the light and dark themes.
- * Hidden from assistive technology: the card's heading names the card.
+ * The cover at the top of a /pricing card: a real photo or screenshot
+ * (src/data/pricingCovers.js) with its honesty label ("Stock photo", "Live
+ * client website", "Demo website" or "Client portal · sample data"), and the
+ * platform's logo on the cards that sell it. The card's H3 still names the
+ * card; the image has a short, generic alt.
+ *
+ * The frame's size comes from CSS (aspect ratio, capped), so nothing shifts
+ * while the image loads. Every cover is below the first screen, so, as in
+ * HumanPhoto, the <picture> is attached only once the frame comes within
+ * 400px of the viewport (native lazy loading alone starts ~1250px early and
+ * competes with the page's first paint on mobile); the image is still
+ * loading="lazy". Server rendering and browsers without IntersectionObserver
+ * get the image straight away.
  */
-function Shape({ shape }) {
-  const [type, ...a] = shape;
-  switch (type) {
-    case "r":
-      return <rect x={a[0]} y={a[1]} width={a[2]} height={a[3]} rx={a[4] || undefined} className={a[5]} />;
-    case "c":
-      return <circle cx={a[0]} cy={a[1]} r={a[2]} className={a[3]} />;
-    case "p":
-      return <path d={a[0]} className={a[1]} />;
-    case "t":
-      return <text x={a[0]} y={a[1]} className={a[3]} textAnchor={a[4] || "middle"}>{a[2]}</text>;
-    case "g":
-      return <g transform={a[0]}>{a[1].map((child, index) => <Shape key={index} shape={child} />)}</g>;
-    default:
-      return null;
-  }
+function useNearViewport() {
+  const ref = useRef(null);
+  const [near, setNear] = useState(() => typeof window === "undefined" || !("IntersectionObserver" in window));
+  useEffect(() => {
+    const frame = ref.current;
+    if (near || !frame) return undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setNear(true);
+        observer.disconnect();
+      },
+      { rootMargin: "400px 0px" },
+    );
+    observer.observe(frame);
+    return () => observer.disconnect();
+  }, [near]);
+  return [ref, near];
 }
 
-export default function PricingCover({ cover }) {
-  const art = pricingCoverArt[cover];
-  if (!art) return null;
-  const { width, height } = pricingCoverViewBox;
+function BrandLogo({ logo }) {
+  const { title, hex, viewBox, path } = brandLogos[logo];
   return (
-    <div className="pc-cover" data-cover={cover} aria-hidden="true">
-      <svg viewBox={`0 0 ${width} ${height}`} focusable="false" preserveAspectRatio="xMidYMid meet">
-        {art.map((shape, index) => <Shape key={index} shape={shape} />)}
+    <span className="pc-logo" data-logo={logo} title={title}>
+      <svg viewBox={viewBox} focusable="false" aria-hidden="true">
+        <path d={path} fill={hex} />
       </svg>
-    </div>
+    </span>
+  );
+}
+
+export default function PricingCover({ cover: key, count = 1 }) {
+  const [ref, near] = useNearViewport();
+  const cover = pricingCovers[key];
+  if (!cover) return null;
+  const sizes = coverSizes(count);
+  return (
+    <figure ref={ref} className="pc-cover" data-cover={key} data-kind={cover.kind}>
+      {near ? (
+        <picture>
+          <source type="image/avif" srcSet={coverSrcSet(cover, "avif")} sizes={sizes} />
+          <source type="image/webp" srcSet={coverSrcSet(cover, "webp")} sizes={sizes} />
+          <img
+            src={`${cover.src}-800.webp`}
+            alt={cover.alt}
+            width="800"
+            height="533"
+            loading="lazy"
+            decoding="async"
+            style={cover.position ? { objectPosition: cover.position } : undefined}
+          />
+        </picture>
+      ) : null}
+      <figcaption className="pc-cover-label">{coverLabel(cover)}</figcaption>
+      {cover.logos?.length ? (
+        <span className="pc-cover-logos" aria-hidden="true">
+          {cover.logos.map((logo) => <BrandLogo key={logo} logo={logo} />)}
+        </span>
+      ) : null}
+    </figure>
   );
 }

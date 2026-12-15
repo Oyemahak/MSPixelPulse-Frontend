@@ -381,6 +381,52 @@ export const sources = {
     url: "https://ads.tiktok.com/resources/help/article/commercial-music-library?lang=en",
     note: "Pre-cleared music for business accounts.",
   },
+  // Added 15 December 2026 for the expanded short guides.
+  shopifyCaPricing: {
+    label: "Shopify Canada: Pricing",
+    url: "https://www.shopify.com/ca/pricing",
+    note: "Published plan prices and card rates in CAD (checked 12 December 2026).",
+  },
+  shopifyExportProducts: {
+    label: "Shopify Help Center: Exporting products",
+    url: "https://help.shopify.com/en/manual/products/import-export/export-products",
+    note: "Product CSV export, including what the file leaves out, such as image files and collections (checked 15 December 2026).",
+  },
+  shopifyExportOrders: {
+    label: "Shopify Help Center: Exporting orders",
+    url: "https://help.shopify.com/en/manual/fulfillment/managing-orders/exporting-orders",
+    note: "Order CSV export from the Shopify admin (checked 15 December 2026).",
+  },
+  shopifyExportCustomers: {
+    label: "Shopify Help Center: Importing and exporting customers",
+    url: "https://help.shopify.com/en/manual/customers/import-export-customers",
+    note: "Customer CSV export from the Shopify admin (checked 15 December 2026).",
+  },
+  wooProductCsv: {
+    label: "WooCommerce: Product CSV Importer and Exporter",
+    url: "https://woocommerce.com/document/product-csv-importer-exporter/",
+    note: "WooCommerce's built-in tool for importing, exporting and bulk-updating products (checked 15 December 2026).",
+  },
+  wooAnalytics: {
+    label: "WooCommerce: WooCommerce Analytics",
+    url: "https://woocommerce.com/document/woocommerce-analytics/",
+    note: "Report tables, including the CSV download option (checked 15 December 2026).",
+  },
+  wooPlugin: {
+    label: "WordPress.org: WooCommerce plugin",
+    url: "https://wordpress.org/plugins/woocommerce/",
+    note: "The free, open-source core plugin, with optional free and paid extensions (checked 15 December 2026).",
+  },
+  wcagStatusMessages: {
+    label: "W3C: Understanding Success Criterion 4.1.3 Status Messages",
+    url: "https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html",
+    note: "Level AA; includes a shopping-cart count example (checked 15 December 2026).",
+  },
+  wcagTargetSize: {
+    label: "W3C: Understanding Success Criterion 2.5.8 Target Size (Minimum)",
+    url: "https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html",
+    note: "Level AA in WCAG 2.2: pointer targets of at least 24 by 24 CSS pixels, with exceptions (checked 15 December 2026).",
+  },
 };
 
 // Shared article defaults for the December 2026 long-form batch.

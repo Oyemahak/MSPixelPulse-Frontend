@@ -1,5 +1,5 @@
-import { blogDemoPath, table, ul } from "./blogBlocks.js";
-import { maintenanceQuoteCta } from "./blogArticles/sources.js";
+import { blogDemoPath, callout, checklist, steps, table, ul } from "./blogBlocks.js";
+import { maintenanceQuoteCta, sources } from "./blogArticles/sources.js";
 import { serviceCtaLabels } from "./serviceCtaLabels.js";
 
 const resources = {
@@ -432,16 +432,123 @@ const conversionPosts = [
     pillar: "Design & UX",
     tags: ["Pricing page", "Website trust", "Lead generation"],
     readingTime: "7 min read",
-    excerpt: "Explain starting points, inclusions, exclusions, variables, process, and next steps so customers can self-qualify without misleading certainty.",
-    seoTitle: "Small Business Pricing Page Trust Checklist",
-    metaDescription: "Build a trustworthy pricing page with starting points, inclusions, exclusions, scope variables, process, FAQs, accessibility, and clear next steps.",
-    openingHeading: "Pricing clarity is more than showing a number",
-    challenge: "A fixed price can mislead when scope varies, while 'contact us' gives customers no planning context. A useful pricing page explains what a starting point includes, what changes the estimate, and how a final scope is agreed.",
-    priorities: ["Use accurate starting points, ranges, or package examples only when supportable.", "List core inclusions, important exclusions, and common scope variables.", "Explain revisions, integrations, content, hosting, maintenance, and ownership at the appropriate level.", "Provide a clear comparison path and a low-pressure way to discuss fit."],
-    steps: [{ title: "Model common scopes", body: "Review recent inquiries and define a few genuinely recurring project shapes." }, { title: "Write transparent boundaries", body: "Show what each starting point covers and which decisions require a custom estimate." }, { title: "Test customer interpretation", body: "Ask readers to explain the likely next step and what is not yet confirmed." }],
-    measurement: "Review pricing-page engagement, qualified form completion, repeated pricing questions, proposal fit, and project scope surprises. More inquiries are not helpful if expectations are consistently wrong.",
-    nextStep: "Connect pricing to service detail, relevant project examples, and a discovery request that asks only for the context needed to advise responsibly.",
-    resourceKeys: ["helpfulContent", "wcag", "waiForms"],
+    excerpt: "What we learned publishing our own prices and building a plan builder: from-prices, exclusions, estimator UX, Canada's all-in price rule and a pre-publish checklist.",
+    seoTitle: "Pricing Pages and Quote Estimators That Earn Trust | MSPixelPulse",
+    metaDescription: "How to publish website prices without over-promising: from-prices, exclusions, an honest quote estimator and Canada's all-in price rule.",
+    resourceKeys: ["waiForms", "wcag", "privacyCanada"],
+    updatedAt: "2026-12-15",
+    extraResources: [sources.competitionMisleading, sources.competitionDosDonts],
+    sections: [
+      {
+        heading: "Showing a number is the easy part",
+        blocks: [
+          "A pricing page has two jobs that pull against each other. It has to give a visitor enough to plan with, and it must not promise a price the business cannot honour. A fixed price misleads when scope varies; 'contact us for a quote' gives people nothing to plan with.",
+          "This is how MSPixelPulse handled that tension on its own [pricing page](/pricing), and what we would suggest to any service business that wants to publish prices.",
+        ],
+      },
+      {
+        heading: "Anatomy of our pricing page",
+        blocks: [
+          "The page opens with one sentence that sets the terms: choose a starting package or build your own plan, and every final scope is reviewed and confirmed in writing before work begins.",
+          table({
+            caption: "What the MSPixelPulse pricing page publishes",
+            columns: ["Item", "Published as", "Why it is worded that way"],
+            rows: [
+              ["One-Page Website", "From $1,000 CAD, up to six sections", "A real minimum for a defined scope"],
+              ["Starter Business Website", "From $2,000 CAD, up to five core pages", "Page count is the main thing that moves the price"],
+              ["Growth Website", "From $3,000 CAD, up to ten core pages", "Same logic, with room for more services or locations"],
+              ["E-commerce Website", "From $4,000 CAD", "Product volume, paid apps, payment fees and shipping tools are scoped separately, and the plan says so"],
+              ["Website Redesign", "From $400 CAD", "A starting point for focused work; an FAQ explains smaller and larger cases"],
+              ["Maintenance and small updates", "$25 CAD per hour", "Actual approved time only; larger development is quoted separately"],
+            ],
+            note: "As published on the MSPixelPulse pricing page in December 2026. Prices are in CAD and exclude applicable tax.",
+          }),
+          "Two FAQ answers carry much of the trust. 'Are these final website prices?' says they are starting points or planning estimates, and that the written quote confirms deliverables, timeline, revisions, exclusions and the final price before work begins. 'Can a small redesign cost less than $400 CAD?' says yes: a smaller approved update may be billed at the hourly rate, while a larger redesign is quoted separately. Answering the doubt directly beats hoping nobody asks.",
+        ],
+      },
+      {
+        heading: "Estimator UX: ranges, assumptions and a human review",
+        blocks: [
+          "Below the packages sits a plan builder: four steps (service, page size, add-ons, estimate) that turn a visitor's choices into a planning figure. Building it made one thing clear: an estimator's job is to show what moves the price, not to produce a contract number.",
+          table({
+            caption: "How the plan builder treats each choice",
+            columns: ["Choice", "What the builder does", "Design reason"],
+            rows: [
+              ["Page size", "Adds nothing for one page, +$1,000 for 2–5 pages, +$2,000 for 6–10 and +$3,500 for 11 or more. 'Not sure yet' adds nothing and starts from the service minimum", "Visitors can answer without knowing their final sitemap"],
+              ["Add-ons", "Each shows its own price, from $150 for analytics setup to $450 for copywriting support or a booking integration", "No hidden lines: the total is the sum of what is on screen"],
+              ["Hourly maintenance", "Add-ons are switched off, and a note explains that new features and integrations are quoted separately", "An hourly service has no project total to add to"],
+              ["Custom development", "Shows 'From $4,000 CAD + custom scoping', and add-ons read 'Scoped in written quote'", "A precise total before discovery would not be responsible"],
+              ["The result", "Labelled 'Estimated' for a new website and 'From' for services with a starting price, above the line 'This is a planning estimate, not a final quote or contract'", "The wording matches how certain the number is"],
+            ],
+          }),
+          callout("Two worked estimates", "A new website with 2–5 pages and a booking integration shows 'Estimated $2,450 CAD': $1,000 base, +$1,000 for page size and +$450 for booking. An e-commerce store with 'Not sure yet' and analytics setup shows 'From $4,150 CAD'. Both are planning figures; the written quote confirms the price."),
+          "The handoff matters as much as the arithmetic:",
+          ul([
+            "**No personal details until the visitor wants follow-up.** The builder asks for no name or email. Contact details are requested on the contact form, only after the visitor chooses to request a quote.",
+            "**Answers stay editable.** A Back button returns to any earlier step, and the draft is kept in the browser for the session, so refreshing the page does not lose it.",
+            "**Keyboard use and progress.** The steps appear as a numbered progress list that marks the current step, and focus moves to the new step's content when it changes.",
+            "**Optional notes, with a visible limit.** The notes box accepts up to 500 characters and shows the count as you type.",
+            "**A reliable handoff.** Choices and notes are attached to the contact form, so nothing is typed twice. The request reaches the team labelled as a quote request, and the browser draft is cleared only after the server confirms it arrived.",
+            "**A person reviews every scope** before anything is agreed, and the written quote is the only binding number.",
+          ]),
+          "An estimator is an interactive tool rather than a page of copy. If you want one for your own business, our [React development](/services/react-development) and [UI/UX design](/services/ui-ux-design) services cover that kind of work.",
+        ],
+      },
+      {
+        heading: "Fixed price, from-price, range or quote only?",
+        blocks: [
+          table({
+            caption: "Choosing a pricing format honestly",
+            columns: ["Format", "Honest when", "Misleading when"],
+            rows: [
+              ["Fixed price", "The deliverable is the same every time and you would sell it to anyone at that price", "Extras that most buyers need sit outside the price"],
+              ["From-price", "A real customer can buy the stated minimum scope at that price", "Almost nobody qualifies for the minimum, or the minimum leaves out something essential"],
+              ["Range", "It comes from work you have actually priced, and the main drivers are named", "It is so wide it says nothing, or the top is regularly exceeded"],
+              ["Quote only", "Scope genuinely varies, and you explain what drives the price and how a quote is prepared", "It hides prices you could publish, or the quote process asks for too much up front"],
+            ],
+          }),
+          "MSPixelPulse uses from-prices for packaged websites, an hourly rate for maintenance, and a quote after a scope call for work such as accessibility audits and SEO, where the size of the site decides the price.",
+        ],
+      },
+      {
+        heading: "Say what is not included",
+        blocks: [
+          "Exclusions are where pricing disputes start. Ours sit next to the prices:",
+          ul([
+            "Website packages: hosting, domains and paid tools are separate unless written into the quote, and all prices are in CAD excluding applicable tax.",
+            "Online stores: payment-provider fees, platform plans, premium apps and product photography are not included unless written into the quote.",
+            "Maintenance: hosting, domains, paid plugins, subscriptions and other third-party costs are separate.",
+          ]),
+          "Then say who pays the third party. Our small-business FAQ answers 'Are there monthly fees?' by explaining that the plans are project prices and that clients pay their own hosting and domain providers. A customer can budget for that. Nobody can budget for a surprise.",
+        ],
+      },
+      {
+        heading: "Canada's all-in price rule applies to services too",
+        blocks: [
+          "Canada's Competition Bureau treats a price as misleading when it cannot be paid because buyers must also pay additional fixed charges or fees. The exception is charges imposed by government, such as sales tax. For a service business, that means a 'from' price must be one a customer can actually pay for the stated scope, and any compulsory charge every client pays, such as an admin or set-up fee, belongs inside it.",
+          "The Bureau looks at the general impression of an advertisement as well as its literal words, and its dos and don'ts say not to sell above the advertised price. A footnote does not rescue a headline price nobody can get. Online stores meet the same rule at checkout; see the [checkout trust checklist](/blog/checkout-trust-canadian-online-store).",
+          callout("Not legal advice", "This is a plain-language reading of two Competition Bureau pages, checked 15 December 2026. If you are unsure how it applies to your prices, ask a lawyer.", "caution"),
+        ],
+      },
+      {
+        heading: "Pre-publish checklist for your own pricing page",
+        blocks: [
+          checklist([
+            "Every price names its currency and says whether tax is included.",
+            "Every 'from' price matches a scope a real customer could buy today.",
+            "Each package lists what is included and the main things that are not.",
+            "Third-party costs say who pays the provider: you or the client.",
+            "An FAQ answers 'Is this the final price?' in one honest sentence.",
+            "Any estimator labels its result as an estimate and shows the arithmetic.",
+            "Visitors can see an estimate without giving contact details.",
+            "The page explains how a final price is agreed: a call, a written quote, or both.",
+            "Prices on the page, in ads, on your Google Business Profile and in proposals match.",
+            "Someone owns the page, with a date to review it when costs change.",
+          ], "Before your prices go live"),
+          "A pricing page sits inside a wider plan. If you are still shaping the website itself, start with [how to plan a small-business website](/blog/small-business-website-2026-planning-guide). For what websites cost across the market, see [what a small-business website costs in Canada](/blog/small-business-website-cost-canada).",
+        ],
+      },
+    ],
   },
   {
     slug: "lead-magnet-vs-free-consultation-website",
@@ -449,17 +556,98 @@ const conversionPosts = [
     category: "Lead Strategy",
     pillar: "Design & UX",
     tags: ["Lead magnet", "Free consultation", "Website conversion"],
-    readingTime: "7 min read",
-    excerpt: "Match the offer to customer readiness: education for early research, a consultation for a defined problem, or a personalized demo when visual direction reduces uncertainty.",
-    seoTitle: "Lead Magnet vs Free Consultation for Websites",
-    metaDescription: "Compare lead magnets, consultations, audits, quote requests, and demos by customer intent, value, privacy, qualification, and team capacity.",
-    openingHeading: "The offer should solve a real next-step problem",
-    challenge: "A generic downloadable checklist can collect low-intent email addresses, while a consultation request may feel too large for someone still exploring. The right offer provides useful value at the customer's current decision stage and can be delivered consistently by the business.",
-    priorities: ["Define the customer question each offer resolves.", "Make the promised deliverable, timing, limits, and follow-up clear.", "Collect only the information needed to provide that value.", "Choose an offer the team can review, personalize, and maintain reliably."],
-    steps: [{ title: "Map readiness", body: "Separate visitors researching the problem, comparing approaches, and ready to discuss a project." }, { title: "Design one offer per stage", body: "Use education, an assessment, consultation, quote, or demo only where it advances the decision." }, { title: "Test operations", body: "Verify delivery, notifications, consent, follow-up ownership, and response capacity." }],
-    measurement: "Track delivery success, qualified follow-up, unsubscribe or complaint signals, meetings, proposals, and eventual fit. Avoid judging a lead magnet by download count alone.",
-    nextStep: "Place the offer near the content and proof that make it relevant rather than repeating the same pop-up across every page.",
-    resourceKeys: ["privacyCanada", "waiForms", "helpfulContent"],
+    readingTime: "5 min read",
+    excerpt: "Match the website offer to the visitor's stage: what each offer collects, what it costs to deliver, and how MSPixelPulse runs its own audit, demo and quote offers.",
+    seoTitle: "Lead Magnet vs Free Consultation, Audit or Demo: Which Fits?",
+    metaDescription: "Free consultation, lead magnet, free audit or free demo? Match your website offer to the visitor's stage, what you collect and who delivers it.",
+    resourceKeys: ["privacyCanada", "caslConsent", "waiForms"],
+    updatedAt: "2026-12-15",
+    extraResources: [sources.opcPipedaBrief],
+    sections: [
+      {
+        heading: "Every free offer is a promise",
+        blocks: [
+          "A free offer on a website is a small exchange: the visitor gives some information and some attention, and you promise something in return. It works when the promise matches where the visitor is in their decision, and when you can keep it every time.",
+          "A downloadable checklist suits someone still researching. A consultation suits someone with a defined problem. A demo or sample suits someone who cannot judge the service without seeing it. Picking the wrong one either scares people off or fills your inbox with requests you cannot serve.",
+        ],
+      },
+      {
+        heading: "Match the offer to the visitor's stage",
+        blocks: [
+          table({
+            caption: "Which free offer fits",
+            columns: ["Visitor stage", "Offer", "Information to collect", "Delivery effort", "Who fulfils it"],
+            rows: [
+              ["Researching the problem", "Guide, checklist or template, open or email-gated", "Nothing, or an email address with consent if gated", "High to create, then little per download", "Automated; someone keeps it current"],
+              ["Unsure how their current situation measures up", "Free audit or self-check tool", "The thing being checked, such as a website address; contact details only if they want follow-up", "Build effort up front; small per use", "The tool, plus a person only on request"],
+              ["Comparing approaches or providers", "Free sample, demo or concept", "Enough to personalise it: the business, its goals, contact details", "Real work for every request", "A skilled person, every time"],
+              ["Has a defined problem and wants advice", "Free consultation", "Name, contact details, a short description of the problem", "Senior time for every request", "Someone who can actually advise"],
+              ["Ready to buy", "Quote request", "Scope details and contact information", "Scoping and a written quote", "Whoever prices the work"],
+            ],
+          }),
+          "Two lessons sit in the table. Offers in the middle rows cost real time per request, so publish them only if you can deliver them consistently. And the earlier the visitor's stage, the less you should ask of them.",
+        ],
+      },
+      {
+        heading: "How MSPixelPulse runs its three offers",
+        blocks: [
+          "We use three offers, each for a different stage.",
+          ul([
+            "**Free website audit, for 'how is my current site doing?'** Enter an address and get a plain-language report on one page, usually in under 30 seconds. No account or email is needed to see the results. The page also says what the audit cannot do: it reads one page once, before JavaScript runs, and it is not a crawl, a full accessibility review, a security test or a ranking prediction. Asking for a consultation is optional and comes after the results. [Run the free website audit](/free-website-audit).",
+            "**Free website demo, for 'what could my site look like?'** A personalized home-page concept with a visual direction, suggested sections, and desktop and mobile views through a private preview link. A person reads every request and asks if something important is missing. We promise no fixed turnaround: timing depends on the request and our current workload. The full process is in [how our free demo works](/blog/free-website-demo-before-you-pay).",
+            "**Contact or quote request, for 'I am ready to talk'.** Service pages link to the contact form with that service already selected, and the plan builder on the [pricing page](/pricing) attaches the visitor's estimate, so nothing is typed twice.",
+          ]),
+          "The audit gives value before asking for anything. The demo asks for details because a person has to do real work. The contact form asks for the most, because the visitor has already decided to talk.",
+        ],
+      },
+      {
+        heading: "Write the not-included list",
+        blocks: [
+          "The part of an offer that protects both sides is the list of what it is not. Our [free website demo](/free-website-demo?ref=blog:lead-magnet-vs-free-consultation-website) page publishes five exclusions next to five inclusions:",
+          ul([
+            "A complete, launch-ready multi-page website",
+            "Final copywriting, photography or brand design",
+            "Hosting, a domain name or email setup",
+            "Online stores, booking systems, portals or other integrations",
+            "Unlimited revisions or ongoing free design work",
+          ]),
+          "Write the same list for your own offer before you launch it. For a free consultation: how long it lasts, whether a written plan is included, and that it does not include doing the work. For a free sample: how many, in what format, and whether revisions are included. If a visitor would be disappointed by something that is not on the list, add it.",
+        ],
+      },
+      {
+        heading: "Email-gated lead magnets and Canadian law",
+        blocks: [
+          "Gating a download behind an email address is one thing. Sending that person marketing afterwards is another. Canada's anti-spam law (CASL) requires consent before commercial electronic messages, and every message must identify the sender, give contact details and include an unsubscribe that is actioned within 10 business days.",
+          checklist([
+            "Deliver the download whether or not the visitor opts in to marketing.",
+            "Make the marketing opt-in a separate choice that says who will email them and about what.",
+            "Ask for an email address only; a name or company is rarely needed to send a file.",
+            "Keep a record of when and how consent was given.",
+            "Delete addresses you no longer have a reason to keep.",
+          ], "For a gated download"),
+          "Asking only for what you need also follows the 'limiting collection' principle of PIPEDA, Canada's federal private-sector privacy law. This is general information, not legal advice.",
+        ],
+      },
+      {
+        heading: "Measure offers by what happens next",
+        blocks: [
+          "Downloads and form submissions are easy to count and easy to misread. Judge each offer by where requests came from and what they led to.",
+          ul([
+            "**Tag the entry point.** Links from our articles to the demo carry a reference made of 'blog:' and the article's slug, and the demo form records that reference with the request, so we can see which guides lead to demo requests.",
+            "**Count a lead only when it arrived.** Our forms record a lead in analytics only after the server confirms the request was received; how that is wired is covered in [website form to CRM lead routing](/blog/website-form-crm-lead-routing).",
+            "**Follow it through.** For each offer, note how many requests became a conversation, a quote and a project. That tells you whether the offer is worth keeping.",
+          ]),
+          "We do not publish conversion rates for our offers, and we would be wary of any guide that promises a particular rate for yours.",
+        ],
+      },
+      {
+        heading: "Choosing your offer",
+        blocks: [
+          "Three questions settle most choices. What does a visitor at this stage need in order to decide their next step? What is the least information you need to give it to them? And who will deliver it in a busy week? If the honest answer to the last question is 'nobody', choose an offer that needs no one, such as an open guide or a self-check tool, and keep consultations for the visitors who ask for one.",
+          "If you are planning a new website, decide the offer while writing the brief: [how to plan a small-business website](/blog/small-business-website-2026-planning-guide). For the form behind whichever offer you choose, see [contact forms that bring better enquiries](/blog/contact-form-conversion-lead-quality).",
+        ],
+      },
+    ],
   },
   {
     slug: "faq-section-conversion-accessibility",
@@ -679,17 +867,108 @@ const platformPosts = [
     category: "Checkout UX",
     pillar: "Platforms & Growth",
     tags: ["Checkout UX", "Online store", "Canada"],
-    readingTime: "8 min read",
-    excerpt: "Show currency, taxes, delivery, pickup, payment, returns, security cues, errors, and support before the final purchase decision.",
-    seoTitle: "Canadian Online Store Checkout Trust Checklist",
-    metaDescription: "Improve Canadian e-commerce checkout trust with CAD pricing, taxes, shipping, pickup, payments, returns, accessibility, security cues, errors, and support.",
-    openingHeading: "The final total should not surprise the customer",
-    challenge: "A shopper can abandon a checkout when currency, tax, delivery cost, timing, account creation, payment methods, or return terms appear too late. Trust depends on predictable information and a resilient flow, not decorative security badges.",
-    priorities: ["Show CAD currency and price context consistently.", "Explain delivery, pickup, taxes, discounts, returns, and support before payment.", "Use accessible labels, autofill, error messages, and progress indicators.", "Minimize required account creation and unnecessary personal data."],
-    steps: [{ title: "Audit every cost", body: "Trace product, cart, address, delivery, tax, discount, payment, and confirmation states." }, { title: "Test payment paths", body: "Review success, decline, timeout, duplicate submission, refund, and return scenarios." }, { title: "Verify mobile and assistive use", body: "Test keyboard, screen reader, zoom, autofill, validation, and slower networks." }],
-    measurement: "Track checkout completion, step abandonment, payment failures, support questions, cancellations, refunds, accessibility barriers, and wrong-delivery selections.",
-    nextStep: "Keep customer-service, shipping, return, and privacy information linked from the cart and checkout without opening confusing dead ends.",
-    resourceKeys: ["ecommerce", "waiForms", "privacyCanada"],
+    readingTime: "5 min read",
+    excerpt: "Show the full price, estimated tax, delivery and returns before payment, then test the failure states that most stores never try.",
+    seoTitle: "Checkout Trust for Canadian Online Stores: Show the Full Price",
+    metaDescription: "Checkout trust for Canadian online stores: show the full price, tax, delivery and returns before payment, then test declines, timeouts and refunds.",
+    resourceKeys: ["ecommerce", "privacyCanada", "caslConsent"],
+    updatedAt: "2026-12-15",
+    extraResources: [sources.competitionMisleading, sources.competitionDosDonts, sources.stripeCa, sources.opcPipedaBrief],
+    sections: [
+      {
+        heading: "Why the final total should never surprise anyone",
+        blocks: [
+          "Shoppers leave a checkout when something new appears at the last step: a fee, a delivery charge, a currency they did not expect, or a return policy they cannot find. Trust at checkout comes from predictable information shown in the same order every time, and from a flow that recovers well when payment fails. Security badges fix neither.",
+          "This guide covers what to show and when. Choosing a platform is covered in [Shopify vs WooCommerce vs a custom store](/blog/ecommerce-platform-choice-canada), and keyboard, screen-reader and zoom testing in [accessible product, cart and checkout pages](/blog/accessible-online-store-product-cart-checkout).",
+        ],
+      },
+      {
+        heading: "The all-in price rule in Canada",
+        blocks: [
+          "The Competition Bureau describes drip pricing as offering a product at a price that cannot actually be paid, because shoppers must also pay additional fixed charges or fees. Charges imposed by government, such as sales tax, are the exception. Its advertising dos and don'ts add two plain rules: do not sell above your advertised price, and if more than one price appears on a product, charge the lowest.",
+          "The Bureau also weighs the general impression an advertisement creates, not only its literal words. A note in small print at checkout does not rescue a headline price that nobody can pay.",
+          ul([
+            "Fold any compulsory fee that every buyer pays (a 'service', 'processing' or 'packaging' fee) into the product price.",
+            "Show sales tax as an estimate in the cart and as an exact line before payment.",
+            "Present delivery as a choice with its cost, before the payment step, alongside any pickup option.",
+            "Keep the cart price identical to the product-page price, including any sale price.",
+          ]),
+          callout("Not legal advice", "This is a plain-language summary of two Competition Bureau pages, checked 15 December 2026. How the rules apply to a particular fee depends on the facts, so ask a lawyer if you are unsure.", "caution"),
+        ],
+      },
+      {
+        heading: "When each cost should appear",
+        blocks: [
+          table({
+            caption: "Cost-reveal timeline",
+            columns: ["Stage", "What the shopper should see", "Common mistake"],
+            rows: [
+              ["Product page", "Price in CAD, stock or lead time, and a delivery or pickup estimate", "Delivery areas and cut-off times only on a separate policy page"],
+              ["Cart", "Shipping estimate, estimated GST/HST, discounts applied and a running total", "'Calculated at checkout' for every cost"],
+              ["Checkout", "Final tax, the chosen delivery or pickup with a date or window, the total and a link to the returns policy", "A fee line that was not in the cart"],
+              ["Confirmation page", "Order number, the amount charged, delivery or pickup details and how to change or cancel", "A generic thank-you with no order details"],
+              ["Confirmation email", "The same summary, the business's contact details and the returns link", "An email that arrives late, lands in spam or never arrives"],
+            ],
+            note: "Which sales taxes you charge, and at what rate, is a question for your accountant.",
+          }),
+        ],
+      },
+      {
+        heading: "What our store demos do about price",
+        blocks: [
+          "MSPixelPulse has built three store demos. They are agency demos and concepts, not client stores, and none takes payments. Each handles one pricing problem in the open.",
+          ul([
+            "**[Bloom by Maryam](/projects/bloom-by-maryam-flower-boutique)** (industry concept): the cart adds a delivery estimate and estimated HST before the order form. A delivery-areas page lists nine GTA areas, three sample fee tiers and a 12 PM same-day cut-off, so the cost of getting flowers there is known before checkout.",
+            "**[Yemi Hair Affordables](/projects/yemi-hair-affordables)** (agency demo): each product stores its own Canadian-dollar and naira price instead of converting at a rate. A line beside the product buttons says no card details are collected, and checkout prepares an order request with a reference the shopper can copy.",
+            "**[SAVORA Kitchen & Table](/projects/savora-kitchen-table)** (agency demo): orders are priced on the server, so the bag, the checkout and the kitchen screen show the same total. Hours, fees and tax are set in one settings area.",
+          ]),
+          "The lesson for a real store: work out prices in one place, and show the same number at every stage.",
+        ],
+      },
+      {
+        heading: "Payment methods and hosted payment fields",
+        blocks: [
+          "Offer payment methods your customers recognise, and let a payment provider handle card entry. A provider's hosted checkout page or embedded payment fields mean card numbers are typed into the provider's form, not your own, which reduces what your website has to protect.",
+          "Fees are part of choosing a provider, not something to pass on as a surprise. For context, Stripe Canada lists 2.9% + C$0.30 per successful domestic card payment. In an MSPixelPulse store quote, payment-provider fees, platform plans and premium apps are not included unless written into the quote.",
+          checklist([
+            "The provider account is in the business's name, and two people can sign in.",
+            "Test mode works from end to end: a successful payment, a decline and a refund.",
+            "The name shown on card statements is one your customers will recognise.",
+            "Guest checkout is on where the platform allows it; offer an account after the purchase, not before.",
+          ], "Before you switch payments on"),
+        ],
+      },
+      {
+        heading: "Test the failures, not just the happy path",
+        blocks: [
+          table({
+            caption: "Failure-state tests for a checkout",
+            columns: ["Test", "How to run it", "What good looks like"],
+            rows: [
+              ["Card declined", "Use the provider's test card for a decline", "A plain message, the cart still intact, and another way to pay"],
+              ["Timeout or lost connection", "On a test order, switch off Wi-Fi as you press Pay", "No duplicate charge, and a clear message about what happened and whether to retry"],
+              ["Double submit", "Press Pay twice quickly", "One order and one charge; the button is disabled while processing"],
+              ["Refund", "Refund a test order from the admin", "The customer gets an email, stock returns if it should, and reports match"],
+              ["Address outside the delivery area", "Enter a postal code you do not deliver to", "An explanation and the pickup option, before payment"],
+            ],
+          }),
+          "Repeat these tests after any change to the platform, theme, apps or payment settings, not only at launch.",
+        ],
+      },
+      {
+        heading: "Collect less, and ask for marketing consent separately",
+        blocks: [
+          "Ask only for what the order needs: contact details for the receipt, a delivery address if you ship, and nothing else as a required field. Limiting collection is one of the ten principles of PIPEDA, Canada's federal private-sector privacy law.",
+          "A newsletter or cart-reminder opt-in should be its own choice, never a condition of buying. We recommend that it starts unticked, so your records show the shopper chose it. Canada's anti-spam law (CASL) requires consent before commercial emails, and every message must identify the sender and include an unsubscribe. The details, including implied consent, are in [abandoned cart email planning with Canadian privacy in mind](/blog/abandoned-cart-email-privacy-canada). This is general information, not legal advice.",
+        ],
+      },
+      {
+        heading: "Getting help with a checkout",
+        blocks: [
+          "MSPixelPulse plans cart and checkout journeys as part of [e-commerce development](/services/ecommerce-development): costs shown early, guest checkout where the platform allows it, and configuration of the payment, shipping and tax providers you have chosen, tested with representative orders. Online store projects start from $4,000 CAD.",
+        ],
+      },
+    ],
   },
   {
     slug: "website-form-crm-lead-routing",
@@ -715,17 +994,105 @@ const platformPosts = [
     category: "E-commerce Accessibility",
     pillar: "Platforms & Growth",
     tags: ["E-commerce accessibility", "Checkout", "WCAG"],
-    readingTime: "9 min read",
-    excerpt: "Make product options, galleries, stock, errors, cart updates, discounts, delivery, payment, and confirmation understandable by keyboard, screen reader, zoom, and touch.",
-    seoTitle: "Accessible Online Store Product Cart Checkout Guide",
-    metaDescription: "Improve online store accessibility across products, variants, galleries, cart updates, delivery, payment, errors, keyboard, and screen readers.",
-    openingHeading: "Commerce accessibility covers the whole transaction",
-    challenge: "An accessible home page does not help if product variants are unlabeled, cart updates are silent, errors are unclear, or a payment widget traps keyboard focus. Every step from discovery to confirmation must remain perceivable, operable, understandable, and robust.",
-    priorities: ["Use semantic product names, headings, controls, prices, stock, and variant states.", "Provide useful image alternatives and operable galleries.", "Announce cart changes, validation errors, loading, and purchase confirmation.", "Test third-party payment, address, review, and support components as part of the flow."],
-    steps: [{ title: "Map the transaction", body: "List category, product, variant, cart, promotion, address, delivery, payment, and confirmation states." }, { title: "Test assistive journeys", body: "Use keyboard, screen reader, zoom, high contrast, touch, and error recovery." }, { title: "Fix reusable components", body: "Improve shared controls and document acceptance criteria for future store changes." }],
-    measurement: "Track accessibility defects, task completion, error recovery, payment failures, support feedback, and regressions after theme, app, or platform updates.",
-    nextStep: "Include accessibility requirements in platform, theme, app, and payment-provider selection instead of treating them as post-launch cleanup.",
-    resourceKeys: ["wcag", "waiForms", "waiImages"],
+    readingTime: "5 min read",
+    excerpt: "Product, cart and checkout components mapped to WCAG success criteria, with a 15-minute purchase test and what to ask third-party vendors.",
+    seoTitle: "Accessible Online Store Checklist: WCAG Product, Cart, Checkout",
+    metaDescription: "An accessible online store checklist for Ontario retailers: product, cart and checkout checks mapped to WCAG, plus a 15-minute purchase test.",
+    resourceKeys: ["wcag", "waiForms", "waiImages", "ontarioAccessibility"],
+    updatedAt: "2026-12-15",
+    extraResources: [sources.wcagStatusMessages, sources.wcagTargetSize],
+    sections: [
+      {
+        heading: "Accessibility covers the whole purchase",
+        blocks: [
+          "An accessible home page does not help a shopper whose size option has no label, whose cart updates silently, or whose payment field traps the keyboard. The checks below follow the order of a purchase, from product page to confirmation, and name the WCAG success criterion behind each one.",
+          "Ontario's website rule names WCAG 2.0 Level AA. MSPixelPulse tests against that level and treats newer WCAG 2.1 and 2.2 criteria as recommendations. They are marked in the table, because they matter to shoppers even where the rule does not require them.",
+        ],
+      },
+      {
+        heading: "Store components mapped to WCAG",
+        blocks: [
+          table({
+            caption: "Component checks and the WCAG criteria behind them",
+            columns: ["Component", "What to check", "WCAG criterion (level, version)"],
+            rows: [
+              ["Variant selectors", "Each option group (size, colour, length) has a visible label and is grouped; the selected option is announced; unavailable options say so in text", "1.3.1 Info and Relationships (A, 2.0); 3.3.2 Labels or Instructions (A, 2.0); 4.1.2 Name, Role, Value (A, 2.0)"],
+              ["Sale, stock and sold-out states", "Shown in words, or an icon with text, not by colour or a strikethrough alone", "1.4.1 Use of Color (A, 2.0)"],
+              ["Product gallery", "Each image has useful alt text; thumbnails and arrows work with a keyboard", "1.1.1 Non-text Content (A, 2.0); 2.1.1 Keyboard (A, 2.0)"],
+              ["Add to cart and the cart count", "A status message such as '3 items in cart' is announced without moving focus", "4.1.3 Status Messages (AA, 2.1)"],
+              ["Quantity and remove buttons", "Targets at least 24 by 24 CSS pixels, or spaced so they do not crowd each other", "2.5.8 Target Size (Minimum) (AA, 2.2)"],
+              ["Cart drawer", "Opens as a dialog: focus moves in, stays inside while open, closes with Escape and returns to the cart button", "2.4.3 Focus Order (A, 2.0); 2.1.2 No Keyboard Trap (A, 2.0)"],
+              ["Checkout errors", "Each error names the field and the fix, and the shopper can review the order before paying", "3.3.1 Error Identification (A, 2.0); 3.3.3 Error Suggestion (AA, 2.0); 3.3.4 Error Prevention (Legal, Financial, Data) (AA, 2.0)"],
+              ["Address and contact fields", "Correct autocomplete values, so browsers can fill name, email, address and postal code", "1.3.5 Identify Input Purpose (AA, 2.1)"],
+              ["Session and cart timeouts", "A warning before a checkout session expires, with a way to extend it", "2.2.1 Timing Adjustable (A, 2.0)"],
+            ],
+            note: "Criterion names and levels from W3C WCAG 2.2, checked 15 December 2026. Rows marked 2.1 or 2.2 are recommendations beyond Ontario's WCAG 2.0 Level AA requirement.",
+          }),
+          "On the cart drawer: a dialog that keeps focus inside while it is open is the expected pattern. 'No keyboard trap' means the shopper can always leave it with the keyboard, by Escape or a close button, and land back where they started.",
+          "Product photos need care of their own. Alt text should describe what the shopper needs in order to choose, such as colour, texture or what is in the box, not repeat the product name. [Writing alt text for business website images](/blog/alt-text-local-business-website-images) covers the details.",
+        ],
+      },
+      {
+        heading: "What we built into our store demos",
+        blocks: [
+          "These are MSPixelPulse agency demos and concepts, not client stores, and none takes payments. Their case studies describe accessibility considerations, not a conformance level.",
+          ul([
+            "**[Bloom by Maryam](/projects/bloom-by-maryam-flower-boutique)** (industry concept): the cart link announces its item count, wishlist buttons name the product they save, and the decorative petal animation is hidden from screen readers. The six-control filter bar reflows to two columns below 1080 pixels and one below 680, so each control keeps a usable width.",
+            "**[Yemi Hair Affordables](/projects/yemi-hair-affordables)** (agency demo): the menu, cart drawer and quick-view panel are dialogs that keep keyboard focus inside while open. Form fields have labels and flag invalid entries, and a required checkbox confirms that the order request does not complete a payment.",
+            "**[SAVORA Kitchen & Table](/projects/savora-kitchen-table)** (agency demo): the dish customiser is a labelled dialog that closes with Escape, and the case study says plainly that no conformance level is claimed.",
+          ]),
+          "How a focus-keeping menu should behave, step by step, is in the [keyboard-accessible mobile menu checklist](/blog/keyboard-accessible-mobile-menu-checklist).",
+        ],
+      },
+      {
+        heading: "A 15-minute purchase test",
+        blocks: [
+          "Run this on your own store before and after any theme, app or payment change. Use one real product that has options.",
+          steps([
+            {
+              title: "Keyboard only (5 minutes)",
+              body: "Put the mouse away. Tab from the home page to a product, choose an option, add it to the cart, open the cart, change the quantity and reach the payment step. Note anywhere focus disappears, jumps backwards or cannot get out.",
+            },
+            {
+              title: "Screen reader (5 minutes)",
+              body: "Repeat with VoiceOver on a Mac or iPhone, or NVDA on Windows. Listen for the product name, price and selected option, the cart count after adding, and every error message at checkout.",
+            },
+            {
+              title: "Zoom and reflow (5 minutes)",
+              body: "Zoom the browser to 200% and check nothing is cut off. Then narrow the window to 320 CSS pixels (WCAG 1.4.10 Reflow, AA, 2.1): the cart, totals and checkout should fit without scrolling sideways.",
+            },
+          ]),
+          "Write down each failure with the page, the step and what happened. That list is the start of a fix plan, and it is far more useful than an automated score.",
+        ],
+      },
+      {
+        heading: "Payment iframes, address lookup and widgets",
+        blocks: [
+          "Much of a checkout is not your own code: the payment fields, an address lookup, a review widget, a chat bubble. Shoppers experience them as your store all the same.",
+          checklist([
+            "Ask the vendor for an accessibility conformance report and which WCAG version it covers.",
+            "Test the component inside your own checkout with a keyboard and a screen reader, not only on the vendor's demo page.",
+            "Check that chat and review widgets do not cover the pay button at 200% zoom or on a phone.",
+            "Prefer vendors that let you set your own labels and error text.",
+          ], "For every third-party component"),
+          "An overlay toolbar does not fix any of this. MSPixelPulse's approach is fixes, not overlays: the barriers are in the underlying labels, focus order and keyboard behaviour, so repairs are made in the store's own code and content.",
+        ],
+      },
+      {
+        heading: "Who must comply in Ontario",
+        blocks: [
+          "According to ontario.ca, as summarised on our accessibility service page, the website requirement applies to designated public sector organizations and to businesses and non-profits with 50 or more employees. Smaller businesses are not covered by the website requirement, although an accessible store still serves their customers. This is general information, not legal advice.",
+          "If you are buying an audit or a new store, the [AODA and WCAG procurement checklist](/blog/aoda-wcag-website-procurement-checklist) lists what to ask for in writing.",
+        ],
+      },
+      {
+        heading: "Next step",
+        blocks: [
+          "MSPixelPulse [website accessibility](/services/website-accessibility) audits are quoted after a scope call, because the price depends on how many pages, templates and forms are tested. Small approved fixes are billed at $25 CAD per hour.",
+          "Still choosing a platform? Put accessibility into the comparison: [Shopify vs WooCommerce vs a custom store](/blog/ecommerce-platform-choice-canada). For what the checkout must show about price, delivery and returns, see the [checkout trust checklist](/blog/checkout-trust-canadian-online-store).",
+        ],
+      },
+    ],
   },
   {
     slug: "woocommerce-maintenance-small-business-store",

@@ -1,5 +1,5 @@
 import { moodleDeveloperBriefPost } from "./blogEducationPosts.js";
-import { checklist, table, ul } from "./blogBlocks.js";
+import { callout, checklist, ol, table, ul } from "./blogBlocks.js";
 import { sources } from "./blogArticles/sources.js";
 
 const officialResources = {
@@ -445,34 +445,172 @@ const postSpecs = [
   },
   {
     slug: "ecommerce-platform-choice-canada",
-    title: "Choosing an E-commerce Platform for a Canadian Small Business",
+    title: "Shopify vs WooCommerce vs a Custom Store: Choosing an E-commerce Platform in Canada",
     category: "E-commerce",
     pillar: "Platforms & Growth",
     tags: ["E-commerce", "Canada", "Online store"],
-    readingTime: "7 min read",
-    excerpt:
-      "Compare e-commerce platforms around catalog complexity, payments, taxes, shipping, editing, integrations, ownership, performance, and maintenance.",
-    seoTitle: "E-commerce Platform Guide for Canadian Small Businesses",
-    metaDescription:
-      "Choose an e-commerce platform for a Canadian small business by comparing products, payments, taxes, shipping, editing, integrations and upkeep.",
-    openingHeading: "Choose around operations, not the logo on the platform",
-    challenge:
-      "A store platform affects daily product work, checkout, fulfillment, promotions, reporting, integrations, and maintenance. The cheapest starting plan can become expensive if the operating model requires many add-ons or custom work.",
-    priorities: [
-      "Map product count, variants, inventory, subscriptions, bookings, digital goods, or other catalog needs.",
-      "Confirm payment, tax, shipping, currency, refund, and accounting requirements.",
-      "Review who will manage products, orders, content, promotions, and support.",
-      "Compare integration, export, ownership, performance, accessibility, and maintenance needs.",
-      "Prototype the most complex purchase journey before committing to a platform.",
+    readingTime: "8 min read",
+    excerpt: "Three realistic routes to a Canadian small-business store, compared on who maintains what, first-year running costs, Canadian operations and how to leave later.",
+    seoTitle: "Shopify vs WooCommerce vs a Custom Store in Canada | MSPixelPulse",
+    metaDescription: "Shopify, WooCommerce or a custom store? Compare upkeep, hosting, data export and first-year fees for a Canadian small business, with a decision table.",
+    resources: [sources.shopifyCaPricing, sources.stripeCa, sources.godaddyCaCost, sources.shopifyExportProducts, sources.shopifyExportOrders, sources.shopifyExportCustomers, sources.wooProductCsv, sources.wooAnalytics, sources.wooPlugin],
+    updatedAt: "2026-12-15",
+    sections: [
+      {
+        heading: "The short answer: three realistic routes",
+        blocks: [
+          "Most Canadian small businesses that sell online end up on one of three routes. The right one depends on what you sell, who will run the store and what it must connect to.",
+          table({
+            caption: "Three routes to an online store",
+            columns: ["Route", "Usually suits", "What you take on"],
+            rows: [
+              ["WooCommerce on an existing WordPress site", "Businesses already on WordPress that want control over the store and its data", "Hosting, updates and backups, done by you or someone you pay"],
+              ["A hosted platform such as Shopify", "Owners who would rather not manage software updates or a server", "A monthly plan, app costs and the platform's rules for themes, checkout and data"],
+              ["A custom React storefront", "Unusual catalogues or ordering flows that standard themes handle badly", "A larger build, a developer for changes, and written agreements on hosting, payments and data"],
+            ],
+            note: "The three routes follow the MSPixelPulse [e-commerce development](/services/ecommerce-development) page.",
+          }),
+          "A common mistake is choosing the platform first. Write down your catalogue, your order workflow and who will process orders, then choose.",
+        ],
+      },
+      {
+        heading: "Shopify vs WooCommerce for a Canadian small business",
+        blocks: [
+          "Both can run a professional store. The practical difference is where responsibility sits. A hosted platform gives you a managed commerce foundation. WooCommerce gives a WordPress site more control and, with it, more upkeep.",
+          table({
+            caption: "Shopify vs WooCommerce: who does what",
+            columns: ["Question", "Shopify (hosted)", "WooCommerce (on WordPress)"],
+            rows: [
+              ["Who maintains software updates", "The platform updates its own software; you check the apps and theme changes you add", "You or your developer update WordPress, WooCommerce, the theme and plugins, ideally on a staging copy first"],
+              ["Extra features", "Apps from the Shopify App Store, each priced by its developer", "Plugins and extensions; the core WooCommerce plugin is free, and WooCommerce lists both free and paid extensions"],
+              ["Hosting", "Run by the platform as part of the plan", "You choose and pay a host (see the running costs below)"],
+              ["Getting your data out", "Products, customers and orders each export as CSV files from the admin", "Products export as CSV, Analytics tables download as CSV, and the full database sits on your hosting"],
+              ["Editing day to day", "One admin for products, orders and the storefront", "The WordPress dashboard, alongside your pages and blog posts"],
+              ["Upkeep in a quiet month", "Low, but app and theme changes still need a test order", "A regular update and test-order routine"],
+            ],
+            note: "Checked 15 December 2026 against Shopify Help Center export guides, WooCommerce documentation and the WooCommerce plugin page on WordPress.org.",
+          }),
+          "A rule of thumb: if your site already runs on WordPress and someone keeps it updated, WooCommerce usually adds the least new work. If nobody will own updates, a hosted platform removes a job that would otherwise be skipped. Either way, build your most complicated product on a trial store before you commit.",
+        ],
+      },
+      {
+        heading: "When a custom storefront makes sense",
+        blocks: [
+          "A custom storefront, for example in React, costs more to build and keeps you closer to a developer. It is worth it only when the way you sell does not fit a standard product page and cart.",
+          ul([
+            "You sell in more than one market and need a price set for each market, not converted on the fly.",
+            "Customers request or reserve for a date rather than pay at once.",
+            "The catalogue is organised around occasions, events or configurations rather than simple categories.",
+            "The storefront shares live data with another system, such as a kitchen screen.",
+          ]),
+          "If none apply, a custom build is usually an expensive route to a standard store.",
+        ],
+      },
+      {
+        heading: "First-year running costs: a checklist",
+        blocks: [
+          "The build is a one-off; these costs recur. Figures appear only where a provider publishes them.",
+          checklist([
+            "**Platform plan.** Shopify Canada lists Basic at $37 a month, billed yearly. The core WooCommerce plugin is free; you pay for hosting instead.",
+            "**Hosting** for WooCommerce or a custom store: roughly $6–$100 a month depending on the type of site, according to the GoDaddy Canada guide.",
+            "**Card processing.** Shopify lists online card rates of 2.8% + 30¢ on Basic. Stripe Canada lists 2.9% + C$0.30 per successful domestic card payment.",
+            "**Apps and extensions** you will actually need, such as shipping labels or subscriptions, priced from each vendor's own page.",
+            "**Maintenance time.** MSPixelPulse charges $25 CAD per approved hour; other providers price care differently.",
+            "**Domain and business email**, in the business's own name.",
+          ], "Recurring costs to price before you choose"),
+          callout("An illustration, not a forecast", "Suppose a shop takes 50 online card orders a month at $60 each. At 2.8% + 30¢, card fees are $1.98 an order, or $1,188 a year, plus $444 for a year of Shopify Basic. At Stripe's 2.9% + C$0.30, fees are $2.04 an order, or $1,224 a year, plus hosting. The order volume is invented; the rates are the published ones, checked 12 December 2026. Taxes and other fees are excluded."),
+          "The MSPixelPulse online store plan starts from $4,000 CAD; payment-provider fees, platform plans, premium apps and product photography are excluded unless written into the quote. For wider website costs, see [what a small-business website costs in Canada](/blog/small-business-website-cost-canada).",
+        ],
+      },
+      {
+        heading: "Which route fits your situation",
+        blocks: [
+          table({
+            caption: "Decision table by situation",
+            columns: ["Your situation", "Usually the better starting point", "Why"],
+            rows: [
+              ["Your site is already on WordPress", "WooCommerce", "One dashboard for pages and products, with store data on hosting you control"],
+              ["No one in-house will handle technical updates", "A hosted platform such as Shopify", "The provider runs hosting and core updates"],
+              ["You sell by quote or order request, not instant payment", "A custom storefront, or a standard site with a structured request form", "Standard carts expect payment at the end; a request flow hands the order to a person"],
+              ["You set prices for more than one country or currency", "Test each platform's multi-currency handling; go custom if each market needs its own set price", "Converted prices often land on odd figures"],
+              ["You sell courses, enrolments or memberships", "WooCommerce, when the course information already lives on a WordPress site", "Each course can be a product page with its own price and enrol button"],
+            ],
+            note: "Starting points, not rules. Test your most complex product before deciding.",
+          }),
+        ],
+      },
+      {
+        heading: "Who is responsible for what after launch",
+        blocks: [
+          "Many store problems come from a job nobody owned. Put each answer into your agreement.",
+          table({
+            caption: "Responsibility matrix",
+            columns: ["Job", "WooCommerce", "Hosted platform", "Custom storefront"],
+            rows: [
+              ["Software updates", "You or your developer, tested on a staging copy", "The platform for its core; you for apps and theme edits", "Your developer, as set out in the agreement"],
+              ["Security", "Shared with your host; plugins and admin passwords are yours", "The platform for its infrastructure; staff accounts and app permissions are yours", "Your developer and host; card details stay with the payment provider"],
+              ["Backups", "Your host or a backup plugin, with a tested restore", "Ask what the platform restores; keep your own CSV exports", "Code in a repository you own; database backups agreed in writing"],
+              ["Hosting", "A host you choose and pay", "Part of the platform plan", "A host you choose, sometimes separate for the storefront and any API"],
+              ["Payments", "A payment plugin connected to your own provider account", "The platform's payment service or a supported provider", "A provider's hosted checkout or embedded payment fields"],
+            ],
+          }),
+          "Two guides go deeper: [WooCommerce maintenance for a small business store](/blog/woocommerce-maintenance-small-business-store) and [a website backup and recovery plan](/blog/website-backup-recovery-plan-small-business).",
+        ],
+      },
+      {
+        heading: "Canadian operations checklist",
+        blocks: [
+          checklist([
+            "**Prices in Canadian dollars**, labelled CAD wherever a shopper could assume US dollars.",
+            "**Sales tax.** Decide which taxes you charge and where, confirm registration and rates with your accountant, then set the platform to match.",
+            "**Shipping and local pickup.** Zones, rates, delivery estimates and pickup hours entered as store settings, not only written on a policy page.",
+            "**Refunds and returns.** A written policy linked from the cart, and one real refund tested on the live payment setup.",
+            "**Bilingual storefront.** If you serve French-speaking customers, plan product names, emails and policies in both languages; see [bilingual website planning in Canada](/blog/bilingual-website-planning-canada).",
+            "**Product data for search.** Accurate price and availability in product markup; see the [product page schema checklist](/blog/ecommerce-product-page-schema-checklist).",
+            "**Marketing email consent.** If you plan cart reminders, read [abandoned cart email planning with Canadian privacy in mind](/blog/abandoned-cart-email-privacy-canada) first.",
+          ], "Before the store goes live"),
+          "This checklist is general guidance, not legal or tax advice.",
+        ],
+      },
+      {
+        heading: "Plan your exit before you launch",
+        blocks: [
+          "Moving later is easier if you know on day one what comes out cleanly.",
+          ul([
+            "**Shopify:** products, customers and orders each export as CSV. The product file leaves out image files and collections, so keep your original photos and a list of collections.",
+            "**WooCommerce:** products export as CSV and Analytics tables download as CSV; a full backup of the database on your hosting is the most complete copy of orders and customers.",
+            "**Custom storefront:** write a data export and ownership of the code repository into the agreement.",
+          ]),
+        ],
+      },
+      {
+        heading: "Examples from our own work, labelled honestly",
+        blocks: [
+          "None of these is a client store, and none takes payments.",
+          ul([
+            "**Bloom by Maryam** ([industry concept](/projects/bloom-by-maryam-flower-boutique)), a React storefront for a fictional GTA florist. Flowers sell by occasion, so 16 occasion pages and 13 event pages are generated from data, a structure that is awkward in a standard category theme.",
+            "**Yemi Hair Affordables** ([agency demo](/projects/yemi-hair-affordables)), for a fictional retailer serving Canada and Nigeria. Its checkout prepares an order request instead of taking payment, a pattern for selling across two markets before a payment gateway is set up.",
+            "**CanSTEM Education** ([founder's in-house work](/projects/canstem-education), not an MSPixelPulse client), a WordPress school website where courses are WooCommerce product pages, each with a price in Canadian dollars and an Enroll Now button. On 12 December 2026 its product sitemap listed 203 course pages.",
+          ]),
+        ],
+      },
+      {
+        heading: "A short test purchase before you commit",
+        blocks: [
+          "Run the same script on a trial or staging store for each route on your shortlist.",
+          ol([
+            "Add your most complex product, with every variant, price and stock level.",
+            "On a phone, add it to the cart and check that delivery and tax appear before payment.",
+            "Pay in test mode, then confirm the customer email, stock change and admin notification.",
+            "Refund the order and check what the customer receives.",
+            "Export products and orders, and open the files.",
+            "Ask the person who will process orders to repeat steps 3 and 4 without help.",
+          ]),
+          "For what the checkout itself should show, see the [checkout trust checklist for Canadian stores](/blog/checkout-trust-canadian-online-store). For keyboard, screen-reader and zoom testing, see [accessible product, cart and checkout pages](/blog/accessible-online-store-product-cart-checkout).",
+          "For help choosing or building, [e-commerce development](/services/ecommerce-development) explains how MSPixelPulse scopes a store, and [WordPress development](/services/wordpress-development) covers adding WooCommerce to an existing site. You can also [request a free website demo](/free-website-demo?ref=blog:ecommerce-platform-choice-canada): a home-page design concept, not a working store.",
+        ],
+      },
     ],
-    steps: [
-      { title: "Document operations", body: "Write down the real product, order, fulfillment, customer-service, and reporting workflows." },
-      { title: "Shortlist platforms", body: "Compare total operating fit and likely add-ons instead of feature-list length alone." },
-      { title: "Test the journey", body: "Prototype product discovery, cart, checkout, confirmation, and post-purchase management." },
-    ],
-    measurement:
-      "Track checkout completion, payment failures, product discovery, support load, fulfillment errors, mobile performance, and total platform cost. Confirm current provider pricing and Canadian tax requirements before launch.",
-    resources: [officialResources.merchantCenter, officialResources.pageSpeed, officialResources.wcag],
   },
   {
     slug: "service-page-content-strategy-local-business",
@@ -890,34 +1028,146 @@ const postSpecs = [
   },
   {
     slug: "small-business-website-2026-planning-guide",
-    title: "Small Business Website Planning Guide for 2026",
+    title: "How to Plan a Small Business Website: Brief, Sitemap and Content Checklist",
     category: "Planning",
     pillar: "Planning",
     tags: ["Website planning", "Small business", "2026"],
-    readingTime: "8 min read",
-    excerpt:
-      "Plan a modern small-business website around audience, services, proof, mobile journeys, accessibility, search, privacy, maintenance, and measurable customer outcomes.",
-    seoTitle: "Small Business Website Planning Guide 2026 | MSPixelPulse",
-    metaDescription:
-      "Plan a small-business website for 2026: audience, services, content, mobile UX, accessibility, AI search, privacy, speed, upkeep and measurement.",
-    openingHeading: "Start with the business and customer decision",
-    challenge:
-      "Trends can influence expectations, but a website still needs a clear purpose. The strongest plan identifies who the website helps, what they need to understand, which actions matter, and how the business will keep information accurate after launch.",
-    priorities: [
-      "Define the primary audiences, services, service areas, and customer questions.",
-      "Plan page structure around decisions rather than internal departments.",
-      "Gather accurate copy, real photography, project evidence, policies, and contact details.",
-      "Include mobile UX, accessibility, speed, privacy, search, analytics, and maintenance from the start.",
-      "Choose a platform and integrations based on real operating needs.",
+    readingTime: "7 min read",
+    excerpt: "Write a one-page brief, choose a page count, sketch the sitemap and check your content is ready, so the quotes you get compare like with like.",
+    seoTitle: "How to Plan a Small Business Website: Brief and Checklist",
+    metaDescription: "Plan a small-business website before you ask for quotes: a one-page brief, the right page count, a sample sitemap and a content-readiness checklist.",
+    resources: [officialResources.helpfulContent, officialResources.pageSpeed, officialResources.wcag],
+    updatedAt: "2026-12-15",
+    sections: [
+      {
+        heading: "Plan before you ask for quotes",
+        blocks: [
+          "Quotes for the same 'small business website' can differ by thousands of dollars, because each provider is pricing a different guess at what you need. An hour of planning first gives every provider the same brief, so you can compare like with like. It also brings the slow parts, usually content and account access, to the surface before they hold up a launch.",
+          "This guide covers the brief, the page count, a sitemap and a content check. Prices across the market are covered separately in [what a small-business website costs in Canada](/blog/small-business-website-cost-canada).",
+        ],
+      },
+      {
+        heading: "Write a one-page website brief",
+        blocks: [
+          "Eight headings are enough. Keep each answer to a few lines. If you cannot answer one, that is the first thing to sort out.",
+          table({
+            caption: "One-page website brief to fill in",
+            columns: ["Heading", "What to write", "Example (a fictional bookkeeping practice)"],
+            rows: [
+              ["Offer", "The services you want to be known for, in the words customers use", "Monthly bookkeeping, payroll and year-end preparation for small firms"],
+              ["Customers", "Who buys, and what worries them when they arrive", "Owners of two- to ten-person businesses who are behind on their books"],
+              ["Areas actually served", "The towns you really work in, and whether you visit or work remotely", "Remote across Ontario; in-person meetings in one city only"],
+              ["Proof you can publish", "Reviews you have permission to quote, credentials, real photos, examples you may show", "Two client reviews shared with permission; a professional designation"],
+              ["Main action", "The one thing a ready visitor should do", "Book a 20-minute call"],
+              ["Who updates the site", "The person, how often, and what they will change", "The office manager, monthly, for news and hours"],
+              ["Accounts you own", "Domain, hosting, email, Google Business Profile and analytics, and whose name each is in", "Domain in the owner's name; email on the same domain"],
+              ["Launch deadline", "The date and why it matters, or 'no fixed date'", "Before tax season, ideally by the end of January"],
+            ],
+            note: "The example business is invented to show the level of detail; it is not a client.",
+          }),
+        ],
+      },
+      {
+        heading: "Pick the page count before the design",
+        blocks: [
+          "Page count drives most of the cost and most of the content work, so settle it before anyone opens a design tool. MSPixelPulse publishes three core packages that differ mainly in page count. These are our own published starting points, not market rates.",
+          table({
+            caption: "Which package shape fits",
+            columns: ["Package", "Pages", "Usually fits", "From (CAD)"],
+            rows: [
+              ["One-Page Website", "One page, up to six sections", "A new offer, event, personal brand or single service with one clear conversion path", "$1,000"],
+              ["Starter Business Website", "Up to five core pages", "A small service business that needs services, about and contact pages", "$2,000"],
+              ["Growth Website", "Up to ten core pages", "A growing business with more services, content, locations or customer journeys", "$3,000"],
+            ],
+            note: "From the MSPixelPulse [pricing](/pricing) page. All three include custom design, responsive layouts, an enquiry form, basic search setup and launch support; the written quote confirms the final price.",
+          }),
+          "A quick test: count the services a customer would want to compare side by side. One service fits a single page. Two to four usually need their own pages. More than that, or several distinct audiences, points to a larger site.",
+        ],
+      },
+      {
+        heading: "A sitemap for a five-page service business",
+        blocks: [
+          "Using the fictional bookkeeping practice above, a Starter-sized site could look like this:",
+          ol([
+            "**Home**: what you do, for whom and where, with the main action in the first screen.",
+            "**Services**: a section for each service covering who it suits, what is included and the next step. Move a service to its own page when it has enough distinct questions to answer.",
+            "**About**: who does the work, their credentials and how you work with clients.",
+            "**FAQ**: your pricing approach, what you need from clients, and remote versus in-person work.",
+            "**Contact**: a short form, phone, email, hours and the areas you serve.",
+          ]),
+          "Notice what is missing: a page for every nearby city. A city page is justified only when that area genuinely changes something for the customer, such as travel, availability, local rules or proof of work there. Otherwise it becomes doorway content; see [service-area pages without doorway content](/blog/service-area-pages-without-doorway-content).",
+        ],
+      },
+      {
+        heading: "Check your content is ready",
+        blocks: [
+          "Missing content is one of the most common reasons a launch slips. Our small-business websites page lists what we ask clients to provide, and the list works for any provider.",
+          checklist([
+            "Your business name, logo and the services you want to be known for.",
+            "The towns or areas you actually serve.",
+            "Text for your services, or notes that copywriting support can be built from.",
+            "Real photos of your work, team or premises where you have them.",
+            "Your domain login, or agreement to register a domain in your own name.",
+          ], "Content readiness"),
+          "The last item matters more than it looks. If a previous provider registered your domain, sort that out before the project starts, using the [domain, DNS and email ownership checklist](/blog/domain-dns-email-ownership-checklist).",
+        ],
+      },
+      {
+        heading: "Decide now or add later",
+        blocks: [
+          "Optional features are where budgets drift. Each add-on below has a published price in the MSPixelPulse plan builder. The real question is whether you need it on launch day.",
+          table({
+            caption: "Add-ons: decide now or add later",
+            columns: ["Add-on", "Price (CAD)", "Decide now if", "Fine to add later if"],
+            rows: [
+              ["Copywriting support", "$450", "You have notes but no finished text", "Your text is written and approved"],
+              ["Content migration", "$350", "An existing site has content worth keeping", "You are starting fresh"],
+              ["Blog or resource setup", "$300", "You already have articles, or a real plan to publish", "Nobody has time to write yet"],
+              ["Booking integration", "$450", "Booking is the main thing customers do", "Calls or a form work for now"],
+              ["Advanced forms", "$350", "You need multi-step or conditional questions to qualify enquiries", "A standard contact form is enough"],
+              ["Analytics setup", "$150", "You want to measure enquiries from launch day", "You will not review the numbers yet"],
+              ["Expanded local SEO setup", "$300", "Local search is where most customers find you", "Basic search setup covers you at launch"],
+            ],
+            note: "Prices from the plan builder on the MSPixelPulse [pricing](/pricing) page. Third-party tool subscriptions are extra.",
+          }),
+          "Our advice to budget-conscious clients is the same as on our Brampton page: add a blog, booking integration or extra languages later, when the core site is working, and keep the domain and hosting in your own name so a cheaper start never locks you in.",
+        ],
+      },
+      {
+        heading: "Worked example: how the audience shaped Unity & Hope Home Care",
+        blocks: [
+          "[Unity & Hope Home Care](/projects/unity-and-hope-home-care) is live client work: a React website for a non-medical home care provider in Riverside, Ohio, built from the business's supplied logo and brochure. Most of its planning decisions trace back to one line of the brief: who the customers are.",
+          ul([
+            "**Who arrives:** adult children and family caregivers, often after something has changed, and older adults for whom small text gets in the way. So headings use Atkinson Hyperlegible, a typeface designed for readers with low vision, and a top bar keeps the phone number visible.",
+            "**Seven service pages**, for personal care, companionship, meal preparation, light housekeeping, medication reminders, respite care and errands, each in plain non-medical language, so a family can check one need without reading everything.",
+            "**A service-area page** covering Montgomery County and eight neighbouring counties, because 'is my town covered?' comes early.",
+            "**A 'Know who to call' section** that directs emergencies to 911 and explains that the provider is not an emergency service. A non-medical provider has to be clear about its limits.",
+            "**A Request Care form** that asks who needs care, the preferred contact method, services of interest and schedule, and warns against sending medical records or other sensitive details.",
+            "**Claims tied to supplied material:** for example, the statement that caregivers are carefully screened and trained is attributed to the brochure, and photographs are labelled as illustrative.",
+          ]),
+          "None of this needed a large site. It needed a clear picture of who was reading and what they were afraid of getting wrong.",
+        ],
+      },
+      {
+        heading: "How long will it take?",
+        blocks: [
+          "MSPixelPulse does not publish a standard turnaround, because the honest answer depends on your content, approvals and integrations. The written quote states the timeline, the review points and what could move the date before any work begins. If a provider gives you a date before seeing your content, ask what it assumes.",
+        ],
+      },
+      {
+        heading: "After launch: three things to track",
+        blocks: [
+          "From the first week, track three things: enquiries by source, the pages people view before they enquire, and the questions customers still phone about that the website should have answered. [How to measure website and ad performance](/blog/measure-website-and-ad-performance) explains the setup.",
+        ],
+      },
+      {
+        heading: "Your next step",
+        blocks: [
+          "With the brief done, compare it against published prices on our [small-business websites](/services/small-business-websites) page or the [pricing](/pricing) page, and use [how to build a pricing page that earns trust](/blog/small-business-pricing-page-trust) as a lens when comparing providers. Wondering whether your own site should offer a consultation, a download or something else? See [lead magnet vs free consultation](/blog/lead-magnet-vs-free-consultation-website).",
+          "If you would like to see a direction before choosing a package, [request a free website demo](/free-website-demo?ref=blog:small-business-website-2026-planning-guide): a personalized home-page concept, reviewed by a person, with no payment and no obligation.",
+        ],
+      },
     ],
-    steps: [
-      { title: "Discover", body: "Clarify goals, audience, content, risks, success measures, and ownership." },
-      { title: "Prototype", body: "Review the most important pages and mobile journeys before polishing every visual detail." },
-      { title: "Build and improve", body: "Launch a tested, useful foundation and maintain an evidence-based improvement backlog." },
-    ],
-    measurement:
-      "Track customer task completion, qualified inquiries, content gaps, accessibility issues, performance, search discovery, and maintenance effort. Use those signals to prioritize the next release.",
-    resources: [officialResources.aiSearch, officialResources.helpfulContent, officialResources.pageSpeed, officialResources.wcag],
   },
   moodleDeveloperBriefPost,
 ];

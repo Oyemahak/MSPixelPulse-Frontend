@@ -1598,7 +1598,7 @@ export const servicePages = [
           "Start small either way: one client type, one workflow, and the documents that cause the most email",
         ],
         links: [
-          { to: "/blog/website-form-crm-integration-privacy", label: "Form, CRM, and privacy considerations" },
+          { to: "/blog/website-form-crm-lead-routing", label: "Routing form leads without silent failures" },
         ],
       },
       {
@@ -1643,9 +1643,9 @@ export const servicePages = [
     technologies: ["React", "REST APIs", "Role-based access", "Secure file handling", "Transactional email", "Responsive UI"],
     relatedProjects: ["savora-kitchen-table", "nexus-education-private-school-lms", "unity-and-hope-home-care"],
     relatedServices: ["business-automation", "react-development", "education-technology", "web-development"],
-    guideSlug: "website-form-crm-integration-privacy",
+    guideSlug: "website-form-crm-lead-routing",
     guides: [
-      { slug: "website-form-crm-integration-privacy", label: "Form, CRM, and privacy considerations" },
+      { slug: "website-form-crm-lead-routing", label: "Routing form leads without silent failures" },
       { slug: "website-security-checklist-small-business-canada", label: "Website security checklist" },
       { slug: "privacy-friendly-analytics-cookie-consent-canada", label: "Privacy-friendly analytics and consent" },
     ],
@@ -1716,8 +1716,7 @@ export const servicePages = [
         ],
         links: [
           { to: "/blog/website-form-crm-lead-routing", label: "Routing website form leads to a CRM" },
-          { to: "/blog/online-booking-flow-local-service-business", label: "Designing an online booking flow" },
-          { to: "/blog/scheduling-software-website-integration-checklist", label: "Scheduling software integration checklist" },
+          { to: "/blog/online-booking-flow-local-service-business", label: "Adding online booking to your website" },
         ],
       },
       {
@@ -1725,7 +1724,6 @@ export const servicePages = [
         body: "Custom software is the last option, not the first. If a booking tool, a form connected to your existing CRM, or a better-structured spreadsheet would solve the problem, MSPixelPulse will say so. Smaller connections are published add-ons in the pricing builder: a booking integration and advanced multi-step or conditional forms. A custom web app makes sense when your process has rules those tools cannot follow.",
         links: [
           { to: "/pricing", label: "See add-ons in the pricing builder" },
-          { to: "/blog/website-form-crm-integration-privacy", label: "Form, CRM, and privacy considerations" },
         ],
       },
       {

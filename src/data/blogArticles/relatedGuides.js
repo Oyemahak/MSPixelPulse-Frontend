@@ -65,13 +65,11 @@ export const curatedGuideLinks = {
 
   // Systems, e-commerce and integrations
   "ai-chatbot-small-business-website-guide": { related: ["website-form-crm-lead-routing", "privacy-friendly-analytics-cookie-consent-canada", "faq-section-conversion-accessibility"], service: "web-development" },
-  "website-form-crm-integration-privacy": { related: ["website-form-crm-lead-routing", "accessible-contact-form-small-business", "replace-spreadsheets-with-web-application"], service: "business-automation" },
-  "online-booking-flow-local-service-business": { related: ["scheduling-software-website-integration-checklist", "best-website-features-salons-dental-service-businesses", "mobile-friendly-website-design-local-businesses"], service: "web-development" },
+  "online-booking-flow-local-service-business": { related: ["best-website-features-salons-dental-service-businesses", "mobile-friendly-website-design-local-businesses", "third-party-script-audit-small-business"], service: "web-development" },
   "ecommerce-product-page-schema-checklist": { related: ["checkout-trust-canadian-online-store", "accessible-online-store-product-cart-checkout", "local-business-schema-markup-guide"] },
-  "abandoned-cart-email-privacy-canada": { related: ["checkout-trust-canadian-online-store", "privacy-friendly-analytics-cookie-consent-canada", "website-form-crm-integration-privacy"] },
+  "abandoned-cart-email-privacy-canada": { related: ["checkout-trust-canadian-online-store", "privacy-friendly-analytics-cookie-consent-canada", "website-form-crm-lead-routing"] },
   "checkout-trust-canadian-online-store": { related: ["accessible-online-store-product-cart-checkout", "abandoned-cart-email-privacy-canada", "ecommerce-platform-choice-canada"] },
-  "website-form-crm-lead-routing": { related: ["website-form-crm-integration-privacy", "ai-chatbot-small-business-website-guide", "why-business-website-not-generating-leads"], service: "business-automation" },
-  "scheduling-software-website-integration-checklist": { related: ["online-booking-flow-local-service-business", "third-party-script-audit-small-business", "privacy-friendly-analytics-cookie-consent-canada"] },
+  "website-form-crm-lead-routing": { related: ["ai-chatbot-small-business-website-guide", "accessible-contact-form-small-business", "why-business-website-not-generating-leads"], service: "business-automation" },
   "accessible-online-store-product-cart-checkout": { related: ["checkout-trust-canadian-online-store", "ecommerce-product-page-schema-checklist", "accessible-contact-form-small-business"] },
   "woocommerce-maintenance-small-business-store": { related: ["wordpress-plugin-audit-small-business", "website-backup-recovery-plan-small-business", "website-maintenance-small-businesses"] },
 
@@ -92,9 +90,9 @@ export const curatedGuideLinks = {
   // Accessibility and privacy
   "accessible-website-design-ontario-businesses": { related: ["aoda-wcag-website-procurement-checklist", "school-website-accessibility-performance-ontario", "accessible-contact-form-small-business"] },
   "aoda-wcag-website-procurement-checklist": { related: ["accessible-website-design-ontario-businesses", "school-website-accessibility-performance-ontario", "keyboard-accessible-mobile-menu-checklist"] },
-  "accessible-contact-form-small-business": { related: ["contact-form-conversion-lead-quality", "accessible-website-design-ontario-businesses", "website-form-crm-integration-privacy"] },
+  "accessible-contact-form-small-business": { related: ["contact-form-conversion-lead-quality", "accessible-website-design-ontario-businesses", "website-form-crm-lead-routing"] },
   "alt-text-local-business-website-images": { related: ["authentic-website-photography-business-trust", "website-image-optimization-guide", "accessible-website-design-ontario-businesses"] },
   "accessible-brand-colour-contrast-palette": { related: ["accessible-website-design-ontario-businesses", "keyboard-accessible-mobile-menu-checklist", "aoda-wcag-website-procurement-checklist"] },
   "keyboard-accessible-mobile-menu-checklist": { related: ["website-navigation-small-business-ux", "accessible-website-design-ontario-businesses", "mobile-friendly-website-design-local-businesses"] },
-  "privacy-friendly-analytics-cookie-consent-canada": { related: ["third-party-script-audit-small-business", "measure-website-and-ad-performance", "website-form-crm-integration-privacy"] },
+  "privacy-friendly-analytics-cookie-consent-canada": { related: ["third-party-script-audit-small-business", "measure-website-and-ad-performance", "website-form-crm-lead-routing"] },
 };

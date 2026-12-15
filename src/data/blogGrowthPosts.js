@@ -824,37 +824,6 @@ const postSpecs = [
     resources: [officialResources.articleSchema, officialResources.pageSpeed, officialResources.wcag],
   },
   {
-    slug: "website-form-crm-integration-privacy",
-    title: "Website Form and CRM Integration: A Privacy-Aware Planning Guide",
-    category: "Automation",
-    pillar: "Platforms & Growth",
-    tags: ["CRM", "Website forms", "Privacy"],
-    readingTime: "7 min read",
-    excerpt:
-      "Connect website inquiries to a CRM with clear purpose, minimal data, secure handling, useful validation, ownership, and tested failure paths.",
-    seoTitle: "Website Form and CRM Integration Planning Guide",
-    metaDescription:
-      "Plan a website form and CRM integration with minimal data collection, labels, validation, consent, secure handling, ownership, testing, and privacy review.",
-    openingHeading: "Automate the handoff without hiding responsibility",
-    challenge:
-      "A form-to-CRM connection can reduce copying and speed up follow-up, but it also creates new places where personal information can be stored, accessed, duplicated, or lost when an integration fails.",
-    priorities: [
-      "Collect only fields needed for the stated inquiry and follow-up purpose.",
-      "Use visible labels, helpful validation, accessible errors, and an honest privacy notice.",
-      "Define field mapping, ownership, access, retention, and deletion responsibilities.",
-      "Protect secrets and avoid placing private credentials in frontend code.",
-      "Test duplicates, spam, timeouts, provider outages, notifications, and recovery.",
-    ],
-    steps: [
-      { title: "Map the data flow", body: "Document what is collected, where it travels, who can access it, and how long it is kept." },
-      { title: "Build a resilient handoff", body: "Validate inputs, handle failures clearly, log safely, and prevent silent message loss." },
-      { title: "Review operations", body: "Train owners, remove unnecessary access, and test the complete journey regularly." },
-    ],
-    measurement:
-      "Track completion rate, validation problems, spam, delivery failures, follow-up time, duplicates, and qualified outcomes. Complete a current privacy and security review appropriate to the information being handled.",
-    resources: [officialResources.privacyCanada, officialResources.wcag],
-  },
-  {
     slug: "website-content-refresh-strategy",
     title: "Website Content Refresh Strategy: Update What Helps, Not Just the Date",
     category: "Content",

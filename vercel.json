@@ -97,6 +97,16 @@
       "source": "/blog/bilingual-website-content-governance-canada",
       "destination": "/blog/bilingual-website-planning-canada",
       "statusCode": 301
+    },
+    {
+      "source": "/blog/scheduling-software-website-integration-checklist",
+      "destination": "/blog/online-booking-flow-local-service-business",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/website-form-crm-integration-privacy",
+      "destination": "/blog/website-form-crm-lead-routing",
+      "statusCode": 301
     }
   ],
   "headers": [

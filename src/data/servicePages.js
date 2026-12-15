@@ -1,5 +1,5 @@
 import { serviceCtaLabels } from "./serviceCtaLabels.js";
-import { planBuilderServices, pricingPlans } from "./plans.js";
+import { planAddons, planBuilderServices, pricingPlans } from "./plans.js";
 import { growthPackages, packageCtaLabel } from "./growthPackages.js";
 
 // Service landing pages. One entry = one permanent `/services/<slug>` page with
@@ -668,7 +668,7 @@ export const servicePages = [
     catalogueDescription: "Affordable website packages for local service businesses, with published starting prices and a free demo before you commit.",
     tags: ["Published packages", "Lead generation", "Mobile-first"],
     keywords: ["small business website packages", "affordable web design", "local SEO", "contact forms", "Toronto"],
-    lastModified: "2026-12-12",
+    lastModified: "2026-12-15",
     primaryIntent: "small business web design Toronto",
     seoTitle: "Small Business Web Design Toronto | Packages & Prices | MSPixelPulse",
     metaDescription:
@@ -716,18 +716,33 @@ export const servicePages = [
       {
         heading: "What makes a website affordable",
         body: "The cheapest quote is rarely the cheapest website. Costs you can control are page count, how ready your text and photos are, and how many custom features you ask for. Costs to ask every provider about are hosting, the domain, paid plugins, and what happens when you want a change after launch.",
+        bullets: [
+          `Optional extras have published prices too, so you can leave them out or add them later: ${planAddons
+            .filter((addon) => ["copy-support", "content-migration", "booking", "advanced-forms"].includes(addon.id))
+            .map((addon) => `${addon.label.toLowerCase()} $${addon.price.toLocaleString("en-CA")} CAD`)
+            .join(", ")}`,
+          "Maintenance after launch is billed at $25 CAD per hour for actual approved time, with no monthly subscription required",
+        ],
         links: [
           { to: "/blog/small-business-website-features", label: "Features a small-business website needs" },
           { to: "/blog/domain-dns-email-ownership-checklist", label: "Make sure you own your domain and email" },
         ],
       },
       {
+        heading: "What a nine-page site can look like",
+        body: "NorthStar Home Services is an industry concept MSPixelPulse built for local service businesses, not client work. Its nine pages are Home, About, Services, Areas, Pricing, Reviews, FAQ, Contact and Quote, which is about the size of a Growth Website. A search box and category chips filter 36 service cards, and every price, review and contact detail on it is labelled as sample content.",
+        links: [
+          { to: "/projects/northstar-home-services", label: "NorthStar Home Services concept" },
+        ],
+      },
+      {
         heading: "When to look at a different service",
-        body: "If you already have a website that mostly works, a redesign may cost less than starting again. If you sell products online, the e-commerce page covers stores. If you have several audiences and need a designed brand system, see custom website design.",
+        body: "If you already have a website that mostly works, a redesign may cost less than starting again. If you sell products online, the e-commerce page covers stores. If you have several audiences and need a designed brand system, see custom website design. If you want analytics, expanded local SEO and social profiles set up at launch, Digital Launch is your website at its published price plus $650 CAD one-time.",
         links: [
           { to: "/services/website-redesign", label: "Website redesign" },
           { to: "/services/ecommerce-development", label: "E-commerce development" },
           { to: "/services/website-design", label: "Custom website design" },
+          { to: "/services/digital-growth-bundles", label: "Digital Launch and the other website and marketing bundles" },
         ],
       },
     ],
@@ -747,6 +762,7 @@ export const servicePages = [
     timeline: quoteTimeline,
     pricing: {
       plans: ["one-page", "starter", "growth"],
+      planDetails: true,
       lead: "These are the published starting prices. Your quote confirms the pages, revisions, exclusions, and final price before work begins.",
       note: "All prices are in CAD and exclude applicable tax. Hosting, domains, and paid tools are separate unless written into the quote.",
     },
@@ -2752,6 +2768,11 @@ export function servicePricingItems(service) {
       name: plan.name,
       priceLine: planPriceLine(plan),
       summary: plan.summary,
+      // Opt-in per page, so only pages that compare packages show the
+      // audience and feature list from /pricing.
+      ...(pricing.planDetails
+        ? { bestFor: plan.bestFor || "", features: plan.features || [] }
+        : {}),
     }));
   const builderItems = (pricing.builder || [])
     .map((id) => planBuilderServices.find((item) => item.id === id))

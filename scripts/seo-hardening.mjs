@@ -274,7 +274,7 @@ function renderPricingGuidance(heading, source) {
   const list = published
     ? bundleItems || renderMarketingPriceCards(source)
     : items.length
-    ? `<ul>${items.map((item) => `<li><strong>${escapeHtml(item.name)}</strong>: ${escapeHtml(item.priceLine)}. ${escapeHtml(item.summary)}</li>`).join("")}</ul>`
+    ? `<ul>${items.map((item) => `<li><strong>${escapeHtml(item.name)}</strong>: ${escapeHtml(item.priceLine)}. ${escapeHtml(item.summary)}${item.bestFor ? ` Best for: ${escapeHtml(item.bestFor)}` : ""}${item.features?.length ? ` Included: ${escapeHtml(item.features.join(", "))}.` : ""}</li>`).join("")}</ul>`
     : consultation
       ? renderOnRequestPricing(onRequestPricingFor(source))
       : "<p>Quoted after a scope call. There is no published package for this work; the written quote states the deliverables, exclusions, and price before anything starts.</p>";

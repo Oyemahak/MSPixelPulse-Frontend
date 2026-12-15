@@ -295,3 +295,16 @@ test("nothing describes a service with published prices as priced on request", a
   const { googleAdsCostCanadaPost } = await import("../data/blogArticles/googleAdsCostCanada.js");
   assert.doesNotMatch(JSON.stringify(googleAdsCostCanadaPost.faq), pricedOnRequest);
 });
+
+test("the small-business page shows each package's audience and features from plans.js", async () => {
+  const { servicePricingItems } = await import("../data/servicePages.js");
+  const { pricingPlans } = await import("../data/plans.js");
+  const smallBusiness = servicePages.find((service) => service.slug === "small-business-websites");
+  for (const item of servicePricingItems(smallBusiness)) {
+    const plan = pricingPlans.find((entry) => `plan-${entry.key}` === item.key);
+    assert.equal(item.bestFor, plan.bestFor);
+    assert.deepEqual(item.features, plan.features);
+  }
+  const design = servicePages.find((service) => service.slug === "website-design");
+  assert.ok(servicePricingItems(design).every((item) => item.bestFor === undefined), "plan details stay opt-in");
+});

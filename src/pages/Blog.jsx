@@ -10,6 +10,7 @@ import {
   LuTrendingUp,
 } from "react-icons/lu";
 import Meta from "@/components/Meta.jsx";
+import BlogAllGuides from "@/components/blog/BlogAllGuides.jsx";
 import BlogCard from "@/components/blog/BlogCard.jsx";
 import BlogHero from "@/components/blog/BlogHero.jsx";
 import BlogTopicGroups from "@/components/blog/BlogTopicGroups.jsx";
@@ -282,6 +283,7 @@ export default function Blog() {
               ))}
             </nav>
           </section>
+          <BlogAllGuides posts={blogIndex} />
           <p className="blog-editorial-note">Guides are organized around distinct customer questions, with sources and AI-assistance disclosures where applicable.</p>
         </Container>
       </section>

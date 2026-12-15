@@ -644,6 +644,10 @@ export default function WebsiteAudit() {
                   A crawl of your whole site, a test on real phones, a complete accessibility review, a security test
                   or a promise about rankings. It reads one page once, before JavaScript runs.
                 </p>
+                <p>
+                  For Google Business Profile and local checks this tool cannot see, use the{" "}
+                  <Link to="/blog/local-seo-audit-gta-small-business">local SEO audit checklist</Link>.
+                </p>
               </li>
             </ul>
           </Container>

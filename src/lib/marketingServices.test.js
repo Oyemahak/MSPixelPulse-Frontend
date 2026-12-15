@@ -269,3 +269,74 @@ test("bundle copy keeps Digital Launch one-time and describes work, not results"
   assert.equal(getGrowthPackage("digital-launch").oneTime, true);
   assert.equal(Boolean(getGrowthPackage("business-growth").oneTime), false);
 });
+
+// Google Ads, social media and the bundles have published prices since
+// 13 Dec 2026, so neither their pages nor anything that describes them may
+// still say they are priced on request.
+test("nothing describes a service with published prices as priced on request", async () => {
+  const { readFileSync } = await import("node:fs");
+  const read = (file) => readFileSync(new URL(file, import.meta.url), "utf8");
+  const pricedOnRequest = /pric(?:ed|ing) (?:is )?(?:available )?on request/i;
+  for (const service of published) {
+    assert.doesNotMatch(text(service), /on request/i, `${service.slug} has published prices but says "on request"`);
+  }
+  const publishedNames = /Google Ads|social media|Complete Digital Partnership|Business Growth|Digital Launch|bundle/i;
+  for (const service of servicePages.filter((item) => !item.pricing?.onRequest)) {
+    for (const sentence of text(service).split(/(?<=[.!?])\s+|","/)) {
+      if (publishedNames.test(sentence)) assert.doesNotMatch(sentence, pricedOnRequest, `${service.slug}: ${sentence}`);
+    }
+  }
+  // The package section lead on the service page and in its prerendered snapshot.
+  for (const file of ["../pages/ServiceDetail.jsx", "../../scripts/seo-hardening.mjs"]) {
+    const source = read(file);
+    assert.doesNotMatch(source, /Pricing is on request: your written proposal/, `${file} still says the packages are priced on request`);
+    assert.doesNotMatch(source, /Google Ads and social media management \(priced on request\)/, `${file} still says marketing is priced on request`);
+  }
+  const { googleAdsCostCanadaPost } = await import("../data/blogArticles/googleAdsCostCanada.js");
+  assert.doesNotMatch(JSON.stringify(googleAdsCostCanadaPost.faq), pricedOnRequest);
+});
+
+test("the small-business page shows each package's audience and features from plans.js", async () => {
+  const { servicePricingItems } = await import("../data/servicePages.js");
+  const { pricingPlans } = await import("../data/plans.js");
+  const smallBusiness = servicePages.find((service) => service.slug === "small-business-websites");
+  for (const item of servicePricingItems(smallBusiness)) {
+    const plan = pricingPlans.find((entry) => `plan-${entry.key}` === item.key);
+    assert.equal(item.bestFor, plan.bestFor);
+    assert.deepEqual(item.features, plan.features);
+  }
+  const design = servicePages.find((service) => service.slug === "website-design");
+  assert.ok(servicePricingItems(design).every((item) => item.bestFor === undefined), "plan details stay opt-in");
+});
+
+test("the redesign page lists the audit groups and labels its related work honestly", async () => {
+  const { AUDIT_GROUPS } = await import("./websiteAudit.js");
+  const redesign = servicePages.find((service) => service.slug === "website-redesign");
+  const audit = redesign.sections.find((section) => section.heading === "Start with a free website audit");
+  assert.deepEqual(audit.bullets, AUDIT_GROUPS.map((group) => group.label));
+  assert.ok(audit.links.some((link) => link.to === "/free-website-audit"));
+  assert.match(redesign.relatedWorkHeading, /none of these is a before-and-after redesign case study/);
+});
+
+test("the Moodle page names its process and links the customization guide", () => {
+  const moodle = servicePages.find((service) => service.slug === "moodle-lms-development");
+  assert.equal(moodle.processHeading, "How a Moodle implementation runs");
+  const customization = moodle.sections.find((section) => section.heading === "What Moodle customization covers");
+  assert.ok(customization.links.some((link) => link.to === "/blog/moodle-customization-vs-custom-learning-platform"));
+  assert.match(moodle.pricing.note, /not affiliated with or endorsed by Moodle HQ/);
+});
+
+test("the school websites page links the long-form school guides, at most six", () => {
+  const school = servicePages.find((service) => service.slug === "school-websites");
+  const slugs = school.guides.map((guide) => guide.slug);
+  assert.ok(slugs.length <= 6);
+  for (const slug of ["private-school-website-cost-canada", "online-enrolment-systems-private-schools", "school-website-accessibility-performance-ontario", "digital-marketing-private-schools-ontario"]) {
+    assert.ok(slugs.includes(slug), `${slug} is missing from the school websites guides`);
+  }
+});
+
+test("service guide lists stay short enough to scan", () => {
+  for (const service of servicePages) {
+    assert.ok((service.guides || []).length <= 6, `${service.slug} lists ${service.guides.length} guides`);
+  }
+});

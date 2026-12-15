@@ -1,6 +1,7 @@
 import { serviceCtaLabels } from "./serviceCtaLabels.js";
-import { planBuilderServices, pricingPlans } from "./plans.js";
+import { planAddons, planBuilderServices, pricingPlans } from "./plans.js";
 import { growthPackages, packageCtaLabel } from "./growthPackages.js";
+import { AUDIT_GROUPS } from "../lib/websiteAudit.js";
 
 // Service landing pages. One entry = one permanent `/services/<slug>` page with
 // one search intent (see docs/non-branded-seo-release-2026-09-17.md).
@@ -183,9 +184,9 @@ export const servicePages = [
     catalogueDescription: "Custom page systems, content hierarchy, and responsive visual direction for businesses and organizations that have outgrown a template.",
     tags: ["Custom visual direction", "Content hierarchy", "Design systems"],
     keywords: ["custom website design", "information architecture", "wireframes", "design system", "website strategy"],
-    lastModified: "2026-12-12",
+    lastModified: "2026-12-15",
     primaryIntent: "website design Toronto",
-    seoTitle: "Website Design Toronto | Custom Design for Organizations | MSPixelPulse",
+    seoTitle: "Website Design Toronto | Custom & Responsive | MSPixelPulse",
     metaDescription:
       "Custom Toronto website design for established businesses and organizations: page structure, visual direction, responsive layouts and accessible design systems.",
     eyebrow: "Custom website design",
@@ -220,6 +221,32 @@ export const servicePages = [
         links: [
           { to: "/services/wordpress-development", label: "WordPress development" },
           { to: "/services/web-development", label: "Web development" },
+        ],
+      },
+      {
+        heading: "Design decisions in published work",
+        body: "Three published websites show the kind of decisions this service makes before anything is built. Each is labelled for what it is.",
+        bullets: [
+          "Unity & Hope Home Care (live client website): headings use Atkinson Hyperlegible, a typeface designed for readers with low vision, and a top bar keeps the phone number visible. The home page follows the order a family tends to think in, from services and reasons to trust the provider to payment options and frequently asked questions",
+          "Nexus Education Private School (live client website): navy with a warm orange accent, the Manrope typeface and rounded cards. Every course page follows the same order: breadcrumbs, a summary of code, grade, type and credit, the prerequisite, a link to the outline, curriculum sources, questions and related courses",
+          "Aimze Studio Salon & Spa (founder freelance project, not contracted through MSPixelPulse): a deep purple palette with soft lilac backgrounds and white cards, and a short header of Home, Services & Pricing, Special Offers, Certificate Courses and About Us, with a phone button",
+        ],
+        links: [
+          { to: "/projects/unity-and-hope-home-care", label: "Unity & Hope Home Care case study" },
+          { to: "/projects/nexus-education-private-school", label: "Nexus Education case study" },
+          { to: "/projects/aimze-salon", label: "Aimze Studio Salon & Spa case study" },
+        ],
+      },
+      {
+        heading: "Responsive design: phone layouts are designed, not squeezed",
+        body: "Representative layouts are drawn for phone and desktop before the build, so the mobile version is a design decision rather than whatever the desktop layout collapses into.",
+        bullets: [
+          "Navigation, content order, forms, touch targets and spacing are decided for phone, tablet and desktop",
+          "Layouts are reviewed for readability, accessibility and mobile behaviour before the design is handed over for the build",
+          "Published case studies record the width they were checked at: the Unity & Hope and Nexus Education home pages, for example, did not scroll sideways at 390 pixels wide",
+        ],
+        links: [
+          { to: "/blog/mobile-friendly-website-design-local-businesses", label: "Mobile-friendly design and a ten-minute phone test" },
         ],
       },
       {
@@ -264,6 +291,8 @@ export const servicePages = [
       { slug: "small-business-homepage-first-screen-checklist", label: "Homepage first-screen checklist" },
       { slug: "website-navigation-small-business-ux", label: "Website navigation that people can follow" },
       { slug: "mobile-friendly-website-design-local-businesses", label: "Mobile-friendly design and a ten-minute phone test" },
+      { slug: "alt-text-local-business-website-images", label: "Writing useful alt text for your photos" },
+      { slug: "bilingual-website-planning-canada", label: "Planning a bilingual website" },
     ],
     faq: [
       { question: "Does website design include mobile layouts?", answer: "Yes. Website design considers phone, tablet, and desktop layouts, including navigation, content order, forms, touch targets, and responsive spacing." },
@@ -289,7 +318,7 @@ export const servicePages = [
     catalogueDescription: "WordPress and Elementor websites built, repaired, and handed over so your team can keep editing them with confidence.",
     tags: ["Elementor support", "Block editor", "Editor training"],
     keywords: ["WordPress developer", "Elementor developer", "CMS", "themes", "plugins"],
-    lastModified: "2026-12-12",
+    lastModified: "2026-12-15",
     primaryIntent: "WordPress developer Toronto",
     seoTitle: "WordPress Developer Toronto | WordPress & Elementor | MSPixelPulse",
     metaDescription:
@@ -321,6 +350,20 @@ export const servicePages = [
     ],
     sections: [
       {
+        heading: "Published WordPress work",
+        body: "Three WordPress websites the founder built or worked on are published with case studies. None was an MSPixelPulse client engagement, and each is labelled for what it is.",
+        bullets: [
+          "Aimze Studio Salon & Spa: a live WordPress site for a Brampton salon and spa, built with Elementor. Custom sections such as the price list, offers and course tables are kept in a separate code repository with development and production versions. Founder freelance project; not contracted through MSPixelPulse",
+          "CanSTEM Education Private School: a large WordPress school website with one reusable layout for every course page, and courses published as WooCommerce product pages. The founder's in-house work at the school, as part of a wider team; not a client engagement",
+          "Dazzling Smile Dental Clinic: a WordPress site for a Toronto dental hygiene clinic, built with Elementor and Contact Form 7 before MSPixelPulse existed. Founder freelance project. The site is no longer online and is described from an April 2025 archive copy",
+        ],
+        links: [
+          { to: "/projects/aimze-salon", label: "Aimze Studio Salon & Spa case study" },
+          { to: "/projects/canstem-education", label: "CanSTEM Education case study" },
+          { to: "/projects/dazzling-smile-dental", label: "Dazzling Smile Dental Clinic case study" },
+        ],
+      },
+      {
         heading: "Elementor: fixes, rebuilds, and handoff",
         body: "Many small-business WordPress sites are built with Elementor, and some agencies decline to work on page-builder sites at all. MSPixelPulse works with existing Elementor sites rather than insisting on a rebuild.",
         bullets: [
@@ -339,6 +382,20 @@ export const servicePages = [
         body: "The block editor that ships with WordPress is lighter and has no licence to renew. Elementor gives non-technical editors more visual control and suits teams that already know it. Elementor Pro and other premium plugins are paid licences owned by you; they are included in a quote only when listed.",
         links: [
           { to: "/blog/wordpress-vs-react-business-website", label: "WordPress vs React for a business website" },
+        ],
+      },
+      {
+        heading: "WooCommerce on an existing WordPress site",
+        body: "If your business already runs on WordPress, WooCommerce can add a store to the site your team already edits, so products, pages and posts live in one place. It is not the right choice for everyone, and the quote says which route fits before any work starts.",
+        bullets: [
+          "WooCommerce suits a business that already uses WordPress, wants control over its store and is prepared to keep plugins and the theme updated",
+          "A hosted store platform suits owners who would rather not manage updates themselves",
+          "Online stores start from $4,000 CAD. Payment-provider fees, platform plans and paid extensions are separate unless written into the quote",
+        ],
+        links: [
+          { to: "/services/ecommerce-development", label: "E-commerce development" },
+          { to: "/blog/ecommerce-platform-choice-canada", label: "Choosing an e-commerce platform in Canada" },
+          { to: "/blog/woocommerce-maintenance-small-business-store", label: "Keeping a WooCommerce store healthy" },
         ],
       },
       {
@@ -372,7 +429,7 @@ export const servicePages = [
       note: "Hosting, domains, premium themes, Elementor Pro, and paid plugins are separate unless written into the quote.",
     },
     technologies: ["WordPress", "Elementor", "Block editor", "PHP-aware theming", "HTML", "CSS", "JavaScript"],
-    relatedProjects: ["aimze-salon", "canstem-education"],
+    relatedProjects: ["aimze-salon", "canstem-education", "dazzling-smile-dental"],
     relatedServices: ["website-maintenance", "website-redesign", "small-business-websites", "ecommerce-development"],
     guideSlug: "wordpress-vs-react-business-website",
     guides: [
@@ -479,7 +536,7 @@ export const servicePages = [
     guides: [
       { slug: "wordpress-vs-react-business-website", label: "WordPress vs React for a business website" },
       { slug: "interaction-to-next-paint-business-website", label: "Interaction to Next Paint explained" },
-      { slug: "website-quote-estimator-ux-guide", label: "Designing a website quote estimator" },
+      { slug: "small-business-pricing-page-trust", label: "Publishing prices and quote estimators" },
     ],
     faq: [
       { question: "When is React a good choice for a website?", answer: "React can be a good fit for custom interactions, reusable interface systems, portals, dashboards, filters, application-like workflows, and projects connected to an API." },
@@ -584,7 +641,10 @@ export const servicePages = [
     guides: [
       { slug: "mobile-friendly-website-design-local-businesses", label: "Mobile-friendly design for local businesses" },
       { slug: "contact-form-conversion-lead-quality", label: "Contact forms that bring better enquiries" },
-      { slug: "service-page-ux-qualified-inquiries", label: "Service page UX for qualified enquiries" },
+      { slug: "service-page-content-strategy-local-business", label: "Service pages that bring qualified enquiries" },
+      { slug: "website-navigation-small-business-ux", label: "Planning website navigation" },
+      { slug: "keyboard-accessible-mobile-menu-checklist", label: "Keyboard-accessible mobile menus" },
+      { slug: "small-business-pricing-page-trust", label: "Publishing prices buyers trust" },
     ],
     faq: [
       { question: "What is the difference between UX and UI design?", answer: "UX design focuses on structure, tasks, content, and ease of use. UI design focuses on the visual and interactive component system that communicates that structure." },
@@ -609,7 +669,7 @@ export const servicePages = [
     catalogueDescription: "Affordable website packages for local service businesses, with published starting prices and a free demo before you commit.",
     tags: ["Published packages", "Lead generation", "Mobile-first"],
     keywords: ["small business website packages", "affordable web design", "local SEO", "contact forms", "Toronto"],
-    lastModified: "2026-12-12",
+    lastModified: "2026-12-15",
     primaryIntent: "small business web design Toronto",
     seoTitle: "Small Business Web Design Toronto | Packages & Prices | MSPixelPulse",
     metaDescription:
@@ -651,23 +711,39 @@ export const servicePages = [
         links: [
           { to: "/pricing", label: "Compare packages and build an estimate" },
           { to: "/blog/small-business-website-cost-canada", label: "What a small-business website costs in Canada" },
+          { to: "/blog/small-business-website-2026-planning-guide", label: "Plan your pages before choosing a package" },
         ],
       },
       {
         heading: "What makes a website affordable",
         body: "The cheapest quote is rarely the cheapest website. Costs you can control are page count, how ready your text and photos are, and how many custom features you ask for. Costs to ask every provider about are hosting, the domain, paid plugins, and what happens when you want a change after launch.",
+        bullets: [
+          `Optional extras have published prices too, so you can leave them out or add them later: ${planAddons
+            .filter((addon) => ["copy-support", "content-migration", "booking", "advanced-forms"].includes(addon.id))
+            .map((addon) => `${addon.label.toLowerCase()} $${addon.price.toLocaleString("en-CA")} CAD`)
+            .join(", ")}`,
+          "Maintenance after launch is billed at $25 CAD per hour for actual approved time, with no monthly subscription required",
+        ],
         links: [
           { to: "/blog/small-business-website-features", label: "Features a small-business website needs" },
           { to: "/blog/domain-dns-email-ownership-checklist", label: "Make sure you own your domain and email" },
         ],
       },
       {
+        heading: "What a nine-page site can look like",
+        body: "NorthStar Home Services is an industry concept MSPixelPulse built for local service businesses, not client work. Its nine pages are Home, About, Services, Areas, Pricing, Reviews, FAQ, Contact and Quote, which is about the size of a Growth Website. A search box and category chips filter 36 service cards, and every price, review and contact detail on it is labelled as sample content.",
+        links: [
+          { to: "/projects/northstar-home-services", label: "NorthStar Home Services concept" },
+        ],
+      },
+      {
         heading: "When to look at a different service",
-        body: "If you already have a website that mostly works, a redesign may cost less than starting again. If you sell products online, the e-commerce page covers stores. If you have several audiences and need a designed brand system, see custom website design.",
+        body: "If you already have a website that mostly works, a redesign may cost less than starting again. If you sell products online, the e-commerce page covers stores. If you have several audiences and need a designed brand system, see custom website design. If you want analytics, expanded local SEO and social profiles set up at launch, Digital Launch is your website at its published price plus $650 CAD one-time.",
         links: [
           { to: "/services/website-redesign", label: "Website redesign" },
           { to: "/services/ecommerce-development", label: "E-commerce development" },
           { to: "/services/website-design", label: "Custom website design" },
+          { to: "/services/digital-growth-bundles", label: "Digital Launch and the other website and marketing bundles" },
         ],
       },
     ],
@@ -687,6 +763,7 @@ export const servicePages = [
     timeline: quoteTimeline,
     pricing: {
       plans: ["one-page", "starter", "growth"],
+      planDetails: true,
       lead: "These are the published starting prices. Your quote confirms the pages, revisions, exclusions, and final price before work begins.",
       note: "All prices are in CAD and exclude applicable tax. Hosting, domains, and paid tools are separate unless written into the quote.",
     },
@@ -725,7 +802,7 @@ export const servicePages = [
     catalogueDescription: "Focused redesigns that improve structure, mobile UX, accessibility, and performance while protecting useful content and URLs.",
     tags: ["SEO migration", "UX refresh", "Launch QA"],
     keywords: ["website redesign cost", "content audit", "responsive redesign", "redirects", "accessibility"],
-    lastModified: "2026-12-12",
+    lastModified: "2026-12-15",
     primaryIntent: "website redesign Toronto",
     seoTitle: "Website Redesign Toronto | UX, SEO & Mobile | MSPixelPulse",
     metaDescription:
@@ -770,6 +847,14 @@ export const servicePages = [
         ],
       },
       {
+        heading: "Start with a free website audit",
+        body: "Before deciding how much to change, the free website audit reads one page of your current site, once, before JavaScript runs, and reports what it finds in five groups. It is not a crawl of the whole site or a full accessibility review, but it gives the first conversation something concrete to work from.",
+        bullets: AUDIT_GROUPS.map((group) => group.label),
+        links: [
+          { to: "/free-website-audit", label: "Run a free website audit" },
+        ],
+      },
+      {
         heading: "What the published redesign price means",
         body: "Focused redesign work starts at $400 CAD. That starting point covers a small, clearly bounded redesign, such as a homepage or a key template. It is not the price of rebuilding a whole website. A smaller approved update can cost less at the hourly maintenance rate, and a full multi-page rebuild is scoped like a new website, so the website plans are the better reference.",
         links: [
@@ -807,6 +892,7 @@ export const servicePages = [
     },
     technologies: ["Content inventory", "Responsive redesign", "SEO migration", "WordPress", "React", "Accessibility review"],
     relatedProjects: ["unity-and-hope-home-care", "canstem-education", "aimze-salon"],
+    relatedWorkHeading: "Published work showing the standards a redesign is built to (none of these is a before-and-after redesign case study)",
     relatedServices: ["ui-ux-design", "wordpress-development", "website-seo", "website-maintenance"],
     guideSlug: "website-redesign-checklist-small-business",
     guides: [
@@ -814,6 +900,7 @@ export const servicePages = [
       { slug: "website-redesign-seo-migration-plan", label: "SEO migration plan for a redesign" },
       { slug: "website-redesign-vs-content-refresh", label: "Redesign or content refresh?" },
       { slug: "website-image-optimization-guide", label: "Image optimization before and after a redesign" },
+      { slug: "third-party-script-audit-small-business", label: "Audit scripts before the redesign" },
     ],
     faq: [
       { question: "How much does a website redesign cost?", answer: "Focused redesign work starts at $400 CAD. A smaller approved update may cost less at $25 CAD per hour, and a larger redesign is quoted separately after the current site is reviewed. A full rebuild is scoped like a new website, where published plans start from $2,000 CAD for up to five core pages." },
@@ -839,7 +926,7 @@ export const servicePages = [
     catalogueDescription: "Content updates, WordPress updates, speed fixes, and health checks billed only for the time you approve.",
     tags: ["Pay for approved time", "WordPress updates", "Speed fixes"],
     keywords: ["website support and maintenance", "website maintenance Mississauga", "website maintenance cost", "WordPress maintenance", "speed optimization", "backups"],
-    lastModified: "2026-12-13",
+    lastModified: "2026-12-15",
     primaryIntent: "website maintenance Toronto",
     seoTitle: "Website Maintenance & Support Toronto & GTA | MSPixelPulse",
     metaDescription:
@@ -897,6 +984,8 @@ export const servicePages = [
           { to: "/blog/core-web-vitals-small-business-websites", label: "Core Web Vitals for small-business websites" },
           { to: "/blog/third-party-script-audit-small-business", label: "How to audit third-party scripts" },
           { to: "/blog/website-image-optimization-guide", label: "Website image optimization guide" },
+          { to: "/blog/interaction-to-next-paint-business-website", label: "Slow taps and menus (INP)" },
+          { to: "/blog/website-performance-budget-before-redesign", label: "Setting a performance budget" },
         ],
       },
       {
@@ -916,7 +1005,7 @@ export const servicePages = [
       },
       {
         heading: "Hourly support or an ongoing plan",
-        body: "Most small business sites are well served by paying for approved hours as needs come up. If you want scheduled checks, or maintenance together with SEO, ads and social media under one monthly scope, the Complete Digital Partnership bundle covers that and is priced on request after a free consultation.",
+        body: "Most small business sites are well served by paying for approved hours as needs come up. If you want scheduled checks, or maintenance together with SEO, ads and social media under one monthly scope, the Complete Digital Partnership bundle covers that, with a published monthly fee on the bundles page.",
         links: [
           { to: "/pricing", label: "Maintenance on the pricing page" },
           { to: "/services/digital-growth-bundles", label: "Website and digital marketing bundles" },
@@ -964,7 +1053,7 @@ export const servicePages = [
     faq: [
       { question: "What is website support and maintenance?", answer: "Maintenance is the routine work that keeps a site secure and working: software and plugin updates, backups, form and link checks, and speed reviews. Support is help when something needs changing or has gone wrong, such as new content, a broken form or an error message. MSPixelPulse provides both under the same published hourly rate." },
       { question: "Do you provide website maintenance in Toronto and Mississauga?", answer: "Yes. MSPixelPulse is an online-first Canadian agency and maintains websites for businesses in Toronto, Mississauga, Brampton and across the GTA remotely, as well as clients elsewhere in Canada. There is no office visit needed: requests, estimates, approvals and reports are handled by email, WhatsApp, phone or the private client portal." },
-      { question: "How much does website maintenance cost per month?", answer: "MSPixelPulse does not charge a fixed monthly fee. Routine maintenance and small updates are billed at $25 CAD per hour for actual approved work, so the monthly cost depends on how much you ask for. Hosting, domains, and paid plugins are paid separately to those providers." },
+      { question: "How much does website maintenance cost per month?", answer: "Maintenance on its own has no fixed monthly fee. Routine maintenance and small updates are billed at $25 CAD per hour for actual approved work, so the monthly cost depends on how much you ask for, and recurring checks can be scheduled on request. If you also want Google Ads and social media handled, the Complete Digital Partnership is $1,825 CAD a month plus $550 setup, plus applicable taxes, and includes 3 hours of website maintenance a month at $25 an hour; ad budgets are paid directly to Google or Meta. Hosting, domains, and paid plugins are paid separately to those providers." },
       { question: "What can website maintenance include?", answer: "Maintenance can include agreed content updates, small layout or image changes, form and link checks, routine website review, WordPress updates, and basic accessibility, performance, or search cleanup." },
       { question: "Are redesigns and new features included in maintenance?", answer: "Not automatically. Full redesigns, complex features, large page additions, e-commerce expansion, custom application work, hosting, and third-party subscriptions require an agreed scope." },
       { question: "Does MSPixelPulse publish maintenance pricing?", answer: "Yes. Routine maintenance and small updates are billed at $25 CAD per hour for actual approved work. Larger development and third-party costs are scoped separately before work begins." },
@@ -987,7 +1076,7 @@ export const servicePages = [
     catalogueDescription: "Moodle setup, customization, hosting planning, upgrades, and support for private schools and training organizations in Canada.",
     tags: ["Moodle setup", "Roles and enrolment", "Hosting and upgrades"],
     keywords: ["Moodle developer", "Moodle customization", "Moodle hosting Canada", "learning management system", "online learning"],
-    lastModified: "2026-12-13",
+    lastModified: "2026-12-15",
     primaryIntent: "Moodle LMS development Canada",
     seoTitle: "Moodle LMS Development Canada | Schools & Training | MSPixelPulse",
     metaDescription:
@@ -1033,6 +1122,20 @@ export const servicePages = [
         ],
       },
       {
+        heading: "What Moodle customization covers",
+        body: "Customization here means configuring and extending Moodle so it fits the school, not replacing it with new software. Each item is agreed in the written scope.",
+        bullets: [
+          "Theme configuration, dashboard layout, navigation and mobile behaviour aligned with your school's identity",
+          "Course categories, course templates and naming rules, so every course is organized the same way",
+          "Student, teacher, manager and administrator roles, with self-enrolment, manual or cohort enrolment chosen to fit how you register learners",
+          "A reviewed plugin list and working email delivery for notifications",
+          "Agreed connections such as video meetings or single sign-on",
+        ],
+        links: [
+          { to: "/blog/moodle-customization-vs-custom-learning-platform", label: "Customize Moodle or build a custom platform?" },
+        ],
+      },
+      {
         heading: "Published Moodle work",
         body: "The Nexus Education Private School LMS is a Moodle 4.5 LTS environment built with PHP 8.3, MariaDB, Redis, and Docker Compose, with persistent data, backup and restore procedures, health checks, and migration guidance. It is published as a technical project: the repository is verified and no public LMS address is claimed. The school's public React website is a separate live project.",
         links: [
@@ -1072,6 +1175,7 @@ export const servicePages = [
       note: "Moodle itself has no licence fee. Hosting, paid plugins, and third-party services are separate unless written into the quote. MSPixelPulse is an independent service provider and is not affiliated with or endorsed by Moodle HQ.",
     },
     technologies: ["Moodle", "PHP", "MariaDB", "Redis", "Docker", "Responsive theming", "REST APIs"],
+    processHeading: "How a Moodle implementation runs",
     relatedProjects: ["nexus-education-private-school-lms", "nexus-education-private-school", "canstem-education"],
     relatedServices: ["education-technology", "school-websites", "client-portal-development", "website-maintenance"],
     guideSlug: "custom-moodle-lms-development-canada",
@@ -1109,7 +1213,7 @@ export const servicePages = [
     catalogueDescription: "School and private-school websites for programs, course catalogues, admissions, and a clear route to the learning platform.",
     tags: ["Course catalogues", "Admissions journey", "LMS connection"],
     keywords: ["private school website design", "education website development", "school website cost", "course catalogue", "admissions"],
-    lastModified: "2026-12-12",
+    lastModified: "2026-12-15",
     primaryIntent: "school website design Ontario",
     seoTitle: "School Website Design Ontario | Private Schools | MSPixelPulse",
     metaDescription:
@@ -1197,8 +1301,11 @@ export const servicePages = [
     guideSlug: "aoda-wcag-website-procurement-checklist",
     guides: [
       { slug: "aoda-wcag-website-procurement-checklist", label: "AODA and WCAG procurement checklist" },
+      { slug: "private-school-website-cost-canada", label: "What a private school website costs in Canada" },
+      { slug: "online-enrolment-systems-private-schools", label: "Online enrolment systems for private schools" },
+      { slug: "school-website-accessibility-performance-ontario", label: "AODA and WCAG essentials for Ontario school websites" },
+      { slug: "digital-marketing-private-schools-ontario", label: "Digital marketing for Ontario private schools" },
       { slug: "custom-moodle-lms-development-canada", label: "Planning a Moodle LMS in Canada" },
-      { slug: "website-navigation-small-business-ux", label: "Navigation that people can follow" },
     ],
     faq: [
       { question: "How much is a school website?", answer: "A small school or tutoring-centre website can start from the published plans: from $2,000 CAD for up to five core pages or from $3,000 CAD for up to ten. A school with a large course catalogue, enrolment forms, or a portal is quoted after a scope call, because the catalogue and workflows drive the cost." },
@@ -1259,8 +1366,7 @@ export const servicePages = [
         heading: "Choosing a store platform in Canada",
         body: "The right platform depends on your catalogue, who will run the store, and what it must connect to. WooCommerce suits businesses that already use WordPress and want control. A hosted platform suits owners who would rather not manage updates. A custom React storefront suits unusual catalogues or ordering flows.",
         links: [
-          { to: "/blog/shopify-vs-woocommerce-canadian-small-business", label: "Shopify vs WooCommerce for a Canadian small business" },
-          { to: "/blog/ecommerce-platform-choice-canada", label: "Choosing an e-commerce platform in Canada" },
+          { to: "/blog/ecommerce-platform-choice-canada", label: "Shopify vs WooCommerce vs a custom store" },
         ],
       },
       {
@@ -1297,7 +1403,6 @@ export const servicePages = [
     guideSlug: "ecommerce-platform-choice-canada",
     guides: [
       { slug: "ecommerce-platform-choice-canada", label: "Choosing an e-commerce platform in Canada" },
-      { slug: "shopify-vs-woocommerce-canadian-small-business", label: "Shopify vs WooCommerce" },
       { slug: "ecommerce-product-page-schema-checklist", label: "Product page schema checklist" },
       { slug: "woocommerce-maintenance-small-business-store", label: "Keeping a WooCommerce store healthy after launch" },
     ],
@@ -1373,7 +1478,7 @@ export const servicePages = [
         heading: "Search and AI discovery share foundations",
         body: "Clear facts, one focused page per topic, crawlable content, accurate structured data, and honest sourcing help both conventional search and AI-assisted answers. Inclusion or citation in an AI answer is never guaranteed.",
         links: [
-          { to: "/blog/ai-search-optimization-small-business-canada", label: "AI search optimization for Canadian small businesses" },
+          { to: "/blog/ai-search-optimization-small-business-canada", label: "AI search readiness checklist" },
           { to: "/blog/measure-website-and-ad-performance", label: "Measuring search visibility, inquiries and lead quality" },
         ],
       },
@@ -1405,6 +1510,8 @@ export const servicePages = [
       { slug: "local-business-schema-markup-guide", label: "Local business schema markup guide" },
       { slug: "measure-website-and-ad-performance", label: "Measuring SEO with Search Console and Analytics" },
       { slug: "local-seo-audit-gta-small-business", label: "Local SEO audit for GTA businesses" },
+      { slug: "local-keyword-research-customer-questions", label: "Keyword research from customer questions" },
+      { slug: "content-clusters-local-service-website", label: "Content clusters for service websites" },
     ],
     faq: [
       { question: "Does MSPixelPulse guarantee first-place rankings?", answer: "No. Search results depend on competition, authority, relevance, reviews, links, platform changes, and many factors outside the website. MSPixelPulse can improve truthful technical and content foundations but cannot guarantee a ranking." },
@@ -1600,7 +1707,7 @@ export const servicePages = [
           "Start small either way: one client type, one workflow, and the documents that cause the most email",
         ],
         links: [
-          { to: "/blog/website-form-crm-integration-privacy", label: "Form, CRM, and privacy considerations" },
+          { to: "/blog/website-form-crm-lead-routing", label: "Routing form leads without silent failures" },
         ],
       },
       {
@@ -1645,11 +1752,12 @@ export const servicePages = [
     technologies: ["React", "REST APIs", "Role-based access", "Secure file handling", "Transactional email", "Responsive UI"],
     relatedProjects: ["savora-kitchen-table", "nexus-education-private-school-lms", "unity-and-hope-home-care"],
     relatedServices: ["business-automation", "react-development", "education-technology", "web-development"],
-    guideSlug: "website-form-crm-integration-privacy",
+    guideSlug: "website-form-crm-lead-routing",
     guides: [
-      { slug: "website-form-crm-integration-privacy", label: "Form, CRM, and privacy considerations" },
+      { slug: "website-form-crm-lead-routing", label: "Routing form leads without silent failures" },
       { slug: "website-security-checklist-small-business-canada", label: "Website security checklist" },
       { slug: "privacy-friendly-analytics-cookie-consent-canada", label: "Privacy-friendly analytics and consent" },
+      { slug: "website-backup-recovery-plan-small-business", label: "Backups for portals that hold client files" },
     ],
     faq: [
       { question: "How much does it cost to build a client portal?", answer: "A custom portal is custom development, which starts from $4,000 CAD plus custom scoping in the MSPixelPulse pricing builder. The price depends on the number of roles, record types, document workflows, and integrations, and is confirmed in a written quote after a scope call." },
@@ -1718,8 +1826,7 @@ export const servicePages = [
         ],
         links: [
           { to: "/blog/website-form-crm-lead-routing", label: "Routing website form leads to a CRM" },
-          { to: "/blog/online-booking-flow-local-service-business", label: "Designing an online booking flow" },
-          { to: "/blog/scheduling-software-website-integration-checklist", label: "Scheduling software integration checklist" },
+          { to: "/blog/online-booking-flow-local-service-business", label: "Adding online booking to your website" },
         ],
       },
       {
@@ -1727,7 +1834,6 @@ export const servicePages = [
         body: "Custom software is the last option, not the first. If a booking tool, a form connected to your existing CRM, or a better-structured spreadsheet would solve the problem, MSPixelPulse will say so. Smaller connections are published add-ons in the pricing builder: a booking integration and advanced multi-step or conditional forms. A custom web app makes sense when your process has rules those tools cannot follow.",
         links: [
           { to: "/pricing", label: "See add-ons in the pricing builder" },
-          { to: "/blog/website-form-crm-integration-privacy", label: "Form, CRM, and privacy considerations" },
         ],
       },
       {
@@ -1869,6 +1975,7 @@ export const servicePages = [
           { to: "/blog/accessible-contact-form-small-business", label: "Accessible contact forms" },
           { to: "/blog/accessible-brand-colour-contrast-palette", label: "Colour contrast and brand palettes" },
           { to: "/blog/alt-text-local-business-website-images", label: "Writing alternative text for images" },
+          { to: "/blog/accessible-online-store-product-cart-checkout", label: "Accessible product, cart and checkout pages" },
         ],
       },
     ],
@@ -1898,8 +2005,8 @@ export const servicePages = [
     relatedServices: ["ui-ux-design", "website-maintenance", "school-websites", "website-redesign"],
     guideSlug: "accessible-website-design-ontario-businesses",
     guides: [
+      { slug: "aoda-wcag-website-procurement-checklist", label: "AODA website procurement checklist" },
       { slug: "accessible-website-design-ontario-businesses", label: "Accessible website design for Ontario businesses" },
-      { slug: "aoda-wcag-website-procurement-checklist", label: "AODA and WCAG procurement checklist" },
       { slug: "faq-section-conversion-accessibility", label: "Accessible FAQ sections" },
     ],
     faq: [
@@ -1997,6 +2104,7 @@ export const servicePages = [
         body: "Each month you receive a short report in plain language: what Google charged, which searches showed your ads, which calls and forms were tracked, and what we changed and why. The figures come from your own Google Ads and Analytics accounts, so you can check every number yourself.",
         links: [
           { to: "/blog/measure-website-and-ad-performance", label: "Measuring website and ad performance" },
+          { to: "/blog/privacy-friendly-analytics-cookie-consent-canada", label: "Consent-aware tracking" },
         ],
       },
       {
@@ -2465,7 +2573,7 @@ export const servicePages = [
     catalogueDescription: "Three packages, Digital Launch, Business Growth and Complete Digital Partnership, that combine your website and marketing under one written plan.",
     tags: ["Three packages", "One proposal", "One point of contact"],
     keywords: ["digital marketing packages", "website and marketing bundle", "small business marketing", "Google Ads", "social media"],
-    lastModified: "2026-12-13",
+    lastModified: "2026-12-15",
     primaryIntent: "website and digital marketing bundles",
     seoTitle: "Website and Digital Marketing Bundles | MSPixelPulse",
     metaDescription:
@@ -2688,6 +2796,11 @@ export function servicePricingItems(service) {
       name: plan.name,
       priceLine: planPriceLine(plan),
       summary: plan.summary,
+      // Opt-in per page, so only pages that compare packages show the
+      // audience and feature list from /pricing.
+      ...(pricing.planDetails
+        ? { bestFor: plan.bestFor || "", features: plan.features || [] }
+        : {}),
     }));
   const builderItems = (pricing.builder || [])
     .map((id) => planBuilderServices.find((item) => item.id === id))

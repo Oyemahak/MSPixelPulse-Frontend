@@ -142,7 +142,7 @@ export const onlineEnrolmentPrivateSchoolsPost = {
         "Enrolment sits between two systems you already have or are planning.",
         ul([
           "**The website** explains the admissions steps in order and links to the form at the right moment. An admissions page that lists steps, documents and dates helps families arrive prepared. Our [school website service](/services/school-websites) covers this structure.",
-          "**The learning platform** receives accepted students. In Moodle, the clean way is to add each new student to a class or grade cohort so they are enrolled in the right courses at once. See [Moodle LMS setup for private schools](/blog/moodle-lms-setup-private-schools).",
+          "**The learning platform** receives accepted students. In [Moodle](/services/moodle-lms-development), the clean way is to add each new student to a class or grade cohort so they are enrolled in the right courses at once. See [Moodle LMS setup for private schools](/blog/moodle-lms-setup-private-schools).",
         ]),
         "The form itself must work for everyone, including on a phone and with a keyboard or screen reader. The basics are in [accessible contact forms for small business websites](/blog/accessible-contact-form-small-business), and they apply directly to application forms.",
       ],
@@ -194,8 +194,8 @@ export const onlineEnrolmentPrivateSchoolsPost = {
   relatedProject: "nexus-education-private-school",
   related: [
     "private-school-website-cost-canada",
+    "digital-marketing-private-schools-ontario",
     "moodle-lms-setup-private-schools",
-    "when-business-needs-custom-client-portal",
   ],
   finalCta: contactCta(slug, "school-websites", {
     heading: "Want your admissions flow mapped?",

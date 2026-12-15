@@ -211,6 +211,7 @@ const coreBlogPosts = [
   {
     slug: "wordpress-vs-react-business-website",
     title: "WordPress vs React: Which Is Better for Your Business Website?",
+    relatedProject: "aimze-salon",
     category: "Technology",
     tags: ["WordPress", "React", "Website planning"],
     author: "MSPixelPulse",

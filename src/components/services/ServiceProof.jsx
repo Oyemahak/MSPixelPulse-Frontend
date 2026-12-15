@@ -111,6 +111,19 @@ export function PricingGuidance({
             <h3>{item.name}</h3>
             <strong>{item.priceLine}</strong>
             <p>{item.summary}</p>
+            {item.bestFor ? (
+              <p className="svc-price-bestfor"><span>Best for:</span> {item.bestFor}</p>
+            ) : null}
+            {item.features?.length ? (
+              <div className="svc-price-plan">
+                <p className="svc-price-plan-title">Included</p>
+                <ul>
+                  {item.features.map((feature) => (
+                    <li key={feature}><LuCheck aria-hidden="true" /> {feature}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
           </li>
         ))}
         {items.length === 0 ? (

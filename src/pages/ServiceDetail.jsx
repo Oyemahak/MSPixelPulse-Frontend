@@ -309,7 +309,7 @@ export default function ServiceDetail({ slug: slugOverride }) {
               icon={LuLayers}
               title="Three packages, scoped to what one studio can deliver well"
               titleId="service-packages-title"
-              lead="Each package lists what is included, what is not and its limits. Pricing is on request: your written proposal states the fee before anything starts."
+              lead="Each package lists what is included, what is not and its limits, with its published price in CAD, plus applicable taxes. Ad budgets are paid directly to Google or Meta and are never part of our fee."
             />
             <PackageCards packages={service.packages} detailed placement="service_packages" />
             <ul className="pkg-rules" aria-label="Ground rules for every package">
@@ -361,7 +361,7 @@ export default function ServiceDetail({ slug: slugOverride }) {
             <SectionHead
               eyebrow="How it works"
               icon={LuRoute}
-              title="A clear process from first call to handoff"
+              title={service.processHeading || "A clear process from first call to handoff"}
               titleId="service-process-title"
             />
             <ProcessStrip steps={service.process} />
@@ -419,7 +419,7 @@ export default function ServiceDetail({ slug: slugOverride }) {
               row
               eyebrow="Related work"
               icon={LuFolderOpen}
-              title="Published work connected to this service"
+              title={service.relatedWorkHeading || "Published work connected to this service"}
               titleId="service-projects-title"
               lead="Each example carries its own label, so live client work, the founder's freelance and in-house work, demos, and technical projects are never presented as the same thing."
             >

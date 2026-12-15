@@ -2,8 +2,8 @@
 // Keep photographer attribution attached wherever these images are displayed.
 // Photos are matched to posts by catalogue position (see blogPosts.js). When a
 // post is retired from the catalogue, remove its photo here too so later posts
-// keep their covers. December 2026: the photo of the merged SEO measurement
-// guide was removed.
+// keep their covers. December 2026: the photos of the merged SEO measurement
+// guide and (15 December) of the merged form, CRM and privacy guide were removed.
 export const humanBlogCoverPhotos = [
   {
     "id": "SwJc84JKwxc",
@@ -247,15 +247,6 @@ export const humanBlogCoverPhotos = [
     "photographer": "Vitaly Gariev",
     "photographerUrl": "https://unsplash.com/@silverkblack?utm_source=mspixelpulse&utm_medium=referral",
     "sourceUrl": "https://unsplash.com/photos/woman-looks-at-clothing-on-a-rack-RDyW27_lK_g?utm_source=mspixelpulse&utm_medium=referral"
-  },
-  {
-    "id": "xqh4jSh5930",
-    "description": "A smiling woman with glasses and curly hair.",
-    "url": "https://images.unsplash.com/photo-1773944449123-0089f239a4b3?ixid=M3wxMjA3fDB8MXxzZWFyY2h8MzF8fHNtYWxsJTIwYnVzaW5lc3MlMjBvd25lciUyMHdvcmtpbmd8ZW58MXx8fHwxNzg1MDEwODE1fDA&ixlib=rb-4.1.0&auto=format&fit=crop&w=1200&h=675&q=82",
-    "previewUrl": "https://images.unsplash.com/photo-1773944449123-0089f239a4b3?ixid=M3wxMjA3fDB8MXxzZWFyY2h8MzF8fHNtYWxsJTIwYnVzaW5lc3MlMjBvd25lciUyMHdvcmtpbmd8ZW58MXx8fHwxNzg1MDEwODE1fDA&ixlib=rb-4.1.0&auto=format&fit=crop&w=640&h=360&q=76",
-    "photographer": "tyler small",
-    "photographerUrl": "https://unsplash.com/@tylerwsmall?utm_source=mspixelpulse&utm_medium=referral",
-    "sourceUrl": "https://unsplash.com/photos/a-smiling-woman-with-glasses-and-curly-hair-xqh4jSh5930?utm_source=mspixelpulse&utm_medium=referral"
   },
   {
     "id": "YqFzPnmT7yI",

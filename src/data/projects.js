@@ -128,7 +128,11 @@ export const projects = [
     thumb: "/projects/mockups/canstem-education.webp",
     imageAlt: "CanSTEM Education website shown in desktop and mobile mockup frames",
     featured: true,
-    services: ["Website maintenance", "Content structure", "SEO support"],
+    // Release-checked (15 Dec 2026): these services and the stack above win over
+    // the portfolio API record, which on that date listed the same stack and the
+    // older service labels. Each label maps to a service page (servicePathForLabel).
+    factsVerified: true,
+    services: ["WordPress development", "School website content structure", "Website maintenance", "SEO support"],
     features: ["Program-forward page structure", "Admissions CTAs", "Mobile-friendly school content"],
     requirements: [
       "Organize a large catalogue of programs, credit courses, student services, policies, and forms",
@@ -142,7 +146,7 @@ export const projects = [
     ],
     overview: "A school website presence for program discovery and admissions research.",
     result: "Public website link listed for review.",
-    lastModified: "2026-10-26",
+    lastModified: "2026-12-15",
   },
   {
     id: "aimze-salon",

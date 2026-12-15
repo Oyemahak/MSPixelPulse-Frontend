@@ -171,6 +171,9 @@ export default function About() {
             <h2 id="about-work-heading">Clear structure made visible.</h2>
             <p>See a published education website from the founder's in-house work at CanSTEM Education, with program-focused pages, admissions paths, and responsive layouts. It is not an MSPixelPulse client engagement, and the case study shows the work without promising outcomes that were not measured.</p>
             <ButtonLink to="/projects/canstem-education" variant="card" size="compact">View case study <LuArrowRight aria-hidden="true" /></ButtonLink>
+            <p className="mt-3">
+              <Link className="hx-text-link" to="/blog/honest-case-studies-demo-labels-website-agency">How we label client work and demos <LuArrowRight aria-hidden="true" /></Link>
+            </p>
           </div>
         </section>
 

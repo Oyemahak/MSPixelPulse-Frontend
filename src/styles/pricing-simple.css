@@ -208,6 +208,7 @@
 
 /* Card */
 .pc-card {
+  --pc-pad: clamp(1.1rem, 3vw, 1.4rem);
   position: relative;
   display: flex;
   width: 100%;
@@ -215,7 +216,7 @@
   flex-direction: column;
   border: 1px solid var(--borderSoft);
   border-radius: 1.25rem;
-  padding: clamp(1.1rem, 3vw, 1.4rem);
+  padding: var(--pc-pad);
   background: color-mix(in srgb, var(--surface) 94%, transparent);
   box-shadow: 0 14px 40px color-mix(in srgb, #020617 10%, transparent);
 }
@@ -226,8 +227,9 @@
 
 .pc-highlight {
   position: absolute;
+  z-index: 1;
   top: 0;
-  left: clamp(1.1rem, 3vw, 1.4rem);
+  left: var(--pc-pad);
   transform: translateY(-50%);
   border: 1px solid color-mix(in srgb, var(--primary) 45%, var(--borderSoft));
   border-radius: 999px;
@@ -239,6 +241,100 @@
   letter-spacing: 0.03em;
   text-transform: uppercase;
 }
+
+/* Card cover: a short decorative band at the top of the card
+   (src/components/pricing/PricingCover.jsx, art in src/data/pricingCovers.js).
+   Its height comes from CSS alone (aspect ratio, capped), so it never shifts
+   the layout. The drawing uses these tokens, never fixed brand colours. */
+.pc-cover {
+  --cv-paper: #ffffff;
+  --cv-paper2: color-mix(in srgb, var(--primary) 6%, #ffffff);
+  --cv-line: rgba(15, 23, 42, 0.16);
+  --cv-ink: rgba(15, 23, 42, 0.13);
+  --cv-ink2: rgba(15, 23, 42, 0.34);
+  --cv-cell: rgba(15, 23, 42, 0.065);
+  --cv-a: var(--primary);
+  --cv-a2: var(--primaryAccent);
+  --cv-as: color-mix(in srgb, var(--primary) 14%, #ffffff);
+  --cv-a2s: color-mix(in srgb, var(--primaryAccent) 18%, #ffffff);
+  --cv-a3: color-mix(in srgb, var(--primary) 42%, #ffffff);
+  --cv-ok: #047857;
+  --cv-warm: #e11d48;
+  --cv-on: #ffffff;
+  --cv-video: #14213a;
+  --cv-text: var(--primary);
+  --cv-pointer: #0f172a;
+  flex: none;
+  aspect-ratio: 5 / 2;
+  max-height: 8.75rem;
+  margin: calc(var(--pc-pad) * -1) calc(var(--pc-pad) * -1) 1.1rem;
+  overflow: hidden;
+  border-bottom: 1px solid var(--borderSoft);
+  border-radius: calc(1.25rem - 1px) calc(1.25rem - 1px) 0 0;
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--primary) 11%, transparent), transparent 60%),
+    radial-gradient(110% 140% at 100% 100%, color-mix(in srgb, var(--primaryAccent) 10%, transparent), transparent 60%),
+    #f4f7fc;
+}
+
+[data-theme="dark"] .pc-cover {
+  --cv-paper: #1c2a44;
+  --cv-paper2: #172338;
+  --cv-line: rgba(255, 255, 255, 0.16);
+  --cv-ink: rgba(255, 255, 255, 0.16);
+  --cv-ink2: rgba(255, 255, 255, 0.42);
+  --cv-cell: rgba(255, 255, 255, 0.07);
+  /* A slightly deeper accent keeps white icons on it at 3:1 or more. */
+  --cv-a: color-mix(in srgb, var(--primary) 84%, #000000);
+  --cv-as: color-mix(in srgb, var(--primary) 28%, #1c2a44);
+  --cv-a2s: color-mix(in srgb, var(--primaryAccent) 32%, #1c2a44);
+  --cv-a3: color-mix(in srgb, var(--primary) 58%, #1c2a44);
+  --cv-ok: #059669;
+  --cv-warm: #fb7185;
+  --cv-video: #0a1120;
+  --cv-text: #b4cbff;
+  --cv-pointer: #f8fafc;
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--primary) 20%, transparent), transparent 60%),
+    radial-gradient(110% 140% at 100% 100%, color-mix(in srgb, var(--primaryAccent) 16%, transparent), transparent 60%),
+    #111b2e;
+}
+
+.pc-cover svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.pc-cover .pa { fill: var(--cv-paper); stroke: var(--cv-line); }
+.pc-cover .pb { fill: var(--cv-paper2); stroke: var(--cv-line); }
+.pc-cover .ik { fill: var(--cv-ink); }
+.pc-cover .ik2 { fill: var(--cv-ink2); }
+.pc-cover .cl { fill: var(--cv-cell); }
+.pc-cover .a { fill: var(--cv-a); }
+.pc-cover .a2 { fill: var(--cv-a2); }
+.pc-cover .as { fill: var(--cv-as); }
+.pc-cover .a2s { fill: var(--cv-a2s); }
+.pc-cover .a3 { fill: var(--cv-a3); }
+.pc-cover .ok { fill: var(--cv-ok); }
+.pc-cover .wm { fill: var(--cv-warm); }
+.pc-cover .on { fill: var(--cv-on); }
+.pc-cover .vd { fill: var(--cv-video); stroke: var(--cv-line); }
+.pc-cover .cu { fill: var(--cv-pointer); stroke: var(--cv-paper); stroke-linejoin: round; }
+.pc-cover .lb { fill: var(--cv-paper); stroke: var(--cv-text); }
+.pc-cover .tx { fill: var(--cv-text); font: 800 6.5px/1 Inter, system-ui, sans-serif; letter-spacing: 0.02em; }
+
+.pc-cover :is(.sl, .sa, .sd, .so, .si) {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pc-cover .sl { stroke: var(--cv-line); }
+.pc-cover .sa { stroke: var(--cv-a); stroke-width: 2; }
+.pc-cover .sd { stroke: var(--cv-a3); stroke-width: 1.5; stroke-dasharray: 2 4; }
+.pc-cover .so { stroke: var(--cv-on); stroke-width: 1.8; }
+.pc-cover .si { stroke: var(--cv-ink2); stroke-width: 1.4; }
 
 .pc-name {
   color: var(--textMain);

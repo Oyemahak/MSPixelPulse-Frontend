@@ -104,3 +104,19 @@ test("tag-based service mapping matches whole words, so Customer is not custom",
   assert.equal(servicePathForLabel("Custom software"), "/services/web-development");
   assert.equal(servicePathForLabel("custom"), "/services/web-development");
 });
+
+test("an article never calls a demo or concept project a case study", async () => {
+  const { relatedProjectFor, relatedProjectLink, relatedServiceFor } = await import("../components/blog/relatedContent.js");
+  const { projectCategory } = await import("./portfolioStats.js");
+  for (const post of publishedBlogPosts) {
+    const project = relatedProjectFor(post, relatedServiceFor(post).path);
+    if (!project) continue;
+    const link = relatedProjectLink(project);
+    if (["demo", "concept"].includes(projectCategory(project))) {
+      assert.match(link.anchor, /demo$/, `${post.slug}: ${link.anchor}`);
+      assert.doesNotMatch(`${link.anchor} ${link.button} ${link.aria}`, /case study/i, post.slug);
+    } else {
+      assert.match(link.anchor, /case study$/, `${post.slug}: ${link.anchor}`);
+    }
+  }
+});

@@ -5,6 +5,7 @@ import { inlineToHtml } from "../src/components/blog/richText.js";
 import {
   relatedPostsFor,
   relatedProjectFor,
+  relatedProjectLink,
   relatedServiceFor,
 } from "../src/components/blog/relatedContent.js";
 import { blogDemoPath } from "../src/data/blogBlocks.js";
@@ -60,7 +61,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
 import { createServer } from "vite";
-import { blogListing } from "../src/lib/blogIndex.js";
+import { blogIndexEntry, blogListing } from "../src/lib/blogIndex.js";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const distDir = path.join(rootDir, "dist");
@@ -77,9 +78,10 @@ const vite = await createServer({
   server: { middlewareMode: true, hmr: false },
   optimizeDeps: { noDiscovery: true, include: [] },
 });
-const [{ default: BlogHero }, { BlogArticleBreadcrumb, BlogArticleHeader }] = await Promise.all([
+const [{ default: BlogHero }, { BlogArticleBreadcrumb, BlogArticleHeader }, { default: BlogAllGuides }] = await Promise.all([
   vite.ssrLoadModule("/src/components/blog/BlogHero.jsx"),
   vite.ssrLoadModule("/src/components/blog/BlogArticleHeader.jsx"),
+  vite.ssrLoadModule("/src/components/blog/BlogAllGuides.jsx"),
 ]);
 // React adds a <link rel="preload"> for a high-priority image to the markup it
 // renders; the page head already preloads the cover (generate-seo.mjs), so drop it.
@@ -145,8 +147,28 @@ function sectionMarkup(section) {
   return `<section><h2>${escapeHtml(section.heading)}</h2>${paragraphs}${bullets}${steps}${blocks}${links}</section>`;
 }
 
+// A plain list of the main public pages, placed after each snapshot's content
+// (never above it), so crawlers that read only the raw HTML still find the
+// site's main routes. React replaces the snapshot, header and footer included.
+const staticSiteLinks = [
+  ["/", "Home"],
+  ["/services", "Services"],
+  ["/projects", "Projects"],
+  ["/pricing", "Pricing"],
+  ["/blog", "Blog"],
+  ["/about", "About"],
+  ["/faq", "FAQ"],
+  ["/contact", "Contact"],
+  ["/free-website-demo", "Free website demo"],
+  ["/free-website-audit", "Free website audit"],
+];
+
+function staticSiteNav() {
+  return `<nav aria-label="Site pages" class="seo-static-site-nav"><ul>${staticSiteLinks.map(([to, label]) => `<li><a href="${to}">${escapeHtml(label)}</a></li>`).join("")}</ul></nav>`;
+}
+
 function staticShell(kind, content) {
-  return `<div data-static-seo-fallback="${escapeHtml(kind)}" class="seo-static-shell"><main>${content}</main></div>`;
+  return `<div data-static-seo-fallback="${escapeHtml(kind)}" class="seo-static-shell"><main>${content}</main>${staticSiteNav()}</div>`;
 }
 
 // The home snapshot draws the real hero (same markup and classes as the React
@@ -159,7 +181,7 @@ function staticHomeShell(content) {
 // Same wrappers as App.jsx around a public page, so page styles apply as they
 // do once React has rendered.
 function appShellSnapshot(kind, page) {
-  return `<div data-static-seo-fallback="${escapeHtml(kind)}" class="app-shell min-h-screen flex flex-col bg-transparent"><main id="main-content" class="public-main flex-1 pt-20 md:pt-24">${page}</main></div>`;
+  return `<div data-static-seo-fallback="${escapeHtml(kind)}" class="app-shell min-h-screen flex flex-col bg-transparent"><main id="main-content" class="public-main flex-1 pt-20 md:pt-24">${page}</main>${staticSiteNav()}</div>`;
 }
 
 function renderHomeSnapshot() {
@@ -170,6 +192,7 @@ function renderHomeSnapshot() {
     <section><h2>See your website idea before you pay for anything</h2><p>Tell us about your business and we will design a personalized home-page concept you can open on your phone and computer. It is a planning concept, not a finished website, and there is no obligation to continue.</p><ul>${freeDemoIncluded.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul><p><a href="/free-website-demo">${escapeHtml(serviceCtaLabels.demo)}</a></p></section>
     <section><h2>Education technology is where we go deeper</h2><p>School and private-school websites, Moodle LMS setup and customization, and student, tutor and administrator portals built as custom web applications.</p></section>
     <section><h2>How MSPixelPulse works</h2><p>Projects begin with the audience, service, content, required actions, and technical boundaries. The agreed solution is designed responsively, built with reusable components or templates, and checked before launch.</p></section>
+    <section><h2>Website guides for Canadian businesses</h2><ul>${blogListing(publishedBlogPosts).popularPosts.slice(0, 4).map((post) => `<li><a href="/blog/${escapeHtml(post.slug)}">${escapeHtml(post.title)}</a></li>`).join("")}</ul><p><a href="/blog">Browse all website guides</a></p></section>
     <p><a href="/about">About MSPixelPulse</a> · <a href="/faq">Website development FAQs</a> · <a href="/pricing">Website pricing</a></p>
   `);
 }
@@ -425,23 +448,19 @@ function renderBlogPostSnapshot(post) {
     ${related.length ? `<aside><h2>Related reading</h2><ul>${related.map((item) => `<li><a href="/blog/${escapeHtml(item.slug)}">${escapeHtml(item.title)}</a></li>`).join("")}</ul></aside>` : ""}
     <aside><h2>Related service: ${escapeHtml(relatedService.name)}</h2><p>${escapeHtml(relatedService.summary)}</p></aside>
     ${finalCta}
-    <p><a href="${escapeHtml(relatedService.path)}">Explore the related MSPixelPulse service</a> · ${relatedProject ? `<a href="/projects/${escapeHtml(relatedProject.slug)}">Review the ${escapeHtml(relatedProject.title)} case study</a> · ` : ""}<a href="/pricing">Published pricing</a> · <a href="/contact">Contact MSPixelPulse</a></p></div></article></div></section>`);
+    <p><a href="${escapeHtml(relatedService.path)}">Explore the related MSPixelPulse service</a> · ${relatedProject ? `<a href="/projects/${escapeHtml(relatedProject.slug)}">${escapeHtml(relatedProjectLink(relatedProject).anchor)}</a> · ` : ""}<a href="/pricing">Published pricing</a> · <a href="/contact">Contact MSPixelPulse</a></p></div></article></div></section>`);
 }
 
 function renderBlogIndexSnapshot() {
   // Business-owner topic groups lead, matching the rendered /blog page.
   const topicGroups = resolveTopicGroups(publishedBlogPosts);
   const topicSections = topicGroups.map((group) => `<section><h2>${escapeHtml(group.label)}: ${escapeHtml(group.heading)}</h2><p>${escapeHtml(group.description)}</p><ul>${[group.featuredPost, ...group.posts].map((post) => `<li><a href="/blog/${escapeHtml(post.slug)}">${escapeHtml(post.title)}</a></li>`).join("")}</ul><p>${group.services.map((service) => `<a href="${escapeHtml(service.to)}">${escapeHtml(service.label)}</a>`).join(" · ")}</p></section>`).join("");
-  const groups = new Map();
-  for (const post of publishedBlogPosts) {
-    const key = post.pillar || post.category || "Guides";
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key).push(post);
-  }
-  const sections = [...groups.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([group, posts]) => `<section><h2>${escapeHtml(group)}</h2><ul>${posts.sort((a, b) => String(b.publishedAt || "").localeCompare(String(a.publishedAt || ""))).map((post) => `<li><a href="/blog/${escapeHtml(post.slug)}">${escapeHtml(post.title)}</a></li>`).join("")}</ul></section>`).join("");
+  // The same "All guides by topic" component Blog.jsx renders from the index,
+  // so the prerendered and hydrated /blog link to exactly the same guides.
+  const allGuides = renderComponent(BlogAllGuides, { posts: publishedBlogPosts.map(blogIndexEntry) });
   const { pillars, popularPosts, topicGroups: heroGroups, heroPost } = blogListing(publishedBlogPosts);
   const hero = renderComponent(BlogHero, { topicGroups: heroGroups, popularPosts, heroPost, postCount: publishedBlogPosts.length, categoryCount: pillars.length - 1 });
-  return appShellSnapshot("blog-index", `<div class="blog-page">${hero}<div class="seo-static-shell seo-static-shell--after-hero"><p>${escapeHtml(seoPages.blog.description)}</p>${topicSections}${sections}<p><a href="/services">Explore website services</a> · <a href="/contact">Contact MSPixelPulse</a></p></div></div>`);
+  return appShellSnapshot("blog-index", `<div class="blog-page">${hero}<div class="seo-static-shell seo-static-shell--after-hero"><p>${escapeHtml(seoPages.blog.description)}</p>${topicSections}${allGuides}<p><a href="/services">Explore website services</a> · <a href="/contact">Contact MSPixelPulse</a></p></div></div>`);
 }
 
 function renderProjectsSnapshot() {
@@ -535,7 +554,7 @@ function renderProjectSnapshot(project) {
 }
 
 function fallbackStyle() {
-  return `<style id="seo-static-fallback-style">.seo-static-shell{max-width:1180px;margin:0 auto;padding:7rem 1.25rem 3rem;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.65}.seo-static-shell main{max-width:900px}.seo-static-shell h1{font-size:clamp(2rem,5vw,3.6rem);line-height:1.08;margin:.5rem 0 1rem}.seo-static-shell h2{font-size:1.5rem;margin:2rem 0 .65rem}.seo-static-shell h3{font-size:1.05rem;margin:1.15rem 0 .25rem}.seo-static-shell a{text-decoration:underline;text-underline-offset:3px}.seo-static-shell ul,.seo-static-shell ol{padding-left:1.25rem}.seo-static-shell nav{font-size:.9rem;opacity:.78;margin-bottom:1rem}.seo-static-shell--after-hero{padding-top:3rem}.seo-static-shell--after-hero>*{max-width:900px}</style>`;
+  return `<style id="seo-static-fallback-style">.seo-static-shell{max-width:1180px;margin:0 auto;padding:7rem 1.25rem 3rem;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.65}.seo-static-shell main{max-width:900px}.seo-static-shell h1{font-size:clamp(2rem,5vw,3.6rem);line-height:1.08;margin:.5rem 0 1rem}.seo-static-shell h2{font-size:1.5rem;margin:2rem 0 .65rem}.seo-static-shell h3{font-size:1.05rem;margin:1.15rem 0 .25rem}.seo-static-shell a{text-decoration:underline;text-underline-offset:3px}.seo-static-shell ul,.seo-static-shell ol{padding-left:1.25rem}.seo-static-shell nav{font-size:.9rem;opacity:.78;margin-bottom:1rem}.seo-static-shell--after-hero{padding-top:3rem}.seo-static-shell--after-hero>*{max-width:900px}.seo-static-site-nav{max-width:1180px;margin:0 auto;padding:1.5rem 1.25rem 3rem;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:.95rem}.seo-static-site-nav ul{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;margin:0;padding:0;list-style:none}.seo-static-site-nav a{text-decoration:underline;text-underline-offset:3px}</style>`;
 }
 
 async function injectSnapshot(routePath, markup) {

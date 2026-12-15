@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Container from "@/components/layout/Container.jsx";
 import SectionTitle from "@/components/SectionTitle.jsx";
-import { FORMS_BASE } from "@/lib/forms.js";
+import { API_BASE } from "@/lib/api.js";
 import { useTheme } from "@/lib/theme.js";
 import { applyProofNoteCorrections, proofNotes } from "@/data/proofNotes.js";
 import { usePublicContent } from "@/hooks/usePublicContent.js";
@@ -37,6 +37,7 @@ export default function Feedback() {
     business: "",
     subject: "",
     message: "",
+    _hp: "",
   });
   const [sending, setSending] = useState(false);
   const [note, setNote] = useState("");
@@ -97,33 +98,34 @@ export default function Feedback() {
       return;
     }
 
-    // Fold business + subject into message so API stays the same
-    const payloadMessage =
-      `New Feedback\n\n` +
-      `From: ${name.trim()}\n` +
-      `Email: ${email.trim()}\n` +
-      `Business: ${business.trim()}\n` +
-      (subject.trim() ? `Subject: ${subject.trim()}\n` : "") +
-      `\nMessage:\n${message.trim()}`;
-
     try {
       setSending(true);
-      const res = await fetch(`${FORMS_BASE}/feedback`, {
+      // Backend POST /api/feedback emails the owner only (visitor is Reply-To);
+      // it never sends a confirmation to the submitted address.
+      const res = await fetch(`${API_BASE}/feedback`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: name.trim(),
           email: email.trim(),
-          message: payloadMessage,
+          business: business.trim(),
+          subject: subject.trim(),
+          message: message.trim(),
+          _hp: form._hp,
         }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data?.error || data?.message || "Failed to send");
       setNote("Thanks! Your feedback was emailed to us.");
-      setForm({ name: "", email: "", business: "", subject: "", message: "" });
+      setForm({ name: "", email: "", business: "", subject: "", message: "", _hp: "" });
       setTimeout(() => setOpen(false), 900);
     } catch (err) {
-      setNote(err.message || "Could not send right now. Please email us directly.");
+      // A TypeError means the request never reached the server (offline, blocked).
+      setNote(
+        err instanceof TypeError || !err?.message
+          ? "Could not send right now. Please email info@mspixelpulse.com."
+          : err.message
+      );
     } finally {
       setSending(false);
     }
@@ -333,6 +335,16 @@ export default function Feedback() {
                 <span>Your feedback</span>
                 <textarea rows={5} className={`${inputClass} min-h-32 py-3`} value={form.message} onChange={(e) => setForm((s) => ({ ...s, message: e.target.value }))} required />
               </label>
+              <div className="sr-only" aria-hidden="true">
+                <label htmlFor="feedback-company-website">Company website</label>
+                <input
+                  id="feedback-company-website"
+                  tabIndex="-1"
+                  autoComplete="off"
+                  value={form._hp}
+                  onChange={(e) => setForm((s) => ({ ...s, _hp: e.target.value }))}
+                />
+              </div>
               {note && (
                 <div role="status" aria-live="polite" className={isDark ? "text-sm text-white/80" : "text-sm text-slate-500"}>
                   {note}

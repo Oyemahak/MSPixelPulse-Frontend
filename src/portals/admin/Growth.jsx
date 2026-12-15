@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { LuInfo, LuRefreshCw, LuTriangleAlert, LuUnplug } from "react-icons/lu";
+import { LuExternalLink, LuInfo, LuRefreshCw, LuServer, LuTriangleAlert, LuUnplug } from "react-icons/lu";
 
 import { admin } from "@/lib/api.js";
 import { SMALL_SAMPLE_SIZE, buildLeadInsights } from "@/lib/leadInsights.js";
+import { pipelineFromLeads, pipelineFromServerStats } from "@/lib/leadPipeline.js";
 import "../css/crm.css";
 
 const LEAD_REQUEST_LIMIT = 1000;
@@ -40,6 +41,43 @@ const NOT_CONNECTED = [
       "A decision on the source: the YouTube Analytics API for channel videos, or GA4 video events for on-site players",
       "Owner sign-in consent for the chosen account, stored on the backend",
       "A backend endpoint that reads that API on the server",
+    ],
+  },
+];
+
+// What is monitored outside this portal. Static descriptions and links only:
+// this page does not read any of these services, so it shows no numbers.
+const VERCEL_TEAM = "https://vercel.com/mahak-patels-projects";
+const MONITORED_CHECKS = [
+  {
+    key: "daily-health",
+    title: "Daily health check",
+    where: "Vercel Cron on the API project, every day at 13:00 UTC",
+    detail: "Checks the home page, the sitemap index and its child sitemaps, robots.txt, the Bing and IndexNow key files, API health and leads waiting for a reply. It emails the owner only when a check fails or leads are waiting; visitors are never emailed.",
+    links: [{ label: "Cron jobs in Vercel", href: `${VERCEL_TEAM}/mspixelpulse-backend/settings/cron-jobs` }],
+  },
+  {
+    key: "waf",
+    title: "Firewall rate limits",
+    where: "Vercel Firewall on the API project",
+    detail: "Rate-limit rules on the lead forms, the website audit tool and blog engagement. Sign-in attempts are logged rather than blocked.",
+    links: [{ label: "Firewall in Vercel", href: `${VERCEL_TEAM}/mspixelpulse-backend/firewall` }],
+  },
+  {
+    key: "speed-insights",
+    title: "Speed Insights",
+    where: "Vercel Speed Insights (free tier) on mspixelpulse.com",
+    detail: "Real visitors' page speed on public pages only. No cookies; portal pages and query strings are never sent. Collection pauses, at no cost, after 10,000 events in 30 days.",
+    links: [{ label: "Speed Insights in Vercel", href: `${VERCEL_TEAM}/mspixelpulse-frontend/speed-insights` }],
+  },
+  {
+    key: "search",
+    title: "Search indexing",
+    where: "Google Search Console (domain property) and Bing Webmaster Tools",
+    detail: "Indexed pages, impressions, clicks and crawl issues. Read them in each tool; they are not connected to this report.",
+    links: [
+      { label: "Search Console", href: "https://search.google.com/search-console?resource_id=sc-domain:mspixelpulse.com" },
+      { label: "Bing Webmaster Tools", href: "https://www.bing.com/webmasters/home?siteUrl=https://mspixelpulse.com/" },
     ],
   },
 ];
@@ -102,10 +140,28 @@ export default function Growth() {
   const [loading, setLoading] = useState(true);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState("");
+  const [serverPipeline, setServerPipeline] = useState(null);
+  const [pipelineChecked, setPipelineChecked] = useState(false);
+  const [pipelineNote, setPipelineNote] = useState("");
 
   const load = useCallback(async () => {
     setLoading(true);
     setError("");
+    // Server counts load alongside the lead list; if they are unavailable the
+    // pipeline panel falls back to the list, so deploy order does not matter.
+    admin.leadStats()
+      .then((stats) => {
+        const normalised = pipelineFromServerStats(stats);
+        setServerPipeline(normalised);
+        setPipelineNote(normalised ? "" : "The server returned an unexpected response.");
+      })
+      .catch((statsError) => {
+        setServerPipeline(null);
+        setPipelineNote(statsError?.status === 404
+          ? "The server-side count is not deployed yet."
+          : "The server-side count could not be loaded.");
+      })
+      .finally(() => setPipelineChecked(true));
     try {
       const data = await admin.leads({ limit: LEAD_REQUEST_LIMIT });
       const items = data.leads || [];
@@ -138,6 +194,11 @@ export default function Growth() {
     share: stage.rateOfAll,
   }));
   const statusRows = report.statusCounts.filter((status) => status.count > 0);
+  const pipeline = useMemo(() => {
+    if (serverPipeline) return serverPipeline;
+    if (!pipelineChecked || !loaded) return null;
+    return pipelineFromLeads(leads, { truncated: listInfo.truncated });
+  }, [serverPipeline, pipelineChecked, loaded, leads, listInfo.truncated]);
 
   return (
     <div className="page-shell space-stack">
@@ -166,6 +227,70 @@ export default function Growth() {
           </span>
         </div>
       ) : null}
+
+      <section className="space-stack" aria-labelledby="growth-pipeline-title">
+        <div className="growth-connector-head">
+          <div>
+            <h3 id="growth-pipeline-title" className="card-title">
+              {pipeline?.origin === "browser" ? "Lead pipeline (browser fallback)" : "Lead pipeline (server-verified)"}
+            </h3>
+            <p className="crm-note">
+              {!pipeline
+                ? (loading || !pipelineChecked ? "Loading lead counts…" : `${pipelineNote} The lead list could not be loaded either, so no counts are shown.`)
+                : pipeline.origin === "server"
+                  ? `Counted on the server from every stored lead${pipeline.generatedAt ? ` at ${pipeline.generatedAt.toLocaleString()}` : ""}. Test leads are excluded.`
+                  : `${pipelineNote} These figures are counted in this browser from the ${plural(leads.length, "lead")} loaded above${pipeline.truncated ? ", which is not the full list" : ""}. Test leads are excluded.`}
+            </p>
+          </div>
+          {pipeline ? (
+            <span className={pipeline.origin === "server" ? "badge growth-verified" : "badge growth-not-connected"}>
+              <LuServer aria-hidden="true" /> {pipeline.origin === "server" ? "Server count" : "Browser count"}
+            </span>
+          ) : null}
+        </div>
+
+        {pipeline ? (
+          <>
+            <div className="growth-kpis">
+              <div className="card card-pad growth-kpi">
+                <div className="kpi-label">Leads counted</div>
+                <div className="kpi-value">{pipeline.counted}</div>
+                <p className="crm-note">{pipeline.excludedTestLeads ? `${plural(pipeline.excludedTestLeads, "test lead")} excluded.` : "No test leads excluded."}</p>
+              </div>
+              <div className="card card-pad growth-kpi">
+                <div className="kpi-label">Last 24 hours</div>
+                <div className="kpi-value">{pipeline.last24Hours}</div>
+                <p className="crm-note">New leads in the 24 hours before the count.</p>
+              </div>
+              <div className="card card-pad growth-kpi">
+                <div className="kpi-label">Waiting for a reply</div>
+                <div className="kpi-value">{pipeline.unreplied}</div>
+                <p className="crm-note">Still &quot;New request&quot; after more than one business day (24 weekday hours, UTC).</p>
+              </div>
+              <div className="card card-pad growth-kpi">
+                <div className="kpi-label">Open in the pipeline</div>
+                <div className="kpi-value">{pipeline.byStatus.filter((row) => !["converted", "completed", "spam", "archived", "other"].includes(row.key)).reduce((sum, row) => sum + row.count, 0)}</div>
+                <p className="crm-note">Every status before Converted, Closed, Spam and Archived.</p>
+              </div>
+            </div>
+            <div className="growth-grid">
+              <section className="card card-pad growth-card growth-card-wide" aria-labelledby="growth-pipeline-status-title">
+                <h4 id="growth-pipeline-status-title" className="card-title">Leads by current status</h4>
+                <BarList rows={pipeline.byStatus.filter((row) => row.count > 0)} label="Leads by current status" emptyText="No leads yet." />
+              </section>
+              <section className="card card-pad growth-card" aria-labelledby="growth-pipeline-type-title">
+                <h4 id="growth-pipeline-type-title" className="card-title">Leads by type</h4>
+                <BarList rows={pipeline.byLeadType} label="Leads by type" emptyText="No leads yet." />
+              </section>
+              <section className="card card-pad growth-card" aria-labelledby="growth-pipeline-source-title">
+                <h4 id="growth-pipeline-source-title" className="card-title">Leads by form</h4>
+                <BarList rows={pipeline.bySource} label="Leads by form" emptyText="No leads yet." />
+                <p className="crm-note">The form each lead was sent from. Unexpected values are grouped as &quot;other&quot;.</p>
+              </section>
+            </div>
+          </>
+        ) : null}
+      </section>
 
       {!loaded ? (
         <div className="card card-pad"><p className="empty-note">{loading ? "Loading stored inquiries…" : "No report yet. Use Refresh to try again."}</p></div>
@@ -285,6 +410,29 @@ export default function Growth() {
           </div>
         </>
       )}
+
+      <section className="card card-pad growth-card" aria-labelledby="growth-checks-title">
+        <div>
+          <h3 id="growth-checks-title" className="card-title">Infrastructure &amp; SEO checks</h3>
+          <p className="crm-note">These run outside the portal. This page does not read their results, so no figures are shown here; open each dashboard to see them.</p>
+        </div>
+        <ul className="growth-checks">
+          {MONITORED_CHECKS.map((check) => (
+            <li key={check.key}>
+              <div className="form-label">{check.title}</div>
+              <p className="crm-note">{check.where}</p>
+              <p className="growth-check-detail">{check.detail}</p>
+              <p className="growth-check-links">
+                {check.links.map((link) => (
+                  <a key={link.href} className="subtle-link" href={link.href} target="_blank" rel="noopener noreferrer">
+                    {link.label} <LuExternalLink aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                ))}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <section aria-labelledby="growth-connectors-title" className="space-stack">
         <div>

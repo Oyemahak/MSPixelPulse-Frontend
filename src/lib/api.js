@@ -507,6 +507,11 @@ export const admin = {
       `/admin/leads${qs(params)}`,
     ),
 
+  // Server-side lead counts (no names, emails or messages). 404 until the
+  // backend that adds it is deployed; /admin/growth falls back in that case.
+  leadStats: () =>
+    http("/admin/leads/stats"),
+
   // Pass a status string, or an object such as { status } or
   // { notes, nextFollowUpAt } (the two follow-up fields are always sent together).
   updateLead: (id, change) =>

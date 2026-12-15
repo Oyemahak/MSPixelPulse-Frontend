@@ -2282,7 +2282,8 @@ const performancePosts = [
           ul([
             "**One script file, from our own domain.** The page loads a single module script from mspixelpulse.com. The only other script tags are a few inline lines that apply the saved light or dark theme before the page paints, and a block of structured data, which browsers do not run.",
             "**Self-hosted fonts.** The typeface is one variable font file served from our own domain, with a size-matched system font standing in while it loads. No font service is contacted.",
-            "**No tag manager container.** Google Analytics 4 is the only third-party script, and it is added only after a visitor accepts analytics; our [privacy-friendly analytics guide](/blog/privacy-friendly-analytics-cookie-consent-canada) explains how.",
+            "**No tag manager container.** Google Analytics 4 is the only script from another domain, and it is added only after a visitor accepts analytics; our [privacy-friendly analytics guide](/blog/privacy-friendly-analytics-cookie-consent-canada) explains how.",
+            "**Speed measurement, served from our own domain.** On the live site, the app adds Vercel Speed Insights after the page loads. Its script comes from our own domain, it sets no cookies, and it reports public pages only, with query strings removed before anything is sent.",
             "**Self-hosted video.** Video files are served from our own domain. Click-to-play players download no video until pressed, and the decorative hero loop waits until the page has loaded.",
             "**A linked scheduler.** Our booking links open a hosted scheduler in a new tab, so its scripts never run on our pages.",
           ]),
@@ -3066,7 +3067,8 @@ const trustPosts = [
         blocks: [
           "This website measures visits with Google Analytics 4. Here is what happens in the browser, as written in the site's public code:",
           ul([
-            "**Nothing from Google loads until 'Accept analytics'.** The Google Analytics 4 script is created and added to the page only after a visitor grants analytics consent. Before that there is no tag manager container, no analytics script and no analytics cookie.",
+            "**Nothing from Google loads until 'Accept analytics'.** The Google Analytics 4 script is created and added to the page only after a visitor grants analytics consent. Before that there is no tag manager container, no Google script and no analytics cookie.",
+            "**Page-speed monitoring is separate.** The live site also runs Vercel Speed Insights, which reports how quickly public pages load. It is served from our own domain, sets no cookies, skips sign-in and account pages and strips query strings, so it is not tied to the analytics choice.",
             "**Two plain choices, side by side.** The banner shows 'Essential only' and 'Accept analytics' on its first screen, at the same size and weight, with a 'Cookie details' link. Closing it with the X counts as essential only.",
             "**Advertising stays off, even after acceptance.** Consent signals for ad storage, ad user data and ad personalization are always sent as denied, and Google signals and ad personalization are switched off in the configuration.",
             "**Private areas are never tracked.** Sign-in, registration and account portal pages are excluded whatever the visitor chose.",

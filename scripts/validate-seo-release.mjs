@@ -7,7 +7,8 @@ import { publishedProjects } from "../src/data/projects.js";
 import { seoPages } from "../src/data/seoPages.js";
 import { locationPages } from "../src/data/locationPages.js";
 import { planAddons, planBuilderServices, pricingPlans } from "../src/data/plans.js";
-import { marketingPriceCards, marketingPublishedAmounts } from "../src/data/marketingPricing.js";
+import { formatCad, marketingPriceCards, marketingPublishedAmounts, socialAddOns } from "../src/data/marketingPricing.js";
+import { pricingCards, pricingCategories } from "../src/data/pricingCatalog.js";
 import { servicePages, servicePath } from "../src/data/servicePages.js";
 import { site } from "../src/data/site.js";
 import {
@@ -307,6 +308,23 @@ for (const service of servicePages.filter((item) => item.pricing?.published && !
     assert(html.includes(card.price) && html.includes(card.setup), `${service.slug}: the prerendered page is missing ${card.name} (${card.price}).`);
   }
   assert(/not included in our fee/.test(html), `${service.slug}: the prerendered page must say ad spend is not included in our fee.`);
+}
+
+// /pricing: every category, every card price and every card's details reach
+// the crawlable HTML (rendered from PricingCategories.jsx by seo-hardening.mjs).
+{
+  const html = (await readFile(routeFile("/pricing"), "utf8")).replaceAll("&amp;", "&").replaceAll("&#x27;", "'");
+  for (const category of pricingCategories) {
+    assert(new RegExp(`<h2[^>]*>${category.title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}</h2>`).test(html), `/pricing: the prerendered page is missing the ${category.title} heading.`);
+  }
+  for (const card of pricingCards()) {
+    assert(html.includes(`>${card.price.display}</strong>`), `/pricing: the prerendered page is missing ${card.name} (${card.price.display}).`);
+    for (const item of card.details.features) assert(html.includes(item), `/pricing: the prerendered details for ${card.name} are missing "${item}".`);
+  }
+  for (const amount of [...planAddons.map((addon) => addon.price), ...socialAddOns.map((addOn) => addOn.price)]) {
+    assert(html.includes(formatCad(amount)), `/pricing: the prerendered page is missing the add-on price ${formatCad(amount)}.`);
+  }
+  assert((html.match(/<details class="pc-details">/g) || []).length === pricingCards().length, "/pricing: every card needs a prerendered details accordion.");
 }
 
 for (const service of servicePages) {

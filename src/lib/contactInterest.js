@@ -95,6 +95,4 @@ export function interestFromSearchParams(searchParams) {
 }
 
 /** The URL for a contact link about one interest id. */
-export function contactHrefFor(id) {
-  return `/contact?interest=${encodeURIComponent(id)}`;
-}
+export { contactHrefFor } from "./contactHref.js";

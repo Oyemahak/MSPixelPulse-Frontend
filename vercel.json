@@ -77,6 +77,26 @@
       "source": "/blog/website-quote-estimator-ux-guide",
       "destination": "/blog/small-business-pricing-page-trust",
       "statusCode": 301
+    },
+    {
+      "source": "/blog/plain-language-service-page-copy",
+      "destination": "/blog/service-page-content-strategy-local-business",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/service-page-ux-qualified-inquiries",
+      "destination": "/blog/service-page-content-strategy-local-business",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/portfolio-case-study-page-lead-generation",
+      "destination": "/blog/honest-case-studies-demo-labels-website-agency",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/bilingual-website-content-governance-canada",
+      "destination": "/blog/bilingual-website-planning-canada",
+      "statusCode": 301
     }
   ],
   "headers": [

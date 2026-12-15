@@ -584,7 +584,7 @@ export const servicePages = [
     guides: [
       { slug: "mobile-friendly-website-design-local-businesses", label: "Mobile-friendly design for local businesses" },
       { slug: "contact-form-conversion-lead-quality", label: "Contact forms that bring better enquiries" },
-      { slug: "service-page-ux-qualified-inquiries", label: "Service page UX for qualified enquiries" },
+      { slug: "service-page-content-strategy-local-business", label: "Service pages that bring qualified enquiries" },
     ],
     faq: [
       { question: "What is the difference between UX and UI design?", answer: "UX design focuses on structure, tasks, content, and ease of use. UI design focuses on the visual and interactive component system that communicates that structure." },

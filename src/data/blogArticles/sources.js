@@ -508,6 +508,52 @@ export const sources = {
     url: "https://www.w3.org/WAI/WCAG22/Understanding/language-of-parts.html",
     note: "Marking passages in another language so screen readers pronounce them correctly.",
   },
+  // Added 15 December 2026 for the expanded short guides.
+  devtoolsNetwork: {
+    label: "Chrome DevTools: Network features reference",
+    url: "https://developer.chrome.com/docs/devtools/network/reference",
+    note: "How to filter requests, including the 3rd-party requests filter, and inspect what each page loads (checked 15 December 2026).",
+  },
+  wordpressBackups: {
+    label: "WordPress: Backups",
+    url: "https://developer.wordpress.org/advanced-administration/security/backup/",
+    note: "The two parts of a WordPress backup, the database and the files, and the advice to back up before every upgrade (checked 15 December 2026).",
+  },
+  webDevThirdParty: {
+    label: "web.dev: Efficiently load third-party JavaScript",
+    url: "https://web.dev/articles/efficiently-load-third-party-javascript",
+    note: "Async and defer, early connections, and lazy loading for scripts from other providers (checked 15 December 2026).",
+  },
+  devtoolsPerformance: {
+    label: "Chrome DevTools: Performance features reference",
+    url: "https://developer.chrome.com/docs/devtools/performance/reference",
+    note: "Live metrics, CPU throttling, the Interactions track, and the 1st / 3rd party summary table (checked 15 December 2026).",
+  },
+  webDevPerformanceBudgets: {
+    label: "web.dev: Performance budgets 101",
+    url: "https://web.dev/articles/performance-budgets-101",
+    note: "Quantity-based, milestone and rule-based budgets, with examples of how to write them (checked 15 December 2026).",
+  },
+  webDevLabField: {
+    label: "web.dev: Why lab and field data can be different",
+    url: "https://web.dev/articles/lab-and-field-data-differences",
+    note: "What lab tools and real-user data each measure, and why their numbers disagree (checked 15 December 2026).",
+  },
+  searchConsoleCwvReport: {
+    label: "Search Console Help: Core Web Vitals report",
+    url: "https://support.google.com/webmasters/answer/9205520?hl=en",
+    note: "How the report groups URLs from real-user data, and why a smaller site can show 'No data available' (checked 15 December 2026).",
+  },
+  webDevInp: {
+    label: "web.dev: Interaction to Next Paint (INP)",
+    url: "https://web.dev/articles/inp",
+    note: "Definition of INP, its three phases (input delay, processing duration, presentation delay) and the 'good' threshold (checked 15 December 2026).",
+  },
+  webDevOptimizeInp: {
+    label: "web.dev: Optimize Interaction to Next Paint",
+    url: "https://web.dev/articles/optimize-inp",
+    note: "Practical fixes for each phase, including yielding to the main thread (checked 15 December 2026).",
+  },
 };
 
 // Shared article defaults for the December 2026 long-form batch.

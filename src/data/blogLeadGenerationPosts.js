@@ -1,4 +1,4 @@
-import { blogDemoPath, callout, checklist, ol, steps, table, ul } from "./blogBlocks.js";
+import { blogDemoPath, callout, checklist, h3, ol, steps, table, ul } from "./blogBlocks.js";
 import { maintenanceQuoteCta, sources } from "./blogArticles/sources.js";
 import { serviceCtaLabels } from "./serviceCtaLabels.js";
 
@@ -895,16 +895,166 @@ const platformPosts = [
     pillar: "Platforms & Growth",
     tags: ["Online booking", "Local service", "Customer journey"],
     readingTime: "8 min read",
-    excerpt: "Clarify service, duration, staff, location, availability, deposits, confirmation, rescheduling, and fallback before sending a customer into a calendar.",
-    seoTitle: "Online Booking Flow for Local Service Businesses",
-    metaDescription: "Plan online booking with service selection, duration, staff, location, availability, deposits, confirmation, rescheduling, and accessibility.",
-    openingHeading: "Booking works when the business can confirm the commitment",
-    challenge: "A calendar is not enough. Customers need to know what they are booking, whether the time is confirmed, what preparation is required, how payment or deposits work, and what happens if they need help. The business needs capacity, buffers, notifications, and recovery when integrations fail.",
-    priorities: ["Use direct booking for standardized services with dependable duration, price, staff, and availability.", "Explain confirmed, requested, waitlisted, and pending states clearly.", "Show deposits, cancellation, rescheduling, time zone, location, and preparation before confirmation.", "Provide accessible controls and a phone or form fallback."],
-    steps: [{ title: "Map appointment rules", body: "Document services, resources, durations, buffers, staff, locations, capacity, and approval needs." }, { title: "Design the decision path", body: "Order service, person or location, date, details, payment, review, and confirmation logically." }, { title: "Test operations", body: "Verify notifications, calendar sync, failures, duplicates, refunds, rescheduling, and manual overrides." }],
-    measurement: "Track completed and abandoned bookings, double-booking, staff corrections, no-shows, customer questions, mobile errors, and fallback use. A booking conversion is useful only when operations can fulfil it.",
-    nextStep: "Connect service pages to the exact relevant booking path and preserve enough context that customers do not have to select the service twice.",
+    excerpt: "Pick the booking model your team can honour, bring a scheduler into the site without slowing it down, tell customers plainly whether they are booked, and test it before launch.",
+    seoTitle: "Add Online Booking to a Local Service Website",
+    metaDescription: "Choose a booking model, embed or link a scheduler, word 'requested' and 'confirmed' clearly, and test double bookings, consent and fallbacks before launch.",
     resourceKeys: ["waiForms", "wcag", "privacyCanada"],
+    updatedAt: "2026-12-15",
+    extraResources: [sources.opcConsent, sources.opcPipedaBrief],
+    sections: [
+      {
+        heading: "Booking works when the business can keep the promise",
+        blocks: [
+          "Adding online booking to a small business website is less about the calendar and more about a promise. When a customer taps Book, what have they actually got: a confirmed time, a request someone will review, or a message that may sit unread over the weekend? If the website and the business disagree, the result is a no-show or a double booking.",
+          "This guide covers the four booking models, how to connect a scheduler without slowing the site or leaking data, the wording that tells customers where they stand, and a test script for launch. It also absorbs the scheduling-software checklist we used to publish separately.",
+        ],
+      },
+      {
+        heading: "Four booking models, and when each one fits",
+        blocks: [
+          "There is no single best model. Choose the simplest one your team can honour every day, including busy Saturdays.",
+          table({
+            caption: "Four ways to take bookings on a service website",
+            columns: ["Model", "Best for", "What the customer sees", "Staff work", "Main risks"],
+            rows: [
+              ["Phone or WhatsApp request", "Small teams with varied appointment lengths", "A Book button that opens a call or chat", "Answer, check the calendar, confirm by message", "After-hours requests wait; nothing is recorded unless someone notes it"],
+              ["Appointment request form", "Clinics and services that approve each booking", "A short form, then 'request received'", "Review, reply with a time, enter it in the calendar", "Customers read 'sent' as 'booked'; spam; too many questions"],
+              ["Third-party scheduler, embedded or linked", "Standard services with fixed durations and prices", "Live availability and instant confirmation", "Keep services, hours and staff current in the tool", "Names drift from the website; extra scripts and cookies; harder to switch later"],
+              ["Custom booking flow", "Rules a product cannot model, or booking inside a portal", "A step designed around your services", "Usually admin screens for staff", "Highest cost; you own maintenance and data handling"],
+            ],
+          }),
+          h3("What these look like on real projects"),
+          ul([
+            "**Phone and WhatsApp.** [Aimze Studio](/projects/aimze-salon), a Brampton salon and spa, is a founder freelance project: built by our founder from July 2025, before and alongside the launch of MSPixelPulse, and not contracted through MSPixelPulse. It has a WhatsApp booking button in the hero and call buttons in the header and closing band. Appointments are requested by phone or WhatsApp, not an online booking system, so more than 70 priced services stay bookable without configuring each in a tool.",
+            "**Request form.** [Dazzling Smile](/projects/dazzling-smile-dental), a Toronto dental hygiene clinic site, is also founder freelance work, built before MSPixelPulse was founded. It placed hours, a booking prompt and an emergency line right under the opening section, with an appointment request form (name, email, message and a hidden spam-screening field) and a WhatsApp link. The site is no longer online; we describe it from an archived copy.",
+            "**Third-party scheduler.** For website projects, connecting an agreed third-party appointment tool is the published $450 CAD Booking integration add-on in our [pricing builder](/pricing). We use the linked version ourselves: our 'Book appointment' and 'Book a 30-minute call' links open a hosted scheduler in a new tab instead of embedding it.",
+            "**Custom flow.** [LUMINA Dental Studio](/projects/lumina-dental-studio) is our concept for a fictional clinic. Its browser-only appointment demo validates seven fields, moves focus to the first error and shows a simulated confirmation, sending and storing nothing.",
+          ]),
+        ],
+      },
+      {
+        heading: "Embedded, pop-up or linked: bringing a scheduler into your site",
+        blocks: [
+          "Once you have chosen a scheduling product, you still decide how it meets your website. The choice affects speed, privacy and accessibility more than most owners expect.",
+          table({
+            caption: "Three ways to connect a scheduling tool",
+            columns: ["Pattern", "Speed", "Cookies and consent", "Keyboard and screen readers", "Choose it when"],
+            rows: [
+              ["Embedded on the page", "Vendor scripts load for every visitor, even those who never book", "The vendor may set cookies inside your page; check before a consent choice", "You inherit the vendor's markup; test tab order, labels and errors", "Booking is the page's main purpose and the widget passes your tests"],
+              ["Pop-up over the page", "Scripts can wait until the button is pressed, if supported", "As embedded, once opened", "Focus moves in, stays in, closes with Escape and returns to the button", "Visitors should stay on your page and the pop-up handles focus"],
+              ["Link to the vendor's booking page", "Nothing extra loads on your site", "The vendor's page handles its own cookies", "Depends on the vendor's page; yours stay clean", "You want the lightest site, or cannot verify the embed"],
+            ],
+            note: "If you embed, load the widget on the booking page only, never site-wide. Our [third-party script audit](/blog/third-party-script-audit-small-business) shows how to measure what a widget costs.",
+          }),
+          checklist([
+            "Service names, durations and prices in the scheduler match the service pages word for word.",
+            "Each service page links to its own booking step, so customers do not choose the service twice.",
+            "When nothing is free, the tool says so and offers a waitlist, phone number or form instead of an empty calendar.",
+            "A fallback contact route stays visible beside the booking button in case the tool does not load.",
+            "Clicks on the booking button are measured only after analytics consent; see [privacy-friendly analytics](/blog/privacy-friendly-analytics-cookie-consent-canada).",
+          ], "Whichever pattern you choose"),
+          h3("Questions to ask a scheduling vendor"),
+          table({
+            caption: "Vendor review before you sign up",
+            columns: ["Area", "Ask", "Why it matters"],
+            rows: [
+              ["Privacy", "Where is booking data stored, who can see it, and what cookies are set?", "Under PIPEDA, you stay accountable for personal information a provider processes for you"],
+              ["Accessibility", "Is there an accessibility statement, and can we test a full booking by keyboard in a trial?", "A widget that fails keyboard users blocks the most important task on the site"],
+              ["Reliability", "Is there a public status page?", "Your fallback only helps if someone knows the tool is down"],
+              ["Export", "Can we export bookings, customers and service settings in a standard format?", "Switching tools later should not mean retyping your client list"],
+            ],
+          }),
+        ],
+      },
+      {
+        heading: "Say 'requested' or 'confirmed', never something in between",
+        blocks: [
+          "Most booking confusion comes from wording, not software. 'See you soon!' after a form nobody has checked invites a no-show argument. Every confirmation should say which state the customer is in and what happens next.",
+          table({
+            caption: "Sample confirmation wording by booking state",
+            columns: ["Situation", "Sample message"],
+            rows: [
+              ["Request form or chat, not yet booked", "'Thanks, your request for Tuesday afternoon has been sent. This is not a booking yet: we will reply within one business day to confirm a time.'"],
+              ["Scheduler with instant confirmation", "'You're booked: haircut, Thursday 12 March, 2:30 p.m. Eastern Time, with Sam. To change it, use the link in your confirmation email.'"],
+              ["Booking held until a deposit is paid", "'This time is held for 30 minutes and confirmed once the deposit is paid.'"],
+              ["The request could not be sent", "'Your request was not sent. Please try again, or call us and we will book you by phone.'"],
+            ],
+            note: "Replace the times and channels with ones you can keep. The same rule applies to forms generally: show success only after your system confirms it, as explained in [website form to CRM lead routing](/blog/website-form-crm-lead-routing).",
+          }),
+        ],
+      },
+      {
+        heading: "A 10-step test script before launch",
+        blocks: [
+          "Run this on the live configuration with a test service you can clean up afterwards, and write down each result.",
+          steps([
+            {
+              title: "Double booking",
+              body: "Try to book the same slot on two devices. The second attempt should be refused clearly, and the staff calendar should show one appointment.",
+            },
+            {
+              title: "Time zone",
+              body: "Book from a laptop set to another time zone. Page, email and staff calendar should all show the business's local time, labelled.",
+            },
+            { title: "Cancellation and rescheduling", body: "Cancel and move a booking with the customer's link. The slot reopens and staff are told." },
+            {
+              title: "Notification delivery",
+              body: "The customer email or text arrives, avoids spam, and names the service, time, place and how to change it. So does the staff notification.",
+            },
+            { title: "Consent declined", body: "Choose essential-only on your cookie banner, then book. Booking still works; only optional measurement stops." },
+            {
+              title: "Slow network",
+              body: "Throttle to a slow mobile profile in developer tools. The page stays usable and the fallback contact visible while the scheduler loads.",
+            },
+            {
+              title: "Keyboard only",
+              body: "Book without a mouse: every control reachable with Tab, focus visible, the date picker usable, no trap inside a pop-up.",
+            },
+            { title: "Screen-reader announcement", body: "With VoiceOver or NVDA, errors and the final confirmation are announced, not only shown." },
+            { title: "Duplicate submit", body: "Double-press the final button, then reload the confirmation. Only one booking should exist." },
+            {
+              title: "Fallback",
+              body: "Block the scheduler's domain in developer tools and reload. Visitors still see a phone number or form, not a blank box.",
+            },
+          ]),
+          table({
+            caption: "Release matrix: devices and consent states",
+            columns: ["Combination", "What to run"],
+            rows: [
+              ["Phone, iOS Safari, no consent choice yet", "A full booking, then cancel it"],
+              ["Phone, Android Chrome, essential only", "A full booking; confirm no analytics requests were sent"],
+              ["Desktop Chrome or Edge, analytics accepted", "A full booking; one booking event, with no personal details"],
+              ["Desktop Firefox or Safari, keyboard only", "Steps 7 and 8"],
+              ["Any device, slow network and blocked scheduler", "Steps 6 and 10"],
+            ],
+          }),
+        ],
+      },
+      {
+        heading: "Clinics: keep health information out of the booking form",
+        blocks: [
+          "Health practices need extra care. The Privacy Commissioner of Canada's [guidelines for meaningful consent](https://www.priv.gc.ca/en/privacy-topics/privacy-for-businesses/appropriate-handling-of-personal-information/collecting-personal-information-and-consent/consent/gl_omc_201805/) treat health information as generally sensitive, and say organizations must generally obtain express consent when information is sensitive.",
+          "For the LUMINA concept, the rule was that the booking form must never collect health information: it runs only in the browser, warns visitors not to enter real or health details, and confirms no appointment was booked. A real clinic has to collect something, so keep it to what booking needs:",
+          ul([
+            "Ask for a name, one contact method, the appointment type and a preferred time. Leave symptoms, history and insurance numbers for the clinic's intake process.",
+            "Avoid an open 'reason for visit' box; people will type medical details into it.",
+            "Keep booking details out of analytics. For a clinic even a service name can reveal health information, so record only that a booking happened.",
+          ]),
+          callout("Not legal advice", "Provincial health-privacy laws can apply to clinics as well as federal law. Confirm your obligations with a qualified adviser before collecting more than contact details and a preferred time.", "caution"),
+        ],
+      },
+      {
+        heading: "Where MSPixelPulse fits",
+        blocks: [
+          "Connecting an existing scheduling tool to a website we build is the $450 CAD Booking integration add-on on our [pricing page](/pricing). Custom rules, staff approval or portal booking belong under [business process automation](/services/business-automation); new sites start with [small-business websites](/services/small-business-websites).",
+          "For the rest of the page, see [website features for salons, dental and service businesses](/blog/best-website-features-salons-dental-service-businesses). To see a booking path drawn around your services, request a [free website demo](/free-website-demo?ref=blog:online-booking-flow-local-service-business).",
+        ],
+        links: [
+          { label: "Business process automation", to: "/services/business-automation" },
+          { label: "Compare website plans and add-ons", to: "/pricing" },
+        ],
+      },
+    ],
   },
   {
     slug: "ecommerce-product-page-schema-checklist",
@@ -1074,17 +1224,142 @@ const platformPosts = [
     category: "CRM Integration",
     pillar: "Platforms & Growth",
     tags: ["CRM integration", "Lead routing", "Website forms"],
-    readingTime: "9 min read",
-    excerpt: "Validate, deduplicate, route, notify, retry, log safely, confirm delivery, and monitor ownership so qualified requests do not disappear between systems.",
-    seoTitle: "Website Form to CRM Lead Routing Guide",
-    metaDescription: "Build reliable form-to-CRM lead routing with validation, deduplication, ownership, notifications, retries, privacy-safe logs, and monitoring.",
-    openingHeading: "A successful form screen does not prove the lead arrived",
-    challenge: "A website may show confirmation while an integration token has expired, a required CRM field rejects the record, or a routing rule sends it to an unmonitored queue. Reliability requires acknowledgement from each important step and an operational owner.",
-    priorities: ["Define a stable form-to-CRM field contract and validation rules.", "Assign routing by service, location, urgency, or account only when the data supports it.", "Use privacy-safe logs, retries, duplicate protection, and failure alerts.", "Give the visitor an honest confirmation and alternative contact path."],
-    steps: [{ title: "Map the contract", body: "Document fields, consent, transformations, required values, owners, and retention." }, { title: "Handle failure", body: "Design validation, idempotency, timeout, retry, dead-letter, notification, and manual recovery." }, { title: "Test end to end", body: "Submit representative, invalid, duplicate, offline, and out-of-area requests and verify every destination." }],
-    measurement: "Track accepted submissions, CRM creation, routing success, duplicate rate, failures, retry recovery, response time, and lead quality. Reconcile website and CRM totals regularly.",
-    nextStep: "Document who owns the integration, how credentials rotate, how failures are escalated, and how a future form change is tested safely.",
+    readingTime: "8 min read",
+    excerpt: "How our own lead pipeline avoids silent failures, and how to copy the pattern: a field contract, honest error messages, privacy limits, test leads and a monthly count check.",
+    seoTitle: "Website Form to CRM: Lead Routing and Privacy",
+    metaDescription: "Route website form leads to a CRM without losing any: a field contract, a failure plan, privacy limits, a labelled test-lead routine and a monthly count check.",
     resourceKeys: ["privacyCanada", "waiForms", "webSecurity"],
+    updatedAt: "2026-12-15",
+    extraResources: [sources.opcConsent, sources.ga4Pii, sources.opcPipedaBrief],
+    sections: [
+      {
+        heading: "A thank-you screen does not prove the lead arrived",
+        blocks: [
+          "Most small businesses discover a broken form the slow way: a customer phones to ask why nobody replied. Between a website form and a CRM there are several hand-offs (the browser, your server, the CRM's interface, a routing rule, a staff notification) and any of them can fail without anyone noticing.",
+          "This guide uses our own lead pipeline as a worked example, then gives you a field contract, a failure plan, the privacy rules that come with storing personal information, a test-lead routine and a monthly check. It also replaces our separate guide to form and CRM privacy, whose points are folded in below.",
+        ],
+      },
+      {
+        heading: "How our own forms avoid silent failures",
+        blocks: [
+          "The contact page, the free demo request and the website audit on this site follow the same rules. The code is in the site's public repository, so each point can be checked.",
+          ul([
+            "**Success only after the server confirms.** The form waits for our server to accept the request. Only then does it say 'Thank you. We received your project details…' and clear the fields. If the server rejects the request, the visitor sees the reason.",
+            "**An honest network error.** If the browser cannot reach the server, the message says the request was not sent, suggests trying again in a moment, and offers our email address as a direct route. Status and error messages are announced to screen readers through a live region, and the button shows 'Sending…' and is disabled while the request is in flight.",
+            "**No automatic retries of submissions.** A small reliability layer retries a failed read (a GET request) once when the server reports a temporary problem. It never retries a POST, PATCH or DELETE, because a repeated submission could create a duplicate lead, message or invoice. Whether to try again is the visitor's decision.",
+            "**Attribution without personal data.** Each lead carries four short lines (traffic source, referring domain, landing page and campaign) taken from the first page of the visit. They contain no names or contact details and are sent only when someone submits a form.",
+            "**A typed pipeline.** In our admin portal, the lead type is worked out from the form it came from: inquiry, quote request, free demo request or website audit. Leads move from New request through review, contact, demo and proposal stages to Converted, or close as Spam or Archived. A status the portal does not recognise is shown as stored rather than dropped.",
+            "**Analytics last.** The generate_lead event fires only after the server has confirmed the lead, carries only the lead type and the form it came from, never what the visitor wrote, and is sent only for visitors who accepted analytics.",
+          ]),
+          "None of this is unusual technology. It is a set of decisions about what the visitor is told, and when, that any form-to-CRM connection can copy.",
+        ],
+      },
+      {
+        heading: "Write a field contract before you connect anything",
+        blocks: [
+          "A field contract is a one-page agreement between the website, the CRM and the people who use it. Without one, someone renames a CRM field or makes a new one required, and the integration starts rejecting leads. Here is an example for a local service business:",
+          table({
+            caption: "Example field contract for a service inquiry form",
+            columns: ["Field", "Required?", "Validation", "CRM destination", "Retention"],
+            rows: [
+              ["Name", "Yes", "Not empty; accept any characters, including accents and apostrophes", "Contact: full name", "While the inquiry is open, then the period in your privacy policy"],
+              ["Email", "Yes, unless phone is given", "Format check in the browser and again on the server", "Contact: email; used to match an existing contact", "As for name"],
+              ["Phone", "Optional", "Digits, spaces, brackets, dashes and + only; no forced format", "Contact: phone", "As for name"],
+              ["Service", "Yes", "One of the services listed on the site", "Lead: service; drives routing", "Kept with the lead record"],
+              ["Message", "Yes", "Length limit; stored as plain text", "Lead: notes", "Trimmed or deleted when the lead closes, per your policy"],
+              ["Consent to contact", "Yes", "Unticked until the visitor ticks it", "Lead: consent flag, with date and form name", "As long as the record exists"],
+              ["Source and landing page", "Added automatically", "Generated by the site; no personal data", "Lead: source fields", "Kept for reporting"],
+              ["Spam trap", "Must be empty", "Hidden from people, so only bots fill it", "Not stored", "Not applicable"],
+            ],
+            note: "Retention periods are yours to decide and publish; the entries above are placeholders, not recommendations for your business.",
+          }),
+        ],
+      },
+      {
+        heading: "Privacy: collect less, map exactly, keep keys on the server",
+        blocks: [
+          "Connecting a form to a CRM creates new places where personal information is stored, copied and accessed. The privacy work is mostly about restraint.",
+          ul([
+            "**Collect less.** Every field needs a reason tied to the inquiry. Limiting collection to identified purposes is one of PIPEDA's ten [fair information principles](https://www.priv.gc.ca/en/privacy-topics/privacy-laws-in-canada/the-personal-information-protection-and-electronic-documents-act-pipeda/pipeda_brief/).",
+            "**Map exactly.** Write down where each field goes. Do not copy the whole submission into every connected tool just in case; each copy is another place to secure and later delete.",
+            "**Set retention.** Decide how long you keep leads that never became customers, then delete or anonymize them on a schedule.",
+            "**Keep keys off the page.** CRM keys and tokens belong on your server, never in browser code, where anyone can read them. Our own forms send to our own server, and no CRM credential appears in the page.",
+            "**Make consent meaningful.** Say next to the form what you will do with the details, in plain words. The Privacy Commissioner's [meaningful consent guidelines](https://www.priv.gc.ca/en/privacy-topics/privacy-for-businesses/appropriate-handling-of-personal-information/collecting-personal-information-and-consent/consent/gl_omc_201805/) ask organizations to put the key elements, starting with what is collected, up front.",
+            "**Limit access.** Give CRM access only to people who follow up leads, turn on two-factor sign-in, and remove former staff promptly. The Cyber Centre's [baseline controls](https://www.cyber.gc.ca/en/guidance/baseline-cyber-security-controls-small-and-medium-organizations) recommend two-factor authentication wherever possible.",
+            "**Keep personal data out of analytics.** Google's [policy on personally identifiable information](https://support.google.com/analytics/answer/6366371?hl=en) does not allow names, emails or phone numbers in Analytics. Record that a form was sent, not what it said.",
+          ]),
+          "If you add a chatbot that asks for contact details, treat it as another form: the same field contract, consent wording and failure plan. Our guide to [AI chatbots for small-business websites](/blog/ai-chatbot-small-business-website-guide) covers when one is worth adding.",
+        ],
+      },
+      {
+        heading: "Plan for the failures that actually happen",
+        blocks: [
+          "The safest pattern is simple: save the lead on your own server first, confirm to the visitor, then hand it to the CRM. If the CRM step fails, you still have the lead and a record of what to resend.",
+          table({
+            caption: "Common failure modes and how to handle them",
+            columns: ["Failure", "What the visitor sees", "Who is alerted", "Recovery"],
+            rows: [
+              ["Expired or revoked CRM token", "Normal success, because your server saved the lead", "The owner or developer, by an error alert", "Renew the token and resend the queued leads"],
+              ["CRM rejects a field (renamed, newly required, too long)", "Normal success, for the same reason", "The developer, with the field name in the log and no personal data", "Fix the mapping, resend, update the field contract"],
+              ["Duplicate submission", "One success message; the button is disabled while sending", "No one, if duplicates are matched automatically", "Match on email within a short time window and merge rather than delete"],
+              ["Timeout between browser and server", "'Your request was not sent', with a phone or email alternative", "No one automatically", "Let the visitor retry; make the server safe to receive the same request twice"],
+              ["Spam", "Normal success, so bots learn nothing", "No one, unless volume spikes", "Hidden trap field, server-side checks and a Spam status; review that list weekly for real people"],
+            ],
+          }),
+        ],
+      },
+      {
+        heading: "Test with a labelled lead, then archive it",
+        blocks: [
+          steps([
+            {
+              title: "Label it clearly",
+              body: "Use a name no one could mistake for a customer, such as 'TEST LEAD – form check', and an inbox you control. Our admin portal leaves out every lead whose name starts with 'TEST LEAD' from its totals, so checks never inflate reports.",
+            },
+            { title: "Submit from the live site", body: "Use a phone on mobile data rather than the office network, so you test the route customers use." },
+            {
+              title: "Confirm every destination",
+              body: "The CRM record and each mapped field, the routing rule (right person or queue), the staff notification, any auto-reply, and the analytics event if you accepted analytics.",
+            },
+            {
+              title: "Break it on purpose",
+              body: "Fill in the form, turn off the network, then submit. The visitor should see a 'not sent' message and another way to reach you.",
+            },
+            {
+              title: "Archive it",
+              body: "Move the test lead to an archived or test status and note the date in your log. Deleting it silently makes the next reconciliation harder to explain.",
+            },
+          ]),
+        ],
+      },
+      {
+        heading: "Reconcile three counts once a month",
+        blocks: [
+          "Take the same calendar month in three places: the submissions your server stored, the leads in the CRM, and the lead events in analytics.",
+          table({
+            caption: "Monthly lead reconciliation",
+            columns: ["Comparison", "Expected", "Investigate if"],
+            rows: [
+              ["Server submissions vs CRM leads", "Equal, after removing spam and test leads", "There is any gap; a missing lead is a failed hand-off"],
+              ["CRM leads vs analytics lead events", "Analytics lower, because only visitors who accepted analytics are counted", "Analytics is higher (duplicate events or a forgotten test) or the gap changes sharply"],
+              ["Leads by source vs marketing activity", "Roughly follows where you spent time or money", "A source that should produce leads shows none; check its link and form"],
+            ],
+            note: "On this site the analytics count is expected to be lower than the admin portal's, for exactly that reason: the lead event only fires for visitors who chose 'Accept analytics'.",
+          }),
+        ],
+      },
+      {
+        heading: "Getting it built",
+        blocks: [
+          "For the front half of this journey, see [contact forms that attract qualified leads](/blog/contact-form-conversion-lead-quality) and [why a business website might not be generating leads](/blog/why-business-website-not-generating-leads).",
+          "MSPixelPulse connects forms to CRMs and spreadsheets, when they offer a supported way to receive data, as part of [business process automation](/services/business-automation). Private admin areas like our own lead pipeline come under [client portal development](/services/client-portal-development), and the forms themselves are built in [React](/services/react-development) or on your existing platform. To see a cleaner inquiry path for your business, request a [free website demo](/free-website-demo?ref=blog:website-form-crm-lead-routing).",
+        ],
+        links: [
+          { label: "Business process automation", to: "/services/business-automation" },
+          { label: "Client portal development", to: "/services/client-portal-development" },
+        ],
+      },
+    ],
   },
   {
     slug: "accessible-online-store-product-cart-checkout",
@@ -1245,17 +1520,110 @@ const performancePosts = [
     category: "Performance Planning",
     pillar: "Performance & Care",
     tags: ["Performance budget", "Website redesign", "Core Web Vitals"],
-    readingTime: "8 min read",
-    excerpt: "Define limits for images, fonts, scripts, widgets, requests, and Core Web Vitals before visual concepts create an expensive page to optimize later.",
+    readingTime: "6 min read",
+    excerpt: "A performance budget a redesign can be held to, with lab numbers from our own site, a template by page type, a way to enforce it, and what lab and field data mean for a small site.",
     seoTitle: "Website Performance Budget Before a Redesign",
-    metaDescription: "Set a website performance budget for images, fonts, JavaScript, third-party widgets, requests, LCP, INP, CLS, page templates, and release checks.",
-    openingHeading: "Performance is easier to protect than to rescue",
-    challenge: "A redesign can add large photography, video, animation, font files, analytics, chat, review widgets, booking tools, and marketing tags before anyone defines a loading target. A performance budget turns speed into a design and engineering constraint from the start.",
-    priorities: ["Choose representative mobile and desktop page templates.", "Set practical limits for transferred bytes, requests, fonts, JavaScript, and third-party work.", "Define LCP, INP, CLS, accessibility, and functional acceptance criteria.", "Require every new widget or animation to justify its customer value and cost."],
-    steps: [{ title: "Measure the current site", body: "Capture lab and field data, page weight, request count, major assets, and customer-critical paths." }, { title: "Set template budgets", body: "Give the home, service, article, gallery, and contact flows appropriate constraints." }, { title: "Automate and review", body: "Add build or release checks and review exceptions with evidence rather than silently raising limits." }],
-    measurement: "Track Core Web Vitals, page weight, requests, script time, errors, conversion paths, and device-specific feedback. A fast empty page is not the goal; useful content must remain clear.",
-    nextStep: "Include the budget in design reviews, content guidance, integration approval, and post-launch maintenance so improvements survive future campaigns.",
-    resourceKeys: ["coreWebVitals", "pageSpeed", "wcag"],
+    metaDescription: "A performance budget a redesign can be held to: page-type targets for LCP, INP and CLS, resource limits, an exceptions log, and lab numbers from our own site.",
+    resourceKeys: ["coreWebVitals", "pageSpeed"],
+    updatedAt: "2026-12-15",
+    extraResources: [sources.webDevPerformanceBudgets, sources.webDevLabField, sources.searchConsoleCwvReport],
+    sections: [
+      {
+        heading: "Performance is easier to protect than to rescue",
+        blocks: [
+          "A redesign is when speed is usually lost: bigger photos, a background video, a second font, a chat widget, three new tracking tags. Each choice looks small in a design review. Together they produce a page that someone then has to optimize, often after launch, when changing the design is expensive.",
+          "A performance budget turns 'keep it fast' into numbers that the design, the content and every new tool have to fit inside, agreed before anyone opens a design file. This guide shows our own numbers, a template by page type, how to enforce it, and how to read lab and field data on a small site.",
+        ],
+      },
+      {
+        heading: "Our own numbers, and what changed",
+        blocks: [
+          "In December 2026 we reworked parts of this site with performance as the brief. The figures below are **lab data**: Lighthouse on the production site, median of three runs, 13 December 2026. They are not measurements from real visitors; this site has no field (Chrome UX Report) data yet.",
+          table({
+            caption: "Lighthouse lab results, mobile, 13 December 2026",
+            columns: ["Page", "Mobile performance score", "Mobile LCP (lab)", "Note"],
+            rows: [
+              ["Home page", "97", "2.28 s", "Desktop score 100"],
+              ["Blog index", "97, up from 77 before the changes", "2.30 s", "The one before-and-after figure we quote"],
+              ["Free website demo page", "95", "2.44 s", "Within the 2.5 s LCP target"],
+              ["Website maintenance service page", "92", "2.90 s", "Over the 2.5 s LCP target"],
+              ["A long local SEO guide", "91", "3.19 s", "Over the 2.5 s LCP target"],
+            ],
+            note: "Accessibility, best practices and SEO scored 100 on every page tested, and lab Cumulative Layout Shift was at most 0.034. Lab scores are diagnostics, not a promise of rankings.",
+          }),
+          "What changed, across two releases:",
+          ul([
+            "**Static heroes.** The home and blog heroes are written into the prerendered HTML, so the main image can paint before the JavaScript arrives.",
+            "**Video on demand.** Players download no video until pressed and prepare their sources only near the viewport; the hero loop waits until the page has loaded.",
+            "**Smaller posters on small screens.** Every video poster has 480, 720 and 960 pixel copies, and a test fails if one is missing.",
+            "**Less JavaScript.** The main JavaScript is 39% smaller, and the blog loads only the article being read rather than the whole library.",
+            "**Leaner CSS.** 359 unused CSS rules were removed.",
+            "**Lighter effects on weaker devices.** Cosmetic effects such as background blur are dropped on low-power devices; content and features are unchanged.",
+          ]),
+          "The useful lesson is in the last two rows of the table: even after the work, two of these pages miss the 2.5-second LCP target in the lab. A budget makes that visible instead of letting a good home-page score hide it.",
+        ],
+      },
+      {
+        heading: "A budget template by page type",
+        blocks: [
+          "Take metric targets from Google's published 'good' thresholds on [web.dev](https://web.dev/articles/vitals): LCP 2.5 seconds or less, INP 200 milliseconds or less and CLS 0.1 or less, at the 75th percentile of real visits. Take resource limits from your own measurements: start each at the lightest current page of that type, then tighten.",
+          table({
+            caption: "Performance budget by page type",
+            columns: ["Page type", "Metrics", "JavaScript", "Images", "Fonts", "Third-party scripts"],
+            rows: [
+              ["Home", "LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1", "No more than today; anything added means something removed", "One hero image, sized per screen and never lazy-loaded", "One or two self-hosted files with a matched fallback", "None before consent"],
+              ["Service page", "As home", "As home or less", "Hero plus a few supporting images, lazy-loaded below the fold", "As home", "None before consent; a booking tool only on a booking page"],
+              ["Article", "As home", "Only the article's own code", "Images at display size with width and height set", "As home", "None; video and other embeds load on click"],
+              ["Gallery or portfolio", "As home, watching CLS closely", "Viewer code loaded when first opened", "Grid-sized thumbnails; full size on demand", "As home", "None"],
+              ["Contact or booking", "As home; INP matters most", "Form and validation code only", "Minimal", "As home", "A scheduler or map here only, if at all"],
+            ],
+            note: "Kilobyte limits are yours to set from your baseline. web.dev's [Performance budgets 101](https://web.dev/articles/performance-budgets-101) explains quantity-based and user-centric budgets with worked examples.",
+          }),
+          "Write each line so anyone can check it. 'Service pages: one font file, no third-party script before consent, lab LCP at or under 2.5 seconds on the mobile profile' can be tested by a designer, a developer or the owner. 'Keep images small' cannot, so it will not survive the first deadline.",
+        ],
+      },
+      {
+        heading: "Enforce it: who checks, when, and what happens on a miss",
+        blocks: [
+          table({
+            caption: "Budget checkpoints",
+            columns: ["When", "Who", "Check"],
+            rows: [
+              ["Design review", "Designer and developer", "Count fonts, hero media and widgets against the budget before the design is approved"],
+              ["Before launch", "Developer", "Lighthouse on each page type, mobile, median of three runs; record the numbers"],
+              ["Any new tool or tag", "Business owner and developer", "Add it to the [third-party script inventory](/blog/third-party-script-audit-small-business) with an owner and a cost"],
+              ["Monthly after launch", "Whoever maintains the site", "Re-test two page types; check Search Console's Core Web Vitals report once it has data"],
+            ],
+          }),
+          "Misses go in an **exceptions log**: page, metric, measured value, reason, who approved it and a review date. 'Booking page loads the scheduler, lab LCP 2.8 s, accepted until the vendor's lighter embed is available, review in March' is a useful entry. 'Raised the limit', with no reason, is not.",
+          callout("Automated checks help, but people decide", "A build check can fail a release that adds too much JavaScript. It cannot decide whether a new video is worth its cost. The exceptions log is where that judgment is written down, so the next person can see why."),
+        ],
+      },
+      {
+        heading: "Lab data and field data, for a small site",
+        blocks: [
+          "Lab tools such as Lighthouse load a page once on a simulated device and network. Field data comes from real Chrome users and is what Google's Core Web Vitals assessment uses. web.dev explains [why the two can differ](https://web.dev/articles/lab-and-field-data-differences).",
+          ul([
+            "Small sites often have no field data at all. Until there are enough real visits, Search Console's Core Web Vitals report shows 'No data available'. That is where this site is today.",
+            "Without field data, use lab results as the gate, test on a real mid-range phone, and record numbers for the same pages each time so you can compare.",
+            "Lab results vary from run to run. Take the median of at least three runs with the same tool settings, as we did above, before deciding that a change helped or hurt.",
+            "When field data arrives, it wins: set the budget against the 75th percentile it reports.",
+            "Neither kind of score is a ranking promise. Speed helps visitors; it is one factor among many in search.",
+          ]),
+          "For the metrics themselves see [Core Web Vitals for small business websites](/blog/core-web-vitals-small-business-websites); for heavy images, the [image optimization guide](/blog/website-image-optimization-guide); for slow taps, [Interaction to Next Paint](/blog/interaction-to-next-paint-business-website); and for the wider project, the [website redesign checklist](/blog/website-redesign-checklist-small-business).",
+        ],
+      },
+      {
+        heading: "Building it into your project",
+        blocks: [
+          "Accessibility and performance improvements, including lighter images and fewer blocking scripts, are part of a [website redesign](/services/website-redesign) with MSPixelPulse; keeping the budget after launch belongs to [website maintenance](/services/website-maintenance). To see a fast direction for your site before you commit, request a [free website demo](/free-website-demo?ref=blog:website-performance-budget-before-redesign).",
+        ],
+        links: [
+          { label: "Website redesign", to: "/services/website-redesign" },
+          { label: "Website maintenance", to: "/services/website-maintenance" },
+        ],
+      },
+    ],
   },
   {
     slug: "interaction-to-next-paint-business-website",
@@ -1263,17 +1631,105 @@ const performancePosts = [
     category: "Core Web Vitals",
     pillar: "Performance & Care",
     tags: ["INP", "Website responsiveness", "JavaScript"],
-    readingTime: "8 min read",
-    excerpt: "Keep menus, filters, forms, galleries, consent tools, and booking widgets responsive by reducing long tasks and immediate main-thread work.",
-    seoTitle: "INP for Business Websites | Interaction Responsiveness",
-    metaDescription: "Improve Interaction to Next Paint for menus, filters, forms, galleries, consent tools, booking widgets, JavaScript tasks, rendering, and real user testing.",
-    openingHeading: "A page can load quickly and still feel slow when used",
-    challenge: "INP reflects the responsiveness of interactions across a visit. Heavy JavaScript, large renders, synchronous analytics, complex filters, and third-party widgets can delay the visual response after a tap or key press even when the first screen appeared quickly.",
-    priorities: ["Test real interactions on representative pages and mid-range mobile devices.", "Find long main-thread tasks around input, event handling, rendering, and third-party code.", "Provide immediate visual feedback without faking completion.", "Reduce unnecessary rerenders, split work, and defer non-critical processing."],
-    steps: [{ title: "Record slow interactions", body: "Measure menus, search, filters, forms, galleries, chat, booking, and consent states." }, { title: "Trace the blocking work", body: "Profile event handlers, scripts, layout, rendering, and network-dependent callbacks." }, { title: "Fix and protect", body: "Simplify the component, schedule work, reduce payload, and add interaction tests." }],
-    measurement: "Use field INP when available, lab interaction traces, long tasks, script time, error rate, and customer task completion. One fast button does not represent the whole visit.",
-    nextStep: "Set interaction budgets for shared components and review third-party updates because provider code can change without a website deployment.",
-    resourceKeys: ["coreWebVitals", "pageSpeed", "wcag"],
+    readingTime: "5 min read",
+    excerpt: "Find and fix slow taps on menus, filters, forms and consent banners: measuring INP without field data, its three phases, techniques from our own code, and a component checklist.",
+    seoTitle: "Improve INP: Fix Slow Taps on a Business Website",
+    metaDescription: "Find and fix slow taps on menus, filters, forms and cookie banners: measure INP without field data, learn its three phases and work through a checklist.",
+    resourceKeys: ["coreWebVitals", "pageSpeed"],
+    updatedAt: "2026-12-15",
+    extraResources: [sources.webDevInp, sources.webDevOptimizeInp, sources.devtoolsPerformance, sources.searchConsoleCwvReport],
+    sections: [
+      {
+        heading: "A page can load quickly and still feel slow when used",
+        blocks: [
+          "Interaction to Next Paint (INP) measures how long a page takes to show a visible response after a tap, click or key press. It is the Core Web Vital people notice without knowing its name: the menu that opens a beat late, the filter that freezes while you type, the Accept button that seems to do nothing.",
+          "This guide covers how to measure INP on a small site, where the delay comes from, techniques we use in our own code, and a checklist for the components most business sites have. The thresholds themselves are in our [Core Web Vitals guide](/blog/core-web-vitals-small-business-websites).",
+        ],
+      },
+      {
+        heading: "Measuring INP when you have no field data",
+        blocks: [
+          "INP is a field metric, collected from real visitors. web.dev notes that a page's INP is its longest interaction, ignoring outliers, so one slow menu can define the whole page. Many small sites do not have enough Chrome traffic for field data, so Search Console's [Core Web Vitals report](https://support.google.com/webmasters/answer/9205520?hl=en) shows 'No data available' and PageSpeed Insights shows lab results only. You can still find slow interactions yourself.",
+          steps([
+            {
+              title: "Use live metrics",
+              body: "Open Chrome DevTools and the Performance panel. The live metrics screen shows INP for your own clicks and taps as you use the page, and keeps a list of each interaction.",
+            },
+            {
+              title: "Slow your computer down",
+              body: "Turn on CPU throttling so a laptop behaves more like a mid-range phone. Slow interactions that hide on a fast machine will show.",
+            },
+            {
+              title: "Record one interaction",
+              body: "Start a recording, open the menu or apply a filter, then stop. Find it on the Interactions track and look at the long tasks beneath it.",
+            },
+            {
+              title: "Treat TBT as a hint",
+              body: "Lighthouse cannot press your buttons, but its Total Blocking Time shows how busy the main thread is while the page loads. web.dev describes TBT as a reasonable proxy for INP, not a substitute.",
+            },
+            { title: "Try a real phone", body: "A mid-range Android phone on mobile data is a better judge than any emulator." },
+          ]),
+          "Write down each slow interaction: the page, the control, the device and which phase took longest. That note is what you test against after the fix.",
+        ],
+      },
+      {
+        heading: "The three parts of every interaction",
+        blocks: [
+          "web.dev's [INP article](https://web.dev/articles/inp) splits each interaction into three phases. Knowing which phase is slow tells you where to look.",
+          table({
+            caption: "INP phases, common causes and fixes",
+            columns: ["Phase", "What is happening", "Common cause on business sites", "Typical fix"],
+            rows: [
+              ["Input delay", "The tap waits because the main thread is busy with something else", "Analytics, chat or plugin scripts still starting up; a page doing heavy work just after load", "Load fewer scripts, later; break long start-up work into smaller pieces"],
+              ["Processing duration", "Your event handlers run", "A filter recalculating and redrawing a long list on every keystroke; a form validating everything at once", "Do less in the handler, update what the visitor sees first, defer the rest"],
+              ["Presentation delay", "The browser works out the layout and paints the new frame", "Opening a menu that makes the whole page re-layout; very large pages", "Smaller pages, simpler layout changes, animations that only move or fade elements"],
+            ],
+            note: "web.dev's [Optimize INP guide](https://web.dev/articles/optimize-inp) recommends yielding to the main thread after the visible update, so the screen responds before non-urgent work runs.",
+          }),
+          h3("A worked example: a service filter"),
+          "Say a service page lists a few dozen treatments with category buttons, and tapping 'Facials' feels sticky. A trace shows one long task under the tap: the handler filters the list, redraws every card and sends an analytics event before the browser can paint. The fix, in order: show the button as pressed and the filtered cards first, send the analytics event after yielding, and if the list is long, show fewer cards at once with a 'Show more' button.",
+        ],
+      },
+      {
+        heading: "Techniques from this site's code",
+        blocks: [
+          ul([
+            "**Search that keeps up with typing.** The guide library on our blog uses React's useDeferredValue for its search box. The field updates the moment you type, and the filtered list catches up a moment later instead of blocking each keystroke.",
+            "**Non-essential sections load when the browser is idle.** On the home and service pages, below-the-fold sections wait until about a second and a half after the page has loaded and the browser is idle, or until the first scroll, so their code is not competing with a visitor's first taps.",
+            "**Video work kept off the critical moment.** The hero video is attached in an idle callback after load, and other players and below-the-fold extras attach only when an IntersectionObserver reports them near the viewport.",
+            "**No analytics before consent.** The analytics script loads only after 'Accept analytics', so it is not competing with the banner itself; the [privacy-friendly analytics guide](/blog/privacy-friendly-analytics-cookie-consent-canada) explains the setup.",
+            "**Less JavaScript overall.** Our main JavaScript is 39% smaller after recent work, and the blog loads only the article being read; the [performance budget guide](/blog/website-performance-budget-before-redesign) has the details.",
+          ]),
+        ],
+      },
+      {
+        heading: "A component checklist",
+        blocks: [
+          checklist([
+            "**Mobile menu:** a visible change on the first tap, no re-layout of the whole page when it opens, and focus moved into the menu. The [keyboard-accessible menu checklist](/blog/keyboard-accessible-mobile-menu-checklist) covers the rest.",
+            "**Filters and search:** the input responds at once and results follow; long lists are paged or shortened.",
+            "**Accordions and FAQs:** the answers are already in the page, so opening one is a style change, not a download.",
+            "**Consent banner:** both choices respond instantly, and anything loaded after 'Accept' starts after the banner has closed.",
+            "**Forms:** validate the field that changed, not the whole form on every keystroke, and show 'Sending…' immediately on submit.",
+            "**Booking widget:** loaded on the booking page only; if it stays sluggish, link to the vendor's booking page instead.",
+            "**Chat widget:** the full widget loads on the first tap of a chat button, not on every page view.",
+          ], "Check each component with throttling on"),
+          h3("WordPress sites"),
+          "On WordPress, slow interactions usually come from page-builder scripts and plugins that run on every page: sliders, animation libraries, pop-ups and several analytics tools at once. Record an interaction, look for plugin files among the long tasks, then use the [WordPress plugin audit](/blog/wordpress-plugin-audit-small-business) and the [third-party script audit](/blog/third-party-script-audit-small-business) to decide what stays.",
+          "Content that jumps while it loads is a different metric with its own fixes; see the [Cumulative Layout Shift checklist](/blog/cumulative-layout-shift-small-business-site).",
+        ],
+      },
+      {
+        heading: "Getting slow taps fixed",
+        blocks: [
+          "Reworking interactive components in custom code is part of [React development](/services/react-development) with MSPixelPulse. On an existing site, tracing and fixing slow interactions fits within [website maintenance](/services/website-maintenance) at $25 CAD per approved hour. To see a fast, responsive direction for your business first, request a [free website demo](/free-website-demo?ref=blog:interaction-to-next-paint-business-website).",
+        ],
+        links: [
+          { label: "React development", to: "/services/react-development" },
+          { label: "Website maintenance", to: "/services/website-maintenance" },
+        ],
+      },
+    ],
   },
   {
     slug: "cumulative-layout-shift-small-business-site",
@@ -1299,17 +1755,132 @@ const performancePosts = [
     category: "Performance Audit",
     pillar: "Performance & Care",
     tags: ["Third-party scripts", "Website performance", "Privacy"],
-    readingTime: "9 min read",
-    excerpt: "Inventory analytics, chat, maps, reviews, video, booking, ads, and social embeds; measure value, speed, privacy, accessibility, ownership, and fallback.",
-    seoTitle: "Third-Party Script Audit for Small Business Websites",
-    metaDescription: "Audit website analytics, chat, maps, reviews, video, booking, ads, and social scripts for purpose, owner, speed, privacy, accessibility, errors, and fallback.",
-    openingHeading: "Every external script adds cost and another dependency",
-    challenge: "A script may provide useful measurement or customer functionality, but it can also add network requests, JavaScript work, tracking, layout shifts, accessibility barriers, and provider outages. Old tags often remain after their campaign or owner has disappeared.",
-    priorities: ["Record every script, provider, owner, purpose, page, data flow, and renewal.", "Measure loading, main-thread time, errors, layout impact, and consent behaviour.", "Check keyboard, screen reader, mobile, reduced-motion, and fallback experiences.", "Remove duplicates and tools without a current business owner or measurable purpose."],
-    steps: [{ title: "Build the inventory", body: "Review source, tag manager, browser requests, embeds, plugins, and platform settings." }, { title: "Test cost and value", body: "Compare performance, privacy, accessibility, reliability, and customer outcomes." }, { title: "Load deliberately", body: "Defer, lazy-load, click-load, scope, replace, or remove based on evidence." }],
-    measurement: "Track request count, bytes, main-thread time, Core Web Vitals, errors, consent state, tool interactions, completed tasks, and fallback use. Re-audit after vendor updates.",
-    nextStep: "Require an owner, purpose, expiry or review date, privacy assessment, and rollback plan before introducing another third-party tag.",
-    resourceKeys: ["coreWebVitals", "privacyCanada", "wcag"],
+    readingTime: "5 min read",
+    excerpt: "A third-party script inventory you can finish in an afternoon, a lean example from this site, lighter alternatives for common widgets, and a safe way to remove what you do not need.",
+    seoTitle: "Third-Party Script Audit for a Faster Business Site",
+    metaDescription: "Inventory every third-party script on your site in an afternoon: a template, lighter options for maps, video and chat, and how to measure and remove safely.",
+    resourceKeys: ["coreWebVitals", "pageSpeed", "privacyCanada"],
+    updatedAt: "2026-12-15",
+    extraResources: [sources.webDevThirdParty, sources.devtoolsNetwork, sources.devtoolsPerformance],
+    sections: [
+      {
+        heading: "Every outside script is a decision someone made once",
+        blocks: [
+          "Analytics, a chat widget, a map, a review badge, an embedded video, a booking tool: each was added for a reason, often by someone who has since moved on. Each one adds downloads, work for the visitor's phone, and another company receiving information about your visitors. Over a few years they pile up, and nobody is sure which ones still matter.",
+          "This guide gives you an inventory you can finish in an afternoon, a lean example to compare against, lighter alternatives for the usual widgets, the free tools that show what each script costs, and a removal procedure with a way back.",
+        ],
+      },
+      {
+        heading: "A lean example: what this site loads",
+        blocks: [
+          "We checked the raw HTML of the MSPixelPulse home page on 15 December 2026, which is what the server sends before any JavaScript runs.",
+          ul([
+            "**One script file, from our own domain.** The page loads a single module script from mspixelpulse.com. The only other script tags are a few inline lines that apply the saved light or dark theme before the page paints, and a block of structured data, which browsers do not run.",
+            "**Self-hosted fonts.** The typeface is one variable font file served from our own domain, with a size-matched system font standing in while it loads. No font service is contacted.",
+            "**No tag manager container.** Google Analytics 4 is the only third-party script, and it is added only after a visitor accepts analytics; our [privacy-friendly analytics guide](/blog/privacy-friendly-analytics-cookie-consent-canada) explains how.",
+            "**Self-hosted video.** Video files are served from our own domain. Click-to-play players download no video until pressed, and the decorative hero loop waits until the page has loaded.",
+            "**A linked scheduler.** Our booking links open a hosted scheduler in a new tab, so its scripts never run on our pages.",
+          ]),
+          "The point is not that every site should look like this. It is that each item has an owner and a reason, which is what the inventory below is for.",
+        ],
+      },
+      {
+        heading: "The inventory template",
+        blocks: [
+          "Open a spreadsheet with these columns and add one row for each script or embed, including anything a plugin or tag manager adds.",
+          table({
+            caption: "Third-party script inventory columns",
+            columns: ["Column", "What to write", "Example entry"],
+            rows: [
+              ["Script", "Its name as it appears in the Network panel", "Chat widget loader"],
+              ["Provider", "The company behind it", "The chat vendor"],
+              ["Purpose", "The customer task or business question it serves", "Answer pre-sales questions after hours"],
+              ["Business owner", "The person who decides whether it stays", "Office manager"],
+              ["Pages", "Where it loads; 'every page' is a warning sign", "Every page"],
+              ["Data sent", "What leaves the visitor's browser", "Page address, device details, chat messages"],
+              ["Consent category", "Essential, functional, analytics or advertising", "Functional"],
+              ["Loading strategy", "Blocking, async, deferred, on interaction or after consent", "Async on every page view"],
+              ["Cost", "Transfer size and main-thread time, from DevTools", "Measured on the home page with mobile throttling"],
+              ["Review date", "When someone next checks it still earns its place", "Next spring"],
+              ["Removal plan", "What replaces it and how to put it back", "A 'Chat with us' link; re-enable in plugin settings"],
+            ],
+          }),
+          checklist([
+            "View the page source and search for script tags and iframes.",
+            "Open the Network panel with the third-party filter on (see below).",
+            "List the tags in your tag manager, if you use one.",
+            "Check plugin and app lists in WordPress, Shopify or your site builder.",
+            "Look for embeds pasted into page content: maps, video, forms and review badges.",
+          ], "Where to find them"),
+        ],
+      },
+      {
+        heading: "Lighter alternatives for common scripts",
+        blocks: [
+          table({
+            caption: "Common widgets, lighter alternatives and the trade-off",
+            columns: ["Script", "Lighter alternative", "Trade-off"],
+            rows: [
+              ["Map embed", "A static map image or a clear address block, linking to the map service", "No pan or zoom on your page; one tap opens the full map app"],
+              ["Embedded video player", "A poster image with a play button that loads the player only when pressed", "The first play takes a moment longer; you need a good poster"],
+              ["Chat widget", "A 'Chat with us' button that loads the widget only when tapped", "Automatic pop-up greetings stop, which many visitors will not miss"],
+              ["Review widget", "A few short, genuine reviews quoted as text, with a link to the full profile", "Not live; someone updates the quotes, and each must be real and attributed"],
+              ["Social media feed", "Links to your profiles, or a few chosen posts as images", "Not automatic, but feeds rarely help a visitor decide"],
+              ["Several analytics or heatmap tools", "One analytics tool, set up well", "Fewer dashboards; usually no decision is lost"],
+            ],
+            note: "For whatever remains, load it only on the pages that need it, after consent where consent is needed, and with async or defer so it does not hold up the page, as web.dev's guide to [efficiently loading third-party JavaScript](https://web.dev/articles/efficiently-load-third-party-javascript) recommends.",
+          }),
+        ],
+      },
+      {
+        heading: "Measure the cost with free tools",
+        blocks: [
+          steps([
+            {
+              title: "Network panel",
+              body: "Open Chrome DevTools, tick 'Disable cache' and reload. Under More filters, choose 3rd-party requests to see only requests to other origins, then note each provider and its transfer size.",
+            },
+            {
+              title: "Performance panel",
+              body: "Record a page load with CPU throttling on. The Summary tab's 1st / 3rd party table lists transfer size and main-thread time by company, and 'Dim 3rd parties' makes your own code easier to separate.",
+            },
+            {
+              title: "PageSpeed Insights",
+              body: "Test the page on [PageSpeed Insights](https://pagespeed.web.dev/). Its lab diagnostics include third-party code, and if the site has enough Chrome visitors it also shows real-user data.",
+            },
+            {
+              title: "Test without it",
+              body: "Use request blocking in DevTools to block the script's domain and reload. If the page still does everything customers need, you have a removal candidate.",
+            },
+          ]),
+          "Two related guides go further: what slow scripts do to taps and clicks is covered in [Interaction to Next Paint for business websites](/blog/interaction-to-next-paint-business-website), and how to set limits before a redesign adds more in [a performance budget before the redesign](/blog/website-performance-budget-before-redesign).",
+        ],
+      },
+      {
+        heading: "Remove safely, with a way back",
+        blocks: [
+          ol([
+            "Confirm with the business owner on the inventory that nothing depends on the script: a report, an ad conversion, a staff workflow.",
+            "Record exactly how to restore it: the tag, the plugin and version, or the setting, plus a backup if the platform allows it.",
+            "Remove it on a staging copy first, or during a quiet period with someone watching.",
+            "Check forms, booking, checkout and the cookie banner on a phone and a desktop.",
+            "Watch for a week: errors, gaps in reports someone relies on, customer questions.",
+            "Update the inventory with the date and who approved it. If you need to roll back, step 2 tells you how.",
+          ]),
+          "Fewer outside sources also make your [security headers](/blog/website-security-headers-form-spam-basics) simpler, because a content security policy has fewer domains to allow. And every script that receives visitor data is a disclosure to another organization, which is why the Privacy Commissioner's [guidance for businesses](https://www.priv.gc.ca/en/privacy-topics/privacy-for-businesses/) belongs in the review.",
+        ],
+      },
+      {
+        heading: "Getting help",
+        blocks: [
+          "A script review fits inside [website maintenance](/services/website-maintenance) speed work, billed at $25 CAD per approved hour. If the site is due for a rebuild, the inventory becomes part of the plan for a [website redesign](/services/website-redesign). To see a lighter direction for your own site first, request a [free website demo](/free-website-demo?ref=blog:third-party-script-audit-small-business).",
+        ],
+        links: [
+          { label: "Website maintenance", to: "/services/website-maintenance" },
+          { label: "Website redesign", to: "/services/website-redesign" },
+        ],
+      },
+    ],
   },
   {
     slug: "wordpress-plugin-audit-small-business",
@@ -1336,22 +1907,136 @@ const performancePosts = [
     category: "Recovery Planning",
     pillar: "Performance & Care",
     tags: ["Website backups", "Disaster recovery", "Small business"],
-    readingTime: "9 min read",
-    excerpt: "Back up the right files, databases, configuration, domains, and provider access; store copies separately; test restoration; and define recovery ownership.",
-    seoTitle: "Website Backup and Recovery Plan for Small Business",
-    metaDescription: "Build a website backup and recovery plan for files, databases, configuration, provider access, retention, offsite copies, restore tests, and owners.",
-    openingHeading: "A backup is valuable only when it can restore the service",
-    challenge: "A hosting snapshot may not include domain control, email configuration, third-party data, environment settings, uploads, or the credentials needed during an incident. Recovery planning starts by defining what must be restored and how quickly.",
-    priorities: ["Inventory website code, database, uploads, configuration, DNS, certificates, integrations, and provider access.", "Choose backup frequency and retention based on how often critical data changes.", "Keep protected copies separate from the production account or failure domain.", "Test documented restoration to a safe environment on a schedule."],
-    steps: [{ title: "Define recovery needs", body: "Set acceptable data loss, downtime, business priorities, contacts, and dependencies." }, { title: "Automate protected copies", body: "Back up required components, encrypt appropriately, monitor failures, and restrict access." }, { title: "Run a restore exercise", body: "Recover to a controlled environment, verify functionality and data, then update the runbook." }],
-    measurement: "Track successful backups, failed jobs, restore test results, recovery time, recovery point, access changes, retention, and unresolved dependencies. Do not label a plan tested based only on a dashboard checkmark.",
-    nextStep: "Store the recovery runbook and emergency contacts where authorized staff can reach them even if the website or primary account is unavailable.",
+    readingTime: "7 min read",
+    excerpt: "What to back up on WordPress, WooCommerce, Moodle and static sites, how to set recovery targets, a 30-minute restore drill, and the accounts and privacy duties that come with backups.",
+    seoTitle: "Small Business Website Backup and Recovery Plan",
+    metaDescription: "A backup plan by platform (WordPress, WooCommerce, Moodle, static sites), recovery targets in plain words, and a 30-minute drill that proves a restore works.",
     resourceKeys: ["webSecurity", "privacyCanada"],
-    journeyLinks: [
-      { label: "Website maintenance and support from MSPixelPulse", to: "/services/website-maintenance" },
-      { label: "See the published maintenance rate", to: "/pricing" },
-    ],
     finalCta: maintenanceQuoteCta("website-backup-recovery-plan-small-business"),
+    updatedAt: "2026-12-15",
+    extraResources: [sources.wordpressUpdating, sources.wordpressBackups, sources.moodleSiteBackup, sources.opcBreach],
+    sections: [
+      {
+        heading: "A backup is only real once you have restored it",
+        blocks: [
+          "Most small businesses have some kind of backup. Fewer know what it contains, where it is kept, who can reach it, or whether it has ever been restored. When something breaks (a failed update, a compromised plugin, a hosting problem, an accidental delete), those are the questions that decide whether you are back in an hour or rebuilding from memory.",
+          "This guide covers what to back up on each platform, recovery targets in plain words, a 30-minute restore drill, the accounts you need to control, and the privacy duties of keeping copies of customer data.",
+        ],
+      },
+      {
+        heading: "What to back up, platform by platform",
+        blocks: [
+          table({
+            caption: "Backup plan by platform",
+            columns: ["Platform", "What to back up", "How often", "Where", "Restore test"],
+            rows: [
+              ["WordPress", "The database (pages, posts, settings, users) and the files: uploads, themes, plugins and the configuration file, stored securely", "As often as content changes, and always before an update, as WordPress's own documentation advises", "Outside the hosting account, in storage the business controls", "Restore to a staging copy; check pages, media, forms and admin sign-in"],
+              ["WooCommerce", "Everything a WordPress site needs, with extra attention to the database, where orders, customers and stock change all day", "Database more often than files, matched to how many orders you could re-enter by hand; always before updates", "As for WordPress, plus your payment provider's own records", "Restore to staging, check the latest orders are present, place a test order"],
+              ["Moodle", "Three parts together: the database, the data directory of uploaded files, and the code with its plugins. Course backups are a useful extra, not a replacement", "Database and data directory at the same time so they match; always before an upgrade", "Off the server, with access limited to the people who restore", "Restore to a test site; open a course, a quiz and a recent submission"],
+              ["Static or Git-deployed site", "The repository covers code and anything committed to it. Back up what lives elsewhere: form submissions, CMS content, media storage, environment settings", "Code with every commit; other data on its own schedule", "The Git host plus a second copy; exports from each data service", "Redeploy an earlier version to a preview; export and re-import a sample of records"],
+            ],
+            note: "A host's own snapshots are useful, but they usually sit with the same provider and account as the site. Keep at least one copy that a hosting problem or a locked account cannot reach.",
+          }),
+          h3("Two examples from our own work"),
+          ul([
+            "**A Moodle platform.** For the [Nexus Education LMS](/projects/nexus-education-private-school-lms), a client project, MSPixelPulse keeps a version-controlled Moodle 4.5 LTS codebase and Docker Compose environment with backup and restore scripts. A backup produces a database dump, archives of the application and file storage, a redacted copy of the configuration, a manifest and SHA-256 checksums, and restore refuses to run without an explicit confirmation.",
+            "**A static site.** This website is the Git-deployed case: its code is in a repository and an earlier version can be redeployed. The inquiries it collects, though, are stored by a separate back-end service, so rolling back the code restores nothing about leads. A plan for a site like this has to name both.",
+          ]),
+        ],
+      },
+      {
+        heading: "Recovery point and recovery time, in plain words",
+        blocks: [
+          "Two questions shape the whole plan. **Recovery point**: how much recent work could you afford to lose? If the last good backup is from last night, anything since (orders, form entries, edits) is gone. **Recovery time**: how long can the site be down before it really hurts? An hour, a day, a week?",
+          table({
+            caption: "Recovery worksheet",
+            columns: ["Question", "Example answer for a small service business", "Your answer"],
+            rows: [
+              ["What changes on the site, and how often?", "A blog post each week; contact form entries most days", "Fill in"],
+              ["How much of that could we lose without serious harm?", "A day of form entries, because each one is also emailed to us", "Fill in"],
+              ["So, the longest gap allowed between backups (recovery point)", "24 hours", "Fill in"],
+              ["How long can the site be down?", "Half a working day", "Fill in"],
+              ["So, who restores it, and by when (recovery time)?", "Our developer, the same business day", "Fill in"],
+              ["Where is the runbook if the website and email are both down?", "A printed copy, plus a shared folder outside the website's hosting", "Fill in"],
+            ],
+            note: "An online store answers differently: if orders arrive around the clock, a day-old backup can mean re-entering a day of orders by hand.",
+          }),
+        ],
+      },
+      {
+        heading: "A 30-minute restore drill",
+        blocks: [
+          "Run this every few months, and after any change of host, backup tool or developer. Use a staging site or a local copy, never the live site.",
+          steps([
+            {
+              title: "Minutes 0–5: find the backup",
+              body: "Locate the latest backup without being told where it is. If that takes more than five minutes, write it down; it is your first finding.",
+            },
+            {
+              title: "Minutes 5–15: restore somewhere safe",
+              body: "Restore the database and files (or Moodle's data directory) to staging. Stop the copy from sending email and from being indexed, so customers are not contacted twice and search engines do not find it.",
+            },
+            {
+              title: "Minutes 15–25: check that it works",
+              body: "Open the home page, a service page and a recent post; sign in to the admin; submit the contact form. For a store, find the latest order. For Moodle, open a course and a recent submission.",
+            },
+            {
+              title: "Minutes 25–30: record the result",
+              body: "Note the backup's date, how long the restore took, what was missing and who did it. A dashboard tick saying 'backup complete' is not a test.",
+            },
+          ]),
+          callout("If the drill fails", "That is the point of running it. Fix the gap (a missing folder, an expired login, a backup that left out the database) and run the drill again before calling the plan tested."),
+        ],
+      },
+      {
+        heading: "Who holds what",
+        blocks: [
+          "Backups do not help if nobody can sign in to use them. Keep a short, private record of each account the site depends on.",
+          table({
+            caption: "Accounts to record in the recovery plan",
+            columns: ["Account", "Why it matters in an incident", "What to record"],
+            rows: [
+              ["Domain registrar", "Without it you cannot point the domain at a restored site", "Account owner (a business address, not a personal one), renewal date, two-factor method"],
+              ["DNS", "Often at the registrar, sometimes elsewhere; needed to move hosts", "Provider and who can edit records"],
+              ["Hosting", "Where the live site, and often the backups, sit", "Account owner, backup settings, support contact"],
+              ["Business email", "Password resets for everything else arrive here", "Provider, administrator accounts, recovery method"],
+              ["Backup storage", "The copy that survives a hosting problem", "Location, who can access it, how long copies are kept"],
+            ],
+          }),
+          "Our [domain, DNS and business email ownership checklist](/blog/domain-dns-email-ownership-checklist) goes through each account in more detail.",
+        ],
+      },
+      {
+        heading: "What MSPixelPulse does before any update",
+        blocks: [
+          "On [website maintenance](/services/website-maintenance) work, updates are applied only after a backup is confirmed, and key pages and forms are checked afterwards. If an update causes a problem, the site can be restored from that backup while the cause is investigated. The routine includes a backup confirmation: checking that backups are running, where they are stored, and that one can be restored.",
+          "If your site was built elsewhere, the first approved task is a baseline: what platform it runs on, who holds the hosting and domain, whether backups exist, and what is out of date. [WordPress projects](/services/wordpress-development) include confirmation that backups exist and can be restored, and [Moodle work](/services/moodle-lms-development) includes a tested backup and restore routine with an administrator guide.",
+          "Custom systems such as [client portals](/services/client-portal-development) keep their most valuable information in a database, so their plan should name that database, its backup schedule and the person who can restore it.",
+        ],
+      },
+      {
+        heading: "Personal information lives in your backups too",
+        blocks: [
+          "A backup holds everything the live site holds: customer names, emails, order histories, student records. The privacy duties travel with it.",
+          ul([
+            "**Retention.** Deleting a record from the live site does not remove it from last month's backup. Decide how long backups are kept, and make sure your privacy policy is consistent with it.",
+            "**Access and encryption.** The Canadian Centre for Cyber Security's [baseline controls](https://www.cyber.gc.ca/en/guidance/baseline-cyber-security-controls-small-and-medium-organizations) recommend storing backups encrypted, limiting access to the people who test and run restores, and keeping a copy offsite.",
+            "**Breaches.** A lost or exposed backup is a privacy breach like any other. Under PIPEDA, organizations must report breaches that pose a real risk of significant harm to the Privacy Commissioner, notify the people affected, and keep a record of every breach for two years ([OPC guidance](https://www.priv.gc.ca/en/privacy-topics/privacy-for-businesses/privacy-breaches-at-your-business/gd_pb_201810/)).",
+            "**Fewer reasons to restore.** Keeping software current reduces the chance you will need a restore at all; see WordPress's [Updating WordPress](https://developer.wordpress.org/advanced-administration/upgrade/upgrading/) guidance and our notes on [security headers and form spam](/blog/website-security-headers-form-spam-basics).",
+          ]),
+        ],
+      },
+      {
+        heading: "Next steps",
+        blocks: [
+          "For the routine this plan sits inside, read [website maintenance for small businesses](/blog/website-maintenance-small-businesses). If you would like someone to check your backups and run the first drill with you, MSPixelPulse maintenance is billed at $25 CAD per approved hour, with no monthly contract. Planning a new site instead? A [free website demo](/free-website-demo?ref=blog:website-backup-recovery-plan-small-business) is the place to start.",
+        ],
+        links: [
+          { label: "Website maintenance and support from MSPixelPulse", to: "/services/website-maintenance" },
+          { label: "See the published maintenance rate", to: "/pricing" },
+        ],
+      },
+    ],
   },
   {
     slug: "domain-dns-email-ownership-checklist",
@@ -1856,17 +2541,111 @@ const trustPosts = [
     category: "Privacy UX",
     pillar: "Content & Brand",
     tags: ["Cookie consent", "Website analytics", "Canada privacy"],
-    readingTime: "9 min read",
-    excerpt: "Map data and purposes, minimize collection, configure consent-aware dispatch, keep choices balanced, document vendors, and verify behaviour in every consent state.",
-    seoTitle: "Website Analytics Cookie Consent Canada Guide",
-    metaDescription: "Plan privacy-friendly analytics and cookie consent in Canada with purpose mapping, minimization, balanced choices, vendor review, testing, and documentation.",
-    openingHeading: "A banner is only one part of the privacy system",
-    challenge: "A website can display consent choices while analytics or advertising tags fire before the decision, store unnecessary data, or ignore a later withdrawal. The business needs to understand what is collected, why, where it goes, and how each choice changes behaviour.",
-    priorities: ["Confirm current Canadian privacy and consent obligations with qualified advice.", "Inventory cookies, storage, pixels, scripts, vendors, purposes, retention, and access.", "Use clear, balanced accept, reject, and preference choices without dark patterns.", "Gate non-essential dispatch and test initial, accepted, rejected, changed, and expired states."],
-    steps: [{ title: "Map the data", body: "Document every analytics and marketing event from collection through provider and reporting access." }, { title: "Design the controls", body: "Write plain-language purposes, persist choices, support withdrawal, and preserve essential site function." }, { title: "Verify technically", body: "Inspect browser storage and requests in each consent state and after navigation or reload." }],
-    measurement: "Review consent choices, tag behaviour, configuration drift, complaints, data quality, and whether reports still answer necessary business questions. A collection response does not prove the event appears in every analytics report.",
-    nextStep: "Reduce the measurement plan to events tied to real customer journeys and remove tags that no longer support a defined decision.",
-    resourceKeys: ["privacyCanada", "wcag", "waiForms"],
+    readingTime: "6 min read",
+    excerpt: "Consent-first analytics on a small Canadian website: how this site does it, how to test yours in four consent states, and which storage needs permission.",
+    seoTitle: "Cookie Consent and Privacy-Friendly Analytics in Canada",
+    metaDescription: "Load analytics only after consent on a small Canadian website: a worked example, a four-state DevTools test, safe event design and a storage decision table.",
+    resourceKeys: ["privacyCanada"],
+    updatedAt: "2026-12-15",
+    extraResources: [sources.opcConsent, sources.opcPipedaBrief, sources.ga4Pii, sources.devtoolsNetwork],
+    sections: [
+      {
+        heading: "A banner is only one part of the privacy system",
+        blocks: [
+          "A cookie banner is easy to add and easy to get wrong. The common failure is not the wording; it is that analytics or advertising tags load before anyone has chosen, or keep running after someone says no. A banner that changes nothing in the browser is decoration.",
+          "This guide shows how this website handles consent, how to test your own site in four states with nothing more than your browser's developer tools, how to design events that do not collect personal information, and how to decide which kinds of storage need permission. It is practical guidance, not legal advice.",
+        ],
+      },
+      {
+        heading: "How this site does it",
+        blocks: [
+          "This website measures visits with Google Analytics 4. Here is what happens in the browser, as written in the site's public code:",
+          ul([
+            "**Nothing from Google loads until 'Accept analytics'.** The Google Analytics 4 script is created and added to the page only after a visitor grants analytics consent. Before that there is no tag manager container, no analytics script and no analytics cookie.",
+            "**Two plain choices, side by side.** The banner shows 'Essential only' and 'Accept analytics' on its first screen, at the same size and weight, with a 'Cookie details' link. Closing it with the X counts as essential only.",
+            "**Advertising stays off, even after acceptance.** Consent signals for ad storage, ad user data and ad personalization are always sent as denied, and Google signals and ad personalization are switched off in the configuration.",
+            "**Private areas are never tracked.** Sign-in, registration and account portal pages are excluded whatever the visitor chose.",
+            "**Page addresses are trimmed.** Before an address is sent, it is reduced to the path plus recognised campaign and ad-click parameters. Values that look like an email address or phone number are dropped, and the same check runs on every event parameter.",
+            "**The choice can be changed.** 'Cookie preferences' in the footer reopens the banner. Switching from accepted to essential only reloads the page, so the analytics script is gone rather than paused.",
+          ]),
+          callout("What is stored either way", "The choice itself is kept in the browser's local storage, so the banner does not return on every page. The site also keeps a first-party session entry noting the first page and traffic source of the visit. It holds no personal data and is sent to us only if the visitor submits a form."),
+        ],
+      },
+      {
+        heading: "Test your site in four consent states",
+        blocks: [
+          "Open a private browser window and its developer tools (F12, or Cmd+Option+I on a Mac). Use the Network panel with 'Preserve log' ticked, and the Application panel (Storage in Firefox) to see cookies and local storage. Then work through each state:",
+          table({
+            caption: "Four-state consent test",
+            columns: ["State", "How to get there", "Network panel: expect", "Storage: expect"],
+            rows: [
+              ["Unset (first visit)", "A fresh private window, with the banner showing", "No requests to analytics or ad domains; filter for 'google', 'facebook' and any other tool you use to be sure", "No analytics cookies (for Google Analytics they start with _ga)"],
+              ["Essential only", "Choose the essential option, then visit three pages", "Still no analytics or ad requests, on any page", "The saved choice and genuinely essential items only"],
+              ["Granted", "Accept analytics, then visit three pages", "The analytics script loads once, then a page-view request on each page", "Analytics cookies appear"],
+              ["Changed later", "Reopen preferences and switch to essential only", "No analytics requests after the change, including after the next page", "The choice is updated; older analytics cookies may remain until they expire unless your site removes them"],
+            ],
+            note: "Make sure your cookie notice describes what really happens in the last row. Repeat the essential and granted tests on a phone, because mobile layouts sometimes use a different banner.",
+          }),
+          checklist([
+            "Reload after each choice. A choice that does not survive a reload is not a choice.",
+            "Submit a test form in the essential-only state. Forms must work without analytics.",
+            "Visit pages with maps, videos or booking widgets. Embeds can set their own cookies regardless of your banner.",
+            "Check that the banner can be reached and used with a keyboard, and that its buttons are announced by a screen reader.",
+          ], "While you are in there"),
+        ],
+      },
+      {
+        heading: "Record what happened, not what was written",
+        blocks: [
+          "Useful analytics answer business questions: which pages lead to inquiries, which campaigns bring people who get in touch. None of that needs a name. Google's [policy on personally identifiable information](https://support.google.com/analytics/answer/6366371?hl=en) forbids sending names, emails or phone numbers to Analytics, and warns that they leak in through page addresses, page titles and form fields.",
+          ul([
+            "Name events after actions: form sent, phone number tapped, booking button pressed.",
+            "Send the type of form and where it was, never its contents. On this site the lead event carries only the lead type and the form it came from.",
+            "Count a conversion only after your server confirms it. [Website form to CRM lead routing](/blog/website-form-crm-lead-routing) explains why.",
+            "Never put personal details in an address, such as a thank-you page URL that includes the visitor's email.",
+            "Keep the list short. Each event should answer a question someone will actually ask.",
+          ]),
+          table({
+            caption: "Safer event design",
+            columns: ["Instead of", "Send"],
+            rows: [
+              ["A form event containing the message text", "A lead event with only the type of request, such as a quote request"],
+              ["A page view of a thank-you address containing the visitor's email", "A page view of the plain thank-you address"],
+              ["A click event that records the phone number dialled", "A phone-tap event with the page it happened on"],
+            ],
+          }),
+        ],
+      },
+      {
+        heading: "Which storage needs permission?",
+        blocks: [
+          table({
+            caption: "Essential, analytics and advertising storage",
+            columns: ["Category", "Examples", "Cautious default for a small site", "Watch out for"],
+            rows: [
+              ["Essential", "Sign-in sessions, security tokens, a shopping cart, the saved cookie choice, a theme preference", "No opt-in needed; describe it in your cookie notice", "Calling something essential because it is convenient"],
+              ["Analytics", "Google Analytics 4, privacy-focused analytics tools, heatmaps, session recordings", "Off until the visitor opts in", "Session recordings can capture what people type; treat them as higher risk"],
+              ["Advertising", "Ad pixels, remarketing tags, ad conversion linking", "A separate opt-in, never bundled into 'analytics'", "Ad platforms can combine data across many sites"],
+            ],
+            note: "This table describes a cautious default, not a legal threshold.",
+          }),
+          "Canada's federal private-sector privacy law, PIPEDA, rests on consent and on limiting collection to identified purposes; the Privacy Commissioner's [PIPEDA in brief](https://www.priv.gc.ca/en/privacy-topics/privacy-laws-in-canada/the-personal-information-protection-and-electronic-documents-act-pipeda/pipeda_brief/) explains which organizations it covers, and notes that Alberta, British Columbia and Quebec have their own private-sector laws. The Commissioner's [guidelines for meaningful consent](https://www.priv.gc.ca/en/privacy-topics/privacy-for-businesses/appropriate-handling-of-personal-information/collecting-personal-information-and-consent/consent/gl_omc_201805/) describe what makes consent count: key information up front, in plain language, with real choices.",
+          callout("Not legal advice", "Your obligations depend on your province, your sector and what you collect. Confirm them with a qualified adviser, especially before adding advertising tags.", "caution"),
+        ],
+      },
+      {
+        heading: "Where advertising fits, and how we can help",
+        blocks: [
+          "Running ads changes the picture. Ad conversion measurement may need advertising consent signals and a separate visitor choice. Our [Google Ads management](/services/google-ads-management) service measures calls, forms and bookings with Google Analytics 4 and Google Tag Manager, set up to respect visitor consent.",
+          "For a website project, the $150 CAD Analytics setup add-on (consent-aware measurement for agreed website actions) is listed in the [pricing builder](/pricing). Search Console needs no cookies on your site at all, and is part of [website SEO](/services/website-seo) work.",
+          "Before adding any new tag, run it through a [third-party script audit](/blog/third-party-script-audit-small-business), and read [how to measure website and ad performance](/blog/measure-website-and-ad-performance) for what to do with the numbers. To see a consent-first design for your own site, request a [free website demo](/free-website-demo?ref=blog:privacy-friendly-analytics-cookie-consent-canada).",
+        ],
+        links: [
+          { label: "Website SEO", to: "/services/website-seo" },
+          { label: "Google Ads management", to: "/services/google-ads-management" },
+        ],
+      },
+    ],
   },
   {
     slug: "real-photos-stock-ai-website-trust",

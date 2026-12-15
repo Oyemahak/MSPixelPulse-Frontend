@@ -361,7 +361,7 @@ export default function ServiceDetail({ slug: slugOverride }) {
             <SectionHead
               eyebrow="How it works"
               icon={LuRoute}
-              title="A clear process from first call to handoff"
+              title={service.processHeading || "A clear process from first call to handoff"}
               titleId="service-process-title"
             />
             <ProcessStrip steps={service.process} />
@@ -419,7 +419,7 @@ export default function ServiceDetail({ slug: slugOverride }) {
               row
               eyebrow="Related work"
               icon={LuFolderOpen}
-              title="Published work connected to this service"
+              title={service.relatedWorkHeading || "Published work connected to this service"}
               titleId="service-projects-title"
               lead="Each example carries its own label, so live client work, the founder's freelance and in-house work, demos, and technical projects are never presented as the same thing."
             >

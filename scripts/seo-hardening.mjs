@@ -360,8 +360,8 @@ function renderServiceSnapshot(service) {
     <section><h2>What you get</h2><p>${escapeHtml(deliverablesLead)}</p>${renderTitledItems(service.deliverables)}</section>
     ${service.sections?.length ? `<section><h2>What to know before you start</h2>${renderTopicSections(service.sections)}</section>` : ""}
     ${renderAddOn(service.addOn)}
-    <section><h2>How it works</h2><ol>${service.process.map((step) => `<li><strong>${escapeHtml(step.title)}</strong><p>${escapeHtml(step.body)}</p></li>`).join("")}</ol>${service.clientProvides?.length ? `<h3>What we need from you</h3><ul>${service.clientProvides.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : ""}${service.timeline ? `<h3>Timeline</h3><p>${escapeHtml(service.timeline)}</p>` : ""}</section>
-    ${renderRelatedWork(service.relatedProjects, "Published work connected to this service")}
+    <section><h2>${escapeHtml(service.processHeading || "How it works")}</h2><ol>${service.process.map((step) => `<li><strong>${escapeHtml(step.title)}</strong><p>${escapeHtml(step.body)}</p></li>`).join("")}</ol>${service.clientProvides?.length ? `<h3>What we need from you</h3><ul>${service.clientProvides.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : ""}${service.timeline ? `<h3>Timeline</h3><p>${escapeHtml(service.timeline)}</p>` : ""}</section>
+    ${renderRelatedWork(service.relatedProjects, service.relatedWorkHeading || "Published work connected to this service")}
     ${renderPricingGuidance("Pricing guidance", service)}
     ${renderFaq("Frequently asked questions", service.faq)}
     <section><h2>Continue your research</h2><ul>${guides.map((guide) => `<li><a href="/blog/${escapeHtml(guide.slug)}">${escapeHtml(guide.label)}</a></li>`).join("")}${relatedServices.map((related) => `<li><a href="${servicePath(related.slug)}">${escapeHtml(related.name)}</a></li>`).join("")}${serviceAreaLinksFor(service.slug).map((link) => `<li><a href="${link.to}">${escapeHtml(link.label)}</a></li>`).join("")}</ul></section>

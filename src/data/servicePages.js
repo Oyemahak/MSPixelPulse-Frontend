@@ -1,6 +1,7 @@
 import { serviceCtaLabels } from "./serviceCtaLabels.js";
 import { planAddons, planBuilderServices, pricingPlans } from "./plans.js";
 import { growthPackages, packageCtaLabel } from "./growthPackages.js";
+import { AUDIT_GROUPS } from "../lib/websiteAudit.js";
 
 // Service landing pages. One entry = one permanent `/services/<slug>` page with
 // one search intent (see docs/non-branded-seo-release-2026-09-17.md).
@@ -801,7 +802,7 @@ export const servicePages = [
     catalogueDescription: "Focused redesigns that improve structure, mobile UX, accessibility, and performance while protecting useful content and URLs.",
     tags: ["SEO migration", "UX refresh", "Launch QA"],
     keywords: ["website redesign cost", "content audit", "responsive redesign", "redirects", "accessibility"],
-    lastModified: "2026-12-12",
+    lastModified: "2026-12-15",
     primaryIntent: "website redesign Toronto",
     seoTitle: "Website Redesign Toronto | UX, SEO & Mobile | MSPixelPulse",
     metaDescription:
@@ -846,6 +847,14 @@ export const servicePages = [
         ],
       },
       {
+        heading: "Start with a free website audit",
+        body: "Before deciding how much to change, the free website audit reads one page of your current site, once, before JavaScript runs, and reports what it finds in five groups. It is not a crawl of the whole site or a full accessibility review, but it gives the first conversation something concrete to work from.",
+        bullets: AUDIT_GROUPS.map((group) => group.label),
+        links: [
+          { to: "/free-website-audit", label: "Run a free website audit" },
+        ],
+      },
+      {
         heading: "What the published redesign price means",
         body: "Focused redesign work starts at $400 CAD. That starting point covers a small, clearly bounded redesign, such as a homepage or a key template. It is not the price of rebuilding a whole website. A smaller approved update can cost less at the hourly maintenance rate, and a full multi-page rebuild is scoped like a new website, so the website plans are the better reference.",
         links: [
@@ -883,6 +892,7 @@ export const servicePages = [
     },
     technologies: ["Content inventory", "Responsive redesign", "SEO migration", "WordPress", "React", "Accessibility review"],
     relatedProjects: ["unity-and-hope-home-care", "canstem-education", "aimze-salon"],
+    relatedWorkHeading: "Published work showing the standards a redesign is built to (none of these is a before-and-after redesign case study)",
     relatedServices: ["ui-ux-design", "wordpress-development", "website-seo", "website-maintenance"],
     guideSlug: "website-redesign-checklist-small-business",
     guides: [

@@ -308,3 +308,12 @@ test("the small-business page shows each package's audience and features from pl
   const design = servicePages.find((service) => service.slug === "website-design");
   assert.ok(servicePricingItems(design).every((item) => item.bestFor === undefined), "plan details stay opt-in");
 });
+
+test("the redesign page lists the audit groups and labels its related work honestly", async () => {
+  const { AUDIT_GROUPS } = await import("./websiteAudit.js");
+  const redesign = servicePages.find((service) => service.slug === "website-redesign");
+  const audit = redesign.sections.find((section) => section.heading === "Start with a free website audit");
+  assert.deepEqual(audit.bullets, AUDIT_GROUPS.map((group) => group.label));
+  assert.ok(audit.links.some((link) => link.to === "/free-website-audit"));
+  assert.match(redesign.relatedWorkHeading, /none of these is a before-and-after redesign case study/);
+});

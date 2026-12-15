@@ -67,6 +67,16 @@
       "source": "/blog/mobile-call-to-action-design-local-business",
       "destination": "/blog/mobile-friendly-website-design-local-businesses",
       "statusCode": 301
+    },
+    {
+      "source": "/blog/shopify-vs-woocommerce-canadian-small-business",
+      "destination": "/blog/ecommerce-platform-choice-canada",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/website-quote-estimator-ux-guide",
+      "destination": "/blog/small-business-pricing-page-trust",
+      "statusCode": 301
     }
   ],
   "headers": [

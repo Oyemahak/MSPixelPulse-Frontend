@@ -479,7 +479,7 @@ export const servicePages = [
     guides: [
       { slug: "wordpress-vs-react-business-website", label: "WordPress vs React for a business website" },
       { slug: "interaction-to-next-paint-business-website", label: "Interaction to Next Paint explained" },
-      { slug: "website-quote-estimator-ux-guide", label: "Designing a website quote estimator" },
+      { slug: "small-business-pricing-page-trust", label: "Publishing prices and quote estimators" },
     ],
     faq: [
       { question: "When is React a good choice for a website?", answer: "React can be a good fit for custom interactions, reusable interface systems, portals, dashboards, filters, application-like workflows, and projects connected to an API." },
@@ -1259,8 +1259,7 @@ export const servicePages = [
         heading: "Choosing a store platform in Canada",
         body: "The right platform depends on your catalogue, who will run the store, and what it must connect to. WooCommerce suits businesses that already use WordPress and want control. A hosted platform suits owners who would rather not manage updates. A custom React storefront suits unusual catalogues or ordering flows.",
         links: [
-          { to: "/blog/shopify-vs-woocommerce-canadian-small-business", label: "Shopify vs WooCommerce for a Canadian small business" },
-          { to: "/blog/ecommerce-platform-choice-canada", label: "Choosing an e-commerce platform in Canada" },
+          { to: "/blog/ecommerce-platform-choice-canada", label: "Shopify vs WooCommerce vs a custom store" },
         ],
       },
       {
@@ -1297,7 +1296,6 @@ export const servicePages = [
     guideSlug: "ecommerce-platform-choice-canada",
     guides: [
       { slug: "ecommerce-platform-choice-canada", label: "Choosing an e-commerce platform in Canada" },
-      { slug: "shopify-vs-woocommerce-canadian-small-business", label: "Shopify vs WooCommerce" },
       { slug: "ecommerce-product-page-schema-checklist", label: "Product page schema checklist" },
       { slug: "woocommerce-maintenance-small-business-store", label: "Keeping a WooCommerce store healthy after launch" },
     ],

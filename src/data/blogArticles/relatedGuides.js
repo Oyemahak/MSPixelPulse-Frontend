@@ -15,9 +15,7 @@ export const curatedGuideLinks = {
   "best-website-features-salons-dental-service-businesses": { related: ["online-booking-flow-local-service-business", "service-page-ux-qualified-inquiries", "mobile-friendly-website-design-local-businesses"], service: "small-business-websites" },
   "mobile-friendly-website-design-local-businesses": { related: ["small-business-homepage-first-screen-checklist", "keyboard-accessible-mobile-menu-checklist", "core-web-vitals-small-business-websites"] },
   "small-business-website-2026-planning-guide": { related: ["small-business-website-cost-canada", "lead-magnet-vs-free-consultation-website", "small-business-website-features"] },
-  "website-quote-estimator-ux-guide": { related: ["small-business-pricing-page-trust", "contact-form-conversion-lead-quality", "small-business-website-cost-canada"] },
-  "ecommerce-platform-choice-canada": { related: ["ecommerce-product-page-schema-checklist", "abandoned-cart-email-privacy-canada", "shopify-vs-woocommerce-canadian-small-business"] },
-  "shopify-vs-woocommerce-canadian-small-business": { related: ["ecommerce-platform-choice-canada", "woocommerce-maintenance-small-business-store", "checkout-trust-canadian-online-store"] },
+  "ecommerce-platform-choice-canada": { related: ["ecommerce-product-page-schema-checklist", "abandoned-cart-email-privacy-canada", "woocommerce-maintenance-small-business-store"] },
 
   // Search, local SEO and AI search
   "ai-search-optimization-small-business-canada": { related: ["zero-click-search-local-business-strategy", "original-evidence-eeat-small-business-content", "do-small-business-websites-need-llms-txt"] },
@@ -58,7 +56,7 @@ export const curatedGuideLinks = {
   "small-business-homepage-first-screen-checklist": { related: ["why-business-website-not-generating-leads", "website-navigation-small-business-ux", "mobile-friendly-website-design-local-businesses"] },
   "website-redesign-vs-content-refresh": { related: ["website-redesign-checklist-small-business", "website-content-refresh-strategy", "why-business-website-not-generating-leads"] },
   "contact-form-conversion-lead-quality": { related: ["accessible-contact-form-small-business", "lead-magnet-vs-free-consultation-website", "website-form-crm-lead-routing"] },
-  "small-business-pricing-page-trust": { related: ["website-quote-estimator-ux-guide", "small-business-website-cost-canada", "comparison-pages-ai-search-customer-decisions"] },
+  "small-business-pricing-page-trust": { related: ["small-business-website-cost-canada", "contact-form-conversion-lead-quality", "comparison-pages-ai-search-customer-decisions"] },
   "service-page-ux-qualified-inquiries": { related: ["service-page-content-strategy-local-business", "plain-language-service-page-copy", "faq-section-conversion-accessibility"] },
   "portfolio-case-study-page-lead-generation": { related: ["honest-case-studies-demo-labels-website-agency", "original-evidence-eeat-small-business-content", "google-reviews-on-business-website"] },
   "lead-magnet-vs-free-consultation-website": { related: ["contact-form-conversion-lead-quality", "free-website-demo-before-you-pay", "why-business-website-not-generating-leads"] },
@@ -75,7 +73,7 @@ export const curatedGuideLinks = {
   "online-booking-flow-local-service-business": { related: ["scheduling-software-website-integration-checklist", "best-website-features-salons-dental-service-businesses", "mobile-friendly-website-design-local-businesses"], service: "web-development" },
   "ecommerce-product-page-schema-checklist": { related: ["checkout-trust-canadian-online-store", "accessible-online-store-product-cart-checkout", "local-business-schema-markup-guide"] },
   "abandoned-cart-email-privacy-canada": { related: ["checkout-trust-canadian-online-store", "privacy-friendly-analytics-cookie-consent-canada", "website-form-crm-integration-privacy"] },
-  "checkout-trust-canadian-online-store": { related: ["accessible-online-store-product-cart-checkout", "abandoned-cart-email-privacy-canada", "shopify-vs-woocommerce-canadian-small-business"] },
+  "checkout-trust-canadian-online-store": { related: ["accessible-online-store-product-cart-checkout", "abandoned-cart-email-privacy-canada", "ecommerce-platform-choice-canada"] },
   "website-form-crm-lead-routing": { related: ["website-form-crm-integration-privacy", "ai-chatbot-small-business-website-guide", "why-business-website-not-generating-leads"], service: "business-automation" },
   "scheduling-software-website-integration-checklist": { related: ["online-booking-flow-local-service-business", "third-party-script-audit-small-business", "privacy-friendly-analytics-cookie-consent-canada"] },
   "accessible-online-store-product-cart-checkout": { related: ["checkout-trust-canadian-online-store", "ecommerce-product-page-schema-checklist", "accessible-contact-form-small-business"] },

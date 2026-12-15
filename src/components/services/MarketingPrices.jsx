@@ -14,11 +14,11 @@ import "@/styles/growth-services.css";
  * Every figure comes from src/data/marketingPricing.js. Each card states that
  * ad spend is paid directly to the platform and is not part of our fee.
  */
-export default function MarketingPrices({ service, titleId, title, lead, note, contactLabel, placement = "service_pricing" }) {
+export default function MarketingPrices({ service, titleId, title, lead, note, contactLabel = "Get Started", placement = "service_pricing" }) {
   const cards = marketingPriceCards(service.slug);
   if (!cards.length) return null;
-  const contactFor = (card) =>
-    `/contact?service=${encodeURIComponent(service.name)}&tier=${encodeURIComponent(card.key)}`;
+  // The Contact page shows the package ("You're asking about: Google Ads Starter").
+  const contactFor = (card) => `/contact?interest=${encodeURIComponent(card.key)}`;
   const isAds = service.slug === "google-ads-management";
   const isSocial = service.slug === "social-media-management";
 

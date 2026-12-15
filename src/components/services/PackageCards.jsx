@@ -2,8 +2,8 @@ import { Link } from "react-router-dom";
 import { LuArrowRight, LuCheck, LuInfo, LuMinus } from "react-icons/lu";
 import {
   growthPackages,
+  packageCardCtaLabel,
   packageContactHref,
-  packageCtaLabel,
 } from "@/data/growthPackages.js";
 import "@/styles/growth-services.css";
 
@@ -99,11 +99,11 @@ export default function PackageCards({
               <Link
                 className="btn btn-primary pkg-cta"
                 to={packageContactHref(pkg)}
-                aria-label={`${packageCtaLabel}: ${pkg.name}`}
+                aria-label={`${packageCardCtaLabel}: ${pkg.name}`}
                 data-analytics-cta="discuss_business_goals"
                 data-analytics-placement={placement}
               >
-                {packageCtaLabel} <LuArrowRight aria-hidden="true" />
+                {packageCardCtaLabel} <LuArrowRight aria-hidden="true" />
               </Link>
             </article>
           </li>

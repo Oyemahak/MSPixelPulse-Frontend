@@ -6385,6 +6385,12 @@ html:not([data-theme="dark"]) .service-empty-state {
     content-visibility: auto;
     contain-intrinsic-block-size: auto 720px;
   }
+
+  /* The Contact page is one section that starts in view; skipping it would
+     size it at the 720px placeholder for a frame and then push the footer. */
+  .public-main > .section.contact-page {
+    content-visibility: visible;
+  }
 }
 
 @media (pointer: coarse) {

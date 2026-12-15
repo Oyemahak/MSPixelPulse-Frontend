@@ -36,8 +36,8 @@ import {
 import {
   consultationBenefits,
   growthPackages,
+  packageCardCtaLabel,
   packageContactHref,
-  packageCtaLabel,
   packageRules,
   writtenPlanContents,
 } from "../src/data/growthPackages.js";
@@ -52,7 +52,7 @@ import {
   socialAddOns,
 } from "../src/data/marketingPricing.js";
 import { growthConsultCard, growthPackagesIntro, growthPricingNote, growthServices } from "../src/data/growthServices.js";
-import { freeDemoFaqs, freeDemoIncluded, freeDemoNotIncluded, freeDemoSteps } from "../src/data/freeDemo.js";
+import { freeDemoFaqs, freeDemoForm, freeDemoIncluded, freeDemoNotIncluded, freeDemoSteps } from "../src/data/freeDemo.js";
 import { site } from "../src/data/site.js";
 import { serviceAreaLinksFor, serviceAreaLinksForProject } from "../src/data/serviceAreaLinks.js";
 import { buildSitemapFiles } from "./seo-sitemaps.mjs";
@@ -186,7 +186,7 @@ function appShellSnapshot(kind, page) {
 
 function renderHomeSnapshot() {
   return staticHomeShell(`
-    <p><a href="/free-website-demo">Get Your Free Website Demo</a> · <a href="/projects">Explore Our Work</a> · <a href="/contact">Request a quote</a> · <a href="/services/small-business-websites">Small-business web design</a> · <a href="/web-design-brampton">Web design for Brampton businesses</a></p>
+    <p><a href="/free-website-demo">Get Your Free Website Demo</a> · <a href="/projects">Explore Our Work</a> · <a href="/contact">Talk to Us</a> · <a href="/services/small-business-websites">Small-business web design</a> · <a href="/web-design-brampton">Web design for Brampton businesses</a></p>
     <section><h2>Website services</h2><ul>${servicePages.map((service) => `<li><a href="${servicePath(service.slug)}">${escapeHtml(service.name)}</a> — ${escapeHtml(service.summary)}</li>`).join("")}</ul></section>
     <section><h2>More than websites. Complete digital growth solutions.</h2><p>Your website, search, ads, social media and ongoing care, planned together by one founder-led studio so every part points customers to the same next step.</p><ul>${growthServices.map((item) => `<li><a href="${item.to}">${escapeHtml(item.title)}</a> — ${escapeHtml(item.body)}</li>`).join("")}</ul><p><strong>${escapeHtml(growthConsultCard.title)}</strong> ${escapeHtml(growthConsultCard.body)} <a href="${growthConsultCard.to}">${escapeHtml(growthConsultCard.ctaLabel)}</a></p><h3>${escapeHtml(growthPackagesIntro.title)}</h3><p>${escapeHtml(growthPackagesIntro.body)} <a href="${growthPackagesIntro.to}">${escapeHtml(growthPackagesIntro.linkLabel)}</a></p>${renderPackages({ detailed: false, level: 4 })}<p>${escapeHtml(growthPricingNote)}</p></section>
     <section><h2>See your website idea before you pay for anything</h2><p>Tell us about your business and we will design a personalized home-page concept you can open on your phone and computer. It is a planning concept, not a finished website, and there is no obligation to continue.</p><ul>${freeDemoIncluded.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul><p><a href="/free-website-demo">${escapeHtml(serviceCtaLabels.demo)}</a></p></section>
@@ -201,6 +201,7 @@ function renderFreeDemoSnapshot() {
   return staticShell("free-website-demo", `
     <nav aria-label="Breadcrumb"><a href="/">Home</a> / <span>Free website demo</span></nav>
     <article><header><p>Free website demo</p><h1>See your new website before you pay for it.</h1><p>Tell us about your business and we will design a personalized home-page concept for you to review. It is free, there is no obligation, and you do not need an account.</p></header>
+    <section><h2>${escapeHtml(freeDemoForm.heading)}</h2><p>${escapeHtml(freeDemoForm.description)}</p><p>${escapeHtml(freeDemoForm.honestyNote)}</p><p>${escapeHtml(freeDemoForm.reassurance)}</p></section>
     <section><h2>What the free demo includes, and what it does not</h2><h3>Included, free</h3><ul>${freeDemoIncluded.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul><h3>Not included</h3><ul>${freeDemoNotIncluded.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul><p>These are part of a paid website project. <a href="/pricing">See published starting prices</a>.</p><p><a href="/blog/lead-magnet-vs-free-consultation-website">When a demo is the right offer</a></p></section>
     <section><h2>How it works</h2><ol>${freeDemoSteps.map((step) => `<li><strong>${escapeHtml(step.title)}</strong><p>${escapeHtml(step.body)}</p></li>`).join("")}</ol></section>
     <section><h2>Free website demo questions</h2>${freeDemoFaqs.map((item) => `<h3>${escapeHtml(item.question)}</h3><p>${escapeHtml(item.answer)}</p>`).join("")}</section>
@@ -279,7 +280,7 @@ function renderPricingGuidance(heading, source) {
       ? renderOnRequestPricing(onRequestPricingFor(source))
       : "<p>Quoted after a scope call. There is no published package for this work; the written quote states the deliverables, exclusions, and price before anything starts.</p>";
   return `<section><h2>${escapeHtml(heading)}</h2>${source.pricing?.lead ? `<p>${escapeHtml(source.pricing.lead)}</p>` : ""}${list}${source.pricing?.note ? `<p>${escapeHtml(source.pricing.note)}</p>` : ""}${consultation
-    ? `<p><a href="/contact?service=${encodeURIComponent(source.name)}">${escapeHtml(serviceActions(source).contactLabel)}</a> · <a href="${marketingPricingPath}">See how pricing works</a></p>`
+    ? `<p><a href="/contact?interest=${encodeURIComponent(source.slug)}">${escapeHtml(serviceActions(source).contactLabel)}</a> · <a href="${marketingPricingPath}">See how pricing works</a></p>`
     : `<p><a href="/pricing">See full pricing</a></p>`}</section>`;
 }
 
@@ -305,7 +306,7 @@ function renderPackages({ detailed = false, level = 3 } = {}) {
     : "");
   return growthPackages.map((pkg) => `<article><p>${escapeHtml(pkg.format)}</p><h${level}>${escapeHtml(pkg.name)}</h${level}><p>${escapeHtml(pkg.audience)}</p>${price(pkg)}<p>Included:</p>${detailed
     ? `<ul>${pkg.includes.map((item) => `<li><strong>${escapeHtml(item.title)}.</strong> ${escapeHtml(item.body)}</li>`).join("")}</ul><p>Not included:</p>${items(pkg.notIncluded)}<p>Limits:</p>${items(pkg.limits)}`
-    : `${items(pkg.highlights)}<p>${escapeHtml(pkg.limitLine)}</p>`}<p><a href="${escapeHtml(packageContactHref(pkg))}">${escapeHtml(packageCtaLabel)}</a></p></article>`).join("");
+    : `${items(pkg.highlights)}<p>${escapeHtml(pkg.limitLine)}</p>`}<p><a href="${escapeHtml(packageContactHref(pkg))}">${escapeHtml(packageCardCtaLabel)}</a></p></article>`).join("");
 }
 
 function renderFaq(heading, items = []) {
@@ -343,7 +344,7 @@ function renderServiceSnapshot(service) {
     .map((slug) => servicePages.find((item) => item.slug === slug))
     .filter(Boolean);
   const guides = service.guides?.length ? service.guides : [{ slug: service.guideSlug, label: "Read the related guide" }];
-  const contactHref = `/contact?service=${encodeURIComponent(service.name)}`;
+  const contactHref = `/contact?interest=${encodeURIComponent(service.slug)}`;
   const actions = serviceActions(service);
   const actionLink = {
     demo: `<a href="${freeDemoHref(service.slug)}">${escapeHtml(serviceCtaLabels.demo)}</a>`,
@@ -394,7 +395,8 @@ function renderPricingSnapshot() {
 function renderContactSnapshot() {
   return staticShell("contact", `
     <nav aria-label="Breadcrumb"><a href="/">Home</a> / <span>Contact</span></nav>
-    <header><h1>Tell us about your project</h1><p>Share the essentials and MSPixelPulse will recommend a clear next step. Optional details can be added now or discussed in the reply.</p></header>
+    <header><h1>Tell us about your project</h1><p>Leave your email or phone number and MSPixelPulse will get in touch, learn about your business and recommend a clear next step. A name and message are optional.</p></header>
+    <section><h2>How MSPixelPulse will respond</h2><ul><li>We reply the way you choose: email, a phone call or a text message.</li><li>We ask a few questions to understand your business and what you need.</li><li>We recommend a clear next step and confirm any scope and price in writing.</li></ul></section>
     <section><h2>Useful details to share</h2><ul><li>What the business or organization does</li><li>The current website when available</li><li>The main customer, learner, or staff action the project should support</li><li>Known content, platform, timing, or integration needs</li></ul></section>
     <section><h2>Public contact information</h2><p>Email <a href="mailto:${escapeHtml(site.email)}">${escapeHtml(site.email)}</a> or use the website inquiry form. MSPixelPulse works online-first with clients in ${escapeHtml(site.serviceArea)}, so there is no office visit to arrange.</p></section>
     <p><a href="/services">Explore services</a> · <a href="/pricing">Review pricing</a> · <a href="/faq">Read common questions</a></p>

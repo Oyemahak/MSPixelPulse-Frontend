@@ -13,13 +13,18 @@
 
 import { bundleCard } from "./marketingPricing.js";
 
-export const packageContactPath = "/contact?service=digital-growth-bundles";
+// Contact links carry the package as ?interest=<key>; the Contact page shows
+// it as "You're asking about: <package>" and sends it with the inquiry.
+export const packageContactPath = "/contact?interest=digital-growth-bundles";
 
 export function packageContactHref(pkg) {
-  return pkg ? `${packageContactPath}&package=${encodeURIComponent(pkg.key)}` : packageContactPath;
+  return pkg ? `/contact?interest=${encodeURIComponent(pkg.key)}` : packageContactPath;
 }
 
+// Service-level call to action (owner decision, 13 Dec 2026).
 export const packageCtaLabel = "Discuss Your Business Goals";
+// The button on each package card, where the visitor has already chosen.
+export const packageCardCtaLabel = "Get Started";
 
 export const growthPackages = [
   {

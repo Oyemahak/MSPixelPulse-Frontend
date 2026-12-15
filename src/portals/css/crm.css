@@ -806,3 +806,34 @@ html:not([data-theme="dark"]) .portal-frame .lead-attribution-raw pre {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Contact method on QuickContact leads (email and/or phone, preferred method). */
+.portal-frame .lead-contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.portal-frame .lead-preferred-badge {
+  justify-self: start;
+  width: fit-content;
+  margin-top: 0.25rem;
+  white-space: nowrap;
+}
+
+.portal-frame .lead-detail-list .lead-preferred-badge {
+  margin-top: 0;
+}
+
+/* Contact links and chip labels in the lead list and drawer: AA contrast on
+   the tinted light-theme panels (the shared muted grey is 4.1:1 there). */
+.portal-frame :is(.lead-detail-list, .lead-name-cell) .subtle-link {
+  opacity: 1;
+}
+
+html:not([data-theme="dark"]) .portal-frame :is(.lead-detail-list, .lead-name-cell) .subtle-link,
+html:not([data-theme="dark"]) .portal-frame .portal-detail-drawer .lead-chip-label,
+html:not([data-theme="dark"]) .portal-frame .portal-detail-drawer .lead-message-panel > .form-label {
+  color: #475569 !important;
+}

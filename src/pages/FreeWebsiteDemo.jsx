@@ -319,6 +319,11 @@ export default function FreeWebsiteDemo() {
               </p>
             </article>
           </div>
+          <p className="hx-center-link">
+            <Link to="/blog/lead-magnet-vs-free-consultation-website">
+              When a demo is the right offer <LuArrowRight aria-hidden="true" />
+            </Link>
+          </p>
         </Container>
       </section>
 

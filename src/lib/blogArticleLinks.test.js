@@ -104,3 +104,53 @@ test("tag-based service mapping matches whole words, so Customer is not custom",
   assert.equal(servicePathForLabel("Custom software"), "/services/web-development");
   assert.equal(servicePathForLabel("custom"), "/services/web-development");
 });
+
+test("an article never calls a demo or concept project a case study", async () => {
+  const { relatedProjectFor, relatedProjectLink, relatedServiceFor } = await import("../components/blog/relatedContent.js");
+  const { projectCategory } = await import("./portfolioStats.js");
+  for (const post of publishedBlogPosts) {
+    const project = relatedProjectFor(post, relatedServiceFor(post).path);
+    if (!project) continue;
+    const link = relatedProjectLink(project);
+    if (["demo", "concept"].includes(projectCategory(project))) {
+      assert.match(link.anchor, /demo$/, `${post.slug}: ${link.anchor}`);
+      assert.doesNotMatch(`${link.anchor} ${link.button} ${link.aria}`, /case study/i, post.slug);
+    } else {
+      assert.match(link.anchor, /case study$/, `${post.slug}: ${link.anchor}`);
+    }
+  }
+});
+
+// Inbound links that actually render: the three "keep reading" guides React
+// shows (relatedPostsFor, limit 3), the curated links withCuratedLinks adds to
+// the last section, and links written in the article. Related slugs past the
+// third are never rendered, so they do not count.
+test("every published guide has at least two rendered links from other guides", async () => {
+  const { relatedPostsFor } = await import("../components/blog/relatedContent.js");
+  const inbound = new Map(publishedBlogPosts.map((post) => [post.slug, new Set()]));
+  for (const post of publishedBlogPosts) {
+    const targets = new Set(relatedPostsFor(post, publishedBlogPosts, 3).map((item) => item.slug));
+    for (const href of internalLinksOf(post)) {
+      if (href.startsWith("/blog/")) targets.add(href.slice(6).split(/[?#]/)[0]);
+    }
+    for (const slug of targets) if (slug !== post.slug && inbound.has(slug)) inbound.get(slug).add(post.slug);
+  }
+  const weak = [...inbound].filter(([, sources]) => sources.size < 2).map(([slug, sources]) => `${slug} (${[...sources].join(", ") || "none"})`);
+  assert.deepEqual(weak, [], `guides with fewer than two rendered inbound links:\n${weak.join("\n")}`);
+});
+
+// relatedProjectFor falls back to the first published project whose services
+// map to the article's service, so a new service label on an earlier project
+// can silently swap the case study. Pin the ones that matter.
+test("school articles show Nexus Education and WordPress articles show Aimze", async () => {
+  const { relatedProjectFor, relatedServiceFor } = await import("../components/blog/relatedContent.js");
+  const expected = { "/services/school-websites": "nexus-education-private-school", "/services/wordpress-development": "aimze-salon" };
+  let checked = 0;
+  for (const post of publishedBlogPosts) {
+    const path = relatedServiceFor(post).path;
+    if (!expected[path]) continue;
+    checked += 1;
+    assert.equal(relatedProjectFor(post, path)?.slug, expected[path], `${post.slug} (${path})`);
+  }
+  assert.ok(checked >= 3, `only ${checked} school or WordPress articles checked`);
+});

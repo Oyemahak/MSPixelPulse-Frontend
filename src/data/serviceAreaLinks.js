@@ -16,8 +16,17 @@ export const serviceAreaLinks = [
       "website-seo",
       "website-maintenance",
     ],
+    // Published projects tied to the city (each labelled honestly on the hub).
+    projects: ["aimze-salon", "canstem-education", "lumina-dental-studio"],
   },
 ];
+
+// Links from a project page to the hub of the city it is tied to.
+export function serviceAreaLinksForProject(projectSlug) {
+  return serviceAreaLinks
+    .filter((link) => link.projects?.includes(projectSlug))
+    .map(({ to, label }) => ({ to, label }));
+}
 
 export function serviceAreaLinksFor(serviceSlug) {
   return serviceAreaLinks

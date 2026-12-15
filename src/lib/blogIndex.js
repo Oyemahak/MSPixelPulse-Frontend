@@ -50,3 +50,28 @@ export function blogListing(posts) {
   const heroPost = topicGroups[0]?.featuredPost || popularPosts[0];
   return { pillars, popularPosts, topicGroups, heroPost };
 }
+
+// Every guide, grouped by pillar, for the always-rendered "All guides by
+// topic" list on /blog. The library above it shows a few cards at a time and
+// filters with buttons, so without this list most guides would have no plain
+// link from /blog once React replaces the prerendered page. Blog.jsx (from the
+// index) and the prerendered /blog page (scripts/seo-hardening.mjs) both render
+// this through BlogAllGuides.jsx, so the raw and rendered link sets match.
+// Uses only BLOG_INDEX_FIELDS.
+export function allGuidesByTopic(posts) {
+  const groups = new Map();
+  for (const post of posts) {
+    const pillar = post.pillar || "Guides";
+    if (!groups.has(pillar)) groups.set(pillar, []);
+    groups.get(pillar).push(post);
+  }
+  return [...groups.entries()]
+    .sort(([a], [b]) => pillarRank(a) - pillarRank(b) || a.localeCompare(b))
+    .map(([pillar, items]) => ({
+      pillar,
+      posts: items
+        .slice()
+        .sort((a, b) => String(b.publishedAt || "").localeCompare(String(a.publishedAt || "")) || a.title.localeCompare(b.title))
+        .map(({ slug, title }) => ({ slug, title })),
+    }));
+}

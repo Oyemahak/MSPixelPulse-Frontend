@@ -1,5 +1,5 @@
-import { blogDemoPath, table, ul } from "./blogBlocks.js";
-import { maintenanceQuoteCta } from "./blogArticles/sources.js";
+import { blogDemoPath, callout, checklist, h3, ol, steps, table, ul } from "./blogBlocks.js";
+import { maintenanceQuoteCta, sources } from "./blogArticles/sources.js";
 import { serviceCtaLabels } from "./serviceCtaLabels.js";
 
 const resources = {
@@ -144,7 +144,7 @@ const internalLinks = [
   { label: "Compare website starting points", to: "/pricing" },
 ];
 
-const makePost = (post) => {
+export const makePost = (post) => {
   const settings = topicSettings[post.pillar];
 
   return {
@@ -160,7 +160,10 @@ const makePost = (post) => {
       ...post.resourceKeys.map((key) => resources[key]),
       ...(post.extraResources || []),
     ],
-    sections: [
+    // A fully rewritten article sets its own `sections` and replaces the
+    // template below, as in blogGrowthPosts.js. Articles that only add to the
+    // template use `extraSections`.
+    sections: post.sections || [
       { heading: post.openingHeading, body: post.challenge },
       // Revised articles add sourced sections here; `blocks` render rich text.
       ...(post.extraSections || []),
@@ -190,17 +193,122 @@ const localSeoPosts = [
     category: "Google Business Profile",
     pillar: "Local SEO",
     tags: ["Google Business Profile", "Local SEO", "Service business"],
-    readingTime: "7 min read",
-    excerpt: "Choose a specific primary category, add only relevant secondary categories, and keep services and website content aligned with the real business.",
+    readingTime: "6 min read",
+    excerpt: "What Google's rules say about categories, how to pick a primary and secondary category for common small-business types, what changes for service-area businesses, and how to match each category to a page on your website.",
     seoTitle: "Google Business Profile Categories for Service Businesses",
-    metaDescription: "Choose Google Business Profile categories using accurate primary and secondary options, service alignment, website content, and review checks.",
-    openingHeading: "Categories should describe the real business, not every keyword",
-    challenge: "A category helps Google and customers understand the core business. Selecting unrelated options to chase more searches can create an inaccurate profile, confuse visitors, and increase policy risk. The primary category should represent the main real-world service, while secondary categories should cover genuine additional work.",
-    priorities: ["Start with the service that best represents the primary revenue and customer need.", "Use the fewest secondary categories required to describe genuine additional services.", "Align profile services, website pages, photos, and contact paths with those categories.", "Review category availability after meaningful business changes without making constant speculative edits."],
-    steps: [{ title: "Inventory the offer", body: "List active services, how customers describe them, and which service is truly central." }, { title: "Compare accurate options", body: "Review available categories and choose the closest real-world match rather than a broad marketing term." }, { title: "Check the full profile", body: "Confirm descriptions, service lists, photos, hours, links, and website pages support the selection." }],
-    measurement: "Track profile discovery, calls, website visits, and qualified inquiries by service. Category edits can affect visibility, but local results also depend on relevance, distance, and prominence, so avoid attributing every change to one field.",
-    nextStep: "Make the linked website continue the same service promise with a focused page, genuine service-area context, and a clear request path.",
-    resourceKeys: ["businessProfile", "localRanking", "searchConsole"],
+    metaDescription: "Choose Google Business Profile categories for a service-area business: primary vs secondary, hiding the address, and matching each category to a page.",
+    resourceKeys: ["businessProfile", "localRanking"],
+    updatedAt: "2026-12-15",
+    extraResources: [sources.gbpPerformance, sources.gbpEligibility, sources.gbpServiceAreas],
+    relatedService: { to: "/services/website-seo" },
+    sections: [
+      {
+        heading: "What Google's rules say about categories",
+        blocks: [
+          "Your categories tell Google, and the people searching, what kind of business you are. Google's guidelines for representing a business are short on this point, and worth reading in full. In summary:",
+          ul([
+            "**Use as few as possible.** Google: “Choose the fewest number of categories it takes to describe your overall core business.”",
+            "**Describe what the business is, not what it has.** Google suggests categories that complete the sentence “This business IS a”, not “this business HAS a”.",
+            "**Be specific.** Choose the most specific category that fits. Google says that when you pick a specific category it “implicitly includes more general categories”, so you can skip broader ones.",
+            "**No keywords or attributes.** Categories must not be used “solely as keywords or to describe attributes of your business”.",
+            "**Only your own business.** Do not add categories for a business that operates inside yours, or one you operate inside.",
+          ]),
+          "One more line from the same page matters for your website: Google “can also detect category information from your website and from mentions about your business throughout the web.” Your categories and your pages should tell the same story.",
+        ],
+      },
+      {
+        heading: "Primary or secondary? A decision table by business type",
+        blocks: [
+          "The primary category should describe the business a customer would say you are. Secondary categories are only for genuine, separate lines of business. The table below covers the business types we most often prepare demos for. It describes the kind of category to look for; the exact names are in the category picker inside your profile, so confirm them there.",
+          table({
+            caption: "Choosing categories by business type",
+            columns: ["Business type", "Primary should describe", "Add a secondary only if", "Watch out for"],
+            rows: [
+              ["Restaurant or café", "What the place is, as specifically as the list allows, such as its cuisine or format", "You run a genuine second line, such as catering, with its own staff and bookings", "Google's own example: a pizza business with no dine-in uses delivery and takeout categories, not a restaurant one"],
+              ["Salon, spa or wellness", "The service most clients come for, such as hair, nails or spa treatments", "Another service is booked on its own, not just added on", "Products you retail are not a reason to add a store category"],
+              ["School or education centre", "The type of school or centre", "You also run a separately offered programme customers search for", "A tutoring service that rents a room inside another organization uses only its own categories"],
+              ["Wedding or events", "Whether you are a venue, a planner or a supplier", "You genuinely do both, for example plan events and own the venue", "A planner who travels to venues is a service-area business; a venue is not"],
+              ["Real estate", "The agency, brokerage or agent", "Rarely needed", "Individual properties for sale or rent are not eligible; sales and leasing offices are"],
+              ["Construction or home services", "The trade that defines you", "You are licensed and staffed for a second trade", "Most are service-area businesses, so the address is hidden (below)"],
+              ["Health or dental clinic", "The type of clinic", "A distinct specialty is practised on site by your own practitioners", "Do not add categories for specialties you refer elsewhere"],
+              ["Retail or e-commerce", "The type of shop", "You run a second kind of shop on the same premises", "Online-only stores are not eligible: Google says profiles are not for online-only businesses"],
+            ],
+            note: "Examples are general guidance, not category names. Google may add, rename or remove categories at any time.",
+          }),
+        ],
+      },
+      {
+        heading: "Service-area businesses: hide the address, list the areas",
+        blocks: [
+          "Many small businesses travel to their customers: trades, cleaners, mobile groomers, event planners. Google has specific rules for them, and they affect categories because the profile must describe the business as customers meet it.",
+          ul([
+            "**Eligibility depends on meeting customers.** Google's eligibility guidelines say a business “must make in-person contact with customers during its stated hours”. Online-only businesses are not eligible, with or without a hidden address.",
+            "**One profile for the whole area.** A business without a storefront that travels to customers is allowed one service-area profile.",
+            "**Hide the address if customers do not visit it.** Google's example is a plumber working from home: “clear the address from your Business Profile.”",
+            "**List areas by name.** You can set up to 20 service areas by city, postal code or similar, not as a radius, and the whole area “shouldn't be more than about 2 hours of driving time” from your base.",
+          ]),
+          "List the same areas on your website, in the same words. The [local SEO audit for GTA small businesses](/blog/local-seo-audit-gta-small-business) includes a short table of service-area checks for the profile and the site.",
+        ],
+      },
+      {
+        heading: "Match each category to a page on your website",
+        blocks: [
+          "A category earns its place when a customer who finds you through it lands on a page that confirms they are in the right place. The simplest rule is one category, one page.",
+          table({
+            caption: "Category-to-page alignment, using a fictional home-services business",
+            columns: ["Category (the kind)", "Website page", "What the page must confirm"],
+            rows: [
+              ["Primary: the main trade, such as plumbing", "The plumbing service page, linked from the profile's website field", "The service, the areas served, how to book, and real work examples"],
+              ["Secondary: a genuine second trade, such as drain cleaning", "A drain cleaning page, or a clear section of the main page", "That this is a regular service, not a one-off, with its own process"],
+              ["No category: emergency call-outs", "A section on the main service page", "Hours and response times you can actually keep"],
+            ],
+            note: "Illustrative example. A feature such as emergency service is usually an attribute or a service listing, not a category.",
+          }),
+          "We use the same discipline on our own service pages. Each one is assigned a single primary search intent, such as “website SEO Toronto”, and no other service page targets it. Applied to your profile, that means no two categories should point to the same thin page, and no category should point to a page that does not mention it.",
+          "To see whether profile visitors go on to contact you, tag the profile's website link. The method is in [connecting Google Business Profile traffic to better website leads](/blog/google-business-profile-website-leads).",
+        ],
+      },
+      {
+        heading: "Log the change, then measure for four to eight weeks",
+        blocks: [
+          steps([
+            { title: "Record the change", body: "Write down the date, the old and new categories, and why. Keep the note with your other profile records." },
+            {
+              title: "Change one thing at a time",
+              body: "If you also change the description, photos and website link in the same week, you will not know which change mattered.",
+            },
+            {
+              title: "Compare like with like",
+              body: "In the profile's performance view, compare calls, website clicks and direction requests for the four to eight weeks after the change with the same length of time before. Google notes that profile performance data includes views and actions from both organic results and Google Ads, so account for any ads you ran.",
+            },
+            {
+              title: "Decide, then leave it alone",
+              body: "Local results depend on relevance, distance and how well-known a business is, so one field rarely explains everything. Keep a change that made sense for the business even if the numbers barely moved.",
+            },
+          ]),
+        ],
+      },
+      {
+        heading: "Common mistakes",
+        blocks: [
+          checklist([
+            "Choosing a category because it contains a keyword or a city name. Categories describe the type of business, not where it is.",
+            "Switching categories every few weeks to test them. Frequent changes make results impossible to read.",
+            "Adding categories for work you rarely do or do not do at all.",
+            "Adding a category for a business that operates inside yours, or the one you operate inside.",
+            "Pointing every category at the home page, so no page confirms the service the customer searched for.",
+            "Keeping a street address on the profile when customers never visit it.",
+          ]),
+        ],
+      },
+      {
+        heading: "Next steps",
+        blocks: [
+          "Open your profile, list your current categories, and test each against the “This business IS a” sentence and the one-category, one-page rule. Then check that your profile, website and directory listings agree, using the [local citation and NAP cleanup checklist](/blog/local-citation-nap-cleanup-checklist).",
+          "MSPixelPulse advises on categories and service areas and builds the pages they link to; the profile itself stays in your own account. See [website SEO](/services/website-seo), or [request a free website demo](/free-website-demo?ref=blog:google-business-profile-categories-service-business) to see a service page built around your main category.",
+        ],
+      },
+    ],
   },
   {
     slug: "service-area-pages-without-doorway-content",
@@ -208,7 +316,7 @@ const localSeoPosts = [
     category: "Local Content",
     pillar: "Local SEO",
     tags: ["Service areas", "Local content", "SEO"],
-    readingTime: "8 min read",
+    readingTime: "3 min read",
     excerpt: "Create a location page only when local conditions, proof, logistics, availability, or customer questions make the page genuinely distinct.",
     seoTitle: "Service-Area Pages Without Doorway Content | Local SEO",
     metaDescription: "Plan useful service-area pages with distinct local logistics, proof, questions, internal links, and honest coverage instead of doorway pages.",
@@ -219,7 +327,7 @@ const localSeoPosts = [
     measurement: "Review whether each page earns relevant impressions, engaged visits, and qualified inquiries. Consolidate pages that overlap heavily or receive no distinct customer use instead of keeping them for URL count alone.",
     nextStep: "Connect every legitimate service-area page to the matching service, project evidence, and contact flow so visitors can act without returning to the home page.",
     resourceKeys: ["helpfulContent", "seoStarter", "businessProfile"],
-    updatedAt: "2026-12-13",
+    updatedAt: "2026-12-15",
     extraSections: [
       {
         heading: "Our own example: one hub instead of a page per city",
@@ -232,6 +340,30 @@ const localSeoPosts = [
             "It links to the full service pages instead of repeating them, and labels every project example honestly.",
           ]),
           "Toronto and Mississauga are covered on the service pages themselves, such as [website maintenance and support](/services/website-maintenance), rather than on thin city copies. If a second city ever earns its own page, it will be because it has different questions to answer, not because it is another name on a list.",
+        ],
+      },
+      {
+        heading: "Service page, location page or combined page?",
+        blocks: [
+          "A service page explains what you do. A location page explains where and how that changes. A combined page, such as a service plus a city, is justified only when both the search and the content are genuinely specific to that place. Start from the situation, not the keyword list:",
+          table({
+            caption: "Which page type fits the situation",
+            columns: ["Situation", "Best page type", "Why"],
+            rows: [
+              ["One service, many nearby towns, delivered the same way", "One service page with a clear service-area section", "Separate town pages would repeat the same content with a different name"],
+              ["Logistics, pricing or regulations differ by area", "A location page, or a section on the service page, for each area that genuinely differs", "The differences are real information a customer in that area needs"],
+              ["Several physical locations customers visit", "One page per location, linked from the services", "Each has its own address, hours, staff and directions"],
+              ["A service offered only in some areas", "The service page, stating plainly where it is offered", "Customers outside the area learn it straight away"],
+            ],
+          }),
+          checklist([
+            "**Local proof:** work done in that area, shown with permission.",
+            "**Logistics:** travel time, scheduling or delivery that differs from elsewhere.",
+            "**Scope:** services that are, or are not, offered there.",
+            "**Availability:** different lead times, seasons or capacity.",
+            "**Questions:** things customers there ask that others do not, such as a local permit rule.",
+          ], "Score the distinct value: a location URL needs real answers to several of these"),
+          "If a combined page scores on one point or none, it is probably a doorway. Merge it into the stronger service page, carry over anything genuinely local, and redirect the old address with a 301 so visitors and links are not lost. The [content cluster guide](/blog/content-clusters-local-service-website) shows how we decide what to merge. Businesses with several real premises have different needs, covered in [multi-location local SEO website architecture](/blog/multi-location-local-seo-website-architecture).",
         ],
       },
     ],
@@ -335,7 +467,7 @@ const localSeoPosts = [
     category: "Local Accuracy",
     pillar: "Local SEO",
     tags: ["Local citations", "NAP consistency", "Business listings"],
-    readingTime: "7 min read",
+    readingTime: "3 min read",
     excerpt: "Prioritize accurate business facts on profiles and trusted directories, remove duplicates, document ownership, and stop chasing low-value listing volume.",
     seoTitle: "Local Citation and NAP Cleanup Checklist",
     metaDescription: "Clean up business name, address, phone, hours, URLs, duplicate listings, ownership, and tracking across Google Business Profile and trusted directories.",
@@ -346,6 +478,44 @@ const localSeoPosts = [
     measurement: "Track corrected listings, duplicate resolution, wrong-number calls, direction errors, and profile actions. Avoid presenting citation quantity as a guaranteed ranking lever.",
     nextStep: "Place the same approved facts in the website footer, contact page, location pages, and structured data wherever they are genuinely relevant.",
     resourceKeys: ["businessProfile", "localRanking", "localBusinessSchema"],
+    updatedAt: "2026-12-15",
+    extraResources: [],
+    extraSections: [
+      {
+        heading: "Your website is the source record: visible facts, structured data and profiles must match",
+        blocks: [
+          "Directories, maps and AI tools pick up business details from many places. Your website is the one source you fully control, so make it the reference. Before cleaning up listings, write down the record everything else should match, in one document that one person owns:",
+          ul([
+            "**Name:** the public name exactly as customers see it on your signage and invoices, plus any former names to search for.",
+            "**Location or service area:** the address customers visit, or, for a business that travels, the list of areas served, in the same words everywhere.",
+            "**Contact routes:** the main phone number, email and website address, with tracking numbers recorded separately so they are never mistaken for the main one.",
+            "**Hours:** regular hours, how holidays are handled, and who updates them.",
+            "**Descriptions:** one short and one long description of what the business does, reused rather than rewritten for each site.",
+          ]),
+          "Then audit the public surfaces in order of how many people see them: the website footer and contact page, the structured data in your pages, your Business Profile and social profiles, then directories. When something changes, update in that same order, website first, and note the date in a change log so stale copies are easy to find later.",
+          h3("A worked example: how this site keeps one record"),
+          "MSPixelPulse is an online-first agency, and its own site is set up so that facts cannot quietly diverge:",
+          ul([
+            "**One service-area line.** The area served is written once in the site's settings and the footer, About page and prerendered pages all read it from there. Changing it once changes it everywhere.",
+            "**One organisation identity.** The structured data on every page refers to a single organisation ID, and the public llms-full.txt file names the same ID, so search engines see one business, not several.",
+            "**No street address, enforced by a test.** The business publishes no street address because customers do not visit an office. A code comment records that decision, and an automated test fails if an address appears in the site's data or structured data.",
+          ]),
+          "One lesson from doing this: the structured data lists the cities served as a separate list from the visible service-area sentence. Both live in the code, so both go in the change log. A record is only as good as the list of places it is copied to.",
+          table({
+            caption: "Where each fact lives and who fixes it",
+            columns: ["Surface", "Fact to check", "Where to fix", "Owner"],
+            rows: [
+              ["Website footer and contact page", "Name, phone, email, service area or address, hours", "Site settings or theme options", "Website owner"],
+              ["Structured data", "Name, URL, phone, area served; no address unless customers visit", "Site code or SEO plugin", "Developer"],
+              ["Google Business Profile", "Name, category, phone, website link, hours, service areas", "The profile dashboard", "Business owner"],
+              ["Social profiles", "Name, website link, short description", "Each platform's settings", "Whoever manages social media"],
+              ["Directories and associations", "Name, phone, website, area", "Each listing's claim or edit form", "Business owner, from the change log"],
+            ],
+          }),
+          "For the markup itself, see the [local business schema markup guide](/blog/local-business-schema-markup-guide). Consistent facts also help AI-assisted search features describe you correctly, as explained in [AI search optimization for small businesses](/blog/ai-search-optimization-small-business-canada).",
+        ],
+      },
+    ],
   },
   {
     slug: "local-keyword-research-customer-questions",
@@ -353,35 +523,147 @@ const localSeoPosts = [
     category: "Keyword Research",
     pillar: "Local SEO",
     tags: ["Keyword research", "Customer questions", "Local SEO"],
-    readingTime: "7 min read",
-    excerpt: "Use calls, forms, Search Console, profile insights, and service conversations to map phrases to genuine pages instead of collecting disconnected keyword lists.",
-    seoTitle: "Local Keyword Research Using Customer Questions",
-    metaDescription: "Build local keyword research from customer calls, forms, Search Console, profile insights, service language, intent groups, and useful page mapping.",
-    openingHeading: "Start with language customers already use",
-    challenge: "Keyword tools can estimate demand, but they do not know which questions produce a good-fit customer or which terminology the business can answer with real expertise. First-party conversations reveal intent, confusion, objections, and local context that generic lists miss.",
-    priorities: ["Collect recurring questions from sales, service, calls, email, and forms.", "Group phrases by customer problem, service, location need, and decision stage.", "Map each group to an existing useful page before proposing a new URL.", "Keep claims and location coverage aligned with real operations."],
-    steps: [{ title: "Capture evidence", body: "Create a shared log of exact customer phrasing without storing unnecessary personal details." }, { title: "Cluster by intent", body: "Separate discovery, comparison, eligibility, price, process, and urgent-action questions." }, { title: "Improve the best page", body: "Strengthen headings, examples, FAQs, links, and calls to action around one defined intent." }],
-    measurement: "Review query relevance, landing-page engagement, sales-question quality, and completed customer actions. A phrase with lower volume may be more valuable when it consistently produces qualified conversations.",
-    nextStep: "Use the research to improve service and FAQ content first, then create a new guide only when the customer has a distinct unanswered job.",
-    resourceKeys: ["searchConsole", "helpfulContent", "seoStarter"],
-  },
-  {
-    slug: "location-pages-vs-service-pages-local-seo",
-    title: "Location Pages vs Service Pages: Which Local SEO Structure Fits?",
-    category: "Information Architecture",
-    pillar: "Local SEO",
-    tags: ["Location pages", "Service pages", "Local SEO"],
-    readingTime: "7 min read",
-    excerpt: "Organize around distinct customer intent: services explain the work, locations explain where and how delivery changes, and combined pages need enough unique value.",
-    seoTitle: "Location Pages vs Service Pages for Local SEO",
-    metaDescription: "Choose service, location, or combined local pages using customer intent, distinct content, real coverage, internal links, and maintainability.",
-    openingHeading: "Let customer intent determine the page type",
-    challenge: "A service page answers what the business does; a location page answers where and how that experience differs. Combining every service and city can create an unmanageable matrix of shallow pages. The right structure uses the smallest number of pages needed to answer distinct decisions.",
-    priorities: ["Give every priority service one complete source-of-truth page.", "Create location pages for real offices or areas with distinct operational information.", "Use combined service-location pages only when the query and content are genuinely specific.", "Keep navigation and internal links understandable for people, not just crawlers."],
-    steps: [{ title: "Map intent", body: "List the questions answered by each proposed service, location, and combined page." }, { title: "Score distinct value", body: "Check whether local proof, logistics, scope, availability, and questions justify a separate URL." }, { title: "Design the hierarchy", body: "Connect services and locations with descriptive links while preventing orphan pages." }],
-    measurement: "Review page overlap, query cannibalization, engagement, qualified inquiries, maintenance effort, and whether customers can find the right contact path.",
-    nextStep: "Consolidate weak combinations and redirect them to the strongest relevant destination instead of preserving pages only because they are indexed.",
-    resourceKeys: ["helpfulContent", "seoStarter", "searchConsole"],
+    readingTime: "6 min read",
+    excerpt: "Start from the questions customers already ask, test the wording with autocomplete, give each intent one page, then use Search Console to find what is missing. A worked mapping with templates you can copy.",
+    seoTitle: "Local Keyword Research: Customer Questions + Search Console",
+    metaDescription: "A worked method for local keyword research: log real customer questions, test autocomplete, give each intent one page, and find gaps in Search Console.",
+    resourceKeys: ["searchConsole", "helpfulContent"],
+    updatedAt: "2026-12-15",
+    extraResources: [sources.searchConsolePerformance, sources.gscRegexFilter, sources.gscDiscrepancies, sources.searchConsoleIndexing],
+    relatedService: { to: "/services/website-seo" },
+    sections: [
+      {
+        heading: "Start with a question log, not a keyword tool",
+        blocks: [
+          "Keyword tools estimate how many people search a phrase. They cannot tell you which phrases come from people who become good customers. Your phone calls, emails and contact forms can. Before opening any tool, keep a simple log for a month.",
+          table({
+            caption: "Question log template, with example rows for a fictional renovation company",
+            columns: ["Source", "Exact phrase", "Stage", "Service", "Target page"],
+            rows: [
+              ["Phone call", "“Do you need a permit to finish a basement in Brampton?”", "Early research", "Basement finishing", "Basement finishing service page (add a permits section)"],
+              ["Contact form", "“Rough cost for a 600 sq ft basement?”", "Comparing", "Basement finishing", "Pricing or cost guide"],
+              ["Sales email", "“Can you work around a tenant upstairs?”", "Ready to book", "Basement finishing", "Service page FAQ"],
+              ["Search Console query", "basement apartment requirements ontario", "Early research", "Legal basement units", "New guide, if no page answers it"],
+              ["Google autocomplete", "basement finishing cost per square foot", "Comparing", "Basement finishing", "Pricing or cost guide"],
+            ],
+            note: "The business and phrases are invented to show the format. Log the words, not the person: no names, emails or phone numbers.",
+          }),
+          "Record the phrase exactly as the customer said it. “Finish a basement” and “basement renovation” may need the same page, but the customer's wording is what belongs in your headings and questions.",
+        ],
+      },
+      {
+        heading: "Test the wording with autocomplete",
+        blocks: [
+          "Google's autocomplete suggestions show which variants of a phrase people type. They are not search volumes, but they are free and they reveal modifiers you would not think of. A simple pattern works: **service + city + modifier**.",
+          ul([
+            "Seed: the service in the customer's words, such as “basement finishing”.",
+            "City: only places you really serve, such as “basement finishing brampton”.",
+            "Modifiers that reveal intent: “…cost”, “…checklist”, “…requirements”, “…permit”, “…vs”.",
+          ]),
+          "When we researched our own services in December 2026 with Canadian English settings, a compliance query, “aoda website compliance”, returned several variants, including checker, checklist and requirements. Some exact local phrases returned no suggestions at all. No suggestions does not mean no customers. It means you rely on your question log for that phrase rather than on a tool.",
+        ],
+      },
+      {
+        heading: "One intent, one page",
+        blocks: [
+          "Each group of questions with the same intent needs one page that owns it. On this site, every service page declares a single primary search intent in its data, and our release check fails if two service pages share one:",
+          table({
+            caption: "How three service pages on this site divide the work",
+            columns: ["Page", "Primary intent it owns", "What it leaves to other pages"],
+            rows: [
+              ["[Website accessibility](/services/website-accessibility)", "AODA website compliance Ontario", "Design how-tos, which live in accessibility guides that link back to it"],
+              ["[E-commerce development](/services/ecommerce-development)", "ecommerce website development Toronto", "Platform comparisons, which live in a separate platform guide"],
+              ["[Website SEO](/services/website-seo)", "website SEO Toronto", "Methods like this one, which live on the blog"],
+            ],
+          }),
+          "Location works the same way. Rather than a page for every city, the site has one hub for Brampton, where search demand was clearly highest. The reasoning is in [service-area pages without doorway content](/blog/service-area-pages-without-doorway-content).",
+        ],
+      },
+      {
+        heading: "Find the gaps in Search Console",
+        blocks: [
+          "Search Console shows the searches where your pages already appear. That makes it the best place to find gaps: questions Google already connects with your site that no page answers well.",
+          steps([
+            {
+              title: "Filter a query group",
+              body: "Open Performance > Search results, choose the last three months, and on the Queries tab add a Query filter set to Custom (regex). A pattern such as (cost|price|how much) gathers every price question. Google's filters use RE2 syntax, match anywhere in the query, and ignore capital letters by default.",
+            },
+            {
+              title: "Switch to the Pages tab",
+              body: "Keep the filter on. You now see which URLs Google shows for that group. If a blog post appears for a buying question, the service page may be missing an answer or a link.",
+            },
+            {
+              title: "Read the landing page against the queries",
+              body: "Does the page answer what the queries ask, in their words? If the queries ask about cost and the page has no price information, that is the gap.",
+            },
+            {
+              title: "Read position with impressions",
+              body: "Average position is the average of your topmost result. Plenty of impressions at a position around 8 to 20 means you are close, and a clearer title or section may help. A position past 50 with few impressions means the page is not really competing yet.",
+            },
+            {
+              title: "Look for two pages sharing one group",
+              body: "Filter to a single query and check the Pages tab. If two of your URLs take turns, they compete with each other. That is cannibalisation, and the usual fix is to merge them.",
+            },
+          ]),
+          callout("Two caveats before you trust the totals", "To protect privacy, Search Console leaves rare (anonymized) queries out of the query table, although they still count in the chart totals until you apply a query filter. So filtered totals may not add up to the unfiltered ones, and a small business may see only part of its long-tail searches."),
+          "Also check **Indexing > Pages**. “Discovered – currently not indexed” means Google found the URL but has not crawled it yet. “Crawled – currently not indexed” means it crawled the page and chose not to index it, which Google says is common and not necessarily a problem. Either way, a page in those states cannot fill a gap. Improving or merging it is often a better next step than adding another URL.",
+        ],
+      },
+      {
+        heading: "Improve, merge or create: choose the smallest fix",
+        blocks: [
+          table({
+            caption: "What the evidence shows, and the smallest change that addresses it",
+            columns: ["What you see", "Smallest fix", "Why"],
+            rows: [
+              ["The right page appears but few people click", "Rewrite the title and description in the searchers' words", "The page may already answer the question; the result does not say so"],
+              ["The right page appears but skips one sub-question", "Add a section with a clear heading", "One page answering the whole intent beats two half-answers"],
+              ["A guide appears for a buying search", "Add a descriptive link from the guide to the service page", "Helps people and search engines find the page that owns the intent"],
+              ["Two of your pages share one query group", "Merge them into the stronger page and 301 the other", "Removes the competition and combines what each page did well"],
+              ["A repeated question has no page and fits a service you sell", "Create one new page and link it from the service page", "A genuine gap that a section elsewhere would bury"],
+              ["Queries for a city or service you do not offer", "Do nothing", "Impressions you cannot serve are not demand"],
+            ],
+          }),
+        ],
+      },
+      {
+        heading: "Our own decisions, December 2026",
+        blocks: [
+          "We applied this method to our own site. Three decisions came out of it:",
+          ul([
+            "**We strengthened a page instead of writing a new one.** Research on WordPress searches showed interest in Elementor support, so it became part of the [WordPress development](/services/wordpress-development) page, not a separate page or post.",
+            "**We merged thin guides that overlapped.** Where two short guides answered the same question, the weaker one was folded into the stronger and redirected with a 301. The full list, and the pairs we deliberately kept, are in the [content cluster guide](/blog/content-clusters-local-service-website).",
+            "**We kept one location hub,** for Brampton, rather than cloning it for each GTA city.",
+          ]),
+        ],
+      },
+      {
+        heading: "A backlog sheet you can copy",
+        blocks: [
+          "Keep every idea in one sheet so decisions are based on evidence, not on whoever asked last.",
+          table({
+            caption: "Content backlog columns",
+            columns: ["Column", "What goes in it", "Example"],
+            rows: [
+              ["Query group", "The intent in plain words, plus the regex you used", "Basement costs: (cost|price|how much)"],
+              ["Evidence", "Where the demand showed up", "4 calls this month; Search Console impressions on the pricing page"],
+              ["Target page", "The one URL that should own it", "/basement-finishing"],
+              ["Smallest fix", "Title, section, link, merge or new page", "Add a cost-factors section"],
+              ["Owner and review date", "Who does it and when to look again", "Owner, first Monday of next month"],
+              ["Outcome", "What happened, including “no change”", "Impressions up; no new enquiries yet"],
+            ],
+            note: "Example values are invented. Review the sheet monthly; close rows that made no difference rather than repeating them.",
+          }),
+        ],
+      },
+      {
+        heading: "Next steps",
+        blocks: [
+          "Start the question log this week, and run the Search Console filter for your most valuable service. For the monthly reporting routine, see [how to measure website and ad performance](/blog/measure-website-and-ad-performance). For a broader check of profile, pages and tracking, use the [local SEO audit for GTA small businesses](/blog/local-seo-audit-gta-small-business).",
+          "If you would like help mapping queries to pages, that is part of our [website SEO](/services/website-seo) work. If the site itself needs replacing, you can [request a free website demo](/free-website-demo?ref=blog:local-keyword-research-customer-questions).",
+        ],
+      },
+    ],
   },
 ];
 
@@ -447,52 +729,123 @@ const conversionPosts = [
     pillar: "Design & UX",
     tags: ["Pricing page", "Website trust", "Lead generation"],
     readingTime: "7 min read",
-    excerpt: "Explain starting points, inclusions, exclusions, variables, process, and next steps so customers can self-qualify without misleading certainty.",
-    seoTitle: "Small Business Pricing Page Trust Checklist",
-    metaDescription: "Build a trustworthy pricing page with starting points, inclusions, exclusions, scope variables, process, FAQs, accessibility, and clear next steps.",
-    openingHeading: "Pricing clarity is more than showing a number",
-    challenge: "A fixed price can mislead when scope varies, while 'contact us' gives customers no planning context. A useful pricing page explains what a starting point includes, what changes the estimate, and how a final scope is agreed.",
-    priorities: ["Use accurate starting points, ranges, or package examples only when supportable.", "List core inclusions, important exclusions, and common scope variables.", "Explain revisions, integrations, content, hosting, maintenance, and ownership at the appropriate level.", "Provide a clear comparison path and a low-pressure way to discuss fit."],
-    steps: [{ title: "Model common scopes", body: "Review recent inquiries and define a few genuinely recurring project shapes." }, { title: "Write transparent boundaries", body: "Show what each starting point covers and which decisions require a custom estimate." }, { title: "Test customer interpretation", body: "Ask readers to explain the likely next step and what is not yet confirmed." }],
-    measurement: "Review pricing-page engagement, qualified form completion, repeated pricing questions, proposal fit, and project scope surprises. More inquiries are not helpful if expectations are consistently wrong.",
-    nextStep: "Connect pricing to service detail, relevant project examples, and a discovery request that asks only for the context needed to advise responsibly.",
-    resourceKeys: ["helpfulContent", "wcag", "waiForms"],
-  },
-  {
-    slug: "service-page-ux-qualified-inquiries",
-    title: "Service Page UX That Produces Better-Qualified Inquiries",
-    category: "Service Page UX",
-    pillar: "Design & UX",
-    tags: ["Service pages", "Qualified leads", "UX"],
-    readingTime: "8 min read",
-    excerpt: "Explain fit, scope, process, proof, constraints, pricing context, FAQs, and next steps in the order a serious customer evaluates them.",
-    seoTitle: "Service Page UX for Better-Qualified Inquiries",
-    metaDescription: "Design service pages for qualified leads using fit, scope, process, proof, constraints, pricing context, FAQs, internal links, and clear contact paths.",
-    openingHeading: "A service page should help the wrong customer opt out too",
-    challenge: "A vague service page may attract more form submissions but force staff to explain basic fit repeatedly. Clear boundaries, process, audience, and next steps help good prospects prepare while reducing mismatched requests.",
-    priorities: ["State the service outcome, ideal customer, and important exclusions.", "Explain the process, responsibilities, likely inputs, and decision points.", "Use real examples or clearly labelled demos as proof.", "Answer recurring objections and place the contact action after enough decision information."],
-    steps: [{ title: "Interview the delivery team", body: "Capture scope boundaries, common misunderstandings, preparation needs, and proof." }, { title: "Structure the decision", body: "Order content from recognition to fit, method, evidence, questions, and action." }, { title: "Review inquiry quality", body: "Use sales feedback to clarify sections that repeatedly attract the wrong expectations." }],
-    measurement: "Track service-specific queries, page continuation, completed inquiries, lead fit, repeated questions, and sales-cycle friction. Qualified outcomes matter more than raw form volume.",
-    nextStep: "Link to relevant projects, pricing context, related services, and one clear discovery path without forcing visitors through the home page.",
-    resourceKeys: ["helpfulContent", "seoStarter", "wcag"],
-  },
-  {
-    slug: "portfolio-case-study-page-lead-generation",
-    title: "Portfolio and Case Study Pages That Support Lead Generation",
-    category: "Proof UX",
-    pillar: "Design & UX",
-    tags: ["Case studies", "Portfolio", "Lead generation"],
-    readingTime: "8 min read",
-    excerpt: "Show the problem, constraints, process, decisions, deliverables, and verifiable outcome without inventing client results or presenting demos as paid work.",
-    seoTitle: "Portfolio Case Study Pages for Lead Generation",
-    metaDescription: "Build portfolio and case study pages with accurate project context, process, decisions, deliverables, demo labels, outcomes, accessibility, and contact paths.",
-    openingHeading: "Proof is strongest when its context is honest",
-    challenge: "A gallery of polished screenshots may show visual skill but not how the work solved a business or customer problem. At the same time, invented metrics, anonymous praise, or unlabeled concept work can damage trust.",
-    priorities: ["Label paid client work, internal projects, and demo concepts accurately.", "Describe the starting problem, constraints, responsibilities, and key decisions.", "Show responsive screens and accessible interactions, not only a desktop hero.", "Use outcomes only when they are verified and explain what was actually measured."],
-    steps: [{ title: "Gather evidence", body: "Collect approved visuals, scope, role, timeline context, decisions, and verifiable outcomes." }, { title: "Tell the project story", body: "Organize the page around problem, approach, work, result, and relevant learning." }, { title: "Connect to fit", body: "Link the example to matching services and a specific conversation path." }],
-    measurement: "Review case-study entry sources, service-page continuation, contact actions, and sales conversations that mention the work. Do not fabricate performance to make a project appear more successful.",
-    nextStep: "Create a reusable case-study model that keeps demo safety, permissions, alt text, responsive media, and update ownership consistent.",
-    resourceKeys: ["helpfulContent", "waiImages", "wcag"],
+    excerpt: "What we learned publishing our own prices and building a plan builder: from-prices, exclusions, estimator UX, Canada's all-in price rule and a pre-publish checklist.",
+    seoTitle: "Pricing Pages and Quote Estimators That Earn Trust | MSPixelPulse",
+    metaDescription: "How to publish website prices without over-promising: from-prices, exclusions, an honest quote estimator and Canada's all-in price rule.",
+    resourceKeys: ["waiForms", "wcag", "privacyCanada"],
+    updatedAt: "2026-12-15",
+    extraResources: [sources.competitionMisleading, sources.competitionDosDonts],
+    sections: [
+      {
+        heading: "Showing a number is the easy part",
+        blocks: [
+          "A pricing page has two jobs that pull against each other. It has to give a visitor enough to plan with, and it must not promise a price the business cannot honour. A fixed price misleads when scope varies; 'contact us for a quote' gives people nothing to plan with.",
+          "This is how MSPixelPulse handled that tension on its own [pricing page](/pricing), and what we would suggest to any service business that wants to publish prices.",
+        ],
+      },
+      {
+        heading: "Anatomy of our pricing page",
+        blocks: [
+          "The page opens with one sentence that sets the terms: choose a starting package or build your own plan, and every final scope is reviewed and confirmed in writing before work begins.",
+          table({
+            caption: "What the MSPixelPulse pricing page publishes",
+            columns: ["Item", "Published as", "Why it is worded that way"],
+            rows: [
+              ["One-Page Website", "From $1,000 CAD, up to six sections", "A real minimum for a defined scope"],
+              ["Starter Business Website", "From $2,000 CAD, up to five core pages", "Page count is the main thing that moves the price"],
+              ["Growth Website", "From $3,000 CAD, up to ten core pages", "Same logic, with room for more services or locations"],
+              ["E-commerce Website", "From $4,000 CAD", "Product volume, paid apps, payment fees and shipping tools are scoped separately, and the plan says so"],
+              ["Website Redesign", "From $400 CAD", "A starting point for focused work; an FAQ explains smaller and larger cases"],
+              ["Maintenance and small updates", "$25 CAD per hour", "Actual approved time only; larger development is quoted separately"],
+            ],
+            note: "As published on the MSPixelPulse pricing page in December 2026. Prices are in CAD and exclude applicable tax.",
+          }),
+          "Two FAQ answers carry much of the trust. 'Are these final website prices?' says they are starting points or planning estimates, and that the written quote confirms deliverables, timeline, revisions, exclusions and the final price before work begins. 'Can a small redesign cost less than $400 CAD?' says yes: a smaller approved update may be billed at the hourly rate, while a larger redesign is quoted separately. Answering the doubt directly beats hoping nobody asks.",
+        ],
+      },
+      {
+        heading: "Estimator UX: ranges, assumptions and a human review",
+        blocks: [
+          "Below the packages sits a plan builder: four steps (service, page size, add-ons, estimate) that turn a visitor's choices into a planning figure. Building it made one thing clear: an estimator's job is to show what moves the price, not to produce a contract number.",
+          table({
+            caption: "How the plan builder treats each choice",
+            columns: ["Choice", "What the builder does", "Design reason"],
+            rows: [
+              ["Page size", "Adds nothing for one page, +$1,000 for 2–5 pages, +$2,000 for 6–10 and +$3,500 for 11 or more. 'Not sure yet' adds nothing and starts from the service minimum", "Visitors can answer without knowing their final sitemap"],
+              ["Add-ons", "Each shows its own price, from $150 for analytics setup to $450 for copywriting support or a booking integration", "No hidden lines: the total is the sum of what is on screen"],
+              ["Hourly maintenance", "Add-ons are switched off, and a note explains that new features and integrations are quoted separately", "An hourly service has no project total to add to"],
+              ["Custom development", "Shows 'From $4,000 CAD + custom scoping', and add-ons read 'Scoped in written quote'", "A precise total before discovery would not be responsible"],
+              ["The result", "Labelled 'Estimated' for a new website and 'From' for services with a starting price, above the line 'This is a planning estimate, not a final quote or contract'", "The wording matches how certain the number is"],
+            ],
+          }),
+          callout("Two worked estimates", "A new website with 2–5 pages and a booking integration shows 'Estimated $2,450 CAD': $1,000 base, +$1,000 for page size and +$450 for booking. An e-commerce store with 'Not sure yet' and analytics setup shows 'From $4,150 CAD'. Both are planning figures; the written quote confirms the price."),
+          "The handoff matters as much as the arithmetic:",
+          ul([
+            "**No personal details until the visitor wants follow-up.** The builder asks for no name or email. Contact details are requested on the contact form, only after the visitor chooses to request a quote.",
+            "**Answers stay editable.** A Back button returns to any earlier step, and the draft is kept in the browser for the session, so refreshing the page does not lose it.",
+            "**Keyboard use and progress.** The steps appear as a numbered progress list that marks the current step, and focus moves to the new step's content when it changes.",
+            "**Optional notes, with a visible limit.** The notes box accepts up to 500 characters and shows the count as you type.",
+            "**A reliable handoff.** Choices and notes are attached to the contact form, so nothing is typed twice. The request reaches the team labelled as a quote request, and the browser draft is cleared only after the server confirms it arrived.",
+            "**A person reviews every scope** before anything is agreed, and the written quote is the only binding number.",
+          ]),
+          "An estimator is an interactive tool rather than a page of copy. If you want one for your own business, our [React development](/services/react-development) and [UI/UX design](/services/ui-ux-design) services cover that kind of work.",
+        ],
+      },
+      {
+        heading: "Fixed price, from-price, range or quote only?",
+        blocks: [
+          table({
+            caption: "Choosing a pricing format honestly",
+            columns: ["Format", "Honest when", "Misleading when"],
+            rows: [
+              ["Fixed price", "The deliverable is the same every time and you would sell it to anyone at that price", "Extras that most buyers need sit outside the price"],
+              ["From-price", "A real customer can buy the stated minimum scope at that price", "Almost nobody qualifies for the minimum, or the minimum leaves out something essential"],
+              ["Range", "It comes from work you have actually priced, and the main drivers are named", "It is so wide it says nothing, or the top is regularly exceeded"],
+              ["Quote only", "Scope genuinely varies, and you explain what drives the price and how a quote is prepared", "It hides prices you could publish, or the quote process asks for too much up front"],
+            ],
+          }),
+          "MSPixelPulse uses from-prices for packaged websites, an hourly rate for maintenance, and a quote after a scope call for work such as accessibility audits and SEO, where the size of the site decides the price.",
+        ],
+      },
+      {
+        heading: "Say what is not included",
+        blocks: [
+          "Exclusions are where pricing disputes start. Ours sit next to the prices:",
+          ul([
+            "Website packages: hosting, domains and paid tools are separate unless written into the quote, and all prices are in CAD excluding applicable tax.",
+            "Online stores: payment-provider fees, platform plans, premium apps and product photography are not included unless written into the quote.",
+            "Maintenance: hosting, domains, paid plugins, subscriptions and other third-party costs are separate.",
+          ]),
+          "Then say who pays the third party. Our small-business FAQ answers 'Are there monthly fees?' by explaining that the plans are project prices and that clients pay their own hosting and domain providers. A customer can budget for that. Nobody can budget for a surprise.",
+        ],
+      },
+      {
+        heading: "Canada's all-in price rule applies to services too",
+        blocks: [
+          "Canada's Competition Bureau treats a price as misleading when it cannot be paid because buyers must also pay additional fixed charges or fees. The exception is charges imposed by government, such as sales tax. For a service business, that means a 'from' price must be one a customer can actually pay for the stated scope, and any compulsory charge every client pays, such as an admin or set-up fee, belongs inside it.",
+          "The Bureau looks at the general impression of an advertisement as well as its literal words, and its dos and don'ts say not to sell above the advertised price. A footnote does not rescue a headline price nobody can get. Online stores meet the same rule at checkout; see the [checkout trust checklist](/blog/checkout-trust-canadian-online-store).",
+          callout("Not legal advice", "This is a plain-language reading of two Competition Bureau pages, checked 15 December 2026. If you are unsure how it applies to your prices, ask a lawyer.", "caution"),
+        ],
+      },
+      {
+        heading: "Pre-publish checklist for your own pricing page",
+        blocks: [
+          checklist([
+            "Every price names its currency and says whether tax is included.",
+            "Every 'from' price matches a scope a real customer could buy today.",
+            "Each package lists what is included and the main things that are not.",
+            "Third-party costs say who pays the provider: you or the client.",
+            "An FAQ answers 'Is this the final price?' in one honest sentence.",
+            "Any estimator labels its result as an estimate and shows the arithmetic.",
+            "Visitors can see an estimate without giving contact details.",
+            "The page explains how a final price is agreed: a call, a written quote, or both.",
+            "Prices on the page, in ads, on your Google Business Profile and in proposals match.",
+            "Someone owns the page, with a date to review it when costs change.",
+          ], "Before your prices go live"),
+          "A pricing page sits inside a wider plan. If you are still shaping the website itself, start with [how to plan a small-business website](/blog/small-business-website-2026-planning-guide). For what websites cost across the market, see [what a small-business website costs in Canada](/blog/small-business-website-cost-canada).",
+        ],
+      },
+    ],
   },
   {
     slug: "lead-magnet-vs-free-consultation-website",
@@ -500,17 +853,98 @@ const conversionPosts = [
     category: "Lead Strategy",
     pillar: "Design & UX",
     tags: ["Lead magnet", "Free consultation", "Website conversion"],
-    readingTime: "7 min read",
-    excerpt: "Match the offer to customer readiness: education for early research, a consultation for a defined problem, or a personalized demo when visual direction reduces uncertainty.",
-    seoTitle: "Lead Magnet vs Free Consultation for Websites",
-    metaDescription: "Compare lead magnets, consultations, audits, quote requests, and demos by customer intent, value, privacy, qualification, and team capacity.",
-    openingHeading: "The offer should solve a real next-step problem",
-    challenge: "A generic downloadable checklist can collect low-intent email addresses, while a consultation request may feel too large for someone still exploring. The right offer provides useful value at the customer's current decision stage and can be delivered consistently by the business.",
-    priorities: ["Define the customer question each offer resolves.", "Make the promised deliverable, timing, limits, and follow-up clear.", "Collect only the information needed to provide that value.", "Choose an offer the team can review, personalize, and maintain reliably."],
-    steps: [{ title: "Map readiness", body: "Separate visitors researching the problem, comparing approaches, and ready to discuss a project." }, { title: "Design one offer per stage", body: "Use education, an assessment, consultation, quote, or demo only where it advances the decision." }, { title: "Test operations", body: "Verify delivery, notifications, consent, follow-up ownership, and response capacity." }],
-    measurement: "Track delivery success, qualified follow-up, unsubscribe or complaint signals, meetings, proposals, and eventual fit. Avoid judging a lead magnet by download count alone.",
-    nextStep: "Place the offer near the content and proof that make it relevant rather than repeating the same pop-up across every page.",
-    resourceKeys: ["privacyCanada", "waiForms", "helpfulContent"],
+    readingTime: "5 min read",
+    excerpt: "Match the website offer to the visitor's stage: what each offer collects, what it costs to deliver, and how MSPixelPulse runs its own audit, demo and quote offers.",
+    seoTitle: "Lead Magnet vs Free Consultation, Audit or Demo: Which Fits?",
+    metaDescription: "Free consultation, lead magnet, free audit or free demo? Match your website offer to the visitor's stage, what you collect and who delivers it.",
+    resourceKeys: ["privacyCanada", "caslConsent", "waiForms"],
+    updatedAt: "2026-12-15",
+    extraResources: [sources.opcPipedaBrief],
+    sections: [
+      {
+        heading: "Every free offer is a promise",
+        blocks: [
+          "A free offer on a website is a small exchange: the visitor gives some information and some attention, and you promise something in return. It works when the promise matches where the visitor is in their decision, and when you can keep it every time.",
+          "A downloadable checklist suits someone still researching. A consultation suits someone with a defined problem. A demo or sample suits someone who cannot judge the service without seeing it. Picking the wrong one either scares people off or fills your inbox with requests you cannot serve.",
+        ],
+      },
+      {
+        heading: "Match the offer to the visitor's stage",
+        blocks: [
+          table({
+            caption: "Which free offer fits",
+            columns: ["Visitor stage", "Offer", "Information to collect", "Delivery effort", "Who fulfils it"],
+            rows: [
+              ["Researching the problem", "Guide, checklist or template, open or email-gated", "Nothing, or an email address with consent if gated", "High to create, then little per download", "Automated; someone keeps it current"],
+              ["Unsure how their current situation measures up", "Free audit or self-check tool", "The thing being checked, such as a website address; contact details only if they want follow-up", "Build effort up front; small per use", "The tool, plus a person only on request"],
+              ["Comparing approaches or providers", "Free sample, demo or concept", "Enough to personalise it: the business, its goals, contact details", "Real work for every request", "A skilled person, every time"],
+              ["Has a defined problem and wants advice", "Free consultation", "Name, contact details, a short description of the problem", "Senior time for every request", "Someone who can actually advise"],
+              ["Ready to buy", "Quote request", "Scope details and contact information", "Scoping and a written quote", "Whoever prices the work"],
+            ],
+          }),
+          "Two lessons sit in the table. Offers in the middle rows cost real time per request, so publish them only if you can deliver them consistently. And the earlier the visitor's stage, the less you should ask of them.",
+        ],
+      },
+      {
+        heading: "How MSPixelPulse runs its three offers",
+        blocks: [
+          "We use three offers, each for a different stage.",
+          ul([
+            "**Free website audit, for 'how is my current site doing?'** Enter an address and get a plain-language report on one page, usually in under 30 seconds. No account or email is needed to see the results. The page also says what the audit cannot do: it reads one page once, before JavaScript runs, and it is not a crawl, a full accessibility review, a security test or a ranking prediction. Asking for a consultation is optional and comes after the results. [Run the free website audit](/free-website-audit).",
+            "**Free website demo, for 'what could my site look like?'** A personalized home-page concept with a visual direction, suggested sections, and desktop and mobile views through a private preview link. A person reads every request and asks if something important is missing. We promise no fixed turnaround: timing depends on the request and our current workload. The full process is in [how our free demo works](/blog/free-website-demo-before-you-pay).",
+            "**Contact or quote request, for 'I am ready to talk'.** Service pages link to the contact form with that service already selected, and the plan builder on the [pricing page](/pricing) attaches the visitor's estimate, so nothing is typed twice.",
+          ]),
+          "The audit gives value before asking for anything. The demo asks for details because a person has to do real work. The contact form asks for the most, because the visitor has already decided to talk.",
+        ],
+      },
+      {
+        heading: "Write the not-included list",
+        blocks: [
+          "The part of an offer that protects both sides is the list of what it is not. Our [free website demo](/free-website-demo?ref=blog:lead-magnet-vs-free-consultation-website) page publishes five exclusions next to five inclusions:",
+          ul([
+            "A complete, launch-ready multi-page website",
+            "Final copywriting, photography or brand design",
+            "Hosting, a domain name or email setup",
+            "Online stores, booking systems, portals or other integrations",
+            "Unlimited revisions or ongoing free design work",
+          ]),
+          "Write the same list for your own offer before you launch it. For a free consultation: how long it lasts, whether a written plan is included, and that it does not include doing the work. For a free sample: how many, in what format, and whether revisions are included. If a visitor would be disappointed by something that is not on the list, add it.",
+        ],
+      },
+      {
+        heading: "Email-gated lead magnets and Canadian law",
+        blocks: [
+          "Gating a download behind an email address is one thing. Sending that person marketing afterwards is another. Canada's anti-spam law (CASL) requires consent before commercial electronic messages, and every message must identify the sender, give contact details and include an unsubscribe that is actioned within 10 business days.",
+          checklist([
+            "Deliver the download whether or not the visitor opts in to marketing.",
+            "Make the marketing opt-in a separate choice that says who will email them and about what.",
+            "Ask for an email address only; a name or company is rarely needed to send a file.",
+            "Keep a record of when and how consent was given.",
+            "Delete addresses you no longer have a reason to keep.",
+          ], "For a gated download"),
+          "Asking only for what you need also follows the 'limiting collection' principle of PIPEDA, Canada's federal private-sector privacy law. This is general information, not legal advice.",
+        ],
+      },
+      {
+        heading: "Measure offers by what happens next",
+        blocks: [
+          "Downloads and form submissions are easy to count and easy to misread. Judge each offer by where requests came from and what they led to.",
+          ul([
+            "**Tag the entry point.** Links from our articles to the demo carry a reference made of 'blog:' and the article's slug, and the demo form records that reference with the request, so we can see which guides lead to demo requests.",
+            "**Count a lead only when it arrived.** Our forms record a lead in analytics only after the server confirms the request was received; how that is wired is covered in [website form to CRM lead routing](/blog/website-form-crm-lead-routing).",
+            "**Follow it through.** For each offer, note how many requests became a conversation, a quote and a project. That tells you whether the offer is worth keeping.",
+          ]),
+          "We do not publish conversion rates for our offers, and we would be wary of any guide that promises a particular rate for yours.",
+        ],
+      },
+      {
+        heading: "Choosing your offer",
+        blocks: [
+          "Three questions settle most choices. What does a visitor at this stage need in order to decide their next step? What is the least information you need to give it to them? And who will deliver it in a busy week? If the honest answer to the last question is 'nobody', choose an offer that needs no one, such as an open guide or a self-check tool, and keep consultations for the visitors who ask for one.",
+          "If you are planning a new website, decide the offer while writing the brief: [how to plan a small-business website](/blog/small-business-website-2026-planning-guide). For the form behind whichever offer you choose, see [contact forms that bring better enquiries](/blog/contact-form-conversion-lead-quality).",
+        ],
+      },
+    ],
   },
   {
     slug: "faq-section-conversion-accessibility",
@@ -536,110 +970,243 @@ const conversionPosts = [
     category: "Navigation UX",
     pillar: "Design & UX",
     tags: ["Website navigation", "Mobile menu", "Small business"],
-    readingTime: "7 min read",
-    excerpt: "Use familiar labels, a clear service hierarchy, visible current state, accessible mobile menus, and fewer competing destinations.",
-    seoTitle: "Small Business Website Navigation UX Guide",
-    metaDescription: "Simplify website navigation with familiar labels, service hierarchy, mobile menus, current-page state, accessibility, and clear contact actions.",
-    openingHeading: "Navigation should reveal the business model quickly",
-    challenge: "Clever labels, crowded dropdowns, and duplicated buttons make visitors interpret the interface before they can evaluate a service. Navigation should make the main destinations predictable and preserve context across mobile and desktop.",
-    priorities: ["Use descriptive labels such as Services, Projects, Pricing, About, and Contact.", "Group services by customer understanding rather than internal teams.", "Show the current page and provide a predictable back or close action in mobile menus.", "Keep keyboard focus, escape behaviour, screen reader labels, and 44-pixel targets intact."],
-    steps: [{ title: "Inventory destinations", body: "List every header, footer, in-page, and utility link and the customer job it supports." }, { title: "Reduce and group", body: "Prioritize key destinations and move low-frequency utilities to a secondary location." }, { title: "Test routes", body: "Complete common tasks with keyboard, touch, zoom, and both themes across breakpoints." }],
-    measurement: "Review service discovery, menu use, search behaviour, contact-path completion, backtracking, and usability feedback. Avoid interpreting fewer menu clicks as failure when visitors reach destinations more directly.",
-    nextStep: "Repeat the same service names in page headings, internal links, and contact context so customers never have to translate the information architecture.",
-    resourceKeys: ["wcag", "helpfulContent", "pageSpeed"],
+    readingTime: "6 min read",
+    excerpt: "Three real menus compared, a label rewrite table, when to use a dropdown, a services hub or the footer, grouping services by customer need, and a five-task first-click test.",
+    seoTitle: "Small Business Website Navigation: A Worked Menu Plan",
+    metaDescription: "Plan small business website navigation: how many menu items, clearer labels, dropdown or services page, grouping by customer need and a first-click test.",
+    resourceKeys: ["wcag", "helpfulContent"],
+    updatedAt: "2026-12-15",
+    extraResources: [sources.wcagConsistentNavigation, sources.wcagMultipleWays, sources.wcagConsistentHelp, sources.wcagTargetSize],
+    sections: [
+      {
+        heading: "Three real menus, three different jobs",
+        blocks: [
+          "There is no single correct menu. The right one depends on how many things you sell, who is looking, and what you most want them to do. These three are from sites we can describe accurately, each labelled for what it is.",
+          table({
+            caption: "Three menus compared",
+            columns: ["Site", "Top level", "Where everything else goes", "Why it suits that site"],
+            rows: [
+              ["MSPixelPulse (this website)", "Seven links: Home, Projects, About, Services, Pricing, Blog and Contact, plus a Free demo button and Login", "The footer has an Explore column that adds FAQ and the free demo, a Services column with 13 service links, a contact column and legal links", "One Services link opens a hub page that groups all 20 services, so the header never has to list them"],
+              ["CanSTEM Education Private School (founder's in-house work, not a client)", "Six areas: About, High School Credits, Full-Time School, Student Support, Tutoring and Contact, each with a submenu, plus an Enroll Now button", "The footer repeats an index of main and secondary pages", "A school has several audiences and a large catalogue, so submenus group pages by what each visitor is trying to do"],
+              ["LUMINA Dental Studio (agency demo)", "A desktop menu, with the current page marked", "Below 1,100 pixels the menu becomes a button; on phones the appointment button shortens to “Book a visit”", "The booking action stays visible at every width, even when the menu is folded away"],
+            ],
+          }),
+          "A fourth example, from client work: the [Nexus Education Private School](/projects/nexus-education-private-school) header carries Home, About Us, Courses, Admissions, Resources and Contact, plus a course cart and an Enroll Now button. Courses and Admissions are the two tasks families come for, and they are named in the families' words.",
+        ],
+      },
+      {
+        heading: "Rewrite vague labels",
+        blocks: [
+          "A menu label is a promise about what is behind it. Clever or generic words make visitors guess, and guessing on a phone is slow.",
+          table({
+            caption: "Vague labels and clearer replacements",
+            columns: ["Vague label", "Clearer label", "Why"],
+            rows: [
+              ["Solutions", "Services, or the service itself, such as Kitchen renovations", "People look for what you do, not a category word"],
+              ["What We Do", "Services", "The common word is the fastest to scan"],
+              ["Our Work", "Projects, or Recent jobs", "Says what kind of evidence is behind it"],
+              ["Get Started", "Book a visit, or Request a quote", "Says what happens when you tap it"],
+              ["Resources", "Blog, Guides, or the topic, such as Planning guides", "“Resources” can mean anything from PDFs to a login"],
+              ["Who We Are", "About", "Visitors know where About pages live"],
+              ["Connect", "Contact", "Nobody searches a menu for “Connect”"],
+              ["Investment", "Pricing", "Euphemisms for price make people suspect the price is high"],
+            ],
+          }),
+          "Use the same name everywhere. If the menu says Kitchen renovations, the page heading, the contact form option and the confirmation email should say Kitchen renovations too.",
+        ],
+      },
+      {
+        heading: "How many top-level items, and where the rest belong",
+        blocks: [
+          "There is no magic number, but most small business sites fit in five to seven top-level links including Contact. Every extra item makes the others slower to scan, and on a phone they all stack into one long list. Our own header has seven, and everything else is reached through a hub page or the footer.",
+          table({
+            caption: "Dropdown, hub page, footer or button?",
+            columns: ["Option", "Use it when", "Watch out for"],
+            rows: [
+              ["Dropdown", "A few closely related pages that people need often, such as a clinic's main treatments", "It must open with a click, tap or Enter, not hover alone, and the parent label must still lead somewhere useful"],
+              ["Services hub page", "You offer more than a handful of services, or they need a sentence each to tell apart", "The hub has to group and describe, not just list; link back to it from each service page"],
+              ["Footer links", "Secondary pages: FAQ, policies, careers, a full service index", "The footer supports the menu; it does not replace a clear path to the main pages"],
+              ["Header button", "One main action, such as Free demo, Book or Request a quote", "Keep it to one; three competing buttons cancel each other out"],
+            ],
+          }),
+          "WCAG 2.2 supports this structure. Consistent Navigation (3.2.3, Level AA) asks that repeated menus keep the same order on every page. Multiple Ways (2.4.5, Level AA) asks for more than one route to a page, which a menu plus a hub page plus a footer index provides. Consistent Help (3.2.6, Level A, new in 2.2) asks that contact options stay in the same place across pages.",
+        ],
+      },
+      {
+        heading: "Group services by what the customer needs",
+        blocks: [
+          "Customers do not think in your internal departments. Our [services page](/services) groups 20 services into five groups, and each service page carries one group field so the hub, filters and related links all agree:",
+          ul([
+            "**Websites:** new, redesigned and content-managed websites.",
+            "**Digital marketing:** Google Ads, social media, video and website-and-marketing packages.",
+            "**Education technology:** school websites, Moodle learning platforms and enrolment journeys.",
+            "**Custom systems:** client portals, web applications and automation.",
+            "**Care, accessibility & performance:** maintenance, accessibility, search foundations and interface reviews.",
+          ]),
+          "A school administrator does not need to know whether the work is called React development or Moodle LMS development; they look for Education technology. The same thinking works for any local business. A renovation contractor might group by room (kitchens, bathrooms, basements) rather than by trade. A clinic might group by concern (pain, injury, prevention) rather than by practitioner. Pick the grouping your customers use when they phone you.",
+        ],
+      },
+      {
+        heading: "A five-task first-click test",
+        blocks: [
+          "A wrong first click usually points to a label or grouping problem, and you can find those without software: show five people who resemble your customers a screenshot of your home page, or the live site on a phone, and ask where they would click first for each task.",
+          steps([
+            { title: "Area", body: "“Find out whether this business serves your neighbourhood.”" },
+            { title: "Price", body: "“Find the price, or how pricing works, for [your main service].”" },
+            { title: "Proof", body: "“Find an example of work like the job you need.”" },
+            { title: "Action", body: "“Book a visit or request a quote for [your main service].”" },
+            { title: "Help", body: "“Find out how to reach the business if something goes wrong after the job.”" },
+          ]),
+          "Write down each first click. If two or more of the five people click the same wrong item for a task, rename or move something; that is a pattern, not bad luck. Run at least half the sessions on a phone, where the menu is hidden behind a button and the first click is often the menu itself.",
+        ],
+      },
+      {
+        heading: "Mobile checks",
+        blocks: [
+          checklist([
+            "The menu button has a text label or accessible name and reports whether the menu is open. The full mechanics, with code, are in the [keyboard-accessible mobile menu checklist](/blog/keyboard-accessible-mobile-menu-checklist).",
+            "The main action is visible without opening the menu. Our own header keeps a Free demo link beside the menu button on smaller screens.",
+            "The current page is marked in the open menu, not only on desktop.",
+            "Targets meet at least the WCAG 2.2 Level AA minimum of 24 by 24 CSS pixels (2.5.8). 44 by 44 is the Level AAA size (2.5.5) and a good goal for the menu button and main rows; our menu button and the action buttons inside our mobile menu are 44 pixels tall.",
+            "A long menu scrolls inside its panel at 320 CSS pixels wide, and the page behind does not scroll.",
+            "The first screen still answers what you do and where, as covered in the [homepage first-screen checklist](/blog/small-business-homepage-first-screen-checklist).",
+          ], "Before you sign off the menu on a phone"),
+          "Navigation is part of every [website design](/services/website-design) and [website redesign](/services/website-redesign) project, and a [UX/UI review](/services/ui-ux-design) can test an existing menu without a rebuild. Schools with large catalogues should look at our [school website service](/services/school-websites). To see a proposed menu for your own business, ask for a [free website demo](/free-website-demo?ref=blog:website-navigation-small-business-ux).",
+        ],
+        links: [
+          { label: "Website design", to: "/services/website-design" },
+          { label: "UX/UI design", to: "/services/ui-ux-design" },
+        ],
+      },
+    ],
   },
 ];
 
 const aiSearchPosts = [
-  {
-    slug: "ai-overviews-readiness-audit-small-business",
-    title: "AI Overviews Readiness Audit for a Small Business Website",
-    category: "AI Search",
-    pillar: "AI & Search",
-    tags: ["AI Overviews", "SEO audit", "Small business"],
-    readingTime: "8 min read",
-    excerpt: "Check indexing, crawl access, useful service content, internal links, visible evidence, page experience, and accurate business data without adding special AI markup.",
-    seoTitle: "AI Overviews Readiness Audit for Small Business",
-    metaDescription: "Audit a website for AI Overviews using indexing, crawl access, helpful content, internal links, visible evidence, page experience, and accurate data.",
-    openingHeading: "Modern search still starts with indexable, useful pages",
-    challenge: "Google states that AI Overviews and AI Mode do not require special optimization or special schema. A page must first be indexed, eligible for a snippet, technically accessible, and useful enough to support a person's question. An audit should strengthen those foundations rather than invent a new checklist of AI hacks.",
-    priorities: ["Confirm important pages are crawlable, indexable, canonical, and available in textual HTML.", "Make services, audience, process, limitations, and contact details easy to understand.", "Connect related pages with descriptive internal links.", "Keep structured data, Business Profile, Merchant Center, and visible content consistent where applicable."],
-    steps: [{ title: "Verify eligibility", body: "Review robots, canonicals, index status, snippets, rendering, and internal discovery." }, { title: "Improve the answer", body: "Add original process detail, useful comparisons, evidence, questions, and clear sourcing." }, { title: "Review the journey", body: "Test mobile speed, accessibility, page clarity, and conversion paths after arriving from search." }],
-    measurement: "Use Search Console's Web search reporting, landing-page engagement, qualified conversions, and customer questions. AI-feature visibility is not guaranteed and is not separated into a complete standalone Search Console report.",
-    nextStep: "Prioritize pages tied to real services and customer decisions before publishing broad trend commentary with no first-hand business value.",
-    resourceKeys: ["aiFeatures", "helpfulContent", "searchConsole"],
-  },
-  {
-    slug: "ai-mode-query-fan-out-content-strategy",
-    title: "AI Mode Query Fan-Out: A Content Strategy for Complex Customer Questions",
-    category: "AI Search Strategy",
-    pillar: "AI & Search",
-    tags: ["AI Mode", "Content strategy", "Customer questions"],
-    readingTime: "8 min read",
-    excerpt: "Build connected pages for services, comparisons, process, proof, costs, and FAQs so complex research journeys can find useful supporting answers.",
-    seoTitle: "AI Mode Query Fan-Out Content Strategy",
-    metaDescription: "Plan content for AI Mode query fan-out with connected service, comparison, process, proof, cost, FAQ, and next-step pages built for complex customer research.",
-    openingHeading: "One complex question can contain several customer decisions",
-    challenge: "Google explains that AI features may fan a query out across related subtopics and sources. A customer comparing website options may also need to understand price factors, process, ownership, accessibility, maintenance, and proof. One oversized page or a pile of disconnected posts rarely supports that journey well.",
-    priorities: ["Map the main service decision and its supporting questions.", "Give each distinct intent a clear, complete destination.", "Use descriptive internal links that explain why the next page is relevant.", "Avoid fragmenting closely related questions into thin articles."],
-    steps: [{ title: "Map the question tree", body: "Break a real sales question into fit, options, process, evidence, risk, cost, and action." }, { title: "Audit existing coverage", body: "Assign each subquestion to the strongest current page and identify genuine gaps." }, { title: "Build connected depth", body: "Improve the central service page and link supporting guides in a natural decision order." }],
-    measurement: "Review query diversity, entry pages, internal continuation, assisted service-page visits, and qualified inquiries. Do not use page count as evidence that the topic cluster is effective.",
-    nextStep: "Choose one real customer journey and make its supporting pages excellent before expanding into another broad cluster.",
-    resourceKeys: ["aiFeatures", "helpfulContent", "seoStarter"],
-  },
   {
     slug: "content-clusters-local-service-website",
     title: "Content Clusters for Local Service Websites: A Practical Model",
     category: "Content Architecture",
     pillar: "AI & Search",
     tags: ["Content clusters", "Service pages", "Local SEO"],
-    readingTime: "8 min read",
-    excerpt: "Use a primary service page supported by focused process, comparison, cost, maintenance, and FAQ guides instead of unrelated high-volume publishing.",
-    seoTitle: "Content Clusters for Local Service Websites",
-    metaDescription: "Build a local service website content cluster with a primary service page, supporting process, comparison, cost, FAQ, proof, maintenance, and internal links.",
-    openingHeading: "A cluster should support a service, not just a keyword",
-    challenge: "Topical coverage is useful when it helps a customer move from problem recognition to a confident next step. Publishing loosely related articles because they share a phrase can dilute the site's purpose and create maintenance work without strengthening the service journey.",
-    priorities: ["Start with a complete primary service page.", "Add supporting pages only for distinct questions customers repeatedly ask.", "Link from guides back to the relevant service, proof, and contact path.", "Review overlap and consolidate pages that compete for the same intent."],
-    steps: [{ title: "Select one service", body: "Choose a priority offer with clear audience, delivery, proof, and business capacity." }, { title: "Map six decision questions", body: "Cover fit, process, comparison, price factors, risk, and preparation with the best page type." }, { title: "Create an editorial loop", body: "Use Search Console and real inquiries to refresh, combine, or add content." }],
-    measurement: "Track relevant queries, service-page entrances, internal link use, assisted inquiries, sales questions, and content maintenance effort. A cluster is successful when it improves understanding and fit.",
-    nextStep: "Add topic navigation or related reading where it helps people discover the next answer, while preserving a simple site-wide information architecture.",
+    readingTime: "6 min read",
+    excerpt: "How to plan a content cluster around one service: the page that owns the buying intent, the guides that answer the questions before it, honest comparison pages, project evidence, and when to merge pages. A worked example from our own site.",
+    seoTitle: "Content Clusters for Local Service Websites: Worked Example",
+    metaDescription: "Plan a content cluster for a local service website: one service page, supporting guides, project proof and one action, with a worked example from our site.",
     resourceKeys: ["helpfulContent", "aiFeatures", "searchConsole"],
-  },
-  {
-    slug: "ai-assisted-content-quality-workflow",
-    title: "An AI-Assisted Content Quality Workflow for Small Business Websites",
-    category: "Editorial Workflow",
-    pillar: "AI & Search",
-    tags: ["AI-assisted content", "Editorial review", "Content quality"],
-    readingTime: "9 min read",
-    excerpt: "Use automation for structure and drafting while requiring human expertise, source checks, original context, disclosure, accessibility, and final accountability.",
-    seoTitle: "AI-Assisted Content Quality Workflow for Business",
-    metaDescription: "Create an AI-assisted content workflow with customer intent, human expertise, primary sources, fact checks, disclosure, accessibility, and ownership.",
-    openingHeading: "Automation can support the process, but it cannot own the truth",
-    challenge: "AI can speed up outlines, alternatives, and editing, but it can also produce confident errors, bland summaries, repeated structures, or unsupported claims. The business remains responsible for accuracy, usefulness, permissions, and the effect of published guidance.",
-    priorities: ["Begin with a real audience, question, and intended outcome.", "Use approved primary sources for time-sensitive facts and policies.", "Add first-hand process knowledge, examples, limitations, and business context.", "Require human review for accuracy, brand, legal risk, accessibility, and publication."],
-    steps: [{ title: "Write the brief", body: "Define audience, intent, scope, evidence, prohibited claims, internal links, and next action." }, { title: "Draft with controls", body: "Generate small sections, verify every factual claim, and remove generic filler or invented proof." }, { title: "Review and maintain", body: "Disclose material automation, assign an owner, record sources, and schedule fact refreshes." }],
-    measurement: "Review factual corrections, originality, helpfulness feedback, search relevance, assisted actions, content decay, and editorial time. Publishing volume should not be treated as a success metric.",
-    nextStep: "Create a reusable checklist that blocks publication when sources, first-hand value, disclosure, metadata, links, or a responsible reviewer are missing.",
-    resourceKeys: ["helpfulContent", "aiFeatures", "privacyCanada"],
-  },
-  {
-    slug: "business-entity-consistency-ai-search",
-    title: "Business Entity Consistency for Search and AI Features",
-    category: "Entity SEO",
-    pillar: "AI & Search",
-    tags: ["Entity consistency", "Organization schema", "AI search"],
-    readingTime: "7 min read",
-    excerpt: "Keep the business name, services, locations, contact details, profiles, authorship, and structured data aligned across visible and machine-readable sources.",
-    seoTitle: "Business Entity Consistency for Search and AI",
-    metaDescription: "Improve business entity consistency across name, services, locations, contact details, profiles, authorship, structured data, website pages, and updates.",
-    openingHeading: "Consistent facts help people and systems identify the business",
-    challenge: "A site may use a legal name, brand name, old domain, inconsistent phone numbers, several location descriptions, and unsupported schema at the same time. These contradictions create customer confusion and weaken confidence in which information is current.",
-    priorities: ["Choose an approved public brand name and canonical domain.", "Keep service, contact, location, and profile details accurate wherever they appear.", "Connect legitimate profiles and author information without inventing credentials.", "Ensure structured data matches visible page content."],
-    steps: [{ title: "Create an entity record", body: "Document approved names, URLs, contact paths, locations, service areas, profiles, and owners." }, { title: "Audit public surfaces", body: "Compare the header, footer, contact page, profiles, directories, metadata, and schema." }, { title: "Govern changes", body: "Update every dependent surface when the business moves, rebrands, changes services, or transfers ownership." }],
-    measurement: "Track corrected inconsistencies, wrong-destination contacts, branded query patterns, validation issues, and support questions. Entity cleanup improves clarity but does not guarantee a knowledge panel or AI citation.",
-    nextStep: "Make the About and Contact pages clear sources of current identity, experience, service area, and responsible contact information.",
-    resourceKeys: ["localBusinessSchema", "businessProfile", "aiFeatures"],
+    updatedAt: "2026-12-15",
+    extraResources: [],
+    relatedService: { to: "/services/website-seo" },
+    sections: [
+      {
+        heading: "What a cluster is for",
+        blocks: [
+          "A content cluster is a small set of pages built around one service a business actually sells. The service page answers “can you do this for me, and how?”. The guides answer the questions people ask before they are ready to ask that. Project pages show the work has been done before, and every page leads to the same next step.",
+          "A cluster is not a pile of posts that share a keyword. If a guide would not help someone decide about the service, it does not belong in the cluster, however much it is searched.",
+          "Keep it small. On this site, each service page lists between two and six supporting guides. A short list forces a choice about which guides really help the decision, and every guide on it has to be kept accurate, so each one is a maintenance commitment as well as a page.",
+        ],
+      },
+      {
+        heading: "Anatomy of a cluster, from our own site",
+        blocks: [
+          "Here is the accessibility cluster on this site, built from the same data that renders the pages:",
+          table({
+            caption: "The website accessibility cluster, layer by layer",
+            columns: ["Layer", "Its job", "On this site"],
+            rows: [
+              ["Service page", "Owns the buying intent and states scope and price terms", "[Website accessibility](/services/website-accessibility), whose primary intent is “AODA website compliance Ontario”"],
+              ["Supporting guides", "Answer the questions before the decision", "[Accessible website design for Ontario businesses](/blog/accessible-website-design-ontario-businesses), [an AODA and WCAG procurement checklist](/blog/aoda-wcag-website-procurement-checklist) and [accessible FAQ sections](/blog/faq-section-conversion-accessibility), listed on the service page"],
+              ["Project evidence", "Shows the work, honestly labelled", "Unity & Hope Home Care and Nexus Education Private School (live website work), and Serenity Home Care (agency demo)"],
+              ["One action", "The same next step from every page", "A free website demo, or a contact form that preselects the service"],
+            ],
+          }),
+          "The blog index applies the same idea for readers. Its topic groups (schools, small businesses, custom systems) each name the reader they serve, one featured guide to start with, and the service pages that own the commercial intent. A visitor who starts with a guide is never more than one link from the service.",
+        ],
+      },
+      {
+        heading: "The questions every buyer asks, mapped to page types",
+        blocks: [
+          "Most purchase decisions run through the same questions. Decide which page answers each one before writing anything new.",
+          table({
+            caption: "Decision questions and where each belongs",
+            columns: ["Question", "Example, accessibility cluster", "Best page type"],
+            rows: [
+              ["Fit: is this for me?", "Does AODA apply to my organization?", "Service page, with a short guide linked for detail"],
+              ["Options: what are my choices?", "Audit only, remediation, or a rebuild?", "Comparison section or guide"],
+              ["Process: what happens?", "What does an accessibility review involve?", "Service page"],
+              ["Evidence: have you done it?", "Which sites have you worked on?", "Project pages, linked from the service page"],
+              ["Risk: what can go wrong?", "Will an overlay plugin make us compliant?", "Guide or FAQ"],
+              ["Cost: what will it cost?", "What does the work cost, and what is extra?", "Pricing page or a cost section"],
+              ["Action: what do I do next?", "How do I start?", "One call to action, the same on every page"],
+            ],
+          }),
+          "If one page already answers a question well, link to it rather than writing another. That keeps the cluster small enough to maintain.",
+        ],
+      },
+      {
+        heading: "Comparison pages inside a cluster",
+        blocks: [
+          "The “options” question is often answered by a comparison: platform A or B, build or buy, ads or SEO. Comparisons are valuable and easy to get wrong, because they tempt the writer to crown the option they sell.",
+          checklist([
+            "Compare on criteria that change the outcome for the reader: cost over time, who can edit, ownership, maintenance, fit with existing tools.",
+            "Check provider facts such as prices, features and limits at the provider's own site, and say when you checked.",
+            "Disclose your role. If you sell one of the options, or both, say so.",
+            "Name no winner that wins in every case. Say which option suits which situation, including when it is not you.",
+            "Put a review date on the page and re-check it when you edit.",
+          ], "Rules for a comparison you can trust"),
+          "On this site, [WordPress vs React for a business website](/blog/wordpress-vs-react-business-website) has a section on when each makes sense. [Choosing an e-commerce platform in Canada](/blog/ecommerce-platform-choice-canada) compares by catalogue, payments, taxes and upkeep rather than by brand. [Google Ads vs SEO](/blog/google-ads-vs-seo-small-business) is written by an agency that offers both, so it explains when to start with each and lists questions to ask anyone selling either. [Moodle customization vs a custom learning platform](/blog/moodle-customization-vs-custom-learning-platform) describes the hybrid most organizations choose rather than naming a winner.",
+        ],
+      },
+      {
+        heading: "Merge or keep: our own consolidation",
+        blocks: [
+          "Clusters drift. Over time, short guides pile up that answer nearly the same question. In December 2026 we reviewed every guide on this blog and merged those that overlapped, keeping the URL that served readers better and sending the other there with a permanent (301) redirect.",
+          table({
+            caption: "Guides merged on this site, and pairs deliberately kept",
+            columns: ["Retired or kept", "Now", "Why"],
+            rows: [
+              ["SEO measurement with GA4 and Search Console; local SEO reporting", "Redirect to [measuring website and ad performance](/blog/measure-website-and-ad-performance)", "Three guides answered one question: is my marketing working?"],
+              ["Largest Contentful Paint and the hero image", "Redirect to the image optimization guide", "The hero image is one part of image optimization"],
+              ["Mobile call-to-action design", "Redirect to the mobile-friendly design guide", "A mobile button is one part of a mobile-friendly page"],
+              ["AI Overviews readiness audit; AI Mode query fan-out", "Redirect to [AI search optimization for small businesses](/blog/ai-search-optimization-small-business-canada)", "One reader question: what changes for my site in AI search?"],
+              ["AI-assisted content workflow", "Redirect to [original evidence and E-E-A-T](/blog/original-evidence-eeat-small-business-content)", "Drafting with AI is a part of proving first-hand evidence"],
+              ["Search Console content gap analysis", "Redirect to [local keyword research from customer questions](/blog/local-keyword-research-customer-questions)", "Finding gaps is the second half of keyword research"],
+              ["Comparison pages for AI search", "Merged into this guide", "Comparisons are one page type inside a cluster"],
+              ["Business entity consistency", "Redirect to [the local citation and NAP cleanup checklist](/blog/local-citation-nap-cleanup-checklist)", "Both are about keeping business facts identical everywhere"],
+              ["Location pages vs service pages", "Redirect to [service-area pages without doorway content](/blog/service-area-pages-without-doorway-content)", "Both decide when a place deserves its own page"],
+              ["Kept: the three Moodle guides", "Each stays, linked to the others", "Planning, setup for private schools, and customize-or-build win different searches"],
+              ["Kept: redesign checklist and SEO migration plan", "Both stay, linked to each other", "The whole project versus the search detail of one step"],
+            ],
+            note: "Every merged guide's useful points were carried into the guide it now redirects to.",
+          }),
+          "Merging is not deleting. Before redirecting a page, copy over anything unique it said, update every internal link that pointed to it, and remove it from the sitemap.",
+        ],
+      },
+      {
+        heading: "Keep the cluster healthy with Search Console",
+        blocks: [
+          steps([
+            { title: "Each quarter, list the cluster's pages", body: "Service page, guides and projects, with the query group each one owns." },
+            {
+              title: "Check what Google shows for each group",
+              body: "In Search Console, filter the query group and open the Pages tab. If two of your pages share it, merge or re-aim one. The method is in [local keyword research from customer questions](/blog/local-keyword-research-customer-questions).",
+            },
+            {
+              title: "Follow visitors to the service page",
+              body: "Check whether guide readers go on to the service page and get in touch. The setup is in [how to measure website and ad performance](/blog/measure-website-and-ad-performance).",
+            },
+            { title: "Update before you add", body: "Refresh facts, links and review dates on existing pages before writing a new one." },
+          ]),
+        ],
+      },
+      {
+        heading: "Next steps",
+        blocks: [
+          "Pick the one service that matters most to your business and fill in the decision-question table for it. Most owners find that two or three strong pages and a few links do more than ten new posts. For cities, the same discipline applies: see [service-area pages without doorway content](/blog/service-area-pages-without-doorway-content). For why connected pages matter in AI search, see [AI search optimization for small businesses](/blog/ai-search-optimization-small-business-canada).",
+          "Planning clusters and fixing overlaps is part of our [website SEO](/services/website-seo) work. If you would rather see a new structure first, [request a free website demo](/free-website-demo?ref=blog:content-clusters-local-service-website).",
+        ],
+      },
+    ],
   },
   {
     slug: "do-small-business-websites-need-llms-txt",
@@ -706,79 +1273,126 @@ const aiSearchPosts = [
     ],
   },
   {
-    slug: "search-console-content-gap-analysis",
-    title: "Search Console Content Gap Analysis for Service Businesses",
-    category: "Search Analytics",
-    pillar: "AI & Search",
-    tags: ["Search Console", "Content gaps", "Service business"],
-    readingTime: "8 min read",
-    excerpt: "Find gaps by grouping relevant queries, pages, impressions, clicks, and real customer questions—then improve an existing page before creating another URL.",
-    seoTitle: "Search Console Content Gap Analysis for Services",
-    metaDescription: "Use Search Console for content gaps by grouping relevant queries, landing pages, customer questions, qualified actions, and page overlap.",
-    openingHeading: "A gap is an unanswered customer need, not every missing phrase",
-    challenge: "Search Console can reveal queries where a site appears, but low clicks do not automatically mean a new blog post is needed. The title may be unclear, the wrong page may rank, the answer may be incomplete, or the query may not fit the business.",
-    priorities: ["Group queries by service, customer problem, location, comparison, and stage.", "Compare each group with the landing page currently receiving impressions.", "Use sales and support questions to validate real business value.", "Improve, consolidate, or create content based on intent—not phrase count."],
-    steps: [{ title: "Export a useful period", body: "Choose enough data to reduce daily noise and annotate major site or campaign changes." }, { title: "Cluster and inspect", body: "Review relevant query groups with their pages, positions, clicks, and customer outcomes." }, { title: "Choose the smallest fix", body: "Improve titles, sections, links, proof, or page structure before proposing a new article." }],
-    measurement: "Track query relevance, page engagement, internal continuation, qualified conversions, and whether repeated sales questions decrease. Avoid equating impressions with demand the business can serve.",
-    nextStep: "Maintain a content backlog with evidence, intended audience, page destination, internal links, owner, and review date.",
-    resourceKeys: ["searchConsole", "helpfulContent", "seoStarter"],
-  },
-  {
-    slug: "comparison-pages-ai-search-customer-decisions",
-    title: "Comparison Pages for AI Search and Real Customer Decisions",
-    category: "Comparison Content",
-    pillar: "AI & Search",
-    tags: ["Comparison pages", "AI search", "Buyer journey"],
-    readingTime: "8 min read",
-    excerpt: "Compare options by fit, trade-offs, cost factors, ownership, maintenance, and risk without fake winners, competitor attacks, or unsupported claims.",
-    seoTitle: "Comparison Pages for AI Search and Customer Decisions",
-    metaDescription: "Create trustworthy comparison pages using fit, trade-offs, price factors, ownership, maintenance, risks, evidence, disclosures, and clear next steps.",
-    openingHeading: "A useful comparison helps the reader choose, even when you are not the fit",
-    challenge: "Comparison content often becomes a sales page disguised as neutral advice. Customers and search systems benefit more from explicit criteria, honest trade-offs, current facts, and a clear explanation of when each option makes sense.",
-    priorities: ["Choose criteria that affect the customer's outcome and operating reality.", "Verify time-sensitive product, price, policy, and feature information at the source.", "Disclose commercial relationships and the business's own role.", "Avoid invented testing, fake quotations, or claims that one option always wins."],
-    steps: [{ title: "Define the decision", body: "Write who is choosing, what outcome matters, and which constraints change the answer." }, { title: "Build a balanced matrix", body: "Compare fit, cost factors, ownership, maintenance, accessibility, performance, and support." }, { title: "Add a decision path", body: "Summarize scenarios and link to relevant service or planning pages." }],
-    measurement: "Review search relevance, time on decision sections, related-page continuation, qualified inquiries, corrections, and content freshness. A trustworthy page may recommend an alternative in some scenarios.",
-    nextStep: "Schedule review dates for platform comparisons and clearly mark facts that need current provider verification before purchase.",
-    resourceKeys: ["helpfulContent", "aiFeatures", "seoStarter"],
-  },
-  {
     slug: "original-evidence-eeat-small-business-content",
     title: "Original Evidence and E-E-A-T for Small Business Website Content",
     category: "Content Trust",
     pillar: "AI & Search",
     tags: ["E-E-A-T", "Original evidence", "Website content"],
-    readingTime: "8 min read",
-    excerpt: "Build trust with accurate authorship, first-hand process detail, real photos, clearly labelled work, source links, limitations, and maintained business facts.",
-    seoTitle: "Original Evidence and E-E-A-T for Business Content",
-    metaDescription: "Strengthen content with accurate authorship, first-hand process detail, real visuals, labelled work, primary sources, limits, and maintained facts.",
-    openingHeading: "Trust grows from evidence readers can understand",
-    challenge: "Expertise is not demonstrated by repeating the word expert. A service business can show knowledge through process decisions, real constraints, original visuals, maintained examples, accurate authorship, and honest explanations of what the guidance does not cover.",
-    priorities: ["Name the responsible author or editorial owner accurately.", "Add first-hand process details that come from real delivery experience.", "Use real work or clearly labelled demonstrations with permission.", "Cite primary sources for time-sensitive, technical, legal, safety, or platform facts."],
-    steps: [{ title: "Inventory available evidence", body: "Collect approved process notes, visuals, examples, tools, source links, and author information." }, { title: "Match evidence to claims", body: "Place support beside the service, result, recommendation, or limitation it explains." }, { title: "Review trust signals", body: "Remove unsupported superlatives, fabricated proof, stale biographies, and unclear demo labels." }],
-    measurement: "Review corrections, customer questions, assisted inquiries, source-link freshness, and whether readers understand who created the content and why. E-E-A-T is not a single score to optimize.",
-    nextStep: "Create an editorial ownership page or byline pattern that explains experience and AI assistance without inventing credentials.",
-    resourceKeys: ["helpfulContent", "aiFeatures", "waiImages"],
+    readingTime: "6 min read",
+    excerpt: "What counts as evidence on a small-business website, claim by claim; a workflow for content that AI helps draft, with the checks that stop a page being published; and the policy we follow on our own guides.",
+    seoTitle: "E-E-A-T for Small Business Content: Evidence and AI Drafts",
+    metaDescription: "An E-E-A-T and AI-drafting checklist for small-business websites: the evidence each claim needs, when not to publish, and how we handle our own guides.",
+    resourceKeys: ["helpfulContent", "aiFeatures"],
+    updatedAt: "2026-12-15",
+    extraResources: [sources.competitionMisleading],
+    relatedService: { to: "/services/website-seo" },
+    sections: [
+      {
+        heading: "What E-E-A-T is, and what it is not",
+        blocks: [
+          "E-E-A-T stands for experience, expertise, authoritativeness and trust. It comes from the guidelines Google gives its human quality raters, and Google is clear about its status: “While E-E-A-T itself isn't a specific ranking factor, using a mix of factors that can identify content with good E-E-A-T is useful.” It is not a score you can raise by adding the word “expert” to a page.",
+          "Google's helpful-content guide suggests three plainer questions: **who** created the content, **how** it was made, and **why**. For a small business, those questions come down to evidence. Does the page show that someone who does this work wrote it, from real experience, for the customer reading it?",
+        ],
+      },
+      {
+        heading: "Match every claim to evidence",
+        blocks: [
+          "Most website copy makes the same handful of claims. Each one needs a different kind of proof, and each has a version that crosses the line.",
+          table({
+            caption: "Claim types, acceptable evidence, and what not to do",
+            columns: ["Claim", "Acceptable evidence", "What not to do"],
+            rows: [
+              ["“We have done this kind of work”", "A project page that says what was built, for whom (with permission), when it was last checked, and what was not included", "Present a demo or concept as client work, or use another company's screenshots"],
+              ["“Customers are happy with us”", "Genuine reviews linked to their source, or testimonials quoted with written permission", "Write testimonials yourself, reward reviews, or publish only the good ones"],
+              ["“We are qualified”", "The licence, membership or certification, with the issuing body named so readers can check it", "Imply credentials you do not hold, or say “award-winning” with no award"],
+              ["“This gets results”", "Your own before-and-after measurement, with the method and date, or no number at all", "Invent percentages, or present one best case as typical"],
+              ["Prices and timelines", "Published prices or quote terms that say what is included and what is extra", "Show a “from” price that no real project could meet"],
+              ["Rules, laws and platform facts", "The primary source (a government page or the platform's own documentation) with the date you checked it", "Repeat a blog post that paraphrased the source"],
+              ["Process know-how", "Your own steps, real photos of the work, limits and mistakes you have seen", "Generic tips anyone could write without doing the job"],
+            ],
+          }),
+          "In Canada, the Competition Bureau judges marketing by “both the literal meaning of the information and the general impression it makes”. A page can be technically true and still misleading if the overall impression is wrong, for example a portfolio of concept designs that reads like a client list.",
+        ],
+      },
+      {
+        heading: "If AI helps draft your website content",
+        blocks: [
+          "AI tools are good at outlines, alternative wording and tidying sentences. They are also good at confident errors, invented examples and paragraphs that say nothing. Google's position is that the method matters less than the result: if you use generative AI tools, “be sure that your work meets the standards of the Search Essentials and our spam policies”, and using automation “for the primary purpose of manipulating search rankings” is a violation of those policies.",
+          steps([
+            {
+              title: "Write the brief",
+              body: "Name the reader, the question they are asking, the sources the draft may rely on, the claims it must not make, the internal links it should include and the one next step. A vague brief produces a vague draft.",
+            },
+            {
+              title: "Draft in controlled pieces",
+              body: "Generate one section at a time from your own notes and approved sources. Never let the tool supply examples, numbers, quotes or client names: those must come from you.",
+            },
+            {
+              title: "Fact-check every claim",
+              body: "Check each number, name, date, price, law and platform feature against its primary source. Delete anything you cannot verify rather than softening it.",
+            },
+            {
+              title: "Disclose where readers would ask",
+              body: "Google suggests disclosing automation where someone might reasonably wonder “How was this created?”. A short note on the article is enough.",
+            },
+            {
+              title: "Name an owner",
+              body: "One person approves the page, is accountable for it, and sets a date to review it. If nobody will own it, do not publish it.",
+            },
+          ]),
+          checklist([
+            "A factual claim has no source, or the source is not a primary one.",
+            "Nothing on the page comes from first-hand experience of doing the work.",
+            "AI drafted a material part of it and the page does not say so.",
+            "No named person has reviewed and approved it.",
+            "It contains an example, quote or number presented as real that you cannot trace.",
+            "A demo, concept or stock photo could be read as a real client or result.",
+          ], "Publication blockers: if any of these is true, the page is not published"),
+        ],
+      },
+      {
+        heading: "How we handle our own guides",
+        blocks: [
+          "This site follows the same rules, and the rules are written into the code that builds the blog:",
+          ul([
+            "**Bylines and disclosure.** Short guides in this series, including this one, are credited to MSPixelPulse as an organisation and carry an AI-assisted flag, which the template sets for every guide. Long-form guides carry the founder's name and the same flag. We keep the organisation byline until a person has reviewed a guide closely enough to put their name on it.",
+            "**Honest update dates.** An article's “updated” date changes only when its visible guidance changes substantively. Fixing a link, recalculating reading time or shortening a description does not count.",
+            "**Source audits.** In December 2026 we re-fetched every external source cited across the blog, replaced the addresses that had moved, including Google's own guide to AI features, and corrected an article that still said FAQ markup could earn rich results after Google had removed them. Long-form guides now show when each source was checked.",
+          ]),
+          "The point is not that this is unusual. It is that every one of these claims can be checked, which is what we would ask of any business writing about itself. The [About page](/about) explains who is behind MSPixelPulse.",
+        ],
+      },
+      {
+        heading: "Show outcomes you can observe, not numbers you cannot",
+        blocks: [
+          "Many small businesses have no clean before-and-after data, and inventing it is worse than leaving it out. Observable facts make good evidence instead. Each case study on this site carries a date on which its facts were verified, and several list what was deliberately left out. The LUMINA Dental Studio agency demo, for example, records the 24 pages confirmed on 12 December 2026 and states “Not configured by design: an appointment backend, patient data handling and insurance processing.” The Unity & Hope Home Care case study, live website work, says its stock photos carry a note that the models are not identified as clients or employees.",
+          "A limitation stated plainly is evidence too. It tells the reader the rest of the page has been held to the same standard. How we label client work, demos and concepts is explained in [honest case studies and demo labels](/blog/honest-case-studies-demo-labels-website-agency).",
+        ],
+      },
+      {
+        heading: "Source hygiene in five habits",
+        blocks: [
+          checklist([
+            "Cite the primary source: the government page, the platform's documentation or the standard itself, not a summary of it.",
+            "Record the date you checked it next to the citation, because prices, policies and features change.",
+            "Quote rules word for word when the exact wording matters, and paraphrase everything else.",
+            "Label third-party figures as third-party, for example another company's published prices, so they are not read as your own.",
+            "Re-check every source when you next edit the page, and replace links that have moved.",
+          ]),
+          "More on why this builds trust with customers, not only with search engines, is in [how to improve customer trust online](/blog/improve-customer-trust-online-small-business).",
+        ],
+      },
+      {
+        heading: "Next steps",
+        blocks: [
+          "Pick your most important service page and run it through the claims table. Anything without evidence either gets its proof added or comes out. Then decide who owns the page and when it is next reviewed.",
+          "The same evidence also feeds AI search: Google's guide to its AI features favours first-hand, “non-commodity” content, as explained in [AI search optimization for Canadian small businesses](/blog/ai-search-optimization-small-business-canada). If you want help reviewing your content, see [website SEO](/services/website-seo), or [request a free website demo](/free-website-demo?ref=blog:original-evidence-eeat-small-business-content) if the site needs a fresh start.",
+        ],
+      },
+    ],
   },
 ];
 const platformPosts = [
-  {
-    slug: "shopify-vs-woocommerce-canadian-small-business",
-    title: "Shopify vs WooCommerce for a Canadian Small Business",
-    category: "E-commerce Platforms",
-    pillar: "Platforms & Growth",
-    tags: ["Shopify", "WooCommerce", "Canada"],
-    readingTime: "9 min read",
-    excerpt: "Compare hosted convenience with WordPress flexibility across products, payments, taxes, shipping, editing, ownership, apps, performance, and maintenance.",
-    seoTitle: "Shopify vs WooCommerce for Canadian Small Business",
-    metaDescription: "Compare Shopify and WooCommerce for a Canadian small business across products, payments, taxes, shipping, editing, ownership, apps, speed, and maintenance.",
-    openingHeading: "Choose around operations, ownership, and ongoing care",
-    challenge: "Both platforms can support a professional store. Shopify provides a managed commerce foundation, while WooCommerce gives a WordPress site more control and responsibility. The right choice depends on how the business manages products, orders, content, integrations, updates, and technical support.",
-    priorities: ["Map catalog size, variants, subscriptions, bundles, digital goods, and inventory sources.", "Confirm Canadian payment, tax, shipping, currency, pickup, and refund workflows.", "Compare editing, app or plugin dependencies, export, ownership, security, and maintenance.", "Prototype the most complex product and checkout path before committing."],
-    steps: [{ title: "Document operations", body: "Write the product, order, fulfilment, support, content, promotion, and reporting workflows." }, { title: "Build a total-cost comparison", body: "Include platform fees, apps, plugins, development, maintenance, support, and staff time." }, { title: "Test a representative journey", body: "Create products, manage inventory, purchase on mobile, refund, report, and update content." }],
-    measurement: "Review checkout completion, product-management time, support load, errors, speed, accessibility, total operating cost, and the team's ability to maintain the store. Verify current provider pricing and Canadian obligations directly.",
-    nextStep: "Choose the platform after testing real workflows, then design the storefront around customer tasks instead of the theme's default structure.",
-    resourceKeys: ["ecommerce", "productSchema", "pageSpeed"],
-  },
   {
     slug: "online-booking-flow-local-service-business",
     title: "Online Booking Flow for a Local Service Business",
@@ -786,34 +1400,166 @@ const platformPosts = [
     pillar: "Platforms & Growth",
     tags: ["Online booking", "Local service", "Customer journey"],
     readingTime: "8 min read",
-    excerpt: "Clarify service, duration, staff, location, availability, deposits, confirmation, rescheduling, and fallback before sending a customer into a calendar.",
-    seoTitle: "Online Booking Flow for Local Service Businesses",
-    metaDescription: "Plan online booking with service selection, duration, staff, location, availability, deposits, confirmation, rescheduling, and accessibility.",
-    openingHeading: "Booking works when the business can confirm the commitment",
-    challenge: "A calendar is not enough. Customers need to know what they are booking, whether the time is confirmed, what preparation is required, how payment or deposits work, and what happens if they need help. The business needs capacity, buffers, notifications, and recovery when integrations fail.",
-    priorities: ["Use direct booking for standardized services with dependable duration, price, staff, and availability.", "Explain confirmed, requested, waitlisted, and pending states clearly.", "Show deposits, cancellation, rescheduling, time zone, location, and preparation before confirmation.", "Provide accessible controls and a phone or form fallback."],
-    steps: [{ title: "Map appointment rules", body: "Document services, resources, durations, buffers, staff, locations, capacity, and approval needs." }, { title: "Design the decision path", body: "Order service, person or location, date, details, payment, review, and confirmation logically." }, { title: "Test operations", body: "Verify notifications, calendar sync, failures, duplicates, refunds, rescheduling, and manual overrides." }],
-    measurement: "Track completed and abandoned bookings, double-booking, staff corrections, no-shows, customer questions, mobile errors, and fallback use. A booking conversion is useful only when operations can fulfil it.",
-    nextStep: "Connect service pages to the exact relevant booking path and preserve enough context that customers do not have to select the service twice.",
+    excerpt: "Pick the booking model your team can honour, bring a scheduler into the site without slowing it down, tell customers plainly whether they are booked, and test it before launch.",
+    seoTitle: "Add Online Booking to a Local Service Website",
+    metaDescription: "Choose a booking model, embed or link a scheduler, word 'requested' and 'confirmed' clearly, and test double bookings, consent and fallbacks before launch.",
     resourceKeys: ["waiForms", "wcag", "privacyCanada"],
-  },
-  {
-    slug: "website-quote-estimator-ux-guide",
-    title: "Website Quote Estimator UX: Helpful Planning Without False Precision",
-    category: "Interactive Tools",
-    pillar: "Platforms & Growth",
-    tags: ["Quote estimator", "Website pricing", "Lead qualification"],
-    readingTime: "8 min read",
-    excerpt: "Use transparent ranges, assumptions, optional inputs, and a human review step so an estimator supports planning without pretending to be a final contract price.",
-    seoTitle: "Website Quote Estimator UX Guide",
-    metaDescription: "Design a website quote estimator with clear ranges, assumptions, optional inputs, accessibility, privacy, lead handoff, human review, and honest pricing limits.",
-    openingHeading: "An estimator should clarify variables, not manufacture certainty",
-    challenge: "Website scope changes with content, design depth, integrations, e-commerce, accessibility, migration, and support. An instant exact price can mislead customers and create a poor sales handoff. A useful tool teaches what affects cost and produces a planning range.",
-    priorities: ["Explain that results are estimates based on selected assumptions.", "Use plain-language choices customers can answer without technical expertise.", "Keep personal information optional until the visitor requests follow-up.", "Show what is included, what remains unknown, and how a final proposal is created."],
-    steps: [{ title: "Model price drivers", body: "Use real project scoping factors and define safe ranges with the delivery team." }, { title: "Design the interaction", body: "Provide labels, help text, keyboard use, progress, review, and editable answers." }, { title: "Build the handoff", body: "Send the estimate context reliably, confirm receipt, and require human validation before commitment." }],
-    measurement: "Review completion, confusing questions, selected ranges, qualified follow-up, estimate-to-proposal differences, privacy concerns, and accessibility errors. Do not optimize only for contact capture.",
-    nextStep: "Link the estimate to transparent pricing context, relevant projects, services, and a personalized demo request rather than an aggressive checkout.",
-    resourceKeys: ["waiForms", "privacyCanada", "wcag"],
+    updatedAt: "2026-12-15",
+    extraResources: [sources.opcConsent, sources.opcPipedaBrief],
+    sections: [
+      {
+        heading: "Booking works when the business can keep the promise",
+        blocks: [
+          "Adding online booking to a small business website is less about the calendar and more about a promise. When a customer taps Book, what have they actually got: a confirmed time, a request someone will review, or a message that may sit unread over the weekend? If the website and the business disagree, the result is a no-show or a double booking.",
+          "This guide covers the four booking models, how to connect a scheduler without slowing the site or leaking data, the wording that tells customers where they stand, and a test script for launch. It also absorbs the scheduling-software checklist we used to publish separately.",
+        ],
+      },
+      {
+        heading: "Four booking models, and when each one fits",
+        blocks: [
+          "There is no single best model. Choose the simplest one your team can honour every day, including busy Saturdays.",
+          table({
+            caption: "Four ways to take bookings on a service website",
+            columns: ["Model", "Best for", "What the customer sees", "Staff work", "Main risks"],
+            rows: [
+              ["Phone or WhatsApp request", "Small teams with varied appointment lengths", "A Book button that opens a call or chat", "Answer, check the calendar, confirm by message", "After-hours requests wait; nothing is recorded unless someone notes it"],
+              ["Appointment request form", "Clinics and services that approve each booking", "A short form, then 'request received'", "Review, reply with a time, enter it in the calendar", "Customers read 'sent' as 'booked'; spam; too many questions"],
+              ["Third-party scheduler, embedded or linked", "Standard services with fixed durations and prices", "Live availability and instant confirmation", "Keep services, hours and staff current in the tool", "Names drift from the website; extra scripts and cookies; harder to switch later"],
+              ["Custom booking flow", "Rules a product cannot model, or booking inside a portal", "A step designed around your services", "Usually admin screens for staff", "Highest cost; you own maintenance and data handling"],
+            ],
+          }),
+          h3("What these look like on real projects"),
+          ul([
+            "**Phone and WhatsApp.** [Aimze Studio](/projects/aimze-salon), a Brampton salon and spa, is a founder freelance project: built by our founder from July 2025, before and alongside the launch of MSPixelPulse, and not contracted through MSPixelPulse. It has a WhatsApp booking button in the hero and call buttons in the header and closing band. Appointments are requested by phone or WhatsApp, not an online booking system, so more than 70 priced services stay bookable without configuring each in a tool.",
+            "**Request form.** [Dazzling Smile](/projects/dazzling-smile-dental), a Toronto dental hygiene clinic site, is also founder freelance work, built before MSPixelPulse was founded. It placed hours, a booking prompt and an emergency line right under the opening section, with an appointment request form (name, email, message and a hidden spam-screening field) and a WhatsApp link. The site is no longer online; we describe it from an archived copy.",
+            "**Third-party scheduler.** For website projects, connecting an agreed third-party appointment tool is the published $450 CAD Booking integration add-on in our [pricing builder](/pricing). We use the linked version ourselves: our 'Book appointment' and 'Book a 30-minute call' links open a hosted scheduler in a new tab instead of embedding it.",
+            "**Custom flow.** [LUMINA Dental Studio](/projects/lumina-dental-studio) is our concept for a fictional clinic. Its browser-only appointment demo validates seven fields, moves focus to the first error and shows a simulated confirmation, sending and storing nothing.",
+          ]),
+        ],
+      },
+      {
+        heading: "Embedded, pop-up or linked: bringing a scheduler into your site",
+        blocks: [
+          "Once you have chosen a scheduling product, you still decide how it meets your website. The choice affects speed, privacy and accessibility more than most owners expect.",
+          table({
+            caption: "Three ways to connect a scheduling tool",
+            columns: ["Pattern", "Speed", "Cookies and consent", "Keyboard and screen readers", "Choose it when"],
+            rows: [
+              ["Embedded on the page", "Vendor scripts load for every visitor, even those who never book", "The vendor may set cookies inside your page; check before a consent choice", "You inherit the vendor's markup; test tab order, labels and errors", "Booking is the page's main purpose and the widget passes your tests"],
+              ["Pop-up over the page", "Scripts can wait until the button is pressed, if supported", "As embedded, once opened", "Focus moves in, stays in, closes with Escape and returns to the button", "Visitors should stay on your page and the pop-up handles focus"],
+              ["Link to the vendor's booking page", "Nothing extra loads on your site", "The vendor's page handles its own cookies", "Depends on the vendor's page; yours stay clean", "You want the lightest site, or cannot verify the embed"],
+            ],
+            note: "If you embed, load the widget on the booking page only, never site-wide. Our [third-party script audit](/blog/third-party-script-audit-small-business) shows how to measure what a widget costs.",
+          }),
+          checklist([
+            "Service names, durations and prices in the scheduler match the service pages word for word.",
+            "Each service page links to its own booking step, so customers do not choose the service twice.",
+            "When nothing is free, the tool says so and offers a waitlist, phone number or form instead of an empty calendar.",
+            "A fallback contact route stays visible beside the booking button in case the tool does not load.",
+            "Clicks on the booking button are measured only after analytics consent; see [privacy-friendly analytics](/blog/privacy-friendly-analytics-cookie-consent-canada).",
+          ], "Whichever pattern you choose"),
+          h3("Questions to ask a scheduling vendor"),
+          table({
+            caption: "Vendor review before you sign up",
+            columns: ["Area", "Ask", "Why it matters"],
+            rows: [
+              ["Privacy", "Where is booking data stored, who can see it, and what cookies are set?", "Under PIPEDA, you stay accountable for personal information a provider processes for you"],
+              ["Accessibility", "Is there an accessibility statement, and can we test a full booking by keyboard in a trial?", "A widget that fails keyboard users blocks the most important task on the site"],
+              ["Reliability", "Is there a public status page?", "Your fallback only helps if someone knows the tool is down"],
+              ["Export", "Can we export bookings, customers and service settings in a standard format?", "Switching tools later should not mean retyping your client list"],
+            ],
+          }),
+        ],
+      },
+      {
+        heading: "Say 'requested' or 'confirmed', never something in between",
+        blocks: [
+          "Most booking confusion comes from wording, not software. 'See you soon!' after a form nobody has checked invites a no-show argument. Every confirmation should say which state the customer is in and what happens next.",
+          table({
+            caption: "Sample confirmation wording by booking state",
+            columns: ["Situation", "Sample message"],
+            rows: [
+              ["Request form or chat, not yet booked", "'Thanks, your request for Tuesday afternoon has been sent. This is not a booking yet: we will reply within one business day to confirm a time.'"],
+              ["Scheduler with instant confirmation", "'You're booked: haircut, Thursday 12 March, 2:30 p.m. Eastern Time, with Sam. To change it, use the link in your confirmation email.'"],
+              ["Booking held until a deposit is paid", "'This time is held for 30 minutes and confirmed once the deposit is paid.'"],
+              ["The request could not be sent", "'Your request was not sent. Please try again, or call us and we will book you by phone.'"],
+            ],
+            note: "Replace the times and channels with ones you can keep. The same rule applies to forms generally: show success only after your system confirms it, as explained in [website form to CRM lead routing](/blog/website-form-crm-lead-routing).",
+          }),
+        ],
+      },
+      {
+        heading: "A 10-step test script before launch",
+        blocks: [
+          "Run this on the live configuration with a test service you can clean up afterwards, and write down each result.",
+          steps([
+            {
+              title: "Double booking",
+              body: "Try to book the same slot on two devices. The second attempt should be refused clearly, and the staff calendar should show one appointment.",
+            },
+            {
+              title: "Time zone",
+              body: "Book from a laptop set to another time zone. Page, email and staff calendar should all show the business's local time, labelled.",
+            },
+            { title: "Cancellation and rescheduling", body: "Cancel and move a booking with the customer's link. The slot reopens and staff are told." },
+            {
+              title: "Notification delivery",
+              body: "The customer email or text arrives, avoids spam, and names the service, time, place and how to change it. So does the staff notification.",
+            },
+            { title: "Consent declined", body: "Choose essential-only on your cookie banner, then book. Booking still works; only optional measurement stops." },
+            {
+              title: "Slow network",
+              body: "Throttle to a slow mobile profile in developer tools. The page stays usable and the fallback contact visible while the scheduler loads.",
+            },
+            {
+              title: "Keyboard only",
+              body: "Book without a mouse: every control reachable with Tab, focus visible, the date picker usable, no trap inside a pop-up.",
+            },
+            { title: "Screen-reader announcement", body: "With VoiceOver or NVDA, errors and the final confirmation are announced, not only shown." },
+            { title: "Duplicate submit", body: "Double-press the final button, then reload the confirmation. Only one booking should exist." },
+            {
+              title: "Fallback",
+              body: "Block the scheduler's domain in developer tools and reload. Visitors still see a phone number or form, not a blank box.",
+            },
+          ]),
+          table({
+            caption: "Release matrix: devices and consent states",
+            columns: ["Combination", "What to run"],
+            rows: [
+              ["Phone, iOS Safari, no consent choice yet", "A full booking, then cancel it"],
+              ["Phone, Android Chrome, essential only", "A full booking; confirm no analytics requests were sent"],
+              ["Desktop Chrome or Edge, analytics accepted", "A full booking; one booking event, with no personal details"],
+              ["Desktop Firefox or Safari, keyboard only", "Steps 7 and 8"],
+              ["Any device, slow network and blocked scheduler", "Steps 6 and 10"],
+            ],
+          }),
+        ],
+      },
+      {
+        heading: "Clinics: keep health information out of the booking form",
+        blocks: [
+          "Health practices need extra care. The Privacy Commissioner of Canada's [guidelines for meaningful consent](https://www.priv.gc.ca/en/privacy-topics/privacy-for-businesses/appropriate-handling-of-personal-information/collecting-personal-information-and-consent/consent/gl_omc_201805/) treat health information as generally sensitive, and say organizations must generally obtain express consent when information is sensitive.",
+          "For the LUMINA concept, the rule was that the booking form must never collect health information: it runs only in the browser, warns visitors not to enter real or health details, and confirms no appointment was booked. A real clinic has to collect something, so keep it to what booking needs:",
+          ul([
+            "Ask for a name, one contact method, the appointment type and a preferred time. Leave symptoms, history and insurance numbers for the clinic's intake process.",
+            "Avoid an open 'reason for visit' box; people will type medical details into it.",
+            "Keep booking details out of analytics. For a clinic even a service name can reveal health information, so record only that a booking happened.",
+          ]),
+          callout("Not legal advice", "Provincial health-privacy laws can apply to clinics as well as federal law. Confirm your obligations with a qualified adviser before collecting more than contact details and a preferred time.", "caution"),
+        ],
+      },
+      {
+        heading: "Where MSPixelPulse fits",
+        blocks: [
+          "Connecting an existing scheduling tool to a website we build is the $450 CAD Booking integration add-on on our [pricing page](/pricing). Custom rules, staff approval or portal booking belong under [business process automation](/services/business-automation); new sites start with [small-business websites](/services/small-business-websites).",
+          "For the rest of the page, see [website features for salons, dental and service businesses](/blog/best-website-features-salons-dental-service-businesses). To see a booking path drawn around your services, request a [free website demo](/free-website-demo?ref=blog:online-booking-flow-local-service-business).",
+        ],
+        links: [
+          { label: "Business process automation", to: "/services/business-automation" },
+          { label: "Compare website plans and add-ons", to: "/pricing" },
+        ],
+      },
+    ],
   },
   {
     slug: "ecommerce-product-page-schema-checklist",
@@ -874,17 +1620,108 @@ const platformPosts = [
     category: "Checkout UX",
     pillar: "Platforms & Growth",
     tags: ["Checkout UX", "Online store", "Canada"],
-    readingTime: "8 min read",
-    excerpt: "Show currency, taxes, delivery, pickup, payment, returns, security cues, errors, and support before the final purchase decision.",
-    seoTitle: "Canadian Online Store Checkout Trust Checklist",
-    metaDescription: "Improve Canadian e-commerce checkout trust with CAD pricing, taxes, shipping, pickup, payments, returns, accessibility, security cues, errors, and support.",
-    openingHeading: "The final total should not surprise the customer",
-    challenge: "A shopper can abandon a checkout when currency, tax, delivery cost, timing, account creation, payment methods, or return terms appear too late. Trust depends on predictable information and a resilient flow, not decorative security badges.",
-    priorities: ["Show CAD currency and price context consistently.", "Explain delivery, pickup, taxes, discounts, returns, and support before payment.", "Use accessible labels, autofill, error messages, and progress indicators.", "Minimize required account creation and unnecessary personal data."],
-    steps: [{ title: "Audit every cost", body: "Trace product, cart, address, delivery, tax, discount, payment, and confirmation states." }, { title: "Test payment paths", body: "Review success, decline, timeout, duplicate submission, refund, and return scenarios." }, { title: "Verify mobile and assistive use", body: "Test keyboard, screen reader, zoom, autofill, validation, and slower networks." }],
-    measurement: "Track checkout completion, step abandonment, payment failures, support questions, cancellations, refunds, accessibility barriers, and wrong-delivery selections.",
-    nextStep: "Keep customer-service, shipping, return, and privacy information linked from the cart and checkout without opening confusing dead ends.",
-    resourceKeys: ["ecommerce", "waiForms", "privacyCanada"],
+    readingTime: "5 min read",
+    excerpt: "Show the full price, estimated tax, delivery and returns before payment, then test the failure states that most stores never try.",
+    seoTitle: "Checkout Trust for Canadian Online Stores: Show the Full Price",
+    metaDescription: "Checkout trust for Canadian online stores: show the full price, tax, delivery and returns before payment, then test declines, timeouts and refunds.",
+    resourceKeys: ["ecommerce", "privacyCanada", "caslConsent"],
+    updatedAt: "2026-12-15",
+    extraResources: [sources.competitionMisleading, sources.competitionDosDonts, sources.stripeCa, sources.opcPipedaBrief],
+    sections: [
+      {
+        heading: "Why the final total should never surprise anyone",
+        blocks: [
+          "Shoppers leave a checkout when something new appears at the last step: a fee, a delivery charge, a currency they did not expect, or a return policy they cannot find. Trust at checkout comes from predictable information shown in the same order every time, and from a flow that recovers well when payment fails. Security badges fix neither.",
+          "This guide covers what to show and when. Choosing a platform is covered in [Shopify vs WooCommerce vs a custom store](/blog/ecommerce-platform-choice-canada), and keyboard, screen-reader and zoom testing in [accessible product, cart and checkout pages](/blog/accessible-online-store-product-cart-checkout).",
+        ],
+      },
+      {
+        heading: "The all-in price rule in Canada",
+        blocks: [
+          "The Competition Bureau describes drip pricing as offering a product at a price that cannot actually be paid, because shoppers must also pay additional fixed charges or fees. Charges imposed by government, such as sales tax, are the exception. Its advertising dos and don'ts add two plain rules: do not sell above your advertised price, and if more than one price appears on a product, charge the lowest.",
+          "The Bureau also weighs the general impression an advertisement creates, not only its literal words. A note in small print at checkout does not rescue a headline price that nobody can pay.",
+          ul([
+            "Fold any compulsory fee that every buyer pays (a 'service', 'processing' or 'packaging' fee) into the product price.",
+            "Show sales tax as an estimate in the cart and as an exact line before payment.",
+            "Present delivery as a choice with its cost, before the payment step, alongside any pickup option.",
+            "Keep the cart price identical to the product-page price, including any sale price.",
+          ]),
+          callout("Not legal advice", "This is a plain-language summary of two Competition Bureau pages, checked 15 December 2026. How the rules apply to a particular fee depends on the facts, so ask a lawyer if you are unsure.", "caution"),
+        ],
+      },
+      {
+        heading: "When each cost should appear",
+        blocks: [
+          table({
+            caption: "Cost-reveal timeline",
+            columns: ["Stage", "What the shopper should see", "Common mistake"],
+            rows: [
+              ["Product page", "Price in CAD, stock or lead time, and a delivery or pickup estimate", "Delivery areas and cut-off times only on a separate policy page"],
+              ["Cart", "Shipping estimate, estimated GST/HST, discounts applied and a running total", "'Calculated at checkout' for every cost"],
+              ["Checkout", "Final tax, the chosen delivery or pickup with a date or window, the total and a link to the returns policy", "A fee line that was not in the cart"],
+              ["Confirmation page", "Order number, the amount charged, delivery or pickup details and how to change or cancel", "A generic thank-you with no order details"],
+              ["Confirmation email", "The same summary, the business's contact details and the returns link", "An email that arrives late, lands in spam or never arrives"],
+            ],
+            note: "Which sales taxes you charge, and at what rate, is a question for your accountant.",
+          }),
+        ],
+      },
+      {
+        heading: "What our store demos do about price",
+        blocks: [
+          "MSPixelPulse has built three store demos. They are agency demos and concepts, not client stores, and none takes payments. Each handles one pricing problem in the open.",
+          ul([
+            "**[Bloom by Maryam](/projects/bloom-by-maryam-flower-boutique)** (industry concept): the cart adds a delivery estimate and estimated HST before the order form. A delivery-areas page lists nine GTA areas, three sample fee tiers and a 12 PM same-day cut-off, so the cost of getting flowers there is known before checkout.",
+            "**[Yemi Hair Affordables](/projects/yemi-hair-affordables)** (agency demo): each product stores its own Canadian-dollar and naira price instead of converting at a rate. A line beside the product buttons says no card details are collected, and checkout prepares an order request with a reference the shopper can copy.",
+            "**[SAVORA Kitchen & Table](/projects/savora-kitchen-table)** (agency demo): orders are priced on the server, so the bag, the checkout and the kitchen screen show the same total. Hours, fees and tax are set in one settings area.",
+          ]),
+          "The lesson for a real store: work out prices in one place, and show the same number at every stage.",
+        ],
+      },
+      {
+        heading: "Payment methods and hosted payment fields",
+        blocks: [
+          "Offer payment methods your customers recognise, and let a payment provider handle card entry. A provider's hosted checkout page or embedded payment fields mean card numbers are typed into the provider's form, not your own, which reduces what your website has to protect.",
+          "Fees are part of choosing a provider, not something to pass on as a surprise. For context, Stripe Canada lists 2.9% + C$0.30 per successful domestic card payment. In an MSPixelPulse store quote, payment-provider fees, platform plans and premium apps are not included unless written into the quote.",
+          checklist([
+            "The provider account is in the business's name, and two people can sign in.",
+            "Test mode works from end to end: a successful payment, a decline and a refund.",
+            "The name shown on card statements is one your customers will recognise.",
+            "Guest checkout is on where the platform allows it; offer an account after the purchase, not before.",
+          ], "Before you switch payments on"),
+        ],
+      },
+      {
+        heading: "Test the failures, not just the happy path",
+        blocks: [
+          table({
+            caption: "Failure-state tests for a checkout",
+            columns: ["Test", "How to run it", "What good looks like"],
+            rows: [
+              ["Card declined", "Use the provider's test card for a decline", "A plain message, the cart still intact, and another way to pay"],
+              ["Timeout or lost connection", "On a test order, switch off Wi-Fi as you press Pay", "No duplicate charge, and a clear message about what happened and whether to retry"],
+              ["Double submit", "Press Pay twice quickly", "One order and one charge; the button is disabled while processing"],
+              ["Refund", "Refund a test order from the admin", "The customer gets an email, stock returns if it should, and reports match"],
+              ["Address outside the delivery area", "Enter a postal code you do not deliver to", "An explanation and the pickup option, before payment"],
+            ],
+          }),
+          "Repeat these tests after any change to the platform, theme, apps or payment settings, not only at launch.",
+        ],
+      },
+      {
+        heading: "Collect less, and ask for marketing consent separately",
+        blocks: [
+          "Ask only for what the order needs: contact details for the receipt, a delivery address if you ship, and nothing else as a required field. Limiting collection is one of the ten principles of PIPEDA, Canada's federal private-sector privacy law.",
+          "A newsletter or cart-reminder opt-in should be its own choice, never a condition of buying. We recommend that it starts unticked, so your records show the shopper chose it. Canada's anti-spam law (CASL) requires consent before commercial emails, and every message must identify the sender and include an unsubscribe. The details, including implied consent, are in [abandoned cart email planning with Canadian privacy in mind](/blog/abandoned-cart-email-privacy-canada). This is general information, not legal advice.",
+        ],
+      },
+      {
+        heading: "Getting help with a checkout",
+        blocks: [
+          "MSPixelPulse plans cart and checkout journeys as part of [e-commerce development](/services/ecommerce-development): costs shown early, guest checkout where the platform allows it, and configuration of the payment, shipping and tax providers you have chosen, tested with representative orders. Online store projects start from $4,000 CAD.",
+        ],
+      },
+    ],
   },
   {
     slug: "website-form-crm-lead-routing",
@@ -892,35 +1729,142 @@ const platformPosts = [
     category: "CRM Integration",
     pillar: "Platforms & Growth",
     tags: ["CRM integration", "Lead routing", "Website forms"],
-    readingTime: "9 min read",
-    excerpt: "Validate, deduplicate, route, notify, retry, log safely, confirm delivery, and monitor ownership so qualified requests do not disappear between systems.",
-    seoTitle: "Website Form to CRM Lead Routing Guide",
-    metaDescription: "Build reliable form-to-CRM lead routing with validation, deduplication, ownership, notifications, retries, privacy-safe logs, and monitoring.",
-    openingHeading: "A successful form screen does not prove the lead arrived",
-    challenge: "A website may show confirmation while an integration token has expired, a required CRM field rejects the record, or a routing rule sends it to an unmonitored queue. Reliability requires acknowledgement from each important step and an operational owner.",
-    priorities: ["Define a stable form-to-CRM field contract and validation rules.", "Assign routing by service, location, urgency, or account only when the data supports it.", "Use privacy-safe logs, retries, duplicate protection, and failure alerts.", "Give the visitor an honest confirmation and alternative contact path."],
-    steps: [{ title: "Map the contract", body: "Document fields, consent, transformations, required values, owners, and retention." }, { title: "Handle failure", body: "Design validation, idempotency, timeout, retry, dead-letter, notification, and manual recovery." }, { title: "Test end to end", body: "Submit representative, invalid, duplicate, offline, and out-of-area requests and verify every destination." }],
-    measurement: "Track accepted submissions, CRM creation, routing success, duplicate rate, failures, retry recovery, response time, and lead quality. Reconcile website and CRM totals regularly.",
-    nextStep: "Document who owns the integration, how credentials rotate, how failures are escalated, and how a future form change is tested safely.",
-    resourceKeys: ["privacyCanada", "waiForms", "webSecurity"],
-  },
-  {
-    slug: "scheduling-software-website-integration-checklist",
-    title: "Scheduling Software Website Integration Checklist",
-    category: "Scheduling Integration",
-    pillar: "Platforms & Growth",
-    tags: ["Scheduling software", "Website integration", "Booking"],
     readingTime: "8 min read",
-    excerpt: "Compare embedded and linked scheduling across performance, privacy, accessibility, branding, calendar rules, notifications, analytics, and fallback.",
-    seoTitle: "Scheduling Software Website Integration Checklist",
-    metaDescription: "Integrate scheduling software with clear service context, performance, privacy, accessibility, calendar rules, notifications, and fallbacks.",
-    openingHeading: "The handoff to a scheduler should preserve context",
-    challenge: "A visitor may click Book and land in a separate tool with different service names, styling, availability rules, or account requirements. Embedding the tool can preserve visual continuity but may add performance, privacy, accessibility, and responsive problems.",
-    priorities: ["Keep service names, duration, price, location, and preparation consistent.", "Compare embedded, modal, and external-link experiences on mobile.", "Review vendor privacy, cookies, accessibility, uptime, ownership, and export.", "Provide a simple fallback when the scheduler does not load or fit the request."],
-    steps: [{ title: "Choose the integration pattern", body: "Test embed and linked flows against performance, accessibility, maintenance, and customer clarity." }, { title: "Configure operations", body: "Set calendars, buffers, capacity, time zones, notifications, rescheduling, and permissions." }, { title: "Run a release matrix", body: "Verify devices, browsers, consent states, slow loading, no availability, and confirmation delivery." }],
-    measurement: "Review scheduler load time, booking completion, abandonment, calendar errors, support questions, no-shows, fallback use, and privacy or accessibility issues.",
-    nextStep: "Link customers into the most specific booking context possible while keeping a clear route back to the service page.",
-    resourceKeys: ["pageSpeed", "privacyCanada", "wcag"],
+    excerpt: "How our own lead pipeline avoids silent failures, and how to copy the pattern: a field contract, honest error messages, privacy limits, test leads and a monthly count check.",
+    seoTitle: "Website Form to CRM: Lead Routing and Privacy",
+    metaDescription: "Route website form leads to a CRM without losing any: a field contract, a failure plan, privacy limits, a labelled test-lead routine and a monthly count check.",
+    resourceKeys: ["privacyCanada", "waiForms", "webSecurity"],
+    updatedAt: "2026-12-15",
+    extraResources: [sources.opcConsent, sources.ga4Pii, sources.opcPipedaBrief],
+    sections: [
+      {
+        heading: "A thank-you screen does not prove the lead arrived",
+        blocks: [
+          "Most small businesses discover a broken form the slow way: a customer phones to ask why nobody replied. Between a website form and a CRM there are several hand-offs (the browser, your server, the CRM's interface, a routing rule, a staff notification) and any of them can fail without anyone noticing.",
+          "This guide uses our own lead pipeline as a worked example, then gives you a field contract, a failure plan, the privacy rules that come with storing personal information, a test-lead routine and a monthly check. It also replaces our separate guide to form and CRM privacy, whose points are folded in below.",
+        ],
+      },
+      {
+        heading: "How our own forms avoid silent failures",
+        blocks: [
+          "The contact page, the free demo request and the website audit on this site follow the same rules. The code is in the site's public repository, so each point can be checked.",
+          ul([
+            "**Success only after the server confirms.** The form waits for our server to accept the request. Only then does it say 'Thank you. We received your project details…' and clear the fields. If the server rejects the request, the visitor sees the reason.",
+            "**An honest network error.** If the browser cannot reach the server, the message says the request was not sent, suggests trying again in a moment, and offers our email address as a direct route. Status and error messages are announced to screen readers through a live region, and the button shows 'Sending…' and is disabled while the request is in flight.",
+            "**No automatic retries of submissions.** A small reliability layer retries a failed read (a GET request) once when the server reports a temporary problem. It never retries a POST, PATCH or DELETE, because a repeated submission could create a duplicate lead, message or invoice. Whether to try again is the visitor's decision.",
+            "**Attribution without personal data.** Each lead carries four short lines (traffic source, referring domain, landing page and campaign) taken from the first page of the visit. They contain no names or contact details and are sent only when someone submits a form.",
+            "**A typed pipeline.** In our admin portal, the lead type is worked out from the form it came from: inquiry, quote request, free demo request or website audit. Leads move from New request through review, contact, demo and proposal stages to Converted, or close as Spam or Archived. A status the portal does not recognise is shown as stored rather than dropped.",
+            "**Analytics last.** The generate_lead event fires only after the server has confirmed the lead, carries only the lead type and the form it came from, never what the visitor wrote, and is sent only for visitors who accepted analytics.",
+          ]),
+          "None of this is unusual technology. It is a set of decisions about what the visitor is told, and when, that any form-to-CRM connection can copy.",
+        ],
+      },
+      {
+        heading: "Write a field contract before you connect anything",
+        blocks: [
+          "A field contract is a one-page agreement between the website, the CRM and the people who use it. Without one, someone renames a CRM field or makes a new one required, and the integration starts rejecting leads. Here is an example for a local service business:",
+          table({
+            caption: "Example field contract for a service inquiry form",
+            columns: ["Field", "Required?", "Validation", "CRM destination", "Retention"],
+            rows: [
+              ["Name", "Yes", "Not empty; accept any characters, including accents and apostrophes", "Contact: full name", "While the inquiry is open, then the period in your privacy policy"],
+              ["Email", "Yes, unless phone is given", "Format check in the browser and again on the server", "Contact: email; used to match an existing contact", "As for name"],
+              ["Phone", "Optional", "Digits, spaces, brackets, dashes and + only; no forced format", "Contact: phone", "As for name"],
+              ["Service", "Yes", "One of the services listed on the site", "Lead: service; drives routing", "Kept with the lead record"],
+              ["Message", "Yes", "Length limit; stored as plain text", "Lead: notes", "Trimmed or deleted when the lead closes, per your policy"],
+              ["Consent to contact", "Yes", "Unticked until the visitor ticks it", "Lead: consent flag, with date and form name", "As long as the record exists"],
+              ["Source and landing page", "Added automatically", "Generated by the site; no personal data", "Lead: source fields", "Kept for reporting"],
+              ["Spam trap", "Must be empty", "Hidden from people, so only bots fill it", "Not stored", "Not applicable"],
+            ],
+            note: "Retention periods are yours to decide and publish; the entries above are placeholders, not recommendations for your business.",
+          }),
+        ],
+      },
+      {
+        heading: "Privacy: collect less, map exactly, keep keys on the server",
+        blocks: [
+          "Connecting a form to a CRM creates new places where personal information is stored, copied and accessed. The privacy work is mostly about restraint.",
+          ul([
+            "**Collect less.** Every field needs a reason tied to the inquiry. Limiting collection to identified purposes is one of PIPEDA's ten [fair information principles](https://www.priv.gc.ca/en/privacy-topics/privacy-laws-in-canada/the-personal-information-protection-and-electronic-documents-act-pipeda/pipeda_brief/).",
+            "**Map exactly.** Write down where each field goes. Do not copy the whole submission into every connected tool just in case; each copy is another place to secure and later delete.",
+            "**Set retention.** Decide how long you keep leads that never became customers, then delete or anonymize them on a schedule.",
+            "**Keep keys off the page.** CRM keys and tokens belong on your server, never in browser code, where anyone can read them. Our own forms send to our own server, and no CRM credential appears in the page.",
+            "**Make consent meaningful.** Say next to the form what you will do with the details, in plain words. The Privacy Commissioner's [meaningful consent guidelines](https://www.priv.gc.ca/en/privacy-topics/privacy-for-businesses/appropriate-handling-of-personal-information/collecting-personal-information-and-consent/consent/gl_omc_201805/) ask organizations to put the key elements, starting with what is collected, up front.",
+            "**Limit access.** Give CRM access only to people who follow up leads, turn on two-factor sign-in, and remove former staff promptly. The Cyber Centre's [baseline controls](https://www.cyber.gc.ca/en/guidance/baseline-cyber-security-controls-small-and-medium-organizations) recommend two-factor authentication wherever possible.",
+            "**Keep personal data out of analytics.** Google's [policy on personally identifiable information](https://support.google.com/analytics/answer/6366371?hl=en) does not allow names, emails or phone numbers in Analytics. Record that a form was sent, not what it said.",
+          ]),
+          "If you add a chatbot that asks for contact details, treat it as another form: the same field contract, consent wording and failure plan. Our guide to [AI chatbots for small-business websites](/blog/ai-chatbot-small-business-website-guide) covers when one is worth adding.",
+        ],
+      },
+      {
+        heading: "Plan for the failures that actually happen",
+        blocks: [
+          "The safest pattern is simple: save the lead on your own server first, confirm to the visitor, then hand it to the CRM. If the CRM step fails, you still have the lead and a record of what to resend.",
+          table({
+            caption: "Common failure modes and how to handle them",
+            columns: ["Failure", "What the visitor sees", "Who is alerted", "Recovery"],
+            rows: [
+              ["Expired or revoked CRM token", "Normal success, because your server saved the lead", "The owner or developer, by an error alert", "Renew the token and resend the queued leads"],
+              ["CRM rejects a field (renamed, newly required, too long)", "Normal success, for the same reason", "The developer, with the field name in the log and no personal data", "Fix the mapping, resend, update the field contract"],
+              ["Duplicate submission", "One success message; the button is disabled while sending", "No one, if duplicates are matched automatically", "Match on email within a short time window and merge rather than delete"],
+              ["Timeout between browser and server", "'Your request was not sent', with a phone or email alternative", "No one automatically", "Let the visitor retry; make the server safe to receive the same request twice"],
+              ["Spam", "Normal success, so bots learn nothing", "No one, unless volume spikes", "Hidden trap field, server-side checks and a Spam status; review that list weekly for real people"],
+            ],
+          }),
+        ],
+      },
+      {
+        heading: "Test with a labelled lead, then archive it",
+        blocks: [
+          steps([
+            {
+              title: "Label it clearly",
+              body: "Use a name no one could mistake for a customer, such as 'TEST LEAD – form check', and an inbox you control. Our admin portal leaves out every lead whose name starts with 'TEST LEAD' from its totals, so checks never inflate reports.",
+            },
+            { title: "Submit from the live site", body: "Use a phone on mobile data rather than the office network, so you test the route customers use." },
+            {
+              title: "Confirm every destination",
+              body: "The CRM record and each mapped field, the routing rule (right person or queue), the staff notification, any auto-reply, and the analytics event if you accepted analytics.",
+            },
+            {
+              title: "Break it on purpose",
+              body: "Fill in the form, turn off the network, then submit. The visitor should see a 'not sent' message and another way to reach you.",
+            },
+            {
+              title: "Archive it",
+              body: "Move the test lead to an archived or test status and note the date in your log. Deleting it silently makes the next reconciliation harder to explain.",
+            },
+          ]),
+        ],
+      },
+      {
+        heading: "Reconcile three counts once a month",
+        blocks: [
+          "Take the same calendar month in three places: the submissions your server stored, the leads in the CRM, and the lead events in analytics.",
+          table({
+            caption: "Monthly lead reconciliation",
+            columns: ["Comparison", "Expected", "Investigate if"],
+            rows: [
+              ["Server submissions vs CRM leads", "Equal, after removing spam and test leads", "There is any gap; a missing lead is a failed hand-off"],
+              ["CRM leads vs analytics lead events", "Analytics lower, because only visitors who accepted analytics are counted", "Analytics is higher (duplicate events or a forgotten test) or the gap changes sharply"],
+              ["Leads by source vs marketing activity", "Roughly follows where you spent time or money", "A source that should produce leads shows none; check its link and form"],
+            ],
+            note: "On this site the analytics count is expected to be lower than the admin portal's, for exactly that reason: the lead event only fires for visitors who chose 'Accept analytics'.",
+          }),
+        ],
+      },
+      {
+        heading: "Getting it built",
+        blocks: [
+          "For the front half of this journey, see [contact forms that attract qualified leads](/blog/contact-form-conversion-lead-quality) and [why a business website might not be generating leads](/blog/why-business-website-not-generating-leads).",
+          "MSPixelPulse connects forms to CRMs and spreadsheets, when they offer a supported way to receive data, as part of [business process automation](/services/business-automation). Private admin areas like our own lead pipeline come under [client portal development](/services/client-portal-development), and the forms themselves are built in [React](/services/react-development) or on your existing platform. To see a cleaner inquiry path for your business, request a [free website demo](/free-website-demo?ref=blog:website-form-crm-lead-routing).",
+        ],
+        links: [
+          { label: "Business process automation", to: "/services/business-automation" },
+          { label: "Client portal development", to: "/services/client-portal-development" },
+        ],
+      },
+    ],
   },
   {
     slug: "accessible-online-store-product-cart-checkout",
@@ -928,17 +1872,105 @@ const platformPosts = [
     category: "E-commerce Accessibility",
     pillar: "Platforms & Growth",
     tags: ["E-commerce accessibility", "Checkout", "WCAG"],
-    readingTime: "9 min read",
-    excerpt: "Make product options, galleries, stock, errors, cart updates, discounts, delivery, payment, and confirmation understandable by keyboard, screen reader, zoom, and touch.",
-    seoTitle: "Accessible Online Store Product Cart Checkout Guide",
-    metaDescription: "Improve online store accessibility across products, variants, galleries, cart updates, delivery, payment, errors, keyboard, and screen readers.",
-    openingHeading: "Commerce accessibility covers the whole transaction",
-    challenge: "An accessible home page does not help if product variants are unlabeled, cart updates are silent, errors are unclear, or a payment widget traps keyboard focus. Every step from discovery to confirmation must remain perceivable, operable, understandable, and robust.",
-    priorities: ["Use semantic product names, headings, controls, prices, stock, and variant states.", "Provide useful image alternatives and operable galleries.", "Announce cart changes, validation errors, loading, and purchase confirmation.", "Test third-party payment, address, review, and support components as part of the flow."],
-    steps: [{ title: "Map the transaction", body: "List category, product, variant, cart, promotion, address, delivery, payment, and confirmation states." }, { title: "Test assistive journeys", body: "Use keyboard, screen reader, zoom, high contrast, touch, and error recovery." }, { title: "Fix reusable components", body: "Improve shared controls and document acceptance criteria for future store changes." }],
-    measurement: "Track accessibility defects, task completion, error recovery, payment failures, support feedback, and regressions after theme, app, or platform updates.",
-    nextStep: "Include accessibility requirements in platform, theme, app, and payment-provider selection instead of treating them as post-launch cleanup.",
-    resourceKeys: ["wcag", "waiForms", "waiImages"],
+    readingTime: "5 min read",
+    excerpt: "Product, cart and checkout components mapped to WCAG success criteria, with a 15-minute purchase test and what to ask third-party vendors.",
+    seoTitle: "Accessible Online Store Checklist: WCAG Product, Cart, Checkout",
+    metaDescription: "An accessible online store checklist for Ontario retailers: product, cart and checkout checks mapped to WCAG, plus a 15-minute purchase test.",
+    resourceKeys: ["wcag", "waiForms", "waiImages", "ontarioAccessibility"],
+    updatedAt: "2026-12-15",
+    extraResources: [sources.wcagStatusMessages, sources.wcagTargetSize],
+    sections: [
+      {
+        heading: "Accessibility covers the whole purchase",
+        blocks: [
+          "An accessible home page does not help a shopper whose size option has no label, whose cart updates silently, or whose payment field traps the keyboard. The checks below follow the order of a purchase, from product page to confirmation, and name the WCAG success criterion behind each one.",
+          "Ontario's website rule names WCAG 2.0 Level AA. MSPixelPulse tests against that level and treats newer WCAG 2.1 and 2.2 criteria as recommendations. They are marked in the table, because they matter to shoppers even where the rule does not require them.",
+        ],
+      },
+      {
+        heading: "Store components mapped to WCAG",
+        blocks: [
+          table({
+            caption: "Component checks and the WCAG criteria behind them",
+            columns: ["Component", "What to check", "WCAG criterion (level, version)"],
+            rows: [
+              ["Variant selectors", "Each option group (size, colour, length) has a visible label and is grouped; the selected option is announced; unavailable options say so in text", "1.3.1 Info and Relationships (A, 2.0); 3.3.2 Labels or Instructions (A, 2.0); 4.1.2 Name, Role, Value (A, 2.0)"],
+              ["Sale, stock and sold-out states", "Shown in words, or an icon with text, not by colour or a strikethrough alone", "1.4.1 Use of Color (A, 2.0)"],
+              ["Product gallery", "Each image has useful alt text; thumbnails and arrows work with a keyboard", "1.1.1 Non-text Content (A, 2.0); 2.1.1 Keyboard (A, 2.0)"],
+              ["Add to cart and the cart count", "A status message such as '3 items in cart' is announced without moving focus", "4.1.3 Status Messages (AA, 2.1)"],
+              ["Quantity and remove buttons", "Targets at least 24 by 24 CSS pixels, or spaced so they do not crowd each other", "2.5.8 Target Size (Minimum) (AA, 2.2)"],
+              ["Cart drawer", "Opens as a dialog: focus moves in, stays inside while open, closes with Escape and returns to the cart button", "2.4.3 Focus Order (A, 2.0); 2.1.2 No Keyboard Trap (A, 2.0)"],
+              ["Checkout errors", "Each error names the field and the fix, and the shopper can review the order before paying", "3.3.1 Error Identification (A, 2.0); 3.3.3 Error Suggestion (AA, 2.0); 3.3.4 Error Prevention (Legal, Financial, Data) (AA, 2.0)"],
+              ["Address and contact fields", "Correct autocomplete values, so browsers can fill name, email, address and postal code", "1.3.5 Identify Input Purpose (AA, 2.1)"],
+              ["Session and cart timeouts", "A warning before a checkout session expires, with a way to extend it", "2.2.1 Timing Adjustable (A, 2.0)"],
+            ],
+            note: "Criterion names and levels from W3C WCAG 2.2, checked 15 December 2026. Rows marked 2.1 or 2.2 are recommendations beyond Ontario's WCAG 2.0 Level AA requirement.",
+          }),
+          "On the cart drawer: a dialog that keeps focus inside while it is open is the expected pattern. 'No keyboard trap' means the shopper can always leave it with the keyboard, by Escape or a close button, and land back where they started.",
+          "Product photos need care of their own. Alt text should describe what the shopper needs in order to choose, such as colour, texture or what is in the box, not repeat the product name. [Writing alt text for business website images](/blog/alt-text-local-business-website-images) covers the details.",
+        ],
+      },
+      {
+        heading: "What we built into our store demos",
+        blocks: [
+          "These are MSPixelPulse agency demos and concepts, not client stores, and none takes payments. Their case studies describe accessibility considerations, not a conformance level.",
+          ul([
+            "**[Bloom by Maryam](/projects/bloom-by-maryam-flower-boutique)** (industry concept): the cart link announces its item count, wishlist buttons name the product they save, and the decorative petal animation is hidden from screen readers. The six-control filter bar reflows to two columns below 1080 pixels and one below 680, so each control keeps a usable width.",
+            "**[Yemi Hair Affordables](/projects/yemi-hair-affordables)** (agency demo): the menu, cart drawer and quick-view panel are dialogs that keep keyboard focus inside while open. Form fields have labels and flag invalid entries, and a required checkbox confirms that the order request does not complete a payment.",
+            "**[SAVORA Kitchen & Table](/projects/savora-kitchen-table)** (agency demo): the dish customiser is a labelled dialog that closes with Escape, and the case study says plainly that no conformance level is claimed.",
+          ]),
+          "How a focus-keeping menu should behave, step by step, is in the [keyboard-accessible mobile menu checklist](/blog/keyboard-accessible-mobile-menu-checklist).",
+        ],
+      },
+      {
+        heading: "A 15-minute purchase test",
+        blocks: [
+          "Run this on your own store before and after any theme, app or payment change. Use one real product that has options.",
+          steps([
+            {
+              title: "Keyboard only (5 minutes)",
+              body: "Put the mouse away. Tab from the home page to a product, choose an option, add it to the cart, open the cart, change the quantity and reach the payment step. Note anywhere focus disappears, jumps backwards or cannot get out.",
+            },
+            {
+              title: "Screen reader (5 minutes)",
+              body: "Repeat with VoiceOver on a Mac or iPhone, or NVDA on Windows. Listen for the product name, price and selected option, the cart count after adding, and every error message at checkout.",
+            },
+            {
+              title: "Zoom and reflow (5 minutes)",
+              body: "Zoom the browser to 200% and check nothing is cut off. Then narrow the window to 320 CSS pixels (WCAG 1.4.10 Reflow, AA, 2.1): the cart, totals and checkout should fit without scrolling sideways.",
+            },
+          ]),
+          "Write down each failure with the page, the step and what happened. That list is the start of a fix plan, and it is far more useful than an automated score.",
+        ],
+      },
+      {
+        heading: "Payment iframes, address lookup and widgets",
+        blocks: [
+          "Much of a checkout is not your own code: the payment fields, an address lookup, a review widget, a chat bubble. Shoppers experience them as your store all the same.",
+          checklist([
+            "Ask the vendor for an accessibility conformance report and which WCAG version it covers.",
+            "Test the component inside your own checkout with a keyboard and a screen reader, not only on the vendor's demo page.",
+            "Check that chat and review widgets do not cover the pay button at 200% zoom or on a phone.",
+            "Prefer vendors that let you set your own labels and error text.",
+          ], "For every third-party component"),
+          "An overlay toolbar does not fix any of this. MSPixelPulse's approach is fixes, not overlays: the barriers are in the underlying labels, focus order and keyboard behaviour, so repairs are made in the store's own code and content.",
+        ],
+      },
+      {
+        heading: "Who must comply in Ontario",
+        blocks: [
+          "According to ontario.ca, as summarised on our accessibility service page, the website requirement applies to designated public sector organizations and to businesses and non-profits with 50 or more employees. Smaller businesses are not covered by the website requirement, although an accessible store still serves their customers. This is general information, not legal advice.",
+          "If you are buying an audit or a new store, the [AODA and WCAG procurement checklist](/blog/aoda-wcag-website-procurement-checklist) lists what to ask for in writing.",
+        ],
+      },
+      {
+        heading: "Next step",
+        blocks: [
+          "MSPixelPulse [website accessibility](/services/website-accessibility) audits are quoted after a scope call, because the price depends on how many pages, templates and forms are tested. Small approved fixes are billed at $25 CAD per hour.",
+          "Still choosing a platform? Put accessibility into the comparison: [Shopify vs WooCommerce vs a custom store](/blog/ecommerce-platform-choice-canada). For what the checkout must show about price, delivery and returns, see the [checkout trust checklist](/blog/checkout-trust-canadian-online-store).",
+        ],
+      },
+    ],
   },
   {
     slug: "woocommerce-maintenance-small-business-store",
@@ -993,17 +2025,110 @@ const performancePosts = [
     category: "Performance Planning",
     pillar: "Performance & Care",
     tags: ["Performance budget", "Website redesign", "Core Web Vitals"],
-    readingTime: "8 min read",
-    excerpt: "Define limits for images, fonts, scripts, widgets, requests, and Core Web Vitals before visual concepts create an expensive page to optimize later.",
+    readingTime: "6 min read",
+    excerpt: "A performance budget a redesign can be held to, with lab numbers from our own site, a template by page type, a way to enforce it, and what lab and field data mean for a small site.",
     seoTitle: "Website Performance Budget Before a Redesign",
-    metaDescription: "Set a website performance budget for images, fonts, JavaScript, third-party widgets, requests, LCP, INP, CLS, page templates, and release checks.",
-    openingHeading: "Performance is easier to protect than to rescue",
-    challenge: "A redesign can add large photography, video, animation, font files, analytics, chat, review widgets, booking tools, and marketing tags before anyone defines a loading target. A performance budget turns speed into a design and engineering constraint from the start.",
-    priorities: ["Choose representative mobile and desktop page templates.", "Set practical limits for transferred bytes, requests, fonts, JavaScript, and third-party work.", "Define LCP, INP, CLS, accessibility, and functional acceptance criteria.", "Require every new widget or animation to justify its customer value and cost."],
-    steps: [{ title: "Measure the current site", body: "Capture lab and field data, page weight, request count, major assets, and customer-critical paths." }, { title: "Set template budgets", body: "Give the home, service, article, gallery, and contact flows appropriate constraints." }, { title: "Automate and review", body: "Add build or release checks and review exceptions with evidence rather than silently raising limits." }],
-    measurement: "Track Core Web Vitals, page weight, requests, script time, errors, conversion paths, and device-specific feedback. A fast empty page is not the goal; useful content must remain clear.",
-    nextStep: "Include the budget in design reviews, content guidance, integration approval, and post-launch maintenance so improvements survive future campaigns.",
-    resourceKeys: ["coreWebVitals", "pageSpeed", "wcag"],
+    metaDescription: "A performance budget a redesign can be held to: page-type targets for LCP, INP and CLS, resource limits, an exceptions log, and lab numbers from our own site.",
+    resourceKeys: ["coreWebVitals", "pageSpeed"],
+    updatedAt: "2026-12-15",
+    extraResources: [sources.webDevPerformanceBudgets, sources.webDevLabField, sources.searchConsoleCwvReport],
+    sections: [
+      {
+        heading: "Performance is easier to protect than to rescue",
+        blocks: [
+          "A redesign is when speed is usually lost: bigger photos, a background video, a second font, a chat widget, three new tracking tags. Each choice looks small in a design review. Together they produce a page that someone then has to optimize, often after launch, when changing the design is expensive.",
+          "A performance budget turns 'keep it fast' into numbers that the design, the content and every new tool have to fit inside, agreed before anyone opens a design file. This guide shows our own numbers, a template by page type, how to enforce it, and how to read lab and field data on a small site.",
+        ],
+      },
+      {
+        heading: "Our own numbers, and what changed",
+        blocks: [
+          "In December 2026 we reworked parts of this site with performance as the brief. The figures below are **lab data**: Lighthouse on the production site, median of three runs, 13 December 2026. They are not measurements from real visitors; this site has no field (Chrome UX Report) data yet.",
+          table({
+            caption: "Lighthouse lab results, mobile, 13 December 2026",
+            columns: ["Page", "Mobile performance score", "Mobile LCP (lab)", "Note"],
+            rows: [
+              ["Home page", "97", "2.28 s", "Desktop score 100"],
+              ["Blog index", "97, up from 77 before the changes", "2.30 s", "The one before-and-after figure we quote"],
+              ["Free website demo page", "95", "2.44 s", "Within the 2.5 s LCP target"],
+              ["Website maintenance service page", "92", "2.90 s", "Over the 2.5 s LCP target"],
+              ["A long local SEO guide", "91", "3.19 s", "Over the 2.5 s LCP target"],
+            ],
+            note: "Accessibility, best practices and SEO scored 100 on every page tested, and lab Cumulative Layout Shift was at most 0.034. Lab scores are diagnostics, not a promise of rankings.",
+          }),
+          "What changed, across two releases:",
+          ul([
+            "**Static heroes.** The home and blog heroes are written into the prerendered HTML, so the main image can paint before the JavaScript arrives.",
+            "**Video on demand.** Players download no video until pressed and prepare their sources only near the viewport; the hero loop waits until the page has loaded.",
+            "**Smaller posters on small screens.** Every video poster has 480, 720 and 960 pixel copies, and a test fails if one is missing.",
+            "**Less JavaScript.** The main JavaScript is 39% smaller, and the blog loads only the article being read rather than the whole library.",
+            "**Leaner CSS.** 359 unused CSS rules were removed.",
+            "**Lighter effects on weaker devices.** Cosmetic effects such as background blur are dropped on low-power devices; content and features are unchanged.",
+          ]),
+          "The useful lesson is in the last two rows of the table: even after the work, two of these pages miss the 2.5-second LCP target in the lab. A budget makes that visible instead of letting a good home-page score hide it.",
+        ],
+      },
+      {
+        heading: "A budget template by page type",
+        blocks: [
+          "Take metric targets from Google's published 'good' thresholds on [web.dev](https://web.dev/articles/vitals): LCP 2.5 seconds or less, INP 200 milliseconds or less and CLS 0.1 or less, at the 75th percentile of real visits. Take resource limits from your own measurements: start each at the lightest current page of that type, then tighten.",
+          table({
+            caption: "Performance budget by page type",
+            columns: ["Page type", "Metrics", "JavaScript", "Images", "Fonts", "Third-party scripts"],
+            rows: [
+              ["Home", "LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1", "No more than today; anything added means something removed", "One hero image, sized per screen and never lazy-loaded", "One or two self-hosted files with a matched fallback", "None before consent"],
+              ["Service page", "As home", "As home or less", "Hero plus a few supporting images, lazy-loaded below the fold", "As home", "None before consent; a booking tool only on a booking page"],
+              ["Article", "As home", "Only the article's own code", "Images at display size with width and height set", "As home", "None; video and other embeds load on click"],
+              ["Gallery or portfolio", "As home, watching CLS closely", "Viewer code loaded when first opened", "Grid-sized thumbnails; full size on demand", "As home", "None"],
+              ["Contact or booking", "As home; INP matters most", "Form and validation code only", "Minimal", "As home", "A scheduler or map here only, if at all"],
+            ],
+            note: "Kilobyte limits are yours to set from your baseline. web.dev's [Performance budgets 101](https://web.dev/articles/performance-budgets-101) explains quantity-based and user-centric budgets with worked examples.",
+          }),
+          "Write each line so anyone can check it. 'Service pages: one font file, no third-party script before consent, lab LCP at or under 2.5 seconds on the mobile profile' can be tested by a designer, a developer or the owner. 'Keep images small' cannot, so it will not survive the first deadline.",
+        ],
+      },
+      {
+        heading: "Enforce it: who checks, when, and what happens on a miss",
+        blocks: [
+          table({
+            caption: "Budget checkpoints",
+            columns: ["When", "Who", "Check"],
+            rows: [
+              ["Design review", "Designer and developer", "Count fonts, hero media and widgets against the budget before the design is approved"],
+              ["Before launch", "Developer", "Lighthouse on each page type, mobile, median of three runs; record the numbers"],
+              ["Any new tool or tag", "Business owner and developer", "Add it to the [third-party script inventory](/blog/third-party-script-audit-small-business) with an owner and a cost"],
+              ["Monthly after launch", "Whoever maintains the site", "Re-test two page types; check Search Console's Core Web Vitals report once it has data"],
+            ],
+          }),
+          "Misses go in an **exceptions log**: page, metric, measured value, reason, who approved it and a review date. 'Booking page loads the scheduler, lab LCP 2.8 s, accepted until the vendor's lighter embed is available, review in March' is a useful entry. 'Raised the limit', with no reason, is not.",
+          callout("Automated checks help, but people decide", "A build check can fail a release that adds too much JavaScript. It cannot decide whether a new video is worth its cost. The exceptions log is where that judgment is written down, so the next person can see why."),
+        ],
+      },
+      {
+        heading: "Lab data and field data, for a small site",
+        blocks: [
+          "Lab tools such as Lighthouse load a page once on a simulated device and network. Field data comes from real Chrome users and is what Google's Core Web Vitals assessment uses. web.dev explains [why the two can differ](https://web.dev/articles/lab-and-field-data-differences).",
+          ul([
+            "Small sites often have no field data at all. Until there are enough real visits, Search Console's Core Web Vitals report shows 'No data available'. That is where this site is today.",
+            "Without field data, use lab results as the gate, test on a real mid-range phone, and record numbers for the same pages each time so you can compare.",
+            "Lab results vary from run to run. Take the median of at least three runs with the same tool settings, as we did above, before deciding that a change helped or hurt.",
+            "When field data arrives, it wins: set the budget against the 75th percentile it reports.",
+            "Neither kind of score is a ranking promise. Speed helps visitors; it is one factor among many in search.",
+          ]),
+          "For the metrics themselves see [Core Web Vitals for small business websites](/blog/core-web-vitals-small-business-websites); for heavy images, the [image optimization guide](/blog/website-image-optimization-guide); for slow taps, [Interaction to Next Paint](/blog/interaction-to-next-paint-business-website); and for the wider project, the [website redesign checklist](/blog/website-redesign-checklist-small-business).",
+        ],
+      },
+      {
+        heading: "Building it into your project",
+        blocks: [
+          "Accessibility and performance improvements, including lighter images and fewer blocking scripts, are part of a [website redesign](/services/website-redesign) with MSPixelPulse; keeping the budget after launch belongs to [website maintenance](/services/website-maintenance). To see a fast direction for your site before you commit, request a [free website demo](/free-website-demo?ref=blog:website-performance-budget-before-redesign).",
+        ],
+        links: [
+          { label: "Website redesign", to: "/services/website-redesign" },
+          { label: "Website maintenance", to: "/services/website-maintenance" },
+        ],
+      },
+    ],
   },
   {
     slug: "interaction-to-next-paint-business-website",
@@ -1011,17 +2136,105 @@ const performancePosts = [
     category: "Core Web Vitals",
     pillar: "Performance & Care",
     tags: ["INP", "Website responsiveness", "JavaScript"],
-    readingTime: "8 min read",
-    excerpt: "Keep menus, filters, forms, galleries, consent tools, and booking widgets responsive by reducing long tasks and immediate main-thread work.",
-    seoTitle: "INP for Business Websites | Interaction Responsiveness",
-    metaDescription: "Improve Interaction to Next Paint for menus, filters, forms, galleries, consent tools, booking widgets, JavaScript tasks, rendering, and real user testing.",
-    openingHeading: "A page can load quickly and still feel slow when used",
-    challenge: "INP reflects the responsiveness of interactions across a visit. Heavy JavaScript, large renders, synchronous analytics, complex filters, and third-party widgets can delay the visual response after a tap or key press even when the first screen appeared quickly.",
-    priorities: ["Test real interactions on representative pages and mid-range mobile devices.", "Find long main-thread tasks around input, event handling, rendering, and third-party code.", "Provide immediate visual feedback without faking completion.", "Reduce unnecessary rerenders, split work, and defer non-critical processing."],
-    steps: [{ title: "Record slow interactions", body: "Measure menus, search, filters, forms, galleries, chat, booking, and consent states." }, { title: "Trace the blocking work", body: "Profile event handlers, scripts, layout, rendering, and network-dependent callbacks." }, { title: "Fix and protect", body: "Simplify the component, schedule work, reduce payload, and add interaction tests." }],
-    measurement: "Use field INP when available, lab interaction traces, long tasks, script time, error rate, and customer task completion. One fast button does not represent the whole visit.",
-    nextStep: "Set interaction budgets for shared components and review third-party updates because provider code can change without a website deployment.",
-    resourceKeys: ["coreWebVitals", "pageSpeed", "wcag"],
+    readingTime: "5 min read",
+    excerpt: "Find and fix slow taps on menus, filters, forms and consent banners: measuring INP without field data, its three phases, techniques from our own code, and a component checklist.",
+    seoTitle: "Improve INP: Fix Slow Taps on a Business Website",
+    metaDescription: "Find and fix slow taps on menus, filters, forms and cookie banners: measure INP without field data, learn its three phases and work through a checklist.",
+    resourceKeys: ["coreWebVitals", "pageSpeed"],
+    updatedAt: "2026-12-15",
+    extraResources: [sources.webDevInp, sources.webDevOptimizeInp, sources.devtoolsPerformance, sources.searchConsoleCwvReport],
+    sections: [
+      {
+        heading: "A page can load quickly and still feel slow when used",
+        blocks: [
+          "Interaction to Next Paint (INP) measures how long a page takes to show a visible response after a tap, click or key press. It is the Core Web Vital people notice without knowing its name: the menu that opens a beat late, the filter that freezes while you type, the Accept button that seems to do nothing.",
+          "This guide covers how to measure INP on a small site, where the delay comes from, techniques we use in our own code, and a checklist for the components most business sites have. The thresholds themselves are in our [Core Web Vitals guide](/blog/core-web-vitals-small-business-websites).",
+        ],
+      },
+      {
+        heading: "Measuring INP when you have no field data",
+        blocks: [
+          "INP is a field metric, collected from real visitors. web.dev notes that a page's INP is its longest interaction, ignoring outliers, so one slow menu can define the whole page. Many small sites do not have enough Chrome traffic for field data, so Search Console's [Core Web Vitals report](https://support.google.com/webmasters/answer/9205520?hl=en) shows 'No data available' and PageSpeed Insights shows lab results only. You can still find slow interactions yourself.",
+          steps([
+            {
+              title: "Use live metrics",
+              body: "Open Chrome DevTools and the Performance panel. The live metrics screen shows INP for your own clicks and taps as you use the page, and keeps a list of each interaction.",
+            },
+            {
+              title: "Slow your computer down",
+              body: "Turn on CPU throttling so a laptop behaves more like a mid-range phone. Slow interactions that hide on a fast machine will show.",
+            },
+            {
+              title: "Record one interaction",
+              body: "Start a recording, open the menu or apply a filter, then stop. Find it on the Interactions track and look at the long tasks beneath it.",
+            },
+            {
+              title: "Treat TBT as a hint",
+              body: "Lighthouse cannot press your buttons, but its Total Blocking Time shows how busy the main thread is while the page loads. web.dev describes TBT as a reasonable proxy for INP, not a substitute.",
+            },
+            { title: "Try a real phone", body: "A mid-range Android phone on mobile data is a better judge than any emulator." },
+          ]),
+          "Write down each slow interaction: the page, the control, the device and which phase took longest. That note is what you test against after the fix.",
+        ],
+      },
+      {
+        heading: "The three parts of every interaction",
+        blocks: [
+          "web.dev's [INP article](https://web.dev/articles/inp) splits each interaction into three phases. Knowing which phase is slow tells you where to look.",
+          table({
+            caption: "INP phases, common causes and fixes",
+            columns: ["Phase", "What is happening", "Common cause on business sites", "Typical fix"],
+            rows: [
+              ["Input delay", "The tap waits because the main thread is busy with something else", "Analytics, chat or plugin scripts still starting up; a page doing heavy work just after load", "Load fewer scripts, later; break long start-up work into smaller pieces"],
+              ["Processing duration", "Your event handlers run", "A filter recalculating and redrawing a long list on every keystroke; a form validating everything at once", "Do less in the handler, update what the visitor sees first, defer the rest"],
+              ["Presentation delay", "The browser works out the layout and paints the new frame", "Opening a menu that makes the whole page re-layout; very large pages", "Smaller pages, simpler layout changes, animations that only move or fade elements"],
+            ],
+            note: "web.dev's [Optimize INP guide](https://web.dev/articles/optimize-inp) recommends yielding to the main thread after the visible update, so the screen responds before non-urgent work runs.",
+          }),
+          h3("A worked example: a service filter"),
+          "Say a service page lists a few dozen treatments with category buttons, and tapping 'Facials' feels sticky. A trace shows one long task under the tap: the handler filters the list, redraws every card and sends an analytics event before the browser can paint. The fix, in order: show the button as pressed and the filtered cards first, send the analytics event after yielding, and if the list is long, show fewer cards at once with a 'Show more' button.",
+        ],
+      },
+      {
+        heading: "Techniques from this site's code",
+        blocks: [
+          ul([
+            "**Search that keeps up with typing.** The guide library on our blog uses React's useDeferredValue for its search box. The field updates the moment you type, and the filtered list catches up a moment later instead of blocking each keystroke.",
+            "**Non-essential sections load when the browser is idle.** On the home and service pages, below-the-fold sections wait until about a second and a half after the page has loaded and the browser is idle, or until the first scroll, so their code is not competing with a visitor's first taps.",
+            "**Video work kept off the critical moment.** The hero video is attached in an idle callback after load, and other players and below-the-fold extras attach only when an IntersectionObserver reports them near the viewport.",
+            "**No analytics before consent.** The analytics script loads only after 'Accept analytics', so it is not competing with the banner itself; the [privacy-friendly analytics guide](/blog/privacy-friendly-analytics-cookie-consent-canada) explains the setup.",
+            "**Less JavaScript overall.** Our main JavaScript is 39% smaller after recent work, and the blog loads only the article being read; the [performance budget guide](/blog/website-performance-budget-before-redesign) has the details.",
+          ]),
+        ],
+      },
+      {
+        heading: "A component checklist",
+        blocks: [
+          checklist([
+            "**Mobile menu:** a visible change on the first tap, no re-layout of the whole page when it opens, and focus moved into the menu. The [keyboard-accessible menu checklist](/blog/keyboard-accessible-mobile-menu-checklist) covers the rest.",
+            "**Filters and search:** the input responds at once and results follow; long lists are paged or shortened.",
+            "**Accordions and FAQs:** the answers are already in the page, so opening one is a style change, not a download.",
+            "**Consent banner:** both choices respond instantly, and anything loaded after 'Accept' starts after the banner has closed.",
+            "**Forms:** validate the field that changed, not the whole form on every keystroke, and show 'Sending…' immediately on submit.",
+            "**Booking widget:** loaded on the booking page only; if it stays sluggish, link to the vendor's booking page instead.",
+            "**Chat widget:** the full widget loads on the first tap of a chat button, not on every page view.",
+          ], "Check each component with throttling on"),
+          h3("WordPress sites"),
+          "On WordPress, slow interactions usually come from page-builder scripts and plugins that run on every page: sliders, animation libraries, pop-ups and several analytics tools at once. Record an interaction, look for plugin files among the long tasks, then use the [WordPress plugin audit](/blog/wordpress-plugin-audit-small-business) and the [third-party script audit](/blog/third-party-script-audit-small-business) to decide what stays.",
+          "Content that jumps while it loads is a different metric with its own fixes; see the [Cumulative Layout Shift checklist](/blog/cumulative-layout-shift-small-business-site).",
+        ],
+      },
+      {
+        heading: "Getting slow taps fixed",
+        blocks: [
+          "Reworking interactive components in custom code is part of [React development](/services/react-development) with MSPixelPulse. On an existing site, tracing and fixing slow interactions fits within [website maintenance](/services/website-maintenance) at $25 CAD per approved hour. To see a fast, responsive direction for your business first, request a [free website demo](/free-website-demo?ref=blog:interaction-to-next-paint-business-website).",
+        ],
+        links: [
+          { label: "React development", to: "/services/react-development" },
+          { label: "Website maintenance", to: "/services/website-maintenance" },
+        ],
+      },
+    ],
   },
   {
     slug: "cumulative-layout-shift-small-business-site",
@@ -1047,21 +2260,138 @@ const performancePosts = [
     category: "Performance Audit",
     pillar: "Performance & Care",
     tags: ["Third-party scripts", "Website performance", "Privacy"],
-    readingTime: "9 min read",
-    excerpt: "Inventory analytics, chat, maps, reviews, video, booking, ads, and social embeds; measure value, speed, privacy, accessibility, ownership, and fallback.",
-    seoTitle: "Third-Party Script Audit for Small Business Websites",
-    metaDescription: "Audit website analytics, chat, maps, reviews, video, booking, ads, and social scripts for purpose, owner, speed, privacy, accessibility, errors, and fallback.",
-    openingHeading: "Every external script adds cost and another dependency",
-    challenge: "A script may provide useful measurement or customer functionality, but it can also add network requests, JavaScript work, tracking, layout shifts, accessibility barriers, and provider outages. Old tags often remain after their campaign or owner has disappeared.",
-    priorities: ["Record every script, provider, owner, purpose, page, data flow, and renewal.", "Measure loading, main-thread time, errors, layout impact, and consent behaviour.", "Check keyboard, screen reader, mobile, reduced-motion, and fallback experiences.", "Remove duplicates and tools without a current business owner or measurable purpose."],
-    steps: [{ title: "Build the inventory", body: "Review source, tag manager, browser requests, embeds, plugins, and platform settings." }, { title: "Test cost and value", body: "Compare performance, privacy, accessibility, reliability, and customer outcomes." }, { title: "Load deliberately", body: "Defer, lazy-load, click-load, scope, replace, or remove based on evidence." }],
-    measurement: "Track request count, bytes, main-thread time, Core Web Vitals, errors, consent state, tool interactions, completed tasks, and fallback use. Re-audit after vendor updates.",
-    nextStep: "Require an owner, purpose, expiry or review date, privacy assessment, and rollback plan before introducing another third-party tag.",
-    resourceKeys: ["coreWebVitals", "privacyCanada", "wcag"],
+    readingTime: "5 min read",
+    excerpt: "A third-party script inventory you can finish in an afternoon, a lean example from this site, lighter alternatives for common widgets, and a safe way to remove what you do not need.",
+    seoTitle: "Third-Party Script Audit for a Faster Business Site",
+    metaDescription: "Inventory every third-party script on your site in an afternoon: a template, lighter options for maps, video and chat, and how to measure and remove safely.",
+    resourceKeys: ["coreWebVitals", "pageSpeed", "privacyCanada"],
+    updatedAt: "2026-12-15",
+    extraResources: [sources.webDevThirdParty, sources.devtoolsNetwork, sources.devtoolsPerformance],
+    sections: [
+      {
+        heading: "Every outside script is a decision someone made once",
+        blocks: [
+          "Analytics, a chat widget, a map, a review badge, an embedded video, a booking tool: each was added for a reason, often by someone who has since moved on. Each one adds downloads, work for the visitor's phone, and another company receiving information about your visitors. Over a few years they pile up, and nobody is sure which ones still matter.",
+          "This guide gives you an inventory you can finish in an afternoon, a lean example to compare against, lighter alternatives for the usual widgets, the free tools that show what each script costs, and a removal procedure with a way back.",
+        ],
+      },
+      {
+        heading: "A lean example: what this site loads",
+        blocks: [
+          "We checked the raw HTML of the MSPixelPulse home page on 15 December 2026, which is what the server sends before any JavaScript runs.",
+          ul([
+            "**One script file, from our own domain.** The page loads a single module script from mspixelpulse.com. The only other script tags are a few inline lines that apply the saved light or dark theme before the page paints, and a block of structured data, which browsers do not run.",
+            "**Self-hosted fonts.** The typeface is one variable font file served from our own domain, with a size-matched system font standing in while it loads. No font service is contacted.",
+            "**No tag manager container.** Google Analytics 4 is the only script from another domain, and it is added only after a visitor accepts analytics; our [privacy-friendly analytics guide](/blog/privacy-friendly-analytics-cookie-consent-canada) explains how.",
+            "**Speed measurement, served from our own domain.** On the live site, the app adds Vercel Speed Insights after the page loads. Its script comes from our own domain, it sets no cookies, and it reports public pages only, with query strings removed before anything is sent.",
+            "**Self-hosted video.** Video files are served from our own domain. Click-to-play players download no video until pressed, and the decorative hero loop waits until the page has loaded.",
+            "**A linked scheduler.** Our booking links open a hosted scheduler in a new tab, so its scripts never run on our pages.",
+          ]),
+          "The point is not that every site should look like this. It is that each item has an owner and a reason, which is what the inventory below is for.",
+        ],
+      },
+      {
+        heading: "The inventory template",
+        blocks: [
+          "Open a spreadsheet with these columns and add one row for each script or embed, including anything a plugin or tag manager adds.",
+          table({
+            caption: "Third-party script inventory columns",
+            columns: ["Column", "What to write", "Example entry"],
+            rows: [
+              ["Script", "Its name as it appears in the Network panel", "Chat widget loader"],
+              ["Provider", "The company behind it", "The chat vendor"],
+              ["Purpose", "The customer task or business question it serves", "Answer pre-sales questions after hours"],
+              ["Business owner", "The person who decides whether it stays", "Office manager"],
+              ["Pages", "Where it loads; 'every page' is a warning sign", "Every page"],
+              ["Data sent", "What leaves the visitor's browser", "Page address, device details, chat messages"],
+              ["Consent category", "Essential, functional, analytics or advertising", "Functional"],
+              ["Loading strategy", "Blocking, async, deferred, on interaction or after consent", "Async on every page view"],
+              ["Cost", "Transfer size and main-thread time, from DevTools", "Measured on the home page with mobile throttling"],
+              ["Review date", "When someone next checks it still earns its place", "Next spring"],
+              ["Removal plan", "What replaces it and how to put it back", "A 'Chat with us' link; re-enable in plugin settings"],
+            ],
+          }),
+          checklist([
+            "View the page source and search for script tags and iframes.",
+            "Open the Network panel with the third-party filter on (see below).",
+            "List the tags in your tag manager, if you use one.",
+            "Check plugin and app lists in WordPress, Shopify or your site builder.",
+            "Look for embeds pasted into page content: maps, video, forms and review badges.",
+          ], "Where to find them"),
+        ],
+      },
+      {
+        heading: "Lighter alternatives for common scripts",
+        blocks: [
+          table({
+            caption: "Common widgets, lighter alternatives and the trade-off",
+            columns: ["Script", "Lighter alternative", "Trade-off"],
+            rows: [
+              ["Map embed", "A static map image or a clear address block, linking to the map service", "No pan or zoom on your page; one tap opens the full map app"],
+              ["Embedded video player", "A poster image with a play button that loads the player only when pressed", "The first play takes a moment longer; you need a good poster"],
+              ["Chat widget", "A 'Chat with us' button that loads the widget only when tapped", "Automatic pop-up greetings stop, which many visitors will not miss"],
+              ["Review widget", "A few short, genuine reviews quoted as text, with a link to the full profile", "Not live; someone updates the quotes, and each must be real and attributed"],
+              ["Social media feed", "Links to your profiles, or a few chosen posts as images", "Not automatic, but feeds rarely help a visitor decide"],
+              ["Several analytics or heatmap tools", "One analytics tool, set up well", "Fewer dashboards; usually no decision is lost"],
+            ],
+            note: "For whatever remains, load it only on the pages that need it, after consent where consent is needed, and with async or defer so it does not hold up the page, as web.dev's guide to [efficiently loading third-party JavaScript](https://web.dev/articles/efficiently-load-third-party-javascript) recommends.",
+          }),
+        ],
+      },
+      {
+        heading: "Measure the cost with free tools",
+        blocks: [
+          steps([
+            {
+              title: "Network panel",
+              body: "Open Chrome DevTools, tick 'Disable cache' and reload. Under More filters, choose 3rd-party requests to see only requests to other origins, then note each provider and its transfer size.",
+            },
+            {
+              title: "Performance panel",
+              body: "Record a page load with CPU throttling on. The Summary tab's 1st / 3rd party table lists transfer size and main-thread time by company, and 'Dim 3rd parties' makes your own code easier to separate.",
+            },
+            {
+              title: "PageSpeed Insights",
+              body: "Test the page on [PageSpeed Insights](https://pagespeed.web.dev/). Its lab diagnostics include third-party code, and if the site has enough Chrome visitors it also shows real-user data.",
+            },
+            {
+              title: "Test without it",
+              body: "Use request blocking in DevTools to block the script's domain and reload. If the page still does everything customers need, you have a removal candidate.",
+            },
+          ]),
+          "Two related guides go further: what slow scripts do to taps and clicks is covered in [Interaction to Next Paint for business websites](/blog/interaction-to-next-paint-business-website), and how to set limits before a redesign adds more in [a performance budget before the redesign](/blog/website-performance-budget-before-redesign).",
+        ],
+      },
+      {
+        heading: "Remove safely, with a way back",
+        blocks: [
+          ol([
+            "Confirm with the business owner on the inventory that nothing depends on the script: a report, an ad conversion, a staff workflow.",
+            "Record exactly how to restore it: the tag, the plugin and version, or the setting, plus a backup if the platform allows it.",
+            "Remove it on a staging copy first, or during a quiet period with someone watching.",
+            "Check forms, booking, checkout and the cookie banner on a phone and a desktop.",
+            "Watch for a week: errors, gaps in reports someone relies on, customer questions.",
+            "Update the inventory with the date and who approved it. If you need to roll back, step 2 tells you how.",
+          ]),
+          "Fewer outside sources also make your [security headers](/blog/website-security-headers-form-spam-basics) simpler, because a content security policy has fewer domains to allow. And every script that receives visitor data is a disclosure to another organization, which is why the Privacy Commissioner's [guidance for businesses](https://www.priv.gc.ca/en/privacy-topics/privacy-for-businesses/) belongs in the review.",
+        ],
+      },
+      {
+        heading: "Getting help",
+        blocks: [
+          "A script review fits inside [website maintenance](/services/website-maintenance) speed work, billed at $25 CAD per approved hour. If the site is due for a rebuild, the inventory becomes part of the plan for a [website redesign](/services/website-redesign). To see a lighter direction for your own site first, request a [free website demo](/free-website-demo?ref=blog:third-party-script-audit-small-business).",
+        ],
+        links: [
+          { label: "Website maintenance", to: "/services/website-maintenance" },
+          { label: "Website redesign", to: "/services/website-redesign" },
+        ],
+      },
+    ],
   },
   {
     slug: "wordpress-plugin-audit-small-business",
     title: "WordPress Plugin Audit Checklist for Small Businesses",
+    relatedProject: "aimze-salon",
     category: "WordPress Care",
     pillar: "Performance & Care",
     tags: ["WordPress plugins", "Website maintenance", "Security"],
@@ -1083,22 +2413,136 @@ const performancePosts = [
     category: "Recovery Planning",
     pillar: "Performance & Care",
     tags: ["Website backups", "Disaster recovery", "Small business"],
-    readingTime: "9 min read",
-    excerpt: "Back up the right files, databases, configuration, domains, and provider access; store copies separately; test restoration; and define recovery ownership.",
-    seoTitle: "Website Backup and Recovery Plan for Small Business",
-    metaDescription: "Build a website backup and recovery plan for files, databases, configuration, provider access, retention, offsite copies, restore tests, and owners.",
-    openingHeading: "A backup is valuable only when it can restore the service",
-    challenge: "A hosting snapshot may not include domain control, email configuration, third-party data, environment settings, uploads, or the credentials needed during an incident. Recovery planning starts by defining what must be restored and how quickly.",
-    priorities: ["Inventory website code, database, uploads, configuration, DNS, certificates, integrations, and provider access.", "Choose backup frequency and retention based on how often critical data changes.", "Keep protected copies separate from the production account or failure domain.", "Test documented restoration to a safe environment on a schedule."],
-    steps: [{ title: "Define recovery needs", body: "Set acceptable data loss, downtime, business priorities, contacts, and dependencies." }, { title: "Automate protected copies", body: "Back up required components, encrypt appropriately, monitor failures, and restrict access." }, { title: "Run a restore exercise", body: "Recover to a controlled environment, verify functionality and data, then update the runbook." }],
-    measurement: "Track successful backups, failed jobs, restore test results, recovery time, recovery point, access changes, retention, and unresolved dependencies. Do not label a plan tested based only on a dashboard checkmark.",
-    nextStep: "Store the recovery runbook and emergency contacts where authorized staff can reach them even if the website or primary account is unavailable.",
+    readingTime: "7 min read",
+    excerpt: "What to back up on WordPress, WooCommerce, Moodle and static sites, how to set recovery targets, a 30-minute restore drill, and the accounts and privacy duties that come with backups.",
+    seoTitle: "Small Business Website Backup and Recovery Plan",
+    metaDescription: "A backup plan by platform (WordPress, WooCommerce, Moodle, static sites), recovery targets in plain words, and a 30-minute drill that proves a restore works.",
     resourceKeys: ["webSecurity", "privacyCanada"],
-    journeyLinks: [
-      { label: "Website maintenance and support from MSPixelPulse", to: "/services/website-maintenance" },
-      { label: "See the published maintenance rate", to: "/pricing" },
-    ],
     finalCta: maintenanceQuoteCta("website-backup-recovery-plan-small-business"),
+    updatedAt: "2026-12-15",
+    extraResources: [sources.wordpressUpdating, sources.wordpressBackups, sources.moodleSiteBackup, sources.opcBreach],
+    sections: [
+      {
+        heading: "A backup is only real once you have restored it",
+        blocks: [
+          "Most small businesses have some kind of backup. Fewer know what it contains, where it is kept, who can reach it, or whether it has ever been restored. When something breaks (a failed update, a compromised plugin, a hosting problem, an accidental delete), those are the questions that decide whether you are back in an hour or rebuilding from memory.",
+          "This guide covers what to back up on each platform, recovery targets in plain words, a 30-minute restore drill, the accounts you need to control, and the privacy duties of keeping copies of customer data.",
+        ],
+      },
+      {
+        heading: "What to back up, platform by platform",
+        blocks: [
+          table({
+            caption: "Backup plan by platform",
+            columns: ["Platform", "What to back up", "How often", "Where", "Restore test"],
+            rows: [
+              ["WordPress", "The database (pages, posts, settings, users) and the files: uploads, themes, plugins and the configuration file, stored securely", "As often as content changes, and always before an update, as WordPress's own documentation advises", "Outside the hosting account, in storage the business controls", "Restore to a staging copy; check pages, media, forms and admin sign-in"],
+              ["WooCommerce", "Everything a WordPress site needs, with extra attention to the database, where orders, customers and stock change all day", "Database more often than files, matched to how many orders you could re-enter by hand; always before updates", "As for WordPress, plus your payment provider's own records", "Restore to staging, check the latest orders are present, place a test order"],
+              ["Moodle", "Three parts together: the database, the data directory of uploaded files, and the code with its plugins. Course backups are a useful extra, not a replacement", "Database and data directory at the same time so they match; always before an upgrade", "Off the server, with access limited to the people who restore", "Restore to a test site; open a course, a quiz and a recent submission"],
+              ["Static or Git-deployed site", "The repository covers code and anything committed to it. Back up what lives elsewhere: form submissions, CMS content, media storage, environment settings", "Code with every commit; other data on its own schedule", "The Git host plus a second copy; exports from each data service", "Redeploy an earlier version to a preview; export and re-import a sample of records"],
+            ],
+            note: "A host's own snapshots are useful, but they usually sit with the same provider and account as the site. Keep at least one copy that a hosting problem or a locked account cannot reach.",
+          }),
+          h3("Two examples from our own work"),
+          ul([
+            "**A Moodle platform.** For the [Nexus Education LMS](/projects/nexus-education-private-school-lms), a client project, MSPixelPulse keeps a version-controlled Moodle 4.5 LTS codebase and Docker Compose environment with backup and restore scripts. A backup produces a database dump, archives of the application and file storage, a redacted copy of the configuration, a manifest and SHA-256 checksums, and restore refuses to run without an explicit confirmation.",
+            "**A static site.** This website is the Git-deployed case: its code is in a repository and an earlier version can be redeployed. The inquiries it collects, though, are stored by a separate back-end service, so rolling back the code restores nothing about leads. A plan for a site like this has to name both.",
+          ]),
+        ],
+      },
+      {
+        heading: "Recovery point and recovery time, in plain words",
+        blocks: [
+          "Two questions shape the whole plan. **Recovery point**: how much recent work could you afford to lose? If the last good backup is from last night, anything since (orders, form entries, edits) is gone. **Recovery time**: how long can the site be down before it really hurts? An hour, a day, a week?",
+          table({
+            caption: "Recovery worksheet",
+            columns: ["Question", "Example answer for a small service business", "Your answer"],
+            rows: [
+              ["What changes on the site, and how often?", "A blog post each week; contact form entries most days", "Fill in"],
+              ["How much of that could we lose without serious harm?", "A day of form entries, because each one is also emailed to us", "Fill in"],
+              ["So, the longest gap allowed between backups (recovery point)", "24 hours", "Fill in"],
+              ["How long can the site be down?", "Half a working day", "Fill in"],
+              ["So, who restores it, and by when (recovery time)?", "Our developer, the same business day", "Fill in"],
+              ["Where is the runbook if the website and email are both down?", "A printed copy, plus a shared folder outside the website's hosting", "Fill in"],
+            ],
+            note: "An online store answers differently: if orders arrive around the clock, a day-old backup can mean re-entering a day of orders by hand.",
+          }),
+        ],
+      },
+      {
+        heading: "A 30-minute restore drill",
+        blocks: [
+          "Run this every few months, and after any change of host, backup tool or developer. Use a staging site or a local copy, never the live site.",
+          steps([
+            {
+              title: "Minutes 0–5: find the backup",
+              body: "Locate the latest backup without being told where it is. If that takes more than five minutes, write it down; it is your first finding.",
+            },
+            {
+              title: "Minutes 5–15: restore somewhere safe",
+              body: "Restore the database and files (or Moodle's data directory) to staging. Stop the copy from sending email and from being indexed, so customers are not contacted twice and search engines do not find it.",
+            },
+            {
+              title: "Minutes 15–25: check that it works",
+              body: "Open the home page, a service page and a recent post; sign in to the admin; submit the contact form. For a store, find the latest order. For Moodle, open a course and a recent submission.",
+            },
+            {
+              title: "Minutes 25–30: record the result",
+              body: "Note the backup's date, how long the restore took, what was missing and who did it. A dashboard tick saying 'backup complete' is not a test.",
+            },
+          ]),
+          callout("If the drill fails", "That is the point of running it. Fix the gap (a missing folder, an expired login, a backup that left out the database) and run the drill again before calling the plan tested."),
+        ],
+      },
+      {
+        heading: "Who holds what",
+        blocks: [
+          "Backups do not help if nobody can sign in to use them. Keep a short, private record of each account the site depends on.",
+          table({
+            caption: "Accounts to record in the recovery plan",
+            columns: ["Account", "Why it matters in an incident", "What to record"],
+            rows: [
+              ["Domain registrar", "Without it you cannot point the domain at a restored site", "Account owner (a business address, not a personal one), renewal date, two-factor method"],
+              ["DNS", "Often at the registrar, sometimes elsewhere; needed to move hosts", "Provider and who can edit records"],
+              ["Hosting", "Where the live site, and often the backups, sit", "Account owner, backup settings, support contact"],
+              ["Business email", "Password resets for everything else arrive here", "Provider, administrator accounts, recovery method"],
+              ["Backup storage", "The copy that survives a hosting problem", "Location, who can access it, how long copies are kept"],
+            ],
+          }),
+          "Our [domain, DNS and business email ownership checklist](/blog/domain-dns-email-ownership-checklist) goes through each account in more detail.",
+        ],
+      },
+      {
+        heading: "What MSPixelPulse does before any update",
+        blocks: [
+          "On [website maintenance](/services/website-maintenance) work, updates are applied only after a backup is confirmed, and key pages and forms are checked afterwards. If an update causes a problem, the site can be restored from that backup while the cause is investigated. The routine includes a backup confirmation: checking that backups are running, where they are stored, and that one can be restored.",
+          "If your site was built elsewhere, the first approved task is a baseline: what platform it runs on, who holds the hosting and domain, whether backups exist, and what is out of date. [WordPress projects](/services/wordpress-development) include confirmation that backups exist and can be restored, and [Moodle work](/services/moodle-lms-development) includes a tested backup and restore routine with an administrator guide.",
+          "Custom systems such as [client portals](/services/client-portal-development) keep their most valuable information in a database, so their plan should name that database, its backup schedule and the person who can restore it.",
+        ],
+      },
+      {
+        heading: "Personal information lives in your backups too",
+        blocks: [
+          "A backup holds everything the live site holds: customer names, emails, order histories, student records. The privacy duties travel with it.",
+          ul([
+            "**Retention.** Deleting a record from the live site does not remove it from last month's backup. Decide how long backups are kept, and make sure your privacy policy is consistent with it.",
+            "**Access and encryption.** The Canadian Centre for Cyber Security's [baseline controls](https://www.cyber.gc.ca/en/guidance/baseline-cyber-security-controls-small-and-medium-organizations) recommend storing backups encrypted, limiting access to the people who test and run restores, and keeping a copy offsite.",
+            "**Breaches.** A lost or exposed backup is a privacy breach like any other. Under PIPEDA, organizations must report breaches that pose a real risk of significant harm to the Privacy Commissioner, notify the people affected, and keep a record of every breach for two years ([OPC guidance](https://www.priv.gc.ca/en/privacy-topics/privacy-for-businesses/privacy-breaches-at-your-business/gd_pb_201810/)).",
+            "**Fewer reasons to restore.** Keeping software current reduces the chance you will need a restore at all; see WordPress's [Updating WordPress](https://developer.wordpress.org/advanced-administration/upgrade/upgrading/) guidance and our notes on [security headers and form spam](/blog/website-security-headers-form-spam-basics).",
+          ]),
+        ],
+      },
+      {
+        heading: "Next steps",
+        blocks: [
+          "For the routine this plan sits inside, read [website maintenance for small businesses](/blog/website-maintenance-small-businesses). If you would like someone to check your backups and run the first drill with you, MSPixelPulse maintenance is billed at $25 CAD per approved hour, with no monthly contract. Planning a new site instead? A [free website demo](/free-website-demo?ref=blog:website-backup-recovery-plan-small-business) is the place to start.",
+        ],
+        links: [
+          { label: "Website maintenance and support from MSPixelPulse", to: "/services/website-maintenance" },
+          { label: "See the published maintenance rate", to: "/pricing" },
+        ],
+      },
+    ],
   },
   {
     slug: "domain-dns-email-ownership-checklist",
@@ -1187,17 +2631,127 @@ const trustPosts = [
     category: "Accessibility Planning",
     pillar: "Content & Brand",
     tags: ["AODA", "WCAG", "Ontario"],
-    readingTime: "9 min read",
-    excerpt: "Define applicable requirements, WCAG acceptance criteria, content ownership, third-party scope, testing, evidence, remediation, and maintenance before selecting a website provider.",
-    seoTitle: "AODA WCAG Website Procurement Checklist Ontario",
-    metaDescription: "Plan accessible website procurement in Ontario with AODA review, WCAG criteria, third-party scope, testing, remediation, ownership, and maintenance.",
-    openingHeading: "Accessibility expectations belong in the project scope",
-    challenge: "A vague promise that a website will be accessible is difficult to test or maintain. Ontario organizations should confirm current legal obligations with qualified guidance and translate the intended accessibility standard into design, content, development, vendor, and acceptance requirements.",
-    priorities: ["Confirm which organization, content, and current AODA requirements apply.", "Set specific WCAG criteria and supported browsers, devices, and assistive workflows.", "Include documents, media, forms, third-party tools, authoring, and future updates in scope.", "Require issue evidence, remediation responsibilities, retesting, and known limitations."],
-    steps: [{ title: "Define obligations and users", body: "Review current requirements and identify the customer and staff tasks the site must support." }, { title: "Write testable acceptance", body: "Specify semantic, keyboard, contrast, zoom, forms, media, responsive, and screen-reader expectations." }, { title: "Plan ongoing ownership", body: "Train content owners, audit releases, track defects, and maintain an accessible feedback path." }],
-    measurement: "Record automated and manual findings, severity, affected journeys, remediation, retesting, user feedback, and recurring content errors. This guide is general planning information, not legal certification.",
-    nextStep: "Ask providers to explain their testing method and evidence rather than accepting a badge or automated score as proof of complete compliance.",
+    readingTime: "8 min read",
+    excerpt: "Contract clauses, vendor questions and launch acceptance tests for buying an accessible website in Ontario, with the evidence to ask for and the promises to walk away from.",
+    seoTitle: "AODA Website Compliance Checklist for Buying a Website",
+    metaDescription: "Buying a website in Ontario? AODA and WCAG contract clauses, vendor questions with red flags, and launch tests you can copy. General guidance, not legal advice.",
     resourceKeys: ["ontarioAccessibility", "wcag", "waiForms"],
+    updatedAt: "2026-12-15",
+    extraResources: [sources.ontarioComplianceReport, sources.ontarioAccessibilityRules, sources.wcag20, sources.moodleAccessibility],
+    sections: [
+      {
+        heading: "Why accessibility belongs in the contract",
+        blocks: [
+          callout("General information, not legal advice", "This checklist summarizes Government of Ontario guidance read on 15 December 2026. Confirm which rules apply to your organization with a qualified adviser.", "caution"),
+          "A proposal that says the site “will be accessible” is hard to hold anyone to. Ontario's guidance says the organization that controls a website, “either directly or through a contractual relationship”, must meet the requirements, so hiring a developer does not move the responsibility. The contract is where a promise becomes something you can test.",
+          table({
+            caption: "Ontario's website rule in five answers",
+            columns: ["Question", "What ontario.ca says"],
+            rows: [
+              ["Who must have an accessible public website?", "Designated public sector organizations, and businesses and non-profits with 50 or more employees"],
+              ["Which standard?", "WCAG 2.0 Level AA, except success criteria 1.2.4 (live captions) and 1.2.5 (pre-recorded audio descriptions)"],
+              ["Which content?", "Public websites and web content published after 1 January 2012. Intranets and extranets do not have to meet WCAG 2.0 Level A or AA, but you must still work with anyone who asks for information in an accessible format"],
+              ["Who is responsible?", "The organization that controls the website's appearance, functionality and content, directly or through a contract"],
+              ["Compliance reports?", "Businesses and non-profits with 20 or more employees file every three years; ontario.ca lists 31 December 2026 as the deadline. Designated public sector organizations file every two years; their last deadline was 31 December 2025"],
+            ],
+            note: "Sources: ontario.ca, “How to make websites accessible” and “Completing your accessibility compliance report”, checked 15 December 2026. Confirm dates on ontario.ca before you rely on them.",
+          }),
+          "The full breakdown of duties by employee count, including the ones that apply below 50 employees, is in [accessible website design for Ontario businesses](/blog/accessible-website-design-ontario-businesses). Under 50 employees, the checklist is still worth using: it describes a site that works for customers who use a keyboard, a screen reader or zoom.",
+        ],
+      },
+      {
+        heading: "Contract and RFP clauses you can copy",
+        blocks: [
+          "Ontario's own advice for working with a developer is to ask for a project plan that names the accessible techniques used, explains how the site will be tested (automated and manual tests, plus assistive technology such as screen readers) and says how it will be maintained, including training your staff. These clauses turn that advice into wording. Adapt them with your adviser and your procurement rules.",
+          ol([
+            "**Standard.** “The Supplier will design, build and test the public website to WCAG 2.0 Level AA, the standard referenced by Ontario Regulation 191/11 under the Accessibility for Ontarians with Disabilities Act. WCAG 2.1 and 2.2 Level AA criteria that are not met will be reported as recommendations.”",
+            "**Scope.** “Accessibility applies to every page template and component, not only pages reviewed at launch: navigation, forms and their error messages, dialogs, documents we supply for publication, video captions, and any embedded third-party booking, payment, chat, map or learning-platform tool. Where a third-party tool cannot meet the standard, the Supplier will tell us in writing before launch and propose an alternative.”",
+            "**Method.** “Testing will combine automated scans with manual keyboard testing and screen-reader testing on desktop and phone. An automated score on its own is not accepted as evidence.”",
+            "**Evidence.** “Before acceptance, the Supplier will deliver a findings report listing each issue with its page or component, the WCAG success criterion, who it affects, the fix applied or recommended, and the date it was retested.”",
+            "**No overlays.** “The Supplier will not install an accessibility overlay, toolbar or widget as a substitute for fixing the site's code and content.”",
+            "**Handover.** “At launch, the Supplier will show our content editors how to add headings, descriptive link text, image alternatives, captions and accessible documents, and will provide short written notes.”",
+            "**Known limits.** “Anything the Supplier cannot make accessible will be listed with the reason and the alternative offered to visitors.”",
+          ]),
+          callout("The clause that is skipped most often", "Scope. A site's own pages can pass while the embedded booking calendar, payment step or course login fails with a keyboard. Visitors do not see where your developer's work stops and a vendor's widget starts, so list every third-party tool in the contract and ask how each one will be tested."),
+        ],
+      },
+      {
+        heading: "Questions to ask a vendor, with good answers and red flags",
+        blocks: [
+          "Ontario's guidance suggests asking developers whether they know WCAG 2.0, whether you can see accessible sites they built, and how they test. These follow-ups separate a tested site from a confident pitch.",
+          table({
+            caption: "Vendor questions: what to listen for",
+            columns: ["Ask", "A good answer sounds like", "Red flag"],
+            rows: [
+              ["Which standard will you build and test to?", "WCAG 2.0 Level AA, the level Ontario names, with newer 2.1 and 2.2 criteria reported as recommendations", "“Fully accessible” with no standard or level named"],
+              ["How do you test?", "An automated scan first, then keyboard and screen-reader testing of menus, forms and dialogs on desktop and phone", "Only an automated checker, or a score out of 100"],
+              ["What do I get as evidence?", "A findings report with location, criterion, who it affects, the fix and a retest date", "A badge, a certificate image or a screenshot of a score"],
+              ["Do you use an overlay widget?", "No. Problems are fixed in the templates, components and content", "An overlay offered as the compliance solution"],
+              ["Will you certify that we comply?", "No. You get a record of what was tested, fixed and left outstanding; whether you meet your legal duties is for your adviser", "“We certify 100% AODA compliance” or a promise that you cannot be fined"],
+              ["What about our booking, payment or course platform?", "It goes into the test plan, and anything that fails is reported with options", "“That is the vendor's problem”"],
+              ["How does the site stay accessible after launch?", "Editor training, written notes and a way for visitors to report a problem", "No mention of content added after launch"],
+              ["Can I see a site you built and tested?", "Live client examples, described honestly, with demos labelled as demos", "Unlabelled concepts presented as client work"],
+            ],
+          }),
+          "Here is our own limit, in the words of the MSPixelPulse accessibility service page: “No one can honestly certify a website as permanently compliant, because content changes every week. MSPixelPulse is a web studio, not a law firm or a certification body.” A vendor who promises more is promising something nobody can deliver.",
+        ],
+      },
+      {
+        heading: "Launch acceptance tests to run before you sign off",
+        blocks: [
+          "Run these on the finished site, not on design files. Each takes minutes and maps to WCAG 2.0 Level AA unless noted.",
+          table({
+            caption: "Acceptance tests for an accessible website",
+            columns: ["Test", "How to run it", "It passes when"],
+            rows: [
+              ["Keyboard path", "Put the mouse aside. Press Tab from the top of the home page through the menu, a service page, the contact form and any pop-up", "Every link and control can be reached and used, focus is always visible, and you are never stuck"],
+              ["Mobile menu", "Narrow the window until the menu button appears, then open it with Enter, Tab through it and press Escape", "The button reports open or closed, focus moves sensibly, and Escape closes the menu"],
+              ["Forms", "Submit the contact form empty, then with one mistake", "Every field has a visible label, each error names the field and the fix, and success is announced"],
+              ["Screen reader", "Use VoiceOver on a Mac or iPhone, or NVDA on Windows, on the home page and main form", "Headings form an outline, informative images are described and every button has a name"],
+              ["Zoom", "Zoom the browser to 200%", "Text grows and nothing is cut off or overlapping (criterion 1.4.4)"],
+              ["Reflow", "Make the window 320 CSS pixels wide", "Ordinary text does not scroll sideways (criterion 1.4.10 from WCAG 2.1, recommended)"],
+              ["Contrast", "Check body text, links, buttons, placeholder text and focus outlines in every theme", "Normal text reaches 4.5:1 and large text 3:1 (criterion 1.4.3)"],
+              ["Captions", "Play every video with the sound off", "Pre-recorded speech has accurate, edited captions (criterion 1.2.2)"],
+              ["Documents", "Open each PDF linked from a key page", "Text can be selected, headings are tagged and the reading order makes sense, or an accessible web version exists"],
+            ],
+            note: "The keyboard pattern for menus is covered step by step in the [keyboard-accessible mobile menu checklist](/blog/keyboard-accessible-mobile-menu-checklist).",
+          }),
+          "Do not sign off on a pass rate. Check that each high-impact finding was retested, and agree in writing what remains open. Ontario's guidance suggests keeping a record of resolved issues; the retest record is that record.",
+        ],
+      },
+      {
+        heading: "What passing looks like on real projects",
+        blocks: [
+          "Two MSPixelPulse client websites show the behaviour these tests look for. The [Unity & Hope Home Care](/projects/unity-and-hope-home-care) case study records a skip-to-main-content link, landmark regions, alt attributes on every image checked, and a mobile menu that returns focus to the menu button when it closes. On the [Nexus Education Private School](/projects/nexus-education-private-school) website, the menu button and FAQ questions are real buttons that report their expanded state, and menus close with Escape.",
+          "Both case studies end with the same sentence: “These are considerations, not a conformance claim.” Expect that tone from an honest vendor.",
+        ],
+      },
+      {
+        heading: "Schools and learning platforms",
+        blocks: [
+          "Ontario names district school boards, public colleges and publicly funded universities among designated public sector organizations, which are covered at any size. A private school generally falls under businesses and non-profits, so its employee count decides what applies. The school-specific rules, including the extra duties for educational and training institutions, are in [AODA and WCAG essentials for Ontario school websites](/blog/school-website-accessibility-performance-ontario).",
+          "For schools, the scope clause matters more, because students spend most of their time in the learning platform. Moodle's accessibility documentation notes that themes and user-created content affect the result, so put the theme, the login, a course page and a quiz in the test plan, and show teachers how to keep uploaded documents accessible. Our [school website service](/services/school-websites) treats the public site and the platform as one journey.",
+        ],
+      },
+      {
+        heading: "How MSPixelPulse runs an accessibility audit",
+        blocks: [
+          "If you would rather have someone run the tests above for you, this is the process from our [website accessibility service](/services/website-accessibility):",
+          steps([
+            { title: "Scope", body: "Agree the pages, templates, and journeys to test, starting with the ones customers use most." },
+            { title: "Test", body: "Run automated scans, then test by keyboard and screen reader on desktop and phone." },
+            { title: "Report", body: "Deliver the prioritized findings with a recommended fix for each issue." },
+            { title: "Fix", body: "Repair the agreed issues in the site's code and content, on a copy where possible." },
+            { title: "Retest", body: "Confirm the fixes, record what remains, and show your team how to keep new content accessible." },
+          ]),
+          "Audits are quoted after a scope call, because the price depends on how many pages, templates and forms are tested. Small approved fixes can be billed at $25 CAD per hour. The [free website audit](/free-website-audit) is a useful first look at one page, but it is not a full accessibility audit with manual keyboard and screen-reader testing. Planning a new site instead? A [free website demo](/free-website-demo?ref=blog:aoda-wcag-website-procurement-checklist) shows a direction first, and the clauses above can go into the quote.",
+        ],
+        links: [
+          { label: "Website accessibility audits and fixes", to: "/services/website-accessibility" },
+          { label: "School websites", to: "/services/school-websites" },
+        ],
+      },
+    ],
   },
   {
     slug: "accessible-contact-form-small-business",
@@ -1223,17 +2777,105 @@ const trustPosts = [
     category: "Accessible Content",
     pillar: "Content & Brand",
     tags: ["Alt text", "Website images", "Accessibility"],
-    readingTime: "8 min read",
-    excerpt: "Describe the information an image contributes, identify functional images by action, explain complex visuals nearby, and leave decorative images silent.",
-    seoTitle: "Alt Text for Local Business Website Images",
-    metaDescription: "Write useful alt text for local-business team, service, product, project, map, logo, icon, and decorative images based on purpose, context, and accessibility.",
-    openingHeading: "Write for the image's purpose in that exact context",
-    challenge: "The same photograph may need different text on an About page, service page, and decorative banner. Keyword lists do not replace the information a person needs, while describing every decorative flourish creates noise.",
-    priorities: ["Describe meaningful information that is not already stated nearby.", "Use the action or destination for linked and button images.", "Provide nearby explanations or data alternatives for complex charts, maps, and diagrams.", "Use empty alt text for purely decorative images and avoid repeating captions word for word."],
-    steps: [{ title: "Classify the image", body: "Decide whether it is informative, functional, complex, text-bearing, grouped, or decorative." }, { title: "Write in context", body: "Capture the necessary information concisely without phrases like image of unless useful." }, { title: "Review rendered pages", body: "Check responsive crops, duplicate announcements, missing files, captions, and screen-reader flow." }],
-    measurement: "Audit missing and poor alternatives, functional-image labels, duplicate announcements, user feedback, and content-editor errors. Search traffic should not be the primary purpose of alt text.",
-    nextStep: "Add alt-text guidance to the media upload workflow so accessibility is maintained when business owners replace photos later.",
+    readingTime: "6 min read",
+    excerpt: "Worked alt text examples for salons, restaurants, clinics and trades, a decision table by image role, a real correction from this website, and where to set alt text in WordPress and online stores.",
+    seoTitle: "Alt Text Examples for Local Business Websites",
+    metaDescription: "Alt text examples for salon, restaurant, clinic and trades websites: why one photo needs different alt in different places, and when to leave it empty.",
     resourceKeys: ["waiImages", "wcag", "helpfulContent"],
+    updatedAt: "2026-12-15",
+    extraResources: [sources.googleImageSeo, sources.waiAltDecisionTree, sources.wordpressImageBlock],
+    sections: [
+      {
+        heading: "The same photo can need three different alt texts",
+        blocks: [
+          "Alt text describes what an image contributes in the place it appears, not the image in general. Take one photo from a salon shoot: a stylist painting highlights onto a client's hair.",
+          ul([
+            "**On the highlights service page,** where the photo shows the work: “Stylist painting balayage highlights onto long brown hair.”",
+            "**As a linked card on the home page** that opens the highlights page: “Balayage and highlights.” A link's alt names where it goes.",
+            "**As a faded background** behind the words “Book your appointment”: empty alt (alt=\"\"), because the words already say everything and the photo is decoration.",
+          ]),
+          callout("About the examples in this guide", "The salon, restaurant, clinic and trades examples here were written for this guide. They are illustrations, not descriptions of client projects."),
+        ],
+      },
+      {
+        heading: "Alt text by image role: a decision table",
+        blocks: [
+          table({
+            caption: "What alt text should do for each kind of image",
+            columns: ["Image role", "What the alt should do", "Salon or restaurant example", "Clinic or trades example"],
+            rows: [
+              ["Informative photo", "Say what matters in this context, in one plain sentence", "“Butter chicken with naan and rice on a slate board”", "“Plumber fitting a new shut-off valve under a kitchen sink”"],
+              ["Linked image or icon button", "Name the destination or action, not the picture", "A card linking to the menu: “Dinner menu”", "A logo that links home: “[Business name] home page”"],
+              ["Decorative image", "Use empty alt (alt=\"\") so screen readers skip it", "A watercolour leaf border behind a heading", "An abstract wave behind a “Request a quote” band"],
+              ["Text in an image", "Repeat the text, or better, put the text in the page itself", "A promo graphic: “Tuesdays: 20% off all haircuts”", "A poster: “Free estimates across Peel Region”"],
+              ["Complex image: map, chart or floor plan", "Give a short alt, and put the full information in text nearby", "Delivery map: “Map of our delivery area”, with the neighbourhoods listed below it", "Floor plan: “Ground-floor layout of the clinic”, with step-free entrance details in text"],
+              ["Image already explained by text beside it", "Do not repeat the caption or name; empty alt is often right", "A team card with the name and role printed under the photo", "A before-and-after pair where the caption already describes the change"],
+            ],
+            note: "Based on the W3C WAI images tutorial and its alt decision tree.",
+          }),
+          "Leave out “image of”; screen readers already announce an image. Keep “illustration” or “stock photo” when the reader needs to know.",
+        ],
+      },
+      {
+        heading: "A correction we made on this website",
+        blocks: [
+          "In our December 2026 blog audit, 32 stock cover photos on this blog had alt text that read “A real small-business professional featured on the cover of …” followed by the article title. It was wrong twice. It described the article instead of the photo, and it called a stock model a real small-business professional.",
+          "The fix uses each photo's own description and says what it is, for example: “Stock photo: A carpenter is using a saw to cut wood.” The alt is now built from the photo library's description with the “Stock photo:” prefix added in code, so a new cover cannot fall back to the old wording. Every stock cover on the blog now uses this form.",
+          "The lesson applies to any business: alt text has to be true as well as descriptive. If the person in a photo is not your employee or customer, the alt text should not suggest they are.",
+        ],
+      },
+      {
+        heading: "What our published case studies show",
+        blocks: [
+          ul([
+            "**Aurelia Restaurant & Bar (agency demo):** “menu photos are described by dish and category”, which is the restaurant row of the table above in practice.",
+            "**Bloom by Maryam Flower Boutique (industry concept):** “the decorative petal animation is hidden from screen readers”, and icon-only controls have text labels: “the cart link announces its item count and wishlist buttons name the product.”",
+            "**Dazzling Smile Dental Clinic (founder freelance project, described from an archived copy):** “All 14 images in the archived page have an alt attribute, seven of them empty.” Empty alt is the correct choice for decorative images, and a present but empty attribute tells screen readers to skip the image instead of reading its file name. Whether each of those seven was truly decorative is what a reviewer has to check by looking.",
+            "**Unity & Hope Home Care (client project):** photographs are labelled as illustrative, and the site carries a note that the models are not identified as clients or employees.",
+          ]),
+        ],
+      },
+      {
+        heading: "Where alt text lives in WordPress and online stores",
+        blocks: [
+          "WordPress keeps alt text in two places, and the difference matters for the “same photo, different alt” problem. According to the WordPress documentation, alt text added in the Media Library sets the default when an image is inserted, while alt text added in an Image block's settings applies only to that page or post. The block settings also let you mark an image as decorative.",
+          checklist([
+            "Write a sensible default in the Media Library as soon as photos arrive, while you still remember what each one shows.",
+            "Change it in the block settings wherever the photo plays a different role, such as a linked card or a background.",
+            "If your theme or page builder has its own image widget, publish one page and check the alt in the browser, because some widgets pull the library default and some do not.",
+            "In an online store, describe the product and the visible option on the main image, such as “Linen tote bag in olive, front view”, and say which view each gallery thumbnail shows.",
+            "Give colour swatches text names. A swatch that is only a colour is unusable for many shoppers.",
+            "Do not put meaningful images in CSS backgrounds. They cannot carry alt text, and Google's image guidance notes that it does not index CSS images.",
+          ], "Set alt text at upload, then adjust in context"),
+          "Store-specific checks, including variant pickers and cart updates, are in [accessible online stores](/blog/accessible-online-store-product-cart-checkout).",
+        ],
+      },
+      {
+        heading: "Alt text and search, without keyword stuffing",
+        blocks: [
+          "Google's image SEO guidance calls alt text the most important attribute for image metadata and says Google uses it together with computer vision and the page's content to understand an image. It also warns that filling alt attributes with keywords is a poor experience and may be treated as spam. Its own example moves from “puppy” to “Dalmatian puppy playing fetch”: specific, accurate and short.",
+          "For a local business, that means “Stylist cutting a short layered bob” rather than “best hair salon Brampton haircut salon near me”. The city belongs in the alt text only when it is visible and relevant, such as a photo of your storefront sign. Good photos help too: [authentic website photography](/blog/authentic-website-photography-business-trust) covers what to shoot, and the [image optimization guide](/blog/website-image-optimization-guide) covers file size and formats.",
+        ],
+      },
+      {
+        heading: "Check your own site in five minutes",
+        blocks: [
+          ol([
+            "Run the [free website audit](/free-website-audit) on your home page. Its mobile and accessibility basics include image alt text, form labels and link text. It reads one page's markup, so it is a first check, not a full accessibility review.",
+            "Open your most important service page with a screen reader (VoiceOver on a Mac or iPhone, NVDA on Windows) and listen to each image.",
+            "Note any file names read aloud, such as “IMG 4032 dot jpg”. Those images have no alt attribute at all.",
+            "Note any alt that starts with “image of”, lists keywords or repeats the caption word for word.",
+            "Check that every linked image and icon button says where it goes or what it does.",
+            "Check that any text inside an image also appears as real text on the page.",
+          ]),
+          "If you find more than a few problems, our [website accessibility service](/services/website-accessibility) can review and fix them in the site itself, and a new build through [website design](/services/website-design) sets alt text as part of the content handover. To see how your photos could work on a new site, start with a [free website demo](/free-website-demo?ref=blog:alt-text-local-business-website-images).",
+        ],
+        links: [
+          { label: "Website accessibility audits and fixes", to: "/services/website-accessibility" },
+          { label: "Website design", to: "/services/website-design" },
+        ],
+      },
+    ],
   },
   {
     slug: "accessible-brand-colour-contrast-palette",
@@ -1259,17 +2901,145 @@ const trustPosts = [
     category: "Navigation Accessibility",
     pillar: "Content & Brand",
     tags: ["Keyboard navigation", "Mobile menu", "Accessibility"],
-    readingTime: "8 min read",
-    excerpt: "Use a real button, expose expanded state, move and return focus deliberately, support Escape, preserve reading order, and avoid hidden focusable controls.",
-    seoTitle: "Keyboard-Accessible Mobile Menu Checklist",
-    metaDescription: "Build an accessible mobile menu with a real button, expanded state, focus management, Escape, reading order, current page, touch targets, and testing.",
-    openingHeading: "A mobile menu is still a keyboard and screen-reader interaction",
-    challenge: "Menus often look correct with touch but leave links focusable while hidden, lose focus when closing, or provide no expanded state. Responsive behaviour should preserve semantics and predictable control across input methods.",
-    priorities: ["Use a button with an accurate accessible name and aria-expanded state.", "Keep hidden menu content out of the focus and accessibility trees.", "Move focus into modal-style menus when appropriate and return it to the trigger on close.", "Support Escape, current-page indication, logical order, zoom, and 44-pixel touch targets."],
-    steps: [{ title: "Choose the pattern", body: "Decide whether the menu is inline disclosure, drawer, or modal and apply the matching focus behaviour." }, { title: "Implement state semantics", body: "Synchronize visibility, expanded state, labels, focus, overlay, scroll, and route changes." }, { title: "Test every transition", body: "Open, navigate, close, resize, change theme, follow a link, press Back, and use assistive technology." }],
-    measurement: "Record keyboard traps, focus loss, hidden controls, duplicate landmarks, touch-target failures, route issues, and user feedback across browsers and breakpoints.",
-    nextStep: "Keep the mobile menu inside the shared site header so public pages do not create competing navigation or theme controls.",
+    readingTime: "7 min read",
+    excerpt: "Choose a disclosure or a modal drawer, wire up aria-expanded, focus and Escape, map each behaviour to WCAG 2.2, and test a hamburger menu in about two minutes.",
+    seoTitle: "Accessible Mobile Menu Checklist: Keyboard, ARIA, Focus",
+    metaDescription: "An accessible mobile menu, tested: aria-expanded button, focus moved in and returned, Escape to close, the WCAG 2.2 criteria involved and a two-minute test.",
     resourceKeys: ["wcag", "ontarioAccessibility"],
+    updatedAt: "2026-12-15",
+    extraResources: [sources.apgDisclosure, sources.apgModalDialog, sources.wcagTargetSize, sources.wcagFocusNotObscured, sources.mdnInert],
+    sections: [
+      {
+        heading: "Pick the pattern first: disclosure or modal drawer",
+        blocks: [
+          "Most mobile menu bugs come from mixing two patterns. A **disclosure** shows links below the header with the page still there. A **modal drawer** covers the page, and the page behind should be out of reach until it closes. Each needs its own focus rules.",
+          table({
+            caption: "Two menu patterns and the focus rules each needs",
+            columns: ["Behaviour", "Inline disclosure", "Modal drawer or full-screen menu"],
+            rows: [
+              ["Trigger", "A real button with aria-expanded and aria-controls", "The same, and the panel has role=\"dialog\", aria-modal=\"true\" and a label"],
+              ["Focus on open", "Stays on the button; the next Tab enters the menu", "Moves into the panel, usually to the first link"],
+              ["Tab past the last item", "Continues into the page", "Loops back to the first item; the page behind is inert"],
+              ["Escape", "Helpful: closes the menu and leaves focus on the button", "Expected: closes the menu and returns focus to the button"],
+              ["Page scrolling", "Unchanged", "Locked while the menu is open"],
+            ],
+            note: "Based on the W3C ARIA Authoring Practices disclosure and modal dialog patterns.",
+          }),
+          "Trap focus only when the menu behaves as a modal. A disclosure that traps focus stops a keyboard user from reaching the page. A drawer that does not contain focus lets Tab wander behind the overlay into links nobody can see.",
+        ],
+      },
+      {
+        heading: "How this website's own header does it",
+        blocks: [
+          "The MSPixelPulse header uses the modal drawer pattern below 1,280 CSS pixels. You can try it now by narrowing this window. Here is what the code in the header component does, step by step.",
+          ol([
+            "The trigger is a real button with aria-expanded, aria-controls=\"public-mobile-navigation\", and a label that switches between “Open menu” and “Close menu”. It is 2.75rem, or 44 CSS pixels, square.",
+            "While closed, the panel has aria-hidden and the inert attribute, so its links cannot be reached with Tab or read by a screen reader.",
+            "The panel itself has role=\"dialog\", aria-modal=\"true\" and the label “Site navigation”.",
+            "On opening, focus moves to the first link after 80 milliseconds, which lets the opening animation start first.",
+            "Tab on the last item returns to the first, and Shift+Tab on the first goes to the last.",
+            "Escape closes the menu and puts focus back on the menu button. The same clean-up runs however the menu closes, including choosing a link.",
+            "Scrolling is locked on both the html and body elements while the menu is open, and their previous values are restored on close.",
+          ]),
+          callout("One thing to improve if you copy it", "The close button is the same header button that opened the menu, and it sits outside the looped panel. Keyboard users close the menu with Escape rather than tabbing to it. That works, and touch users tap the button, but a close control inside the loop is clearer for anyone who does not know about Escape."),
+        ],
+      },
+      {
+        heading: "A minimal version you can adapt",
+        blocks: [
+          "This framework-neutral outline follows the same steps. Use hidden if the panel does not animate; use inert with aria-hidden, as our header does, if it does.",
+          ol([
+            "Markup: <button type=\"button\" aria-expanded=\"false\" aria-controls=\"site-menu\">Menu</button> and <div id=\"site-menu\" role=\"dialog\" aria-modal=\"true\" aria-label=\"Site navigation\" hidden> containing a <nav> with your links.",
+            "open(): remove hidden, set aria-expanded=\"true\", set overflow: hidden on html and body, then move focus to the first link in the panel.",
+            "While open, listen for keydown: Escape calls close(); Tab on the last item focuses the first; Shift+Tab on the first item focuses the last.",
+            "close(): set hidden, set aria-expanded=\"false\", restore the previous overflow values, then call button.focus().",
+            "In a single-page app, call close() when a menu link is chosen, so focus and scrolling are reset on the new page.",
+            "For a disclosure instead of a drawer, keep aria-expanded and Escape, but do not move focus on open and do not loop Tab.",
+          ]),
+        ],
+      },
+      {
+        heading: "Client sites that pass the same checks",
+        blocks: [
+          "On the [Unity & Hope Home Care](/projects/unity-and-hope-home-care) website, a client project, the case study records that “The mobile menu keeps keyboard focus inside the panel, closes with Escape and returns focus to the menu button.” Below 1,100 pixels the desktop navigation gives way to a menu button and a slide-in panel with 56-pixel rows.",
+          "On the [Nexus Education Private School](/projects/nexus-education-private-school) website, also a client project, “The menu button and FAQ questions are real buttons that report their expanded state, and menus close with Escape.” LUMINA Dental Studio, an agency demo, shows the same pattern: its mobile menu keeps tabbing inside the panel and closes with Escape.",
+          "Each case study calls these considerations, not a conformance claim.",
+        ],
+      },
+      {
+        heading: "Which WCAG criteria a mobile menu touches",
+        blocks: [
+          table({
+            caption: "WCAG 2.2 success criteria for a mobile menu",
+            columns: ["Criterion", "Level", "What it means for the menu"],
+            rows: [
+              ["2.1.1 Keyboard", "A", "The menu button and every link work with a keyboard alone"],
+              ["2.1.2 No Keyboard Trap", "A", "You can always get out. A focus loop inside a modal menu is fine because Escape closes it"],
+              ["2.4.3 Focus Order", "A", "Focus moves into the menu when it opens and back to the button when it closes"],
+              ["2.4.7 Focus Visible", "AA", "Every item shows a visible focus indicator, in every colour theme"],
+              ["2.4.11 Focus Not Obscured (Minimum)", "AA, new in 2.2", "A sticky header, cookie banner or chat bubble does not completely hide the focused item"],
+              ["4.1.2 Name, Role, Value", "A", "The button has a name and reports whether the menu is expanded"],
+              ["1.4.10 Reflow", "AA, from 2.1", "The open menu works at 320 CSS pixels wide; a long menu scrolls inside its panel"],
+              ["2.5.8 Target Size (Minimum)", "AA, new in 2.2", "Targets are at least 24 by 24 CSS pixels, or spaced so a 24-pixel circle around each does not overlap another"],
+              ["2.5.5 Target Size (Enhanced)", "AAA", "44 by 44 CSS pixels. A good goal for the menu button and rows, not the AA minimum"],
+            ],
+            note: "Ontario's website rule refers to WCAG 2.0 Level AA. Reflow, Focus Not Obscured and Target Size come from WCAG 2.1 and 2.2 and are recommendations there.",
+          }),
+          callout("Correction", "An earlier version of this checklist listed 44-pixel touch targets as if they were the requirement. The WCAG 2.2 Level AA minimum is 24 by 24 CSS pixels (criterion 2.5.8). 44 by 44 is the Level AAA target (criterion 2.5.5), and we still recommend it for primary controls such as the menu button.", "caution"),
+        ],
+      },
+      {
+        heading: "A two-minute test script",
+        blocks: [
+          steps([
+            {
+              title: "Find the button",
+              body: "Narrow the window or use a phone. Press Tab until the menu button is focused. You should see a focus outline, and a screen reader should announce a button that is collapsed.",
+            },
+            {
+              title: "Open it",
+              body: "Press Enter. In a drawer, focus should land inside the menu. In a disclosure, it stays on the button and the button now reports expanded.",
+            },
+            {
+              title: "Tab through",
+              body: "Tab past the last item. A drawer loops to the first item; a disclosure continues into the page. Nothing invisible should receive focus.",
+            },
+            { title: "Escape", body: "Press Escape. The menu closes and focus is back on the menu button, not at the top of the page." },
+            {
+              title: "Follow a link, then go Back",
+              body: "Open the menu and choose a page. The new page should load with the menu closed and scrolling working. Press the browser's Back button and check the same.",
+            },
+            {
+              title: "Resize while open",
+              body: "Open the menu and widen the window past the desktop breakpoint, or rotate the phone. The page must not stay scroll-locked behind a menu that is no longer visible.",
+            },
+            { title: "Switch theme", body: "With the menu open, switch between light and dark themes. Text and focus outlines should stay visible." },
+          ]),
+        ],
+      },
+      {
+        heading: "Common bugs and how to fix them",
+        blocks: [
+          table({
+            caption: "Mobile menu bugs",
+            columns: ["Bug", "What the user experiences", "Fix"],
+            rows: [
+              ["Hidden links still focusable", "Tab disappears into invisible links", "Use hidden, or inert with aria-hidden, on the closed panel; hiding it with opacity alone is not enough"],
+              ["Focus dropped on close", "The next Tab starts again from the top of the page", "Return focus to the menu button whenever the menu closes"],
+              ["No expanded state", "A screen reader says “button” but not whether the menu is open", "Toggle aria-expanded on the button with the panel"],
+              ["A div or icon as the trigger", "It cannot be reached with Tab or activated with Enter or Space", "Use a real button element with a text label"],
+              ["Scroll bleed on iPhone", "The page scrolls behind the open menu", "Lock html and body, give the panel its own scroll with overscroll-behavior: contain, and test on a real iPhone"],
+              ["Scroll lock left behind", "After navigating, the page will not scroll", "Restore overflow in every close path, including route changes"],
+            ],
+          }),
+          "What goes in the menu is covered in [small business website navigation](/blog/website-navigation-small-business-ux); whole-site launch tests are in the [AODA and WCAG procurement checklist](/blog/aoda-wcag-website-procurement-checklist); the wider phone experience is in [mobile-friendly website design](/blog/mobile-friendly-website-design-local-businesses). If your menu fails these checks, our [website accessibility service](/services/website-accessibility) fixes it in the site's code, and [UX/UI design](/services/ui-ux-design) covers navigation structure. To see one on a design for your business, ask for a [free website demo](/free-website-demo?ref=blog:keyboard-accessible-mobile-menu-checklist).",
+        ],
+        links: [
+          { label: "Website accessibility audits and fixes", to: "/services/website-accessibility" },
+          { label: "UX/UI design", to: "/services/ui-ux-design" },
+        ],
+      },
+    ],
   },
   {
     slug: "privacy-friendly-analytics-cookie-consent-canada",
@@ -1277,17 +3047,112 @@ const trustPosts = [
     category: "Privacy UX",
     pillar: "Content & Brand",
     tags: ["Cookie consent", "Website analytics", "Canada privacy"],
-    readingTime: "9 min read",
-    excerpt: "Map data and purposes, minimize collection, configure consent-aware dispatch, keep choices balanced, document vendors, and verify behaviour in every consent state.",
-    seoTitle: "Website Analytics Cookie Consent Canada Guide",
-    metaDescription: "Plan privacy-friendly analytics and cookie consent in Canada with purpose mapping, minimization, balanced choices, vendor review, testing, and documentation.",
-    openingHeading: "A banner is only one part of the privacy system",
-    challenge: "A website can display consent choices while analytics or advertising tags fire before the decision, store unnecessary data, or ignore a later withdrawal. The business needs to understand what is collected, why, where it goes, and how each choice changes behaviour.",
-    priorities: ["Confirm current Canadian privacy and consent obligations with qualified advice.", "Inventory cookies, storage, pixels, scripts, vendors, purposes, retention, and access.", "Use clear, balanced accept, reject, and preference choices without dark patterns.", "Gate non-essential dispatch and test initial, accepted, rejected, changed, and expired states."],
-    steps: [{ title: "Map the data", body: "Document every analytics and marketing event from collection through provider and reporting access." }, { title: "Design the controls", body: "Write plain-language purposes, persist choices, support withdrawal, and preserve essential site function." }, { title: "Verify technically", body: "Inspect browser storage and requests in each consent state and after navigation or reload." }],
-    measurement: "Review consent choices, tag behaviour, configuration drift, complaints, data quality, and whether reports still answer necessary business questions. A collection response does not prove the event appears in every analytics report.",
-    nextStep: "Reduce the measurement plan to events tied to real customer journeys and remove tags that no longer support a defined decision.",
-    resourceKeys: ["privacyCanada", "wcag", "waiForms"],
+    readingTime: "6 min read",
+    excerpt: "Consent-first analytics on a small Canadian website: how this site does it, how to test yours in four consent states, and which storage needs permission.",
+    seoTitle: "Cookie Consent and Privacy-Friendly Analytics in Canada",
+    metaDescription: "Load analytics only after consent on a small Canadian website: a worked example, a four-state DevTools test, safe event design and a storage decision table.",
+    resourceKeys: ["privacyCanada"],
+    updatedAt: "2026-12-15",
+    extraResources: [sources.opcConsent, sources.opcPipedaBrief, sources.ga4Pii, sources.devtoolsNetwork],
+    sections: [
+      {
+        heading: "A banner is only one part of the privacy system",
+        blocks: [
+          "A cookie banner is easy to add and easy to get wrong. The common failure is not the wording; it is that analytics or advertising tags load before anyone has chosen, or keep running after someone says no. A banner that changes nothing in the browser is decoration.",
+          "This guide shows how this website handles consent, how to test your own site in four states with nothing more than your browser's developer tools, how to design events that do not collect personal information, and how to decide which kinds of storage need permission. It is practical guidance, not legal advice.",
+        ],
+      },
+      {
+        heading: "How this site does it",
+        blocks: [
+          "This website measures visits with Google Analytics 4. Here is what happens in the browser, as written in the site's public code:",
+          ul([
+            "**Nothing from Google loads until 'Accept analytics'.** The Google Analytics 4 script is created and added to the page only after a visitor grants analytics consent. Before that there is no tag manager container, no Google script and no analytics cookie.",
+            "**Page-speed monitoring is separate.** The live site also runs Vercel Speed Insights, which reports how quickly public pages load. It is served from our own domain, sets no cookies, skips sign-in and account pages and strips query strings, so it is not tied to the analytics choice.",
+            "**Two plain choices, side by side.** The banner shows 'Essential only' and 'Accept analytics' on its first screen, at the same size and weight, with a 'Cookie details' link. Closing it with the X counts as essential only.",
+            "**Advertising stays off, even after acceptance.** Consent signals for ad storage, ad user data and ad personalization are always sent as denied, and Google signals and ad personalization are switched off in the configuration.",
+            "**Private areas are never tracked.** Sign-in, registration and account portal pages are excluded whatever the visitor chose.",
+            "**Page addresses are trimmed.** Before an address is sent, it is reduced to the path plus recognised campaign and ad-click parameters. Values that look like an email address or phone number are dropped, and the same check runs on every event parameter.",
+            "**The choice can be changed.** 'Cookie preferences' in the footer reopens the banner. Switching from accepted to essential only reloads the page, so the analytics script is gone rather than paused.",
+          ]),
+          callout("What is stored either way", "The choice itself is kept in the browser's local storage, so the banner does not return on every page. The site also keeps a first-party session entry noting the first page and traffic source of the visit. It holds no personal data and is sent to us only if the visitor submits a form."),
+        ],
+      },
+      {
+        heading: "Test your site in four consent states",
+        blocks: [
+          "Open a private browser window and its developer tools (F12, or Cmd+Option+I on a Mac). Use the Network panel with 'Preserve log' ticked, and the Application panel (Storage in Firefox) to see cookies and local storage. Then work through each state:",
+          table({
+            caption: "Four-state consent test",
+            columns: ["State", "How to get there", "Network panel: expect", "Storage: expect"],
+            rows: [
+              ["Unset (first visit)", "A fresh private window, with the banner showing", "No requests to analytics or ad domains; filter for 'google', 'facebook' and any other tool you use to be sure", "No analytics cookies (for Google Analytics they start with _ga)"],
+              ["Essential only", "Choose the essential option, then visit three pages", "Still no analytics or ad requests, on any page", "The saved choice and genuinely essential items only"],
+              ["Granted", "Accept analytics, then visit three pages", "The analytics script loads once, then a page-view request on each page", "Analytics cookies appear"],
+              ["Changed later", "Reopen preferences and switch to essential only", "No analytics requests after the change, including after the next page", "The choice is updated; older analytics cookies may remain until they expire unless your site removes them"],
+            ],
+            note: "Make sure your cookie notice describes what really happens in the last row. Repeat the essential and granted tests on a phone, because mobile layouts sometimes use a different banner.",
+          }),
+          checklist([
+            "Reload after each choice. A choice that does not survive a reload is not a choice.",
+            "Submit a test form in the essential-only state. Forms must work without analytics.",
+            "Visit pages with maps, videos or booking widgets. Embeds can set their own cookies regardless of your banner.",
+            "Check that the banner can be reached and used with a keyboard, and that its buttons are announced by a screen reader.",
+          ], "While you are in there"),
+        ],
+      },
+      {
+        heading: "Record what happened, not what was written",
+        blocks: [
+          "Useful analytics answer business questions: which pages lead to inquiries, which campaigns bring people who get in touch. None of that needs a name. Google's [policy on personally identifiable information](https://support.google.com/analytics/answer/6366371?hl=en) forbids sending names, emails or phone numbers to Analytics, and warns that they leak in through page addresses, page titles and form fields.",
+          ul([
+            "Name events after actions: form sent, phone number tapped, booking button pressed.",
+            "Send the type of form and where it was, never its contents. On this site the lead event carries only the lead type and the form it came from.",
+            "Count a conversion only after your server confirms it. [Website form to CRM lead routing](/blog/website-form-crm-lead-routing) explains why.",
+            "Never put personal details in an address, such as a thank-you page URL that includes the visitor's email.",
+            "Keep the list short. Each event should answer a question someone will actually ask.",
+          ]),
+          table({
+            caption: "Safer event design",
+            columns: ["Instead of", "Send"],
+            rows: [
+              ["A form event containing the message text", "A lead event with only the type of request, such as a quote request"],
+              ["A page view of a thank-you address containing the visitor's email", "A page view of the plain thank-you address"],
+              ["A click event that records the phone number dialled", "A phone-tap event with the page it happened on"],
+            ],
+          }),
+        ],
+      },
+      {
+        heading: "Which storage needs permission?",
+        blocks: [
+          table({
+            caption: "Essential, analytics and advertising storage",
+            columns: ["Category", "Examples", "Cautious default for a small site", "Watch out for"],
+            rows: [
+              ["Essential", "Sign-in sessions, security tokens, a shopping cart, the saved cookie choice, a theme preference", "No opt-in needed; describe it in your cookie notice", "Calling something essential because it is convenient"],
+              ["Analytics", "Google Analytics 4, privacy-focused analytics tools, heatmaps, session recordings", "Off until the visitor opts in", "Session recordings can capture what people type; treat them as higher risk"],
+              ["Advertising", "Ad pixels, remarketing tags, ad conversion linking", "A separate opt-in, never bundled into 'analytics'", "Ad platforms can combine data across many sites"],
+            ],
+            note: "This table describes a cautious default, not a legal threshold.",
+          }),
+          "Canada's federal private-sector privacy law, PIPEDA, rests on consent and on limiting collection to identified purposes; the Privacy Commissioner's [PIPEDA in brief](https://www.priv.gc.ca/en/privacy-topics/privacy-laws-in-canada/the-personal-information-protection-and-electronic-documents-act-pipeda/pipeda_brief/) explains which organizations it covers, and notes that Alberta, British Columbia and Quebec have their own private-sector laws. The Commissioner's [guidelines for meaningful consent](https://www.priv.gc.ca/en/privacy-topics/privacy-for-businesses/appropriate-handling-of-personal-information/collecting-personal-information-and-consent/consent/gl_omc_201805/) describe what makes consent count: key information up front, in plain language, with real choices.",
+          callout("Not legal advice", "Your obligations depend on your province, your sector and what you collect. Confirm them with a qualified adviser, especially before adding advertising tags.", "caution"),
+        ],
+      },
+      {
+        heading: "Where advertising fits, and how we can help",
+        blocks: [
+          "Running ads changes the picture. Ad conversion measurement may need advertising consent signals and a separate visitor choice. Our [Google Ads management](/services/google-ads-management) service measures calls, forms and bookings with Google Analytics 4 and Google Tag Manager, set up to respect visitor consent.",
+          "For a website project, the $150 CAD Analytics setup add-on (consent-aware measurement for agreed website actions) is listed in the [pricing builder](/pricing). Search Console needs no cookies on your site at all, and is part of [website SEO](/services/website-seo) work.",
+          "Before adding any new tag, run it through a [third-party script audit](/blog/third-party-script-audit-small-business), and read [how to measure website and ad performance](/blog/measure-website-and-ad-performance) for what to do with the numbers. To see a consent-first design for your own site, request a [free website demo](/free-website-demo?ref=blog:privacy-friendly-analytics-cookie-consent-canada).",
+        ],
+        links: [
+          { label: "Website SEO", to: "/services/website-seo" },
+          { label: "Google Ads management", to: "/services/google-ads-management" },
+        ],
+      },
+    ],
   },
   {
     slug: "real-photos-stock-ai-website-trust",
@@ -1309,57 +3174,158 @@ const trustPosts = [
   },
   {
     slug: "honest-case-studies-demo-labels-website-agency",
-    title: "Honest Case Studies and Demo Labels for a Website Agency",
+    title: "Case Studies You Can Trust: Reading a Web Designer's Portfolio, and Writing Your Own",
     category: "Portfolio Trust",
     pillar: "Content & Brand",
     tags: ["Case studies", "Demo websites", "Agency trust"],
-    readingTime: "8 min read",
-    excerpt: "Separate real client work, internal products, redesign concepts, and sales demos; state the scope and role; and use only approved, verifiable outcomes.",
-    seoTitle: "Honest Case Studies and Demo Labels for Web Agencies",
-    metaDescription: "Present agency case studies and demos honestly with project type, role, scope, permissions, approved visuals, verifiable outcomes, and clear labels.",
-    openingHeading: "A clear label makes a strong demo more credible",
-    challenge: "A polished concept can demonstrate design and implementation skill without being presented as a paid client result. Confusing a demo with real client work or attaching invented outcomes weakens trust and creates legal and reputational risk.",
-    priorities: ["Label client work, internal products, speculative concepts, templates, and personalized demos accurately.", "State the role, scope, platform, deliverables, and constraints the agency actually handled.", "Use approved names, visuals, quotations, and performance outcomes only.", "Mark placeholder businesses, prices, stats, listings, and contact information clearly."],
-    steps: [{ title: "Classify every project", body: "Record project type, ownership, permissions, responsibilities, and safe public details." }, { title: "Build an evidence-based story", body: "Show problem, process, decisions, responsive execution, and verified outcome or learning." }, { title: "Run a trust review", body: "Remove ambiguous client language, unsupported numbers, private information, and copyrighted assets." }],
-    measurement: "Track corrections, project-page engagement, qualified inquiries, sales questions, and permission status. Avoid converting attention into false proof.",
-    nextStep: "Use a consistent visible badge and explanatory sentence for demo projects so visitors understand the work without diminishing its craft.",
-    resourceKeys: ["helpfulContent", "waiImages", "privacyCanada"],
-  },
-  {
-    slug: "plain-language-service-page-copy",
-    title: "Plain-Language Service Page Copy That Still Sounds Professional",
-    category: "UX Writing",
-    pillar: "Content & Brand",
-    tags: ["Plain language", "Service page copy", "UX writing"],
-    readingTime: "8 min read",
-    excerpt: "Lead with the customer task, explain necessary technical terms, use descriptive headings, state boundaries, and make the next action easy to understand.",
-    seoTitle: "Plain-Language Service Page Copy Guide",
-    metaDescription: "Write plain-language service pages using customer tasks, familiar terms, descriptive headings, scope, process, proof, boundaries, FAQs, and clear actions.",
-    openingHeading: "Clarity does not require removing expertise",
-    challenge: "Technical and corporate language can make a capable business sound distant or vague. Plain language organizes expertise around what the customer needs to decide, while preserving necessary terms and accurate constraints.",
-    priorities: ["Name the customer problem and service outcome before internal methodology.", "Use familiar words first and explain required technical terms in context.", "Break content into descriptive headings, short paragraphs, lists, and concrete examples.", "State fit, scope, exclusions, process, responsibilities, and next steps directly."],
-    steps: [{ title: "Collect confusing language", body: "Review calls, form questions, proposals, support messages, and pages with repeated clarification." }, { title: "Rewrite the decision path", body: "Improve the headline, service summary, fit, process, proof, FAQs, and action in order." }, { title: "Test comprehension", body: "Ask representative readers to explain the service, who it fits, and what happens next." }],
-    measurement: "Review comprehension feedback, repeated questions, form errors, page continuation, qualified inquiries, and content maintenance. Reading scores alone do not prove the copy is useful.",
-    nextStep: "Use the same plain service names in navigation, page titles, forms, confirmations, proposals, and follow-up communication.",
-    resourceKeys: ["helpfulContent", "wcag", "waiForms"],
-  },
-  {
-    slug: "bilingual-website-content-governance-canada",
-    title: "Bilingual Website Content Governance for Canadian Organizations",
-    category: "Multilingual Content",
-    pillar: "Content & Brand",
-    tags: ["Bilingual website", "English French", "Content governance"],
     readingTime: "9 min read",
-    excerpt: "Define language ownership, URL structure, translation review, update parity, metadata, forms, emails, media, accessibility, and fallback before content drifts.",
-    seoTitle: "Bilingual Website Content Governance Canada",
-    metaDescription: "Govern English and French website content with ownership, URL structure, translation review, update parity, metadata, forms, accessibility, and fallback.",
-    openingHeading: "A language switcher does not create content parity",
-    challenge: "English and French pages can drift when different teams update services, prices, policies, forms, metadata, documents, and emails. A bilingual site needs an operating model for translation, approval, publishing, and urgent changes—not only duplicated page fields.",
-    priorities: ["Confirm applicable language obligations and audience needs with qualified guidance.", "Choose stable language-specific URLs and a visible, keyboard-accessible switcher.", "Assign source-language owners, translators or reviewers, approvers, and update deadlines.", "Include metadata, structured data, forms, errors, emails, documents, media, and third-party tools."],
-    steps: [{ title: "Inventory every content surface", body: "Map pages, reusable components, legal text, files, notifications, search, and integrations." }, { title: "Design the workflow", body: "Define source changes, translation, review, publication, parity checks, and emergency updates." }, { title: "Test both journeys", body: "Review language links, mobile layouts, navigation, forms, accessibility, metadata, and fallbacks independently." }],
-    measurement: "Track missing or stale translations, parity delays, broken language links, form and email mismatches, accessibility issues, search performance, and customer feedback.",
-    nextStep: "Create a content status dashboard or release checklist so no critical page is published in one language without an intentional documented decision.",
-    resourceKeys: ["wcag", "helpfulContent", "privacyCanada"],
+    excerpt: "What each portfolio label proves and what it does not, eight questions to ask a web designer, the red flags, and a case-study template for your own website that never needs an invented number.",
+    seoTitle: "How to Check a Web Designer's Portfolio and Case Studies",
+    metaDescription: "Check a web designer's portfolio: what client, freelance and demo labels prove, the red flags to spot, and a case study template that needs no invented numbers.",
+    resourceKeys: ["helpfulContent", "reviews", "privacyCanada"],
+    updatedAt: "2026-12-15",
+    extraResources: [sources.competitionGeneralImpression],
+    sections: [
+      {
+        heading: "One standard for buyers and for writers",
+        blocks: [
+          "A portfolio is the main evidence most small businesses use to choose a web designer, and a case study is one of the most persuasive pages any service business can publish. Both depend on every claim being checkable. Part 1 is for buyers reading a designer's portfolio. Part 2 is for any business writing its own case studies, whether you build websites, renovate kitchens or run a salon.",
+          "We use our own portfolio as the worked example throughout, including its limits.",
+        ],
+      },
+      {
+        heading: "Part 1: What portfolio labels prove, and what they do not",
+        blocks: [
+          "A label tells you what kind of evidence you are looking at. On 15 December 2026 the [MSPixelPulse projects page](/projects) listed 20 published projects: 3 client projects, 2 founder freelance projects, 1 piece of founder's in-house work and 14 demos or concepts (8 labelled Agency Demo, 3 Concept Website, 2 Industry Concept and 1 Concept Project).",
+          table({
+            caption: "Portfolio labels and what each one can show",
+            columns: ["Label", "Examples on our site", "What it proves", "What it does not prove"],
+            rows: [
+              ["Client project", "Nexus Education Private School website and LMS codebase; Unity & Hope Home Care", "A business hired the agency, and the work is live or documented in a way you can check", "That the client is happy, or any traffic, ranking or revenue result. Our case study pages say “No traffic, ranking or revenue results are claimed.”"],
+              ["Founder freelance project", "Aimze Studio Salon & Spa; Dazzling Smile Dental Clinic", "The founder's own design and build skill on real businesses", "An agency engagement. The disclosure says each was “Not contracted through MSPixelPulse.”"],
+              ["Founder's in-house work", "CanSTEM Education Private School", "Experience inside a working school website team", "A client relationship: “Not an MSPixelPulse client engagement.” The case study says the site belongs to the school and is not one person's build"],
+              ["Agency Demo, Concept Website, Industry Concept", "Bloom by Maryam Flower Boutique; Yemi Hair Affordables; LUMINA Dental Studio", "Interface craft, responsive layouts and accessibility behaviour you can test yourself on a live address", "That a real business uses it, or any customer result. Products, prices, menus and reviews are sample content"],
+              ["Concept Project", "BrightPath Autism & Child Development Center", "How the studio would approach a sector", "Client work. Our projects page describes concepts as ideas for fictional organizations, “Not client work.”"],
+            ],
+            note: "Counts and labels from src/data/projects.js on 15 December 2026.",
+          }),
+          "Demos are not second-class evidence. You can often learn more from a working demo than from screenshots, because you can try it: open the menu with a keyboard, narrow the window, submit a form with a mistake. What a demo cannot show is how a studio handles a real client's content, deadlines and approvals. For that, look at labelled client work and ask the questions below.",
+        ],
+      },
+      {
+        heading: "Eight questions to ask before you trust a portfolio",
+        blocks: [
+          ol([
+            "**Is it live?** Open it. If it is not, ask why. Our Dazzling Smile case study, for example, is described from an Internet Archive copy and says plainly that the live site is unavailable.",
+            "**Whose domain is it on?** A real business's site usually sits on its own domain. Our demos run on our own subdomains, such as flower.mspixelpulse.com, which is one quick way to tell them apart.",
+            "**What exactly was your role?** Design, build, writing, hosting, updates? On a team project, the honest version names one person's part, as our CanSTEM case study does.",
+            "**Was it contracted through your business?** Work a founder did before starting the agency is real experience, but it is not proof of how the agency delivers.",
+            "**Which numbers are verified, and how?** A count such as 207 courses can be checked on the live site. “Leads up 300%” needs a source, a period and the client's permission.",
+            "**When was this last checked?** Look for a date. Every MSPixelPulse case study shows when its statements were last verified.",
+            "**Can I speak to the client?** A reasonable request for client work. A refusal can be fair, but then weigh the example less.",
+            "**What was left out or did not work?** Honest case studies name limits. If every project was flawless, the page is marketing, not evidence.",
+          ]),
+        ],
+      },
+      {
+        heading: "Red flags in a web designer's portfolio",
+        blocks: [
+          ul([
+            "Concept or practice sites with no label, or a label hidden on the detail page only.",
+            "Round-number results with no source, period or client name, such as “3x more leads”.",
+            "Testimonials with only a first name and a stock photo, or praise you cannot trace to a real review.",
+            "Logos of well-known companies with no case study or explanation behind them.",
+            "Badges or certifications you cannot confirm with the organization that issues them.",
+            "Screenshots only, with no live links and no reason given.",
+          ]),
+          "These are not only trust problems. Competition Bureau Canada explains that a court judging whether marketing is misleading looks at the general impression it creates, not only its literal words, and it lists the use of tests and testimonials among the provisions where that test applies. An unlabelled demo next to the words “our clients” can create a false impression even if no single sentence is untrue. For reviews in particular, see [how to show Google reviews on your website](/blog/google-reviews-on-business-website).",
+        ],
+      },
+      {
+        heading: "Part 2: The anatomy of a case study page",
+        blocks: [
+          "The second half of this guide is for writing your own. Each MSPixelPulse case study is built from the same fields, and each field answers a question a buyer would otherwise have to ask you.",
+          table({
+            caption: "Case study sections and the question each one answers",
+            columns: ["Section", "The reader's question", "Example from our case studies"],
+            rows: [
+              ["Overview", "What is this, and who did what?", "Nexus Education: “The project repository describes the site as built and maintained by MSPixelPulse Web Solutions, and the live footer carries the same credit.”"],
+              ["Problem", "Is their situation like mine?", "Unity & Hope: families usually look for home care “when something has changed”"],
+              ["Audience", "Who was it built for?", "Older adults: “Read comfortably and reach the phone number in one tap.”"],
+              ["Objectives", "What were you trying to achieve?", "“Ask only for what is needed for a first conversation.”"],
+              ["Design and development", "How did you approach it?", "Nexus Education: catalogue search puts an exact course code first, then code prefixes, then title matches"],
+              ["Features", "What does it actually do?", "Unity & Hope's Request Care form, which warns visitors against sending medical records"],
+              ["Responsive", "Will it work on my customers' phones?", "“Checked at 390 pixels wide, the home page did not scroll sideways.”"],
+              ["Accessibility", "Can everyone use it?", "Specific behaviours, ending with “These are considerations, not a conformance claim.”"],
+              ["Challenges and solutions", "What went wrong, and how was it handled?", "“Stock photography could be read as real clients or staff.” Solution: “Photos carry a note that the models are not identified as clients or employees.”"],
+              ["Outcome", "What can I verify for myself?", "A live address and facts anyone can count"],
+              ["Verified on", "Is this still true?", "A date, such as 12 December 2026"],
+            ],
+          }),
+          "Writing challenges as pairs, a challenge and the solution, does two jobs: it shows judgment, and it admits the project had constraints, which makes the rest of the page more believable. For a demo, our project page changes the problem heading to “What a business like this needs”, so no one reads it as a real client's brief.",
+        ],
+      },
+      {
+        heading: "Outcomes without invented numbers",
+        blocks: [
+          "Most small businesses do not have clean before-and-after analytics for a project, and that is fine. These outcomes are true, checkable and still persuasive:",
+          ul([
+            "**Counts anyone can check, with a date.** Bloom by Maryam (Industry Concept): “Counted in source and confirmed live: 16 products, 16 occasion pages, 13 event pages, three subscription plans and nine delivery areas.”",
+            "**A verified date.** Yemi Hair Affordables (Agency Demo) is verified on 12 December 2026 and states that “No orders are placed and no payments are taken through the site.” Our case study pages add: “Every statement on this page was checked against the live site or the project source” on that date.",
+            "**What was deliberately not built.** AUREL FRAME (Agency Demo): “Not configured by design: booking, payment, email delivery and analytics.” For Aimze Studio, a founder freelance project, the case study says appointments are requested by phone or WhatsApp rather than through an online booking system.",
+            "**What the evidence cannot show.** Dazzling Smile: “No inner pages, live behaviour or results can be verified at this time.”",
+            "**Real performance numbers, only with permission and a source.** If a client gives you enquiry counts from their own analytics, name the period and the source, and get written permission to publish them.",
+          ]),
+          "For evidence inside articles and service pages, rather than project pages, including how to use AI drafting without inventing experience, see [original evidence and E-E-A-T for small business content](/blog/original-evidence-eeat-small-business-content).",
+        ],
+      },
+      {
+        heading: "Permissions and attribution checklist",
+        blocks: [
+          checklist([
+            "Written permission to name the client, link to the site and show screenshots.",
+            "Agreement on who is credited. Our site credits founder freelance and in-house work to Mahak Patel rather than the agency, and an automated test fails if the structured data for those projects names the agency as creator.",
+            "Screenshots cleaned of personal data: names, email addresses, student or patient details, order numbers.",
+            "Licences confirmed for every photo, with stock photos labelled as stock wherever they could be mistaken for staff, customers or results.",
+            "Reviews and quotes used only with consent and a source; a review you moderate is not evidence of results.",
+            "A label and a one-sentence disclosure on every demo, concept or non-client project, on both the card and the detail page.",
+            "A verified-on date, and a reminder to re-check the page when the client's site changes or the relationship ends.",
+          ], "Before a case study goes live"),
+        ],
+      },
+      {
+        heading: "A fill-in case study template for a salon or contractor",
+        blocks: [
+          "Copy this structure for one project. The bracketed parts are prompts, not facts; replace each with something you can show or check.",
+          steps([
+            {
+              title: "Headline",
+              body: "[Service] for [type of customer] in [area], [month and year]. For example: “Kitchen refit for a family home in Brampton, spring 2026.”",
+            },
+            {
+              title: "The situation",
+              body: "Two or three sentences in the customer's words: what was wrong, what they had tried, what they were worried about.",
+            },
+            { title: "What we did", body: "The work in plain steps, with the one decision that mattered most and why you made it." },
+            {
+              title: "What we did not do",
+              body: "Anything excluded or handed to someone else, such as permits, electrical work or colour correction by a specialist.",
+            },
+            { title: "Photos", body: "Before and after photos you took, dated, from the same angle. Say if any image is illustrative." },
+            {
+              title: "What you can check",
+              body: "A fact from your own records, such as finished within the quoted dates, or a link to the customer's own review with their permission.",
+            },
+            { title: "One clear next step", body: "A single action named for what happens next, such as “Ask about a similar project”." },
+          ]),
+          "Place the action twice: near the top for visitors who already know they want to talk, and at the end for everyone else. Our own project pages do this with a “Request a similar project” button in the opening section and again at the end, beside a link to browse all projects. If you would like to see how a project page like this could look for your business, start with a [free website demo](/free-website-demo?ref=blog:honest-case-studies-demo-labels-website-agency).",
+        ],
+        links: [
+          { label: "Browse labelled MSPixelPulse projects", to: "/projects" },
+          { label: "About the founder and how work is credited", to: "/about" },
+        ],
+      },
+    ],
   },
 ];
 

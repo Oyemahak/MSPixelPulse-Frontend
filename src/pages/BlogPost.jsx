@@ -17,6 +17,7 @@ import RichText from "@/components/blog/RichText.jsx";
 import {
   relatedPostsFor,
   relatedProjectFor,
+  relatedProjectLink,
   relatedServiceFor,
 } from "@/components/blog/relatedContent.js";
 import Container from "@/components/layout/Container.jsx";
@@ -286,8 +287,8 @@ export default function BlogPost() {
                       <LuArrowRight aria-hidden="true" />
                     </ButtonLink>
                     {relatedProject ? (
-                      <ButtonLink variant="card" size="compact" to={`/projects/${relatedProject.slug}`} aria-label={`Case study: ${relatedProject.title}`}>
-                        Case Study
+                      <ButtonLink variant="card" size="compact" to={`/projects/${relatedProject.slug}`} aria-label={relatedProjectLink(relatedProject).aria}>
+                        {relatedProjectLink(relatedProject).button}
                         <LuArrowRight aria-hidden="true" />
                       </ButtonLink>
                     ) : null}

@@ -97,6 +97,7 @@ export const googleAdsVsSeoPost = {
           "A rule of thumb",
           "Fix the page before you buy traffic for it. Paid or free, a visitor who cannot see what you do, where, and how to reach you will leave.",
         ),
+        "If you want one plan that covers the website, Google Ads and social media, our [website and marketing bundles](/services/digital-growth-bundles) set out what each package includes and what it does not.",
       ],
     },
     {

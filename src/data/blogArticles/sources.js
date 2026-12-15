@@ -381,6 +381,215 @@ export const sources = {
     url: "https://ads.tiktok.com/resources/help/article/commercial-music-library?lang=en",
     note: "Pre-cleared music for business accounts.",
   },
+  // Added 15 December 2026 for the expanded short guides.
+  shopifyCaPricing: {
+    label: "Shopify Canada: Pricing",
+    url: "https://www.shopify.com/ca/pricing",
+    note: "Published plan prices and card rates in CAD (checked 12 December 2026).",
+  },
+  shopifyExportProducts: {
+    label: "Shopify Help Center: Exporting products",
+    url: "https://help.shopify.com/en/manual/products/import-export/export-products",
+    note: "Product CSV export, including what the file leaves out, such as image files and collections (checked 15 December 2026).",
+  },
+  shopifyExportOrders: {
+    label: "Shopify Help Center: Exporting orders",
+    url: "https://help.shopify.com/en/manual/fulfillment/managing-orders/exporting-orders",
+    note: "Order CSV export from the Shopify admin (checked 15 December 2026).",
+  },
+  shopifyExportCustomers: {
+    label: "Shopify Help Center: Importing and exporting customers",
+    url: "https://help.shopify.com/en/manual/customers/import-export-customers",
+    note: "Customer CSV export from the Shopify admin (checked 15 December 2026).",
+  },
+  wooProductCsv: {
+    label: "WooCommerce: Product CSV Importer and Exporter",
+    url: "https://woocommerce.com/document/product-csv-importer-exporter/",
+    note: "WooCommerce's built-in tool for importing, exporting and bulk-updating products (checked 15 December 2026).",
+  },
+  wooAnalytics: {
+    label: "WooCommerce: WooCommerce Analytics",
+    url: "https://woocommerce.com/document/woocommerce-analytics/",
+    note: "Report tables, including the CSV download option (checked 15 December 2026).",
+  },
+  wooPlugin: {
+    label: "WordPress.org: WooCommerce plugin",
+    url: "https://wordpress.org/plugins/woocommerce/",
+    note: "The free, open-source core plugin, with optional free and paid extensions (checked 15 December 2026).",
+  },
+  wcagStatusMessages: {
+    label: "W3C: Understanding Success Criterion 4.1.3 Status Messages",
+    url: "https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html",
+    note: "Level AA; includes a shopping-cart count example (checked 15 December 2026).",
+  },
+  wcagTargetSize: {
+    label: "W3C: Understanding Success Criterion 2.5.8 Target Size (Minimum)",
+    url: "https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html",
+    note: "Level AA in WCAG 2.2: pointer targets of at least 24 by 24 CSS pixels, with exceptions (checked 15 December 2026).",
+  },
+  // Added 15 December 2026 for the expanded short guides.
+  wcag20: {
+    label: "W3C: Web Content Accessibility Guidelines (WCAG) 2.0",
+    url: "https://www.w3.org/TR/WCAG20/",
+    note: "The version of WCAG that Ontario's website rule refers to, with every success criterion.",
+  },
+  competitionGeneralImpression: {
+    label: "Competition Bureau Canada: The general impression test",
+    url: "https://competition-bureau.canada.ca/en/deceptive-marketing-practices/general-impression-test",
+    note: "How Canadian courts judge whether a marketing claim, including the use of tests and testimonials, is false or misleading. Checked 15 December 2026.",
+  },
+  waiWritingTips: {
+    label: "W3C WAI: Writing for web accessibility",
+    url: "https://www.w3.org/WAI/tips/writing/",
+    note: "W3C tips on clear page titles, meaningful headings and link text, and keeping content clear and concise.",
+  },
+  apgDisclosure: {
+    label: "W3C ARIA Authoring Practices: Disclosure pattern",
+    url: "https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/",
+    note: "Keyboard and ARIA behaviour for a button that shows and hides content.",
+  },
+  apgModalDialog: {
+    label: "W3C ARIA Authoring Practices: Modal dialog pattern",
+    url: "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/",
+    note: "Focus movement, Tab containment and Escape for content that covers the page.",
+  },
+  wcagFocusNotObscured: {
+    label: "W3C: Understanding 2.4.11 Focus Not Obscured (Minimum)",
+    url: "https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html",
+    note: "Why sticky headers and banners must not hide the focused item.",
+  },
+  mdnInert: {
+    label: "MDN: The inert attribute",
+    url: "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/inert",
+    note: "How inert removes content from focus and the accessibility tree.",
+  },
+  googleImageSeo: {
+    label: "Google Search Central: Image SEO best practices",
+    url: "https://developers.google.com/search/docs/appearance/google-images",
+    note: "Google's guidance on descriptive alt text, keyword stuffing and HTML image elements. Checked 15 December 2026.",
+  },
+  waiAltDecisionTree: {
+    label: "W3C WAI: An alt decision tree",
+    url: "https://www.w3.org/WAI/tutorials/images/decision-tree/",
+    note: "A short set of questions for choosing the right text alternative, including empty alt.",
+  },
+  wordpressImageBlock: {
+    label: "WordPress documentation: Image block",
+    url: "https://wordpress.org/documentation/article/image-block/",
+    note: "Where alternative text is set in the block editor and the media library, and how to mark an image as decorative.",
+  },
+  wcagConsistentNavigation: {
+    label: "W3C: Understanding 3.2.3 Consistent Navigation",
+    url: "https://www.w3.org/WAI/WCAG22/Understanding/consistent-navigation.html",
+    note: "Why repeated navigation should appear in the same order on every page.",
+  },
+  wcagMultipleWays: {
+    label: "W3C: Understanding 2.4.5 Multiple Ways",
+    url: "https://www.w3.org/WAI/WCAG22/Understanding/multiple-ways.html",
+    note: "Offering more than one way to find a page, such as a menu, a hub page and a footer index.",
+  },
+  wcagConsistentHelp: {
+    label: "W3C: Understanding 3.2.6 Consistent Help",
+    url: "https://www.w3.org/WAI/WCAG22/Understanding/consistent-help.html",
+    note: "WCAG 2.2: keep contact and help options in the same relative place across pages.",
+  },
+  googleLocalizedVersions: {
+    label: "Google Search Central: Tell Google about localized versions of your page",
+    url: "https://developers.google.com/search/docs/specialty/international/localized-versions",
+    note: "hreflang rules: each version lists itself and every other version, with return links. Checked 15 December 2026.",
+  },
+  googleMultiRegional: {
+    label: "Google Search Central: Managing multi-regional and multilingual sites",
+    url: "https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites",
+    note: "Separate URLs per language, no automatic language redirects, and URL structure options.",
+  },
+  wcagLanguageOfParts: {
+    label: "W3C: Understanding 3.1.2 Language of Parts",
+    url: "https://www.w3.org/WAI/WCAG22/Understanding/language-of-parts.html",
+    note: "Marking passages in another language so screen readers pronounce them correctly.",
+  },
+  // Added 15 December 2026 for the expanded short guides.
+  devtoolsNetwork: {
+    label: "Chrome DevTools: Network features reference",
+    url: "https://developer.chrome.com/docs/devtools/network/reference",
+    note: "How to filter requests, including the 3rd-party requests filter, and inspect what each page loads (checked 15 December 2026).",
+  },
+  wordpressBackups: {
+    label: "WordPress: Backups",
+    url: "https://developer.wordpress.org/advanced-administration/security/backup/",
+    note: "The two parts of a WordPress backup, the database and the files, and the advice to back up before every upgrade (checked 15 December 2026).",
+  },
+  webDevThirdParty: {
+    label: "web.dev: Efficiently load third-party JavaScript",
+    url: "https://web.dev/articles/efficiently-load-third-party-javascript",
+    note: "Async and defer, early connections, and lazy loading for scripts from other providers (checked 15 December 2026).",
+  },
+  devtoolsPerformance: {
+    label: "Chrome DevTools: Performance features reference",
+    url: "https://developer.chrome.com/docs/devtools/performance/reference",
+    note: "Live metrics, CPU throttling, the Interactions track, and the 1st / 3rd party summary table (checked 15 December 2026).",
+  },
+  webDevPerformanceBudgets: {
+    label: "web.dev: Performance budgets 101",
+    url: "https://web.dev/articles/performance-budgets-101",
+    note: "Quantity-based, milestone and rule-based budgets, with examples of how to write them (checked 15 December 2026).",
+  },
+  webDevLabField: {
+    label: "web.dev: Why lab and field data can be different",
+    url: "https://web.dev/articles/lab-and-field-data-differences",
+    note: "What lab tools and real-user data each measure, and why their numbers disagree (checked 15 December 2026).",
+  },
+  searchConsoleCwvReport: {
+    label: "Search Console Help: Core Web Vitals report",
+    url: "https://support.google.com/webmasters/answer/9205520?hl=en",
+    note: "How the report groups URLs from real-user data, and why a smaller site can show 'No data available' (checked 15 December 2026).",
+  },
+  webDevInp: {
+    label: "web.dev: Interaction to Next Paint (INP)",
+    url: "https://web.dev/articles/inp",
+    note: "Definition of INP, its three phases (input delay, processing duration, presentation delay) and the 'good' threshold (checked 15 December 2026).",
+  },
+  webDevOptimizeInp: {
+    label: "web.dev: Optimize Interaction to Next Paint",
+    url: "https://web.dev/articles/optimize-inp",
+    note: "Practical fixes for each phase, including yielding to the main thread (checked 15 December 2026).",
+  },
+  // Added 15 December 2026 for the expanded short guides.
+  gscGenAiReport: {
+    label: "Search Console Help: Generative AI performance report",
+    url: "https://support.google.com/webmasters/answer/16984139?hl=en",
+    note: "Clicks, impressions and CTR from AI Overviews and AI Mode, by page, device and country. Checked 15 December 2026.",
+  },
+  gscGenAiControl: {
+    label: "Search Console Help: Search generative AI control",
+    url: "https://support.google.com/webmasters/answer/16908024?hl=en",
+    note: "The Search Console setting that includes (the default) or excludes a site from AI Overviews, AI Mode and Discover AI features. Checked 15 December 2026.",
+  },
+  genAiControls: {
+    label: "Google Search Central: Control how your content is used for generative AI at Google",
+    url: "https://developers.google.com/search/docs/fundamentals/gen-ai-controls",
+    note: "nosnippet and max-snippet, the Search Console control, and why Google-Extended is not a Search ranking signal. Checked 15 December 2026.",
+  },
+  gscRegexFilter: {
+    label: "Search Console Help: Advanced filtering and comparison",
+    url: "https://support.google.com/webmasters/answer/17011165?hl=en",
+    note: "Custom (regex) filters for queries and pages: RE2 syntax, partial matching, not case-sensitive by default. Checked 15 December 2026.",
+  },
+  gscDiscrepancies: {
+    label: "Search Console Help: Troubleshooting data discrepancies",
+    url: "https://support.google.com/webmasters/answer/17010575?hl=en",
+    note: "Why rare (anonymized) queries are left out of the query table and why filtered totals may not add up. Checked 15 December 2026.",
+  },
+  gbpEligibility: {
+    label: "Google Business Profile Help: Business eligibility and ownership guidelines",
+    url: "https://support.google.com/business/answer/13763036?hl=en",
+    note: "A business must make in-person contact with customers during its stated hours; online-only businesses are not eligible. Checked 15 December 2026.",
+  },
+  gbpServiceAreas: {
+    label: "Google Business Profile Help: Manage your service areas",
+    url: "https://support.google.com/business/answer/9157481?hl=en",
+    note: "Service-area and hybrid businesses, up to 20 service areas, no radius, and about two hours' driving time. Checked 15 December 2026.",
+  },
 };
 
 // Shared article defaults for the December 2026 long-form batch.

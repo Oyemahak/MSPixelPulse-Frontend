@@ -5,6 +5,7 @@ import { inlineToHtml } from "../src/components/blog/richText.js";
 import {
   relatedPostsFor,
   relatedProjectFor,
+  relatedProjectLink,
   relatedServiceFor,
 } from "../src/components/blog/relatedContent.js";
 import { blogDemoPath } from "../src/data/blogBlocks.js";
@@ -53,14 +54,14 @@ import {
 import { growthConsultCard, growthPackagesIntro, growthPricingNote, growthServices } from "../src/data/growthServices.js";
 import { freeDemoFaqs, freeDemoIncluded, freeDemoNotIncluded, freeDemoSteps } from "../src/data/freeDemo.js";
 import { site } from "../src/data/site.js";
-import { serviceAreaLinksFor } from "../src/data/serviceAreaLinks.js";
+import { serviceAreaLinksFor, serviceAreaLinksForProject } from "../src/data/serviceAreaLinks.js";
 import { buildSitemapFiles } from "./seo-sitemaps.mjs";
 import { renderStaticHomeHero } from "./static-home-hero.mjs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
 import { createServer } from "vite";
-import { blogListing } from "../src/lib/blogIndex.js";
+import { blogIndexEntry, blogListing } from "../src/lib/blogIndex.js";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const distDir = path.join(rootDir, "dist");
@@ -77,9 +78,10 @@ const vite = await createServer({
   server: { middlewareMode: true, hmr: false },
   optimizeDeps: { noDiscovery: true, include: [] },
 });
-const [{ default: BlogHero }, { BlogArticleBreadcrumb, BlogArticleHeader }] = await Promise.all([
+const [{ default: BlogHero }, { BlogArticleBreadcrumb, BlogArticleHeader }, { default: BlogAllGuides }] = await Promise.all([
   vite.ssrLoadModule("/src/components/blog/BlogHero.jsx"),
   vite.ssrLoadModule("/src/components/blog/BlogArticleHeader.jsx"),
+  vite.ssrLoadModule("/src/components/blog/BlogAllGuides.jsx"),
 ]);
 // React adds a <link rel="preload"> for a high-priority image to the markup it
 // renders; the page head already preloads the cover (generate-seo.mjs), so drop it.
@@ -145,8 +147,28 @@ function sectionMarkup(section) {
   return `<section><h2>${escapeHtml(section.heading)}</h2>${paragraphs}${bullets}${steps}${blocks}${links}</section>`;
 }
 
+// A plain list of the main public pages, placed after each snapshot's content
+// (never above it), so crawlers that read only the raw HTML still find the
+// site's main routes. React replaces the snapshot, header and footer included.
+const staticSiteLinks = [
+  ["/", "Home"],
+  ["/services", "Services"],
+  ["/projects", "Projects"],
+  ["/pricing", "Pricing"],
+  ["/blog", "Blog"],
+  ["/about", "About"],
+  ["/faq", "FAQ"],
+  ["/contact", "Contact"],
+  ["/free-website-demo", "Free website demo"],
+  ["/free-website-audit", "Free website audit"],
+];
+
+function staticSiteNav() {
+  return `<nav aria-label="Site pages" class="seo-static-site-nav"><ul>${staticSiteLinks.map(([to, label]) => `<li><a href="${to}">${escapeHtml(label)}</a></li>`).join("")}</ul></nav>`;
+}
+
 function staticShell(kind, content) {
-  return `<div data-static-seo-fallback="${escapeHtml(kind)}" class="seo-static-shell"><main>${content}</main></div>`;
+  return `<div data-static-seo-fallback="${escapeHtml(kind)}" class="seo-static-shell"><main>${content}</main>${staticSiteNav()}</div>`;
 }
 
 // The home snapshot draws the real hero (same markup and classes as the React
@@ -159,7 +181,7 @@ function staticHomeShell(content) {
 // Same wrappers as App.jsx around a public page, so page styles apply as they
 // do once React has rendered.
 function appShellSnapshot(kind, page) {
-  return `<div data-static-seo-fallback="${escapeHtml(kind)}" class="app-shell min-h-screen flex flex-col bg-transparent"><main id="main-content" class="public-main flex-1 pt-20 md:pt-24">${page}</main></div>`;
+  return `<div data-static-seo-fallback="${escapeHtml(kind)}" class="app-shell min-h-screen flex flex-col bg-transparent"><main id="main-content" class="public-main flex-1 pt-20 md:pt-24">${page}</main>${staticSiteNav()}</div>`;
 }
 
 function renderHomeSnapshot() {
@@ -170,6 +192,7 @@ function renderHomeSnapshot() {
     <section><h2>See your website idea before you pay for anything</h2><p>Tell us about your business and we will design a personalized home-page concept you can open on your phone and computer. It is a planning concept, not a finished website, and there is no obligation to continue.</p><ul>${freeDemoIncluded.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul><p><a href="/free-website-demo">${escapeHtml(serviceCtaLabels.demo)}</a></p></section>
     <section><h2>Education technology is where we go deeper</h2><p>School and private-school websites, Moodle LMS setup and customization, and student, tutor and administrator portals built as custom web applications.</p></section>
     <section><h2>How MSPixelPulse works</h2><p>Projects begin with the audience, service, content, required actions, and technical boundaries. The agreed solution is designed responsively, built with reusable components or templates, and checked before launch.</p></section>
+    <section><h2>Website guides for Canadian businesses</h2><ul>${blogListing(publishedBlogPosts).popularPosts.slice(0, 4).map((post) => `<li><a href="/blog/${escapeHtml(post.slug)}">${escapeHtml(post.title)}</a></li>`).join("")}</ul><p><a href="/blog">Browse all website guides</a></p></section>
     <p><a href="/about">About MSPixelPulse</a> · <a href="/faq">Website development FAQs</a> · <a href="/pricing">Website pricing</a></p>
   `);
 }
@@ -178,7 +201,7 @@ function renderFreeDemoSnapshot() {
   return staticShell("free-website-demo", `
     <nav aria-label="Breadcrumb"><a href="/">Home</a> / <span>Free website demo</span></nav>
     <article><header><p>Free website demo</p><h1>See your new website before you pay for it.</h1><p>Tell us about your business and we will design a personalized home-page concept for you to review. It is free, there is no obligation, and you do not need an account.</p></header>
-    <section><h2>What the free demo includes, and what it does not</h2><h3>Included, free</h3><ul>${freeDemoIncluded.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul><h3>Not included</h3><ul>${freeDemoNotIncluded.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul><p>These are part of a paid website project. <a href="/pricing">See published starting prices</a>.</p></section>
+    <section><h2>What the free demo includes, and what it does not</h2><h3>Included, free</h3><ul>${freeDemoIncluded.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul><h3>Not included</h3><ul>${freeDemoNotIncluded.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul><p>These are part of a paid website project. <a href="/pricing">See published starting prices</a>.</p><p><a href="/blog/lead-magnet-vs-free-consultation-website">When a demo is the right offer</a></p></section>
     <section><h2>How it works</h2><ol>${freeDemoSteps.map((step) => `<li><strong>${escapeHtml(step.title)}</strong><p>${escapeHtml(step.body)}</p></li>`).join("")}</ol></section>
     <section><h2>Free website demo questions</h2>${freeDemoFaqs.map((item) => `<h3>${escapeHtml(item.question)}</h3><p>${escapeHtml(item.answer)}</p>`).join("")}</section>
     <p><a href="/projects">See concept and client websites</a> · <a href="/services">Explore services</a> · <a href="/contact">Contact MSPixelPulse</a></p></article>
@@ -192,6 +215,7 @@ function renderAboutSnapshot() {
     <section><h2>Founder, Web Developer &amp; UX Designer</h2><p>Mahak Patel leads MSPixelPulse with a focus on honest project scoping, clean UX, accessible interfaces, and websites owners can understand after launch.</p></section>
     <section><h2>How the studio works</h2><ul><li>Clear website structure before decoration</li><li>Responsive layouts that work on real phones</li><li>Flexible technology choices for the project need</li><li>Accessible forms, navigation, contrast, and content</li><li>Straightforward communication during launch and maintenance</li></ul></section>
     <section><h2>Online-first, serving the GTA and Canada</h2><p>There is no customer-facing office to visit. Projects for clients in ${escapeHtml(site.serviceArea)} run remotely by video call, phone, WhatsApp, email and a private client portal, and every scope is confirmed in a written quote before work starts. <a href="/web-design-brampton">See how we work with Brampton businesses</a>.</p></section>
+    <section><h2>What the work looks like</h2><p>See a published education website from the founder's in-house work at CanSTEM Education. It is not an MSPixelPulse client engagement. <a href="/projects/canstem-education">View case study</a> · <a href="/blog/honest-case-studies-demo-labels-website-agency">How we label client work and demos</a></p></section>
     <p><a href="/services">Explore services</a> · <a href="/projects">Review projects</a> · <a href="/contact">Contact MSPixelPulse</a></p></article>
   `);
 }
@@ -250,7 +274,7 @@ function renderPricingGuidance(heading, source) {
   const list = published
     ? bundleItems || renderMarketingPriceCards(source)
     : items.length
-    ? `<ul>${items.map((item) => `<li><strong>${escapeHtml(item.name)}</strong>: ${escapeHtml(item.priceLine)}. ${escapeHtml(item.summary)}</li>`).join("")}</ul>`
+    ? `<ul>${items.map((item) => `<li><strong>${escapeHtml(item.name)}</strong>: ${escapeHtml(item.priceLine)}. ${escapeHtml(item.summary)}${item.bestFor ? ` Best for: ${escapeHtml(item.bestFor)}` : ""}${item.features?.length ? ` Included: ${escapeHtml(item.features.join(", "))}.` : ""}</li>`).join("")}</ul>`
     : consultation
       ? renderOnRequestPricing(onRequestPricingFor(source))
       : "<p>Quoted after a scope call. There is no published package for this work; the written quote states the deliverables, exclusions, and price before anything starts.</p>";
@@ -332,12 +356,12 @@ function renderServiceSnapshot(service) {
     <nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/services">Services</a> / <span>${escapeHtml(service.name)}</span></nav>
     <article><header><p>${escapeHtml(service.eyebrow)}</p><h1>${escapeHtml(service.headline)}</h1><p>${escapeHtml(service.summary)}</p><p>${heroLinks}</p></header>
     <section><h2>The problems this service solves</h2><p>${escapeHtml(service.intro)}</p><h3>Who it is for</h3><ul>${service.audience.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>${renderTitledItems(service.problems)}</section>
-    ${service.packages?.length ? `<section><h2>Three packages, scoped to what one studio can deliver well</h2><p>Each package lists what is included, what is not and its limits. Pricing is on request: your written proposal states the fee before anything starts.</p>${renderPackages({ detailed: true, level: 3 })}<h3>Ground rules for every package</h3><ul>${packageRules.map((rule) => `<li>${escapeHtml(rule)}</li>`).join("")}</ul></section>` : ""}
+    ${service.packages?.length ? `<section><h2>Three packages, scoped to what one studio can deliver well</h2><p>Each package lists what is included, what is not and its limits, with its published price in CAD, plus applicable taxes. Ad budgets are paid directly to Google or Meta and are never part of our fee.</p>${renderPackages({ detailed: true, level: 3 })}<h3>Ground rules for every package</h3><ul>${packageRules.map((rule) => `<li>${escapeHtml(rule)}</li>`).join("")}</ul></section>` : ""}
     <section><h2>What you get</h2><p>${escapeHtml(deliverablesLead)}</p>${renderTitledItems(service.deliverables)}</section>
     ${service.sections?.length ? `<section><h2>What to know before you start</h2>${renderTopicSections(service.sections)}</section>` : ""}
     ${renderAddOn(service.addOn)}
-    <section><h2>How it works</h2><ol>${service.process.map((step) => `<li><strong>${escapeHtml(step.title)}</strong><p>${escapeHtml(step.body)}</p></li>`).join("")}</ol>${service.clientProvides?.length ? `<h3>What we need from you</h3><ul>${service.clientProvides.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : ""}${service.timeline ? `<h3>Timeline</h3><p>${escapeHtml(service.timeline)}</p>` : ""}</section>
-    ${renderRelatedWork(service.relatedProjects, "Published work connected to this service")}
+    <section><h2>${escapeHtml(service.processHeading || "How it works")}</h2><ol>${service.process.map((step) => `<li><strong>${escapeHtml(step.title)}</strong><p>${escapeHtml(step.body)}</p></li>`).join("")}</ol>${service.clientProvides?.length ? `<h3>What we need from you</h3><ul>${service.clientProvides.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : ""}${service.timeline ? `<h3>Timeline</h3><p>${escapeHtml(service.timeline)}</p>` : ""}</section>
+    ${renderRelatedWork(service.relatedProjects, service.relatedWorkHeading || "Published work connected to this service")}
     ${renderPricingGuidance("Pricing guidance", service)}
     ${renderFaq("Frequently asked questions", service.faq)}
     <section><h2>Continue your research</h2><ul>${guides.map((guide) => `<li><a href="/blog/${escapeHtml(guide.slug)}">${escapeHtml(guide.label)}</a></li>`).join("")}${relatedServices.map((related) => `<li><a href="${servicePath(related.slug)}">${escapeHtml(related.name)}</a></li>`).join("")}${serviceAreaLinksFor(service.slug).map((link) => `<li><a href="${link.to}">${escapeHtml(link.label)}</a></li>`).join("")}</ul></section>
@@ -360,7 +384,7 @@ function renderPricingSnapshot() {
       return `<article><h3><a href="${servicePath(service.slug)}">${escapeHtml(service.name)}</a></h3>${body}<p><a href="/contact?service=${encodeURIComponent(service.name)}">${escapeHtml(service.ctaLabel)}</a></p></article>`;
     }).join("")}<h3>Website and marketing packages</h3><p>Three ways to combine your website and marketing, each scoped in writing to what one founder-led studio can deliver well. <a href="${servicePath("digital-growth-bundles")}">Compare the packages in detail</a>.</p>${renderPackages({ detailed: false, level: 4 })}<h3>Every written plan states</h3><ul>${writtenPlanContents.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul><h3>Why start with a free consultation</h3><ul>${consultationBenefits.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul></section>
     <section id="plan-builder"><h2>Build a practical website plan</h2><p>The four-step pricing builder helps visitors choose a service, page count, real add-ons, and a transparent estimate before carrying the summary into the contact form.</p><ol><li>Choose a service type</li><li>Select a page count</li><li>Add optional project work</li><li>Review the estimate and request a written quote</li></ol><p><a href="/contact?inquiry=builder">Start a website quote request</a></p></section>
-    <section><h2>What affects website pricing?</h2><p>Page count, content readiness, custom design, products, integrations, user roles, migration, accessibility requirements, and launch support can change the final scope.</p><p><a href="/services/website-redesign">Website redesign</a> · <a href="/services/wordpress-development">WordPress development</a> · <a href="/services/ecommerce-development">E-commerce development</a> · <a href="/services/moodle-lms-development">Moodle LMS development</a> · <a href="/services/website-maintenance">Website maintenance</a></p></section>
+    <section><h2>What affects website pricing?</h2><p>Page count, content readiness, custom design, products, integrations, user roles, migration, accessibility requirements, and launch support can change the final scope.</p><p><a href="/services/website-redesign">Website redesign</a> · <a href="/services/wordpress-development">WordPress development</a> · <a href="/services/ecommerce-development">E-commerce development</a> · <a href="/services/moodle-lms-development">Moodle LMS development</a> · <a href="/services/website-maintenance">Website maintenance</a></p><p>Planning guides: <a href="/blog/small-business-pricing-page-trust">How we decided what to publish on this page</a> · <a href="/blog/small-business-website-2026-planning-guide">Website planning checklist</a> · <a href="/blog/small-business-website-cost-canada">What a small-business website costs in Canada</a></p></section>
     <section><h2>Website pricing questions</h2>${pricingFaqs.map((item) => `<h3>${escapeHtml(item.question)}</h3><p>${escapeHtml(item.answer)}</p>`).join("")}</section>
     <section><h2>Your written quote confirms the complete scope</h2><p>All prices are in CAD and exclude applicable tax unless stated otherwise. Hosting, domains, paid tools, subscriptions, and third-party fees are separate unless specifically included. Maintenance is billed only for approved time.</p></section>
     <p><a href="/services">Compare services</a> · <a href="/projects">Review website projects</a> · <a href="/contact">Request a quote</a></p>
@@ -399,7 +423,7 @@ function renderWebsiteAuditSnapshot() {
     <header><p>Free website audit</p><h1>A free, honest first look at your website</h1><p>Enter a website address and get a plain-language report on what the page gets right and what is worth fixing, usually in under 30 seconds. No account and no email are needed to see the results.</p></header>
     <section><h2>What gets checked</h2>${groups.map(([title, body]) => `<h3>${escapeHtml(title)}</h3><p>${escapeHtml(body)}</p>`).join("")}</section>
     <section><h2>How the results are reported</h2><p>Each check is marked as passed, could be better, needs fixing, for information, or not measured, with a short explanation of why it matters and how to fix it. The summary is a count of checks passed and the fixes most worth doing first. It is not a grade.</p></section>
-    <section><h2>What this audit cannot tell you</h2><ul><li>It reads one page, once, from our server. It is not a crawl of the whole site.</li><li>It reads the HTML before JavaScript runs, so content added by scripts is not seen.</li><li>It does not render the page on a phone or measure how fast it feels to real visitors.</li><li>It is not a full accessibility review, a security test, or a ranking prediction.</li></ul></section>
+    <section><h2>What this audit cannot tell you</h2><ul><li>It reads one page, once, from our server. It is not a crawl of the whole site.</li><li>It reads the HTML before JavaScript runs, so content added by scripts is not seen.</li><li>It does not render the page on a phone or measure how fast it feels to real visitors.</li><li>It is not a full accessibility review, a security test, or a ranking prediction.</li></ul><p>For Google Business Profile and local checks this tool cannot see, use the <a href="/blog/local-seo-audit-gta-small-business">local SEO audit checklist</a>.</p></section>
     <section><h2>Optional detailed consultation</h2><p>After the results, you can ask MSPixelPulse to review the page with you. Viewing the results never requires contact details.</p></section>
     <section><h2>Thinking about a new website instead?</h2><p>Request a free personalized home-page concept you can review before deciding anything.</p><p><a href="/free-website-demo?ref=audit">${escapeHtml(serviceCtaLabels.demo)}</a></p></section>
     <p><a href="/services/website-seo">Website SEO service</a> · <a href="/services/website-redesign">Website redesign</a> · <a href="/pricing">Review pricing</a> · <a href="/contact">Contact MSPixelPulse</a></p>
@@ -425,23 +449,19 @@ function renderBlogPostSnapshot(post) {
     ${related.length ? `<aside><h2>Related reading</h2><ul>${related.map((item) => `<li><a href="/blog/${escapeHtml(item.slug)}">${escapeHtml(item.title)}</a></li>`).join("")}</ul></aside>` : ""}
     <aside><h2>Related service: ${escapeHtml(relatedService.name)}</h2><p>${escapeHtml(relatedService.summary)}</p></aside>
     ${finalCta}
-    <p><a href="${escapeHtml(relatedService.path)}">Explore the related MSPixelPulse service</a> · ${relatedProject ? `<a href="/projects/${escapeHtml(relatedProject.slug)}">Review the ${escapeHtml(relatedProject.title)} case study</a> · ` : ""}<a href="/pricing">Published pricing</a> · <a href="/contact">Contact MSPixelPulse</a></p></div></article></div></section>`);
+    <p><a href="${escapeHtml(relatedService.path)}">Explore the related MSPixelPulse service</a> · ${relatedProject ? `<a href="/projects/${escapeHtml(relatedProject.slug)}">${escapeHtml(relatedProjectLink(relatedProject).anchor)}</a> · ` : ""}<a href="/pricing">Published pricing</a> · <a href="/contact">Contact MSPixelPulse</a></p></div></article></div></section>`);
 }
 
 function renderBlogIndexSnapshot() {
   // Business-owner topic groups lead, matching the rendered /blog page.
   const topicGroups = resolveTopicGroups(publishedBlogPosts);
   const topicSections = topicGroups.map((group) => `<section><h2>${escapeHtml(group.label)}: ${escapeHtml(group.heading)}</h2><p>${escapeHtml(group.description)}</p><ul>${[group.featuredPost, ...group.posts].map((post) => `<li><a href="/blog/${escapeHtml(post.slug)}">${escapeHtml(post.title)}</a></li>`).join("")}</ul><p>${group.services.map((service) => `<a href="${escapeHtml(service.to)}">${escapeHtml(service.label)}</a>`).join(" · ")}</p></section>`).join("");
-  const groups = new Map();
-  for (const post of publishedBlogPosts) {
-    const key = post.pillar || post.category || "Guides";
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key).push(post);
-  }
-  const sections = [...groups.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([group, posts]) => `<section><h2>${escapeHtml(group)}</h2><ul>${posts.sort((a, b) => String(b.publishedAt || "").localeCompare(String(a.publishedAt || ""))).map((post) => `<li><a href="/blog/${escapeHtml(post.slug)}">${escapeHtml(post.title)}</a></li>`).join("")}</ul></section>`).join("");
+  // The same "All guides by topic" component Blog.jsx renders from the index,
+  // so the prerendered and hydrated /blog link to exactly the same guides.
+  const allGuides = renderComponent(BlogAllGuides, { posts: publishedBlogPosts.map(blogIndexEntry) });
   const { pillars, popularPosts, topicGroups: heroGroups, heroPost } = blogListing(publishedBlogPosts);
   const hero = renderComponent(BlogHero, { topicGroups: heroGroups, popularPosts, heroPost, postCount: publishedBlogPosts.length, categoryCount: pillars.length - 1 });
-  return appShellSnapshot("blog-index", `<div class="blog-page">${hero}<div class="seo-static-shell seo-static-shell--after-hero"><p>${escapeHtml(seoPages.blog.description)}</p>${topicSections}${sections}<p><a href="/services">Explore website services</a> · <a href="/contact">Contact MSPixelPulse</a></p></div></div>`);
+  return appShellSnapshot("blog-index", `<div class="blog-page">${hero}<div class="seo-static-shell seo-static-shell--after-hero"><p>${escapeHtml(seoPages.blog.description)}</p>${topicSections}${allGuides}<p><a href="/services">Explore website services</a> · <a href="/contact">Contact MSPixelPulse</a></p></div></div>`);
 }
 
 function renderProjectsSnapshot() {
@@ -451,7 +471,7 @@ function renderProjectsSnapshot() {
     projects: publishedProjects.filter((project) => projectCategory(project) === category.id),
   })).filter((group) => group.projects.length > 0);
   const counts = groups.map((group) => `${escapeHtml(group.plural)}: ${stats[group.id]}`).join(" · ");
-  return staticShell("projects-index", `<h1>Web design work and demos for small businesses.</h1><p>${escapeHtml(seoPages.projects.description)}</p><p>${stats.total} published case studies. ${counts}.</p>${groups.map((group) => `<section><h2>${escapeHtml(group.plural)}</h2><p>${escapeHtml(group.description)}</p><ul>${group.projects.map((project) => {
+  return staticShell("projects-index", `<h1>Web design work and demos for small businesses.</h1><p>${escapeHtml(seoPages.projects.description)}</p><p>${stats.total} published case studies. ${counts}.</p><p><a href="/blog/honest-case-studies-demo-labels-website-agency">What our project labels mean</a></p>${groups.map((group) => `<section><h2>${escapeHtml(group.plural)}</h2><p>${escapeHtml(group.description)}</p><ul>${group.projects.map((project) => {
     const cover = screensFor(project.slug).find((screen) => screen.id === "home-desktop");
     return `<li><a href="/projects/${escapeHtml(project.slug)}">${escapeHtml(project.title)}</a> — ${escapeHtml(categoryBadge(project))}, ${escapeHtml(project.industry || "")}: ${escapeHtml(projectCardSummary(project))}${cover ? ` <img src="${escapeHtml(cover.srcSmall || cover.src)}" alt="${escapeHtml(cover.alt)}" width="${cover.smallWidth || cover.width}" height="${cover.smallHeight || cover.height}" loading="lazy">` : ""}</li>`;
   }).join("")}</ul></section>`).join("")}<p><a href="/free-website-demo?ref=projects">${escapeHtml(serviceCtaLabels.demo)}</a> · <a href="/services">Explore services</a> · <a href="/contact">Discuss a project</a></p>`);
@@ -528,14 +548,14 @@ function renderProjectSnapshot(project) {
     ${body}
     ${operations}
     ${gallery}
-    <section><h2>${escapeHtml(project.servicesHeading || "Related services")}</h2><ul>${(project.services || []).map((item) => `<li><a href="${servicePathForLabel(item)}">${escapeHtml(item)}</a></li>`).join("")}</ul></section>
+    <section><h2>${escapeHtml(project.servicesHeading || "Related services")}</h2><ul>${(project.services || []).map((item) => `<li><a href="${servicePathForLabel(item)}">${escapeHtml(item)}</a></li>`).join("")}${serviceAreaLinksForProject(project.slug).map((link) => `<li><a href="${link.to}">${escapeHtml(link.label)}</a></li>`).join("")}</ul></section>
     ${project.similarPitch ? `<p>${escapeHtml(project.similarPitch)}</p>` : ""}
     <p><a href="/projects">All projects</a> · <a href="${escapeHtml(similar)}">${escapeHtml(serviceCtaLabels.demo)}</a> · <a href="/contact">Start a project</a></p></article>
   `);
 }
 
 function fallbackStyle() {
-  return `<style id="seo-static-fallback-style">.seo-static-shell{max-width:1180px;margin:0 auto;padding:7rem 1.25rem 3rem;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.65}.seo-static-shell main{max-width:900px}.seo-static-shell h1{font-size:clamp(2rem,5vw,3.6rem);line-height:1.08;margin:.5rem 0 1rem}.seo-static-shell h2{font-size:1.5rem;margin:2rem 0 .65rem}.seo-static-shell h3{font-size:1.05rem;margin:1.15rem 0 .25rem}.seo-static-shell a{text-decoration:underline;text-underline-offset:3px}.seo-static-shell ul,.seo-static-shell ol{padding-left:1.25rem}.seo-static-shell nav{font-size:.9rem;opacity:.78;margin-bottom:1rem}.seo-static-shell--after-hero{padding-top:3rem}.seo-static-shell--after-hero>*{max-width:900px}</style>`;
+  return `<style id="seo-static-fallback-style">.seo-static-shell{max-width:1180px;margin:0 auto;padding:7rem 1.25rem 3rem;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.65}.seo-static-shell main{max-width:900px}.seo-static-shell h1{font-size:clamp(2rem,5vw,3.6rem);line-height:1.08;margin:.5rem 0 1rem}.seo-static-shell h2{font-size:1.5rem;margin:2rem 0 .65rem}.seo-static-shell h3{font-size:1.05rem;margin:1.15rem 0 .25rem}.seo-static-shell a{text-decoration:underline;text-underline-offset:3px}.seo-static-shell ul,.seo-static-shell ol{padding-left:1.25rem}.seo-static-shell nav{font-size:.9rem;opacity:.78;margin-bottom:1rem}.seo-static-shell--after-hero{padding-top:3rem}.seo-static-shell--after-hero>*{max-width:900px}.seo-static-site-nav{max-width:1180px;margin:0 auto;padding:1.5rem 1.25rem 3rem;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:.95rem}.seo-static-site-nav ul{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;margin:0;padding:0;list-style:none}.seo-static-site-nav a{text-decoration:underline;text-underline-offset:3px}</style>`;
 }
 
 async function injectSnapshot(routePath, markup) {
@@ -577,7 +597,7 @@ async function writeLlmsFiles() {
   const serviceLinks = servicePages.map((service) => markdownLink(service.name, absolute(servicePath(service.slug)), service.summary));
   const projectLinks = publishedProjects.map((project) => markdownLink(project.title, absolute(`/projects/${project.slug}`), [`${project.label}; ${project.industry}. ${project.shortDescription || project.summary}`, project.disclosure].filter(Boolean).join(" ")));
   const guideLinks = selectedGuides.map((post) => markdownLink(post.title, absolute(`/blog/${post.slug}`), post.excerpt));
-  const concise = `# MSPixelPulse\n\n> MSPixelPulse is an online-first Canadian digital agency serving Toronto, Brampton, Mississauga, the GTA and clients across Canada remotely. It has no physical customer-facing office. Services include website design, WordPress, React, e-commerce, website SEO, redesigns, small-business websites, and maintenance, Google Ads and social media management (priced on request), plus education technology (school websites, Moodle LMS), custom systems (client portals, business process automation), and website accessibility.\n\nCanonical website: ${site.url}/\nPublic organization data: ${site.url}/api/public/organization\n\n## Primary Pages\n\n${primaryPages.map(([label, route, description]) => markdownLink(label, absolute(route), description)).join("\n")}\n\n## Services\n\n${serviceLinks.join("\n")}\n\n## Case Studies\n\n${projectLinks.join("\n")}\n\n## Selected Guides\n\n${guideLinks.join("\n")}\n\n## Contact\n\n- [Contact MSPixelPulse](${site.url}/contact)\n- Public email: ${site.email}\n\n## Discovery\n\n- [XML Sitemap](${site.url}/sitemap.xml)\n- [Robots policy](${site.url}/robots.txt)\n\nThis file is a factual directory, not a ranking or citation guarantee. Prefer the most relevant canonical MSPixelPulse page when referencing a service, project, price, or guide.\n`;
+  const concise = `# MSPixelPulse\n\n> MSPixelPulse is an online-first Canadian digital agency serving Toronto, Brampton, Mississauga, the GTA and clients across Canada remotely. It has no physical customer-facing office. Services include website design, WordPress, React, e-commerce, website SEO, redesigns, small-business websites, and maintenance, Google Ads and social media management (published packages; ad spend paid directly to Google or Meta), plus education technology (school websites, Moodle LMS), custom systems (client portals, business process automation), and website accessibility.\n\nCanonical website: ${site.url}/\nPublic organization data: ${site.url}/api/public/organization\n\n## Primary Pages\n\n${primaryPages.map(([label, route, description]) => markdownLink(label, absolute(route), description)).join("\n")}\n\n## Services\n\n${serviceLinks.join("\n")}\n\n## Case Studies\n\n${projectLinks.join("\n")}\n\n## Selected Guides\n\n${guideLinks.join("\n")}\n\n## Contact\n\n- [Contact MSPixelPulse](${site.url}/contact)\n- Public email: ${site.email}\n\n## Discovery\n\n- [XML Sitemap](${site.url}/sitemap.xml)\n- [Robots policy](${site.url}/robots.txt)\n\nThis file is a factual directory, not a ranking or citation guarantee. Prefer the most relevant canonical MSPixelPulse page when referencing a service, project, price, or guide.\n`;
   const full = `# MSPixelPulse — Detailed Public Information Directory\n\nCanonical domain: ${site.url}/\nCanonical organization ID: ${site.url}/#organization\nBusiness name: MSPixelPulse\nPublic founder: Mahak Patel, Founder, Web Developer & UX Designer\nOperating model: online-first Canadian digital agency with no physical customer-facing office and no published street address\nService area: Toronto, Brampton, Mississauga, the Greater Toronto Area, and clients across Canada, served remotely\nPublic organization data: ${site.url}/api/public/organization\n\n## What MSPixelPulse Does\n\nMSPixelPulse plans, designs, develops, improves, and supports responsive websites and selected digital platforms. Public service pages cover website design, web development, WordPress, React, e-commerce, website SEO, UX/UI, small-business websites, website redesign, maintenance, Google Ads management, social media management (community management only in set weekday check-ins, never 24/7), video production (produced remotely; priced on request), website and digital marketing bundles (Google Ads, social media and the bundles have published prices in CAD before taxes; ad budgets are paid directly to Google or Meta and are never part of the fee), education technology, school websites, Moodle LMS, client portals, business process automation, and website accessibility (AODA and WCAG).\n\n## Primary Pages\n\n${primaryPages.map(([label, route, description]) => markdownLink(label, absolute(route), description)).join("\n")}\n\n## Service Directory\n\n${serviceLinks.join("\n")}\n\n## Published Project and Case-Study Directory\n\n${projectLinks.join("\n")}\n\nProject labels distinguish MSPixelPulse client work, the founder's own freelance projects, the founder's in-house (employment) work, internal projects, agency demos, and concept work. Do not infer that a demo, a concept, the founder's freelance work, or the founder's in-house work was contracted through MSPixelPulse.\n\n## Selected Editorial Guides\n\n${guideLinks.join("\n")}\n\nThe complete editorial catalogue is available at ${site.url}/blog and in ${site.url}/sitemap-blog.xml.\n\n## Public Contact and Profiles\n\n- Contact: ${site.url}/contact\n- Email: ${site.email}\n- GitHub: ${site.github}\n- LinkedIn: ${site.linkedin}\n- Founder portfolio: ${site.portfolio}\n\n## Canonical and Privacy Boundaries\n\nUse ${site.url}/ as the canonical website. MSPixelPulse is online-first: it serves Toronto, Brampton, Mississauga, the GTA and Canada remotely, and does not claim a storefront, office or street address in any city. Public marketing pages are crawlable; admin, client, developer, login, debug, and non-public API paths are not public information sources. Private portal, customer, file, billing, message, and authentication data are excluded.\n\n## Machine Discovery\n\n- Sitemap index: ${site.url}/sitemap.xml\n- Services sitemap: ${site.url}/sitemap-services.xml\n- Projects sitemap: ${site.url}/sitemap-projects.xml\n- Blog sitemap: ${site.url}/sitemap-blog.xml\n- Robots policy: ${site.url}/robots.txt\n- Public organization JSON: ${site.url}/api/public/organization\n\nThis directory does not guarantee ranking, inclusion in an AI answer, or citation. Verify time-sensitive details on the canonical page.\n`;
   await Promise.all([publicDir, distDir].flatMap((dir) => [writeFile(path.join(dir, "llms.txt"), concise), writeFile(path.join(dir, "llms-full.txt"), full)]));
   console.log(`SEO hardening: generated llms.txt with ${servicePages.length} services, ${publishedProjects.length} projects, and ${selectedGuides.length} guides.`);

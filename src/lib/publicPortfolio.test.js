@@ -1,6 +1,7 @@
 import test from "node:test";
 import { projects as curatedProjects } from "../data/projects.js";
 import assert from "node:assert/strict";
+import { servicePathForLabel } from "../data/servicePages.js";
 import {
   fallbackPublicProjects,
   normalizePublicMediaUrl,
@@ -216,6 +217,16 @@ test("CanSTEM stays labeled as the founder's in-house work even when the API rec
   assert.match(entry.disclosure, /Not an MSPixelPulse client engagement\./);
   assert.equal(entry.servicesHeading, "Related MSPixelPulse services");
   assert.equal(entry.repo, "");
+  // factsVerified: the release-checked services and stack win over the API's
+  // older labels, and each service links to its own page.
+  assert.deepEqual(entry.services, ["WordPress development", "School website content structure", "Website maintenance", "SEO support"]);
+  assert.deepEqual(entry.stack, ["WordPress", "SEO", "Responsive Design"]);
+  assert.deepEqual(entry.services.map(servicePathForLabel), [
+    "/services/wordpress-development",
+    "/services/school-websites",
+    "/services/website-maintenance",
+    "/services/website-seo",
+  ]);
 });
 
 test("Founder freelance projects keep their label and disclosure when the API record says otherwise", () => {

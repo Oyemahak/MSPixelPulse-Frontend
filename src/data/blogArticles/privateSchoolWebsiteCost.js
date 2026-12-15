@@ -138,7 +138,7 @@ export const privateSchoolWebsiteCostPost = {
       heading: "The website is not the learning platform",
       blocks: [
         "Schools often ask for “a website with student login”. In practice these are two systems with different jobs. The public website persuades and informs. The learning platform holds accounts, courses, submissions and grades, and needs its own hosting, backups and support plan.",
-        "Keeping them separate is cheaper and safer. On the Nexus project the public website and the Moodle learning environment are deliberately kept separate. Our published starting price for Moodle LMS and education portal work is $1,000 CAD, and [what to plan for a Moodle setup](/blog/moodle-lms-setup-private-schools) explains what drives it.",
+        "Keeping them separate is cheaper and safer. On the Nexus project the public website and the Moodle learning environment are deliberately kept separate. Our published starting price for [Moodle LMS and education portal work](/services/moodle-lms-development) is $1,000 CAD, and [what to plan for a Moodle setup](/blog/moodle-lms-setup-private-schools) explains what drives it.",
       ],
     },
     {
@@ -185,8 +185,8 @@ export const privateSchoolWebsiteCostPost = {
   relatedProject: "nexus-education-private-school",
   related: [
     "online-enrolment-systems-private-schools",
+    "digital-marketing-private-schools-ontario",
     "school-website-accessibility-performance-ontario",
-    "moodle-lms-setup-private-schools",
   ],
   finalCta: demoCta(slug, {
     heading: "See your school's homepage before you set a budget",

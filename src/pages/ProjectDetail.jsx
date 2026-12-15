@@ -23,6 +23,7 @@ import { screensFor } from "@/data/caseStudies/screens.js";
 import { projectSeo } from "@/data/seoPages.js";
 import { projectFeatureVideosFor, projectVideosFor } from "@/data/showcaseVideos.js";
 import { servicePathForLabel } from "@/data/servicePages.js";
+import { serviceAreaLinksForProject } from "@/data/serviceAreaLinks.js";
 import { usePublicPortfolio } from "@/hooks/usePublicPortfolio.js";
 import { openCleanExternal } from "@/lib/cleanExternalLink";
 import { categoryInfo, projectCategory } from "@/lib/portfolioStats.js";
@@ -512,6 +513,13 @@ export default function ProjectDetail() {
                 <li key={item}>
                   <Link to={servicePathForLabel(item)}>
                     {item} <LuArrowRight aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
+              {serviceAreaLinksForProject(project.slug).map((link) => (
+                <li key={link.to}>
+                  <Link to={link.to}>
+                    {link.label} <LuArrowRight aria-hidden="true" />
                   </Link>
                 </li>
               ))}

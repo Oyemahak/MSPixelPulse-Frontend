@@ -156,7 +156,7 @@ export const replaceSpreadsheetsWebAppPost = {
     {
       heading: "Keeping the first version small",
       blocks: [
-        "A common way for these projects to go wrong is trying to replace every tab at once. Build the one process, use it for a month, then decide what comes next with real experience instead of guesses. If part of the need is giving customers a login, read [when a business needs a custom client portal](/blog/when-business-needs-custom-client-portal). Custom builds are scoped under our [web development](/services/web-development) service.",
+        "A common way for these projects to go wrong is trying to replace every tab at once. Build the one process, use it for a month, then decide what comes next with real experience instead of guesses. If part of the need is giving customers a login, read [when a business needs a custom client portal](/blog/when-business-needs-custom-client-portal). Custom builds are scoped under our [business automation](/services/business-automation), [client portal development](/services/client-portal-development) and [web development](/services/web-development) services.",
       ],
     },
   ],
@@ -191,7 +191,7 @@ export const replaceSpreadsheetsWebAppPost = {
       note: "Official overview of the consent requirement for commercial electronic messages.",
     },
   ],
-  relatedService: { to: "/services/web-development" },
+  relatedService: { to: "/services/business-automation" },
   relatedProject: "savora-kitchen-table",
   related: [
     "when-business-needs-custom-client-portal",

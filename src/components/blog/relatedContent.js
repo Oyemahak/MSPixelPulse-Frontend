@@ -1,6 +1,7 @@
 // Shared by the React article page and the static SEO snapshot so both show
 // the same related guides, service and case study for a post.
 import { publishedProjects } from "../../data/projects.js";
+import { projectCategory } from "../../lib/portfolioStats.js";
 import {
   isConsultationService,
   servicePages,
@@ -50,4 +51,17 @@ export function relatedProjectFor(post, servicePathValue) {
       project.services?.some((service) => servicePathForLabel(service) === servicePathValue),
     ) || publishedProjects.find((project) => project.classification === "live")
   );
+}
+
+// How an article names its related project. Demos and concepts are fictional
+// businesses, so they are never called a case study.
+export function relatedProjectLink(project) {
+  const category = projectCategory(project);
+  if (category === "demo") {
+    return { kind: "demo", button: "See the demo", aria: `Demo website: ${project.title}`, anchor: `See the ${project.title} demo` };
+  }
+  if (category === "concept") {
+    return { kind: "concept", button: "See the concept demo", aria: `Concept demo: ${project.title}`, anchor: `See the ${project.title} concept demo` };
+  }
+  return { kind: "case-study", button: "Case Study", aria: `Case study: ${project.title}`, anchor: `Review the ${project.title} case study` };
 }

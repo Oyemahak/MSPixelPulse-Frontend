@@ -7,6 +7,7 @@ import AppFooter from "./components/layout/AppFooter.jsx";
 import BackToTop from "./components/layout/BackToTop.jsx";
 import CookieBanner from "@/components/CookieBanner.jsx";
 import AnalyticsManager from "@/components/AnalyticsManager.jsx";
+import SpeedInsightsManager from "@/components/SpeedInsightsManager.jsx";
 import { useAuth } from "@/context/AuthContext.jsx";
 import {
   getPendingAccountTheme,
@@ -337,6 +338,7 @@ export default function App() {
       <AccountThemeSync />
       <div className="app-shell min-h-screen flex flex-col bg-transparent" data-wellness-project-sync={pathname === "/projects" || pathname === "/projects/ms-pixelpulse-wellness-studio" || pathname === "/admin/projects" ? "true" : undefined}>
         <AnalyticsManager />
+        <SpeedInsightsManager />
         <a className="skip-link" href="#main-content">Skip to main content</a>
         {!hidePublicChrome && <AppHeader />}
 

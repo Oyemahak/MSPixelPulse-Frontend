@@ -557,6 +557,53 @@ html:not([data-theme="dark"]) .portal-frame .lead-attribution-raw pre {
   color: var(--portal-muted);
 }
 
+.portal-frame .growth-verified {
+  border: 1px solid var(--crm-chip-border);
+  background: transparent;
+  color: inherit;
+}
+
+.portal-frame .growth-checks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--portal-gap-lg);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.portal-frame .growth-checks li {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  min-width: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--portal-border);
+}
+
+.portal-frame .growth-checks .crm-note,
+.portal-frame .growth-check-detail {
+  margin: 0;
+}
+
+.portal-frame .growth-check-detail {
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.portal-frame .growth-check-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 4px 0 0;
+}
+
+.portal-frame .growth-check-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
 /* ── Testimonial moderation ─────────────────────────────────────────────── */
 
 .portal-frame .testimonial-list {
@@ -663,6 +710,7 @@ html:not([data-theme="dark"]) .portal-frame .lead-attribution-raw pre {
 
 @media (max-width: 760px) {
   .portal-frame .growth-grid,
+  .portal-frame .growth-checks,
   .portal-frame .testimonial-edit-form,
   .portal-frame .lead-filter-row.lead-filter-row--two,
   .portal-frame .lead-filter-row.lead-filter-row--three {

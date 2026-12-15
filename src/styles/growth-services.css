@@ -737,6 +737,11 @@ html[data-theme] body .public-main .svc-packages-head h3 {
   border-top: 1px solid var(--svc-line);
 }
 
+.svc-price-bestfor span {
+  color: var(--textMain);
+  font-weight: 700;
+}
+
 .svc-price .svc-price-plan-title {
   margin: 0 0 0.5rem;
   color: var(--textMain);

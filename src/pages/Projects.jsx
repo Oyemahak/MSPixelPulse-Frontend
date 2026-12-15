@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
-import { LuSparkles } from "react-icons/lu";
+import { Link, useSearchParams } from "react-router-dom";
+import { LuArrowRight, LuSparkles } from "react-icons/lu";
 import Meta from "@/components/Meta.jsx";
 import SearchField from "@/components/ui/SearchField.jsx";
 import Container from "@/components/layout/Container.jsx";
@@ -84,6 +84,11 @@ export default function Projects() {
           eyebrowIcon={LuSparkles}
           title="Web design work and demos for small businesses."
           description="Every project is labelled for what it is: MSPixelPulse client work, the founder's own freelance or in-house work, or a demo or concept for a fictional business. Each case study is written from the live site and the project source, or from archived public records where neither is available."
+          actions={
+            <Link className="hx-text-link" to="/blog/honest-case-studies-demo-labels-website-agency">
+              What our project labels mean <LuArrowRight aria-hidden="true" />
+            </Link>
+          }
         />
 
         <dl className="cs-stats" aria-label="Portfolio at a glance">

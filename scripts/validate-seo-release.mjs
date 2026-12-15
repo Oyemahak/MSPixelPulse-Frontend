@@ -72,7 +72,9 @@ function elementContent(html, element) {
 }
 
 function metaContent(html, name) {
-  return html.match(new RegExp(`<meta[^>]+(?:name|property)=["']${name}["'][^>]+content=["']([^"']+)["'][^>]*>`, "i"))?.[1] || "";
+  // The value ends at its own closing quote, so an apostrophe inside a
+  // double-quoted description is not mistaken for the end of the attribute.
+  return html.match(new RegExp(`<meta[^>]+(?:name|property)=["']${name}["'][^>]+content=(["'])(.*?)\\1[^>]*>`, "i"))?.[2] || "";
 }
 
 function linkHref(html, rel) {
@@ -228,6 +230,18 @@ assert(schemaBlocks >= routes.length, `Expected schema coverage across routes, f
 const orphans = routes.filter((route) => route !== "/" && !linkedRoutes.has(route));
 assert(orphans.length === 0, `Sitemap routes with no internal link from any prerendered page:\n${orphans.join("\n")}`);
 
+// The prerendered /blog is replaced by React on load, and the rendered library
+// shows only a few cards at a time. Its "All guides by topic" list is rendered
+// by the same component in both (BlogAllGuides.jsx, which Blog.jsx always
+// renders), so every guide must be linked from that list, not just from
+// somewhere in the prerendered HTML.
+const blogIndexHtml = await readFile(routeFile("/blog"), "utf8");
+const allGuidesMarkup = blogIndexHtml.match(/<section class="blog-all-guides"[\s\S]*?<\/section>/)?.[0] || "";
+assert(allGuidesMarkup, "/blog is missing the All guides by topic list.");
+const allGuidesLinked = new Set([...allGuidesMarkup.matchAll(/href="\/blog\/([^"?#]+)"/g)].map((match) => match[1]));
+const notInAllGuides = publishedBlogPosts.map((post) => post.slug).filter((slug) => !allGuidesLinked.has(slug));
+assert(notInAllGuides.length === 0, `Guides missing from the /blog All guides by topic list (React-rendered /blog would not link them):\n${notInAllGuides.join("\n")}`);
+
 // Every other built HTML page must be noindex: nothing indexable may exist
 // outside the sitemaps, and private shells must never be indexable.
 const sitemapRouteSet = new Set(routes);
@@ -297,7 +311,8 @@ for (const service of servicePages.filter((item) => item.pricing?.published && !
 
 for (const service of servicePages) {
   const html = await readFile(routeFile(servicePath(service.slug)), "utf8");
-  const words = (html.match(/<div data-static-seo-fallback[\s\S]*?<\/main><\/div>/)?.[0] || "").replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length;
+  // Counts the page content only, not the static site-pages list after </main>.
+  const words = (html.match(/<div data-static-seo-fallback[\s\S]*?<\/main>/)?.[0] || "").replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length;
   assert(words >= 700, `Service page ${service.slug} has only ${words} crawlable words; expected at least 700.`);
   assert(service.faq.length >= 6, `Service page ${service.slug} needs at least 6 FAQs.`);
 }

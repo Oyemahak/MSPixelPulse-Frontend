@@ -134,6 +134,7 @@ export const measureWebsiteAdPerformancePost = {
           ],
         }),
         "The last line matters. Writing down what you changed is how you learn whether it helped, instead of guessing months later.",
+        "On our monthly [website and marketing bundles](/services/digital-growth-bundles), one combined report covers the website, ads and social media in the same way.",
       ],
     },
     {
@@ -184,7 +185,7 @@ export const measureWebsiteAdPerformancePost = {
   ],
   relatedService: { to: "/services/google-ads-management" },
   related: [
-    "search-console-content-gap-analysis",
+    "local-keyword-research-customer-questions",
     "google-ads-cost-small-business-canada",
     "why-business-website-not-generating-leads",
   ],

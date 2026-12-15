@@ -146,6 +146,19 @@ html[data-theme] body .pricing-related-links a {
   align-items: center;
 }
 
+/* "Planning guides" list under the pricing resource links. */
+html[data-theme] body .pricing-planning-guides {
+  margin-top: 0.35rem;
+}
+
+html[data-theme] body .pricing-planning-guides > span {
+  display: inline-flex;
+  min-height: 2rem;
+  align-items: center;
+  color: var(--textSub);
+  font-weight: 700;
+}
+
 /* About, "What the work looks like": in a two-column row the image took its
    width from its 16:10 ratio and the row height, spilling 56px past the
    viewport on tablets. Stack it until there is room, then let the image fill

@@ -10,7 +10,7 @@ export const locationPages = [
     region: "Ontario",
     name: "Web Design Brampton",
     eyebrow: "Serving Brampton businesses remotely",
-    title: "Website design and development for Brampton businesses that need a clearer path to customers.",
+    title: "Web design and development for Brampton businesses that need a clearer path to customers.",
     summary:
       "MSPixelPulse is an online-first Canadian digital agency that plans, designs, builds and improves websites for Brampton businesses. You see a free demo of your new home page before you commit, every price starts from a published figure, and the person you brief is the person who builds your site.",
     intro:
@@ -20,8 +20,8 @@ export const locationPages = [
       "Brampton web design from an online-first Canadian agency: websites from $1,000 CAD, WordPress, e-commerce, redesigns, local SEO and a free website demo.",
     image: "/hero/mspixelpulse-web-design-collaboration.webp",
     imageAlt: "A business owner and web designer planning a responsive website on a laptop and phone",
-    heroProjects: ["unity-and-hope-home-care", "aimze-salon"],
-    lastModified: "2026-12-13",
+    heroProjects: ["aimze-salon", "canstem-education"],
+    lastModified: "2026-12-15",
     transparency:
       "MSPixelPulse is an online-first Canadian agency and works with Brampton businesses remotely. There is no Brampton office or storefront: this page describes a service area, not a location.",
     needs: [
@@ -31,6 +31,20 @@ export const locationPages = [
       { title: "Give each service its own page", body: "One focused page per service is easier for both customers and search engines to understand." },
     ],
     sections: [
+      {
+        heading: "Brampton websites you can look at",
+        body: "Three published projects are tied to Brampton. None is an MSPixelPulse client engagement, and each is labelled for what it is.",
+        bullets: [
+          "Aimze Studio Salon & Spa: a live WordPress website for a Brampton salon and spa, with a services and pricing list grouped into five categories and WhatsApp booking. Founder freelance project, built from July 2025, before and alongside the launch of MSPixelPulse; not contracted through MSPixelPulse",
+          "CanSTEM Education Private School: a large WordPress website for a Brampton private school, with one shared layout for every course page and guides for student services. The founder's in-house work at the school, as part of a wider school team; not a client engagement",
+          "LUMINA Dental Studio: a 24-page website concept for a fictional Brampton dental studio, with 13 service pages and an appointment form that sends nothing. An agency demo, with no real practice or patients",
+        ],
+        links: [
+          { to: "/projects/aimze-salon", label: "Aimze Studio Salon & Spa case study" },
+          { to: "/projects/canstem-education", label: "CanSTEM Education case study" },
+          { to: "/projects/lumina-dental-studio", label: "LUMINA Dental Studio demo" },
+        ],
+      },
       {
         heading: "What is specific to a Brampton business website",
         body: "Local customers usually compare more than one provider on their phone before they call, so a Brampton business website has to answer a few practical questions quickly. These points matter more than a generic checklist suggests.",
@@ -109,7 +123,21 @@ export const locationPages = [
         ],
       },
       {
-        heading: "After launch: support for Brampton websites",
+        heading: "Responsive web design, checked on the phones your customers use",
+        body: "Most people comparing Brampton businesses do it on a phone, so phone layouts are designed rather than squeezed down from a desktop page. These steps are part of every website project, and you can repeat the last one yourself.",
+        bullets: [
+          "Layouts for phone and desktop are agreed before the build, including navigation, content order, forms and touch targets",
+          "Navigation, buttons, forms and text are sized for a phone first and scaled up for larger screens",
+          "Drafts are shared as links you open on your own phone, so you judge the site on the device your customers use",
+          "Before launch, mobile layouts, forms, links and search basics are checked on the production domain",
+        ],
+        links: [
+          { to: "/blog/mobile-friendly-website-design-local-businesses", label: "Mobile-friendly design and a ten-minute phone test" },
+          { to: "/services/ui-ux-design", label: "UX and UI design" },
+        ],
+      },
+      {
+        heading: "Website management and maintenance for Brampton businesses",
         body: "A website needs small changes as the business changes: new prices, staff, opening hours, photos and seasonal offers. MSPixelPulse maintains sites it built and sites built by someone else, billed at a published $25 CAD per approved hour with no monthly contract.",
         links: [
           { to: "/services/website-maintenance", label: "Website maintenance and support" },
@@ -169,8 +197,9 @@ export const locationPages = [
       note: "All prices are in CAD and exclude applicable tax. Hosting, domains, and paid tools are separate unless written into the quote.",
     },
     relatedProjects: [
-      "unity-and-hope-home-care",
       "aimze-salon",
+      "canstem-education",
+      "lumina-dental-studio",
       "northstar-home-services",
     ],
     faq: [
@@ -205,6 +234,14 @@ export const locationPages = [
       {
         question: "How do I choose the best web designer in Brampton for my business?",
         answer: "Ask who does the work, which portfolio pieces are live client sites rather than demos, who will own the domain and hosting, what is included in the price, and what changes cost after launch. A designer who answers those in writing is easier to trust than one with the lowest headline price.",
+      },
+      {
+        question: "Do you host Brampton websites, or do we pay for hosting separately?",
+        answer: "Hosting and the domain are paid by you directly to those providers and kept in your own name, so you stay in control of both. They are not part of the project price unless they are written into the quote. After launch, updates are billed at $25 CAD per approved hour, with no monthly contract.",
+      },
+      {
+        question: "Do you build and fix WordPress and WooCommerce websites for Brampton businesses?",
+        answer: "Yes. A new WordPress website starts from $2,000 CAD for a Starter site of up to five core pages, online stores, including WooCommerce on an existing WordPress site, start from $4,000 CAD, and fixes to an existing site are billed at $25 CAD per approved hour. Aimze Studio Salon & Spa, a Brampton salon and spa, is a WordPress example from the founder's freelance work before and alongside the launch of MSPixelPulse.",
       },
       {
         question: "Can my website be in more than one language?",

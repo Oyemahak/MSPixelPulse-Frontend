@@ -13,7 +13,8 @@ import { locationPages } from "../data/locationPages.js";
 import { publishedBlogPosts } from "../data/blogPosts.js";
 import { serviceCtaLabels } from "../data/serviceCtaLabels.js";
 import { getServicePage, serviceActions } from "../data/servicePages.js";
-import { serviceAreaLinksFor } from "../data/serviceAreaLinks.js";
+import { serviceAreaLinksFor, serviceAreaLinksForProject } from "../data/serviceAreaLinks.js";
+import { publishedProjects } from "../data/projects.js";
 import { trustPointItems } from "../data/trustPoints.js";
 import { allSeoEntries } from "../../scripts/seo-sitemaps.mjs";
 import organizationHandler from "../../api/public/organization.js";
@@ -121,6 +122,25 @@ test("website service pages link to the Brampton hub; marketing pages do not", (
     assert.deepEqual(serviceAreaLinksFor(slug).map((link) => link.to), ["/web-design-brampton"], slug);
   }
   for (const slug of ["google-ads-management", "social-media-management", "moodle-lms-development"]) {
+    assert.equal(serviceAreaLinksFor(slug).length, 0, slug);
+  }
+});
+
+// The three published projects tied to Brampton link the hub from their
+// "Related services" list; no other project, and no marketing page, does.
+test("only the Brampton projects link the Brampton hub", () => {
+  const bramptonProjects = ["aimze-salon", "canstem-education", "lumina-dental-studio"];
+  for (const project of publishedProjects) {
+    const links = serviceAreaLinksForProject(project.slug).map((link) => link.to);
+    assert.deepEqual(links, bramptonProjects.includes(project.slug) ? ["/web-design-brampton"] : [], project.slug);
+  }
+  const brampton = locationPages.find((page) => page.slug === "web-design-brampton");
+  for (const slug of bramptonProjects) {
+    assert.ok(brampton.relatedProjects.includes(slug), `the hub should list ${slug}`);
+    assert.ok(publishedProjects.some((project) => project.slug === slug), `${slug} is not published`);
+  }
+  assert.ok(!brampton.relatedProjects.includes("unity-and-hope-home-care"), "Unity & Hope is not a Brampton project");
+  for (const slug of ["google-ads-management", "social-media-management", "digital-growth-bundles", "video-production"]) {
     assert.equal(serviceAreaLinksFor(slug).length, 0, slug);
   }
 });

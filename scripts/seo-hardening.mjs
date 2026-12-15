@@ -54,7 +54,7 @@ import {
 import { growthConsultCard, growthPackagesIntro, growthPricingNote, growthServices } from "../src/data/growthServices.js";
 import { freeDemoFaqs, freeDemoIncluded, freeDemoNotIncluded, freeDemoSteps } from "../src/data/freeDemo.js";
 import { site } from "../src/data/site.js";
-import { serviceAreaLinksFor } from "../src/data/serviceAreaLinks.js";
+import { serviceAreaLinksFor, serviceAreaLinksForProject } from "../src/data/serviceAreaLinks.js";
 import { buildSitemapFiles } from "./seo-sitemaps.mjs";
 import { renderStaticHomeHero } from "./static-home-hero.mjs";
 import { createElement } from "react";
@@ -548,7 +548,7 @@ function renderProjectSnapshot(project) {
     ${body}
     ${operations}
     ${gallery}
-    <section><h2>${escapeHtml(project.servicesHeading || "Related services")}</h2><ul>${(project.services || []).map((item) => `<li><a href="${servicePathForLabel(item)}">${escapeHtml(item)}</a></li>`).join("")}</ul></section>
+    <section><h2>${escapeHtml(project.servicesHeading || "Related services")}</h2><ul>${(project.services || []).map((item) => `<li><a href="${servicePathForLabel(item)}">${escapeHtml(item)}</a></li>`).join("")}${serviceAreaLinksForProject(project.slug).map((link) => `<li><a href="${link.to}">${escapeHtml(link.label)}</a></li>`).join("")}</ul></section>
     ${project.similarPitch ? `<p>${escapeHtml(project.similarPitch)}</p>` : ""}
     <p><a href="/projects">All projects</a> · <a href="${escapeHtml(similar)}">${escapeHtml(serviceCtaLabels.demo)}</a> · <a href="/contact">Start a project</a></p></article>
   `);

@@ -185,8 +185,8 @@ export const customClientPortalPost = {
   relatedProject: "savora-kitchen-table",
   related: [
     "replace-spreadsheets-with-web-application",
+    "wordpress-vs-react-business-website",
     "website-form-crm-lead-routing",
-    "moodle-customization-vs-custom-learning-platform",
   ],
   finalCta: contactCta(slug, "client-portal-development", {
     heading: "Wondering whether a portal is worth it for you?",

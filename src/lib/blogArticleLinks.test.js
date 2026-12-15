@@ -120,3 +120,21 @@ test("an article never calls a demo or concept project a case study", async () =
     }
   }
 });
+
+// Inbound links that actually render: the three "keep reading" guides React
+// shows (relatedPostsFor, limit 3), the curated links withCuratedLinks adds to
+// the last section, and links written in the article. Related slugs past the
+// third are never rendered, so they do not count.
+test("every published guide has at least two rendered links from other guides", async () => {
+  const { relatedPostsFor } = await import("../components/blog/relatedContent.js");
+  const inbound = new Map(publishedBlogPosts.map((post) => [post.slug, new Set()]));
+  for (const post of publishedBlogPosts) {
+    const targets = new Set(relatedPostsFor(post, publishedBlogPosts, 3).map((item) => item.slug));
+    for (const href of internalLinksOf(post)) {
+      if (href.startsWith("/blog/")) targets.add(href.slice(6).split(/[?#]/)[0]);
+    }
+    for (const slug of targets) if (slug !== post.slug && inbound.has(slug)) inbound.get(slug).add(post.slug);
+  }
+  const weak = [...inbound].filter(([, sources]) => sources.size < 2).map(([slug, sources]) => `${slug} (${[...sources].join(", ") || "none"})`);
+  assert.deepEqual(weak, [], `guides with fewer than two rendered inbound links:\n${weak.join("\n")}`);
+});

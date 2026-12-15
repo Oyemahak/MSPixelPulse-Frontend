@@ -7,7 +7,7 @@
 export const curatedGuideLinks = {
   // Planning and platforms
   "wordpress-vs-react-business-website": { related: ["wordpress-plugin-audit-small-business", "small-business-website-cost-canada", "replace-spreadsheets-with-web-application"] },
-  "small-business-website-features": { related: ["small-business-homepage-first-screen-checklist", "small-business-website-cost-canada", "why-business-website-not-generating-leads"], service: "small-business-websites" },
+  "small-business-website-features": { related: ["small-business-homepage-first-screen-checklist", "best-website-features-salons-dental-service-businesses", "small-business-website-cost-canada"], service: "small-business-websites" },
   "website-redesign-seo-migration-plan": { related: ["website-redesign-checklist-small-business", "website-redesign-vs-content-refresh", "local-keyword-research-customer-questions"] },
   "free-website-demo-before-you-pay": { related: ["small-business-website-cost-canada", "lead-magnet-vs-free-consultation-website", "small-business-website-2026-planning-guide"] },
   "website-redesign-checklist-small-business": { related: ["website-redesign-seo-migration-plan", "website-redesign-vs-content-refresh", "website-performance-budget-before-redesign"] },
@@ -19,10 +19,10 @@ export const curatedGuideLinks = {
 
   // Search, local SEO and AI search
   "ai-search-optimization-small-business-canada": { related: ["zero-click-search-local-business-strategy", "original-evidence-eeat-small-business-content", "do-small-business-websites-need-llms-txt"] },
-  "local-seo-toronto-small-business-guide": { related: ["local-seo-audit-gta-small-business", "google-business-profile-categories-service-business", "service-area-pages-without-doorway-content"] },
+  "local-seo-toronto-small-business-guide": { related: ["local-seo-audit-gta-small-business", "mississauga-local-business-website-search-visibility", "google-business-profile-categories-service-business"] },
   "google-business-profile-website-leads": { related: ["google-business-profile-landing-page-conversion", "zero-click-search-local-business-strategy", "measure-website-and-ad-performance"] },
   "mississauga-local-business-website-search-visibility": { related: ["service-area-pages-without-doorway-content", "local-seo-audit-gta-small-business", "local-citation-nap-cleanup-checklist"] },
-  "local-business-schema-markup-guide": { related: ["local-citation-nap-cleanup-checklist", "faq-schema-ai-search-myths", "ecommerce-product-page-schema-checklist"] },
+  "local-business-schema-markup-guide": { related: ["local-citation-nap-cleanup-checklist", "multi-location-local-seo-website-architecture", "faq-schema-ai-search-myths"] },
   "zero-click-search-local-business-strategy": { related: ["google-business-profile-website-leads", "ai-search-optimization-small-business-canada", "measure-website-and-ad-performance"] },
   "video-seo-small-business-websites": { related: ["authentic-website-photography-business-trust", "content-clusters-local-service-website", "website-image-optimization-guide"], service: "website-seo" },
   "google-business-profile-categories-service-business": { related: ["google-business-profile-landing-page-conversion", "local-seo-toronto-small-business-guide", "local-citation-nap-cleanup-checklist"] },
@@ -40,19 +40,19 @@ export const curatedGuideLinks = {
 
   // Design, conversion and content
   "brampton-web-design-conversion-checklist": { related: ["affordable-website-design-brampton-budget-guide", "small-business-homepage-first-screen-checklist", "contact-form-conversion-lead-quality"] },
-  "landing-page-conversion-small-business": { related: ["google-business-profile-landing-page-conversion", "small-business-homepage-first-screen-checklist", "why-business-website-not-generating-leads"] },
+  "landing-page-conversion-small-business": { related: ["google-business-profile-landing-page-conversion", "brampton-web-design-conversion-checklist", "small-business-homepage-first-screen-checklist"] },
   "authentic-website-photography-business-trust": { related: ["real-photos-stock-ai-website-trust", "video-seo-small-business-websites", "alt-text-local-business-website-images"] },
   "google-reviews-on-business-website": { related: ["google-review-request-workflow-canada", "professional-website-builds-local-trust", "honest-case-studies-demo-labels-website-agency"] },
   "bilingual-website-planning-canada": { related: ["website-navigation-small-business-ux", "service-page-content-strategy-local-business", "website-content-refresh-strategy"] },
   "service-page-content-strategy-local-business": { related: ["content-clusters-local-service-website", "faq-section-conversion-accessibility", "service-area-pages-without-doorway-content"] },
-  "website-content-refresh-strategy": { related: ["website-redesign-vs-content-refresh", "local-keyword-research-customer-questions", "service-page-content-strategy-local-business"] },
-  "small-business-homepage-first-screen-checklist": { related: ["why-business-website-not-generating-leads", "website-navigation-small-business-ux", "mobile-friendly-website-design-local-businesses"] },
-  "website-redesign-vs-content-refresh": { related: ["website-redesign-checklist-small-business", "website-content-refresh-strategy", "why-business-website-not-generating-leads"] },
+  "website-content-refresh-strategy": { related: ["website-redesign-vs-content-refresh", "bilingual-website-planning-canada", "local-keyword-research-customer-questions"] },
+  "small-business-homepage-first-screen-checklist": { related: ["why-business-website-not-generating-leads", "small-business-website-features", "website-navigation-small-business-ux"] },
+  "website-redesign-vs-content-refresh": { related: ["website-redesign-checklist-small-business", "website-redesign-seo-migration-plan", "website-content-refresh-strategy"] },
   "contact-form-conversion-lead-quality": { related: ["accessible-contact-form-small-business", "lead-magnet-vs-free-consultation-website", "website-form-crm-lead-routing"] },
   "small-business-pricing-page-trust": { related: ["small-business-website-cost-canada", "contact-form-conversion-lead-quality", "small-business-website-2026-planning-guide"] },
   "lead-magnet-vs-free-consultation-website": { related: ["contact-form-conversion-lead-quality", "free-website-demo-before-you-pay", "why-business-website-not-generating-leads"] },
   "faq-section-conversion-accessibility": { related: ["faq-schema-ai-search-myths", "ai-chatbot-small-business-website-guide", "service-page-content-strategy-local-business"] },
-  "website-navigation-small-business-ux": { related: ["keyboard-accessible-mobile-menu-checklist", "small-business-homepage-first-screen-checklist", "mobile-friendly-website-design-local-businesses"] },
+  "website-navigation-small-business-ux": { related: ["keyboard-accessible-mobile-menu-checklist", "bilingual-website-planning-canada", "small-business-homepage-first-screen-checklist"] },
   "real-photos-stock-ai-website-trust": { related: ["authentic-website-photography-business-trust", "alt-text-local-business-website-images", "honest-case-studies-demo-labels-website-agency"] },
   "honest-case-studies-demo-labels-website-agency": { related: ["original-evidence-eeat-small-business-content", "professional-website-builds-local-trust", "google-reviews-on-business-website"] },
 
@@ -61,10 +61,10 @@ export const curatedGuideLinks = {
   "online-booking-flow-local-service-business": { related: ["best-website-features-salons-dental-service-businesses", "mobile-friendly-website-design-local-businesses", "third-party-script-audit-small-business"], service: "web-development" },
   "ecommerce-product-page-schema-checklist": { related: ["checkout-trust-canadian-online-store", "accessible-online-store-product-cart-checkout", "local-business-schema-markup-guide"] },
   "abandoned-cart-email-privacy-canada": { related: ["checkout-trust-canadian-online-store", "privacy-friendly-analytics-cookie-consent-canada", "website-form-crm-lead-routing"] },
-  "checkout-trust-canadian-online-store": { related: ["accessible-online-store-product-cart-checkout", "abandoned-cart-email-privacy-canada", "ecommerce-platform-choice-canada"] },
+  "checkout-trust-canadian-online-store": { related: ["accessible-online-store-product-cart-checkout", "small-business-pricing-page-trust", "abandoned-cart-email-privacy-canada"] },
   "website-form-crm-lead-routing": { related: ["ai-chatbot-small-business-website-guide", "accessible-contact-form-small-business", "why-business-website-not-generating-leads"], service: "business-automation" },
-  "accessible-online-store-product-cart-checkout": { related: ["checkout-trust-canadian-online-store", "ecommerce-product-page-schema-checklist", "accessible-contact-form-small-business"] },
-  "woocommerce-maintenance-small-business-store": { related: ["wordpress-plugin-audit-small-business", "website-backup-recovery-plan-small-business", "website-maintenance-small-businesses"] },
+  "accessible-online-store-product-cart-checkout": { related: ["checkout-trust-canadian-online-store", "ecommerce-product-page-schema-checklist", "ecommerce-platform-choice-canada"] },
+  "woocommerce-maintenance-small-business-store": { related: ["wordpress-plugin-audit-small-business", "ecommerce-platform-choice-canada", "website-backup-recovery-plan-small-business"] },
 
   // Performance, care and security
   "core-web-vitals-small-business-websites": { related: ["website-image-optimization-guide", "interaction-to-next-paint-business-website", "cumulative-layout-shift-small-business-site"] },
@@ -74,7 +74,7 @@ export const curatedGuideLinks = {
   "interaction-to-next-paint-business-website": { related: ["core-web-vitals-small-business-websites", "third-party-script-audit-small-business", "website-image-optimization-guide"] },
   "cumulative-layout-shift-small-business-site": { related: ["core-web-vitals-small-business-websites", "website-image-optimization-guide", "website-performance-budget-before-redesign"], service: "website-maintenance" },
   "third-party-script-audit-small-business": { related: ["interaction-to-next-paint-business-website", "website-security-headers-form-spam-basics", "privacy-friendly-analytics-cookie-consent-canada"] },
-  "wordpress-plugin-audit-small-business": { related: ["woocommerce-maintenance-small-business-store", "website-maintenance-small-businesses", "website-security-checklist-small-business-canada"] },
+  "wordpress-plugin-audit-small-business": { related: ["woocommerce-maintenance-small-business-store", "wordpress-vs-react-business-website", "website-maintenance-small-businesses"] },
   "website-backup-recovery-plan-small-business": { related: ["website-maintenance-small-businesses", "website-security-headers-form-spam-basics", "domain-dns-email-ownership-checklist"], service: "website-maintenance" },
   "domain-dns-email-ownership-checklist": { related: ["website-backup-recovery-plan-small-business", "website-maintenance-plan-buying-guide", "website-security-checklist-small-business-canada"] },
   "website-security-headers-form-spam-basics": { related: ["website-security-checklist-small-business-canada", "contact-form-conversion-lead-quality", "website-maintenance-small-businesses"], service: "website-maintenance" },
@@ -85,7 +85,7 @@ export const curatedGuideLinks = {
   "aoda-wcag-website-procurement-checklist": { related: ["accessible-website-design-ontario-businesses", "school-website-accessibility-performance-ontario", "keyboard-accessible-mobile-menu-checklist"] },
   "accessible-contact-form-small-business": { related: ["contact-form-conversion-lead-quality", "accessible-website-design-ontario-businesses", "website-form-crm-lead-routing"] },
   "alt-text-local-business-website-images": { related: ["authentic-website-photography-business-trust", "website-image-optimization-guide", "accessible-website-design-ontario-businesses"] },
-  "accessible-brand-colour-contrast-palette": { related: ["accessible-website-design-ontario-businesses", "keyboard-accessible-mobile-menu-checklist", "aoda-wcag-website-procurement-checklist"] },
+  "accessible-brand-colour-contrast-palette": { related: ["accessible-website-design-ontario-businesses", "professional-brand-identity-small-business", "keyboard-accessible-mobile-menu-checklist"] },
   "keyboard-accessible-mobile-menu-checklist": { related: ["website-navigation-small-business-ux", "accessible-website-design-ontario-businesses", "mobile-friendly-website-design-local-businesses"] },
   "privacy-friendly-analytics-cookie-consent-canada": { related: ["third-party-script-audit-small-business", "measure-website-and-ad-performance", "website-form-crm-lead-routing"] },
 };

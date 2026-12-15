@@ -325,3 +325,18 @@ test("the Moodle page names its process and links the customization guide", () =
   assert.ok(customization.links.some((link) => link.to === "/blog/moodle-customization-vs-custom-learning-platform"));
   assert.match(moodle.pricing.note, /not affiliated with or endorsed by Moodle HQ/);
 });
+
+test("the school websites page links the long-form school guides, at most six", () => {
+  const school = servicePages.find((service) => service.slug === "school-websites");
+  const slugs = school.guides.map((guide) => guide.slug);
+  assert.ok(slugs.length <= 6);
+  for (const slug of ["private-school-website-cost-canada", "online-enrolment-systems-private-schools", "school-website-accessibility-performance-ontario", "digital-marketing-private-schools-ontario"]) {
+    assert.ok(slugs.includes(slug), `${slug} is missing from the school websites guides`);
+  }
+});
+
+test("service guide lists stay short enough to scan", () => {
+  for (const service of servicePages) {
+    assert.ok((service.guides || []).length <= 6, `${service.slug} lists ${service.guides.length} guides`);
+  }
+});

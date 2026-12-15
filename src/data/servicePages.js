@@ -1213,7 +1213,7 @@ export const servicePages = [
     catalogueDescription: "School and private-school websites for programs, course catalogues, admissions, and a clear route to the learning platform.",
     tags: ["Course catalogues", "Admissions journey", "LMS connection"],
     keywords: ["private school website design", "education website development", "school website cost", "course catalogue", "admissions"],
-    lastModified: "2026-12-12",
+    lastModified: "2026-12-15",
     primaryIntent: "school website design Ontario",
     seoTitle: "School Website Design Ontario | Private Schools | MSPixelPulse",
     metaDescription:
@@ -1301,8 +1301,11 @@ export const servicePages = [
     guideSlug: "aoda-wcag-website-procurement-checklist",
     guides: [
       { slug: "aoda-wcag-website-procurement-checklist", label: "AODA and WCAG procurement checklist" },
+      { slug: "private-school-website-cost-canada", label: "What a private school website costs in Canada" },
+      { slug: "online-enrolment-systems-private-schools", label: "Online enrolment systems for private schools" },
+      { slug: "school-website-accessibility-performance-ontario", label: "AODA and WCAG essentials for Ontario school websites" },
+      { slug: "digital-marketing-private-schools-ontario", label: "Digital marketing for Ontario private schools" },
       { slug: "custom-moodle-lms-development-canada", label: "Planning a Moodle LMS in Canada" },
-      { slug: "website-navigation-small-business-ux", label: "Navigation that people can follow" },
     ],
     faq: [
       { question: "How much is a school website?", answer: "A small school or tutoring-centre website can start from the published plans: from $2,000 CAD for up to five core pages or from $3,000 CAD for up to ten. A school with a large course catalogue, enrolment forms, or a portal is quoted after a scope call, because the catalogue and workflows drive the cost." },

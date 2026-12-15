@@ -255,3 +255,19 @@ test("rendered cards show every price, heading, button and details", () => {
   assert.equal((html.match(/<h1/g) || []).length, 0, "the cards add no H1");
   assert.equal((html.match(/<h4/g) || []).length, 0, "cards use H3 only");
 });
+
+test("each card opens with one decorative cover; the heading still names the card", () => {
+  const articles = html.split("<article ").slice(1);
+  assert.equal(articles.length, cards.length);
+  for (const [index, article] of articles.entries()) {
+    const card = cards[index];
+    assert.equal((article.match(/class="pc-cover"/g) || []).length, 1, `${card.name} has one cover`);
+    assert.ok(article.includes(`class="pc-cover" data-cover="${card.cover}" aria-hidden="true"`), `${card.name} cover is hidden from assistive technology`);
+    assert.ok(article.startsWith(`class="pc-card${card.highlight ? " is-highlighted" : ""}" aria-labelledby="pc-${card.id}"`), `${card.name} is named by its heading`);
+    assert.ok(article.indexOf("pc-cover") < article.indexOf("<h3"), `${card.name} cover sits above the heading`);
+    assert.doesNotMatch(article.slice(article.indexOf("pc-cover"), article.indexOf("<h3")), /<h\d|<a |<button|tabindex/, `${card.name} cover has no heading or control`);
+  }
+  const plain = renderToStaticMarkup(createElement(MemoryRouter, null, createElement(PricingCategories, { covers: false })));
+  assert.ok(!plain.includes("pc-cover"), "the prerendered text snapshot leaves the covers out");
+  assert.equal(plain.replace(/<div class="pc-cover"[\s\S]*?<\/svg><\/div>/g, ""), html.replace(/<div class="pc-cover"[\s\S]*?<\/svg><\/div>/g, ""), "covers change nothing else");
+});

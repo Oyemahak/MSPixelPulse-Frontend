@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { LuArrowRight, LuCheck, LuChevronDown, LuInfo, LuMinus } from "react-icons/lu";
 import { cardContactHref, pricingCategories, pricingCtas } from "@/data/pricingCatalog.js";
 import { marketingCurrency } from "@/data/marketingPricing.js";
+import PricingCover from "./PricingCover.jsx";
 import "@/styles/pricing-simple.css";
 
 /**
@@ -12,6 +13,9 @@ import "@/styles/pricing-simple.css";
  *
  * Every figure comes from src/data/pricingCatalog.js, which reads it from
  * plans.js and marketingPricing.js.
+ *
+ * Each card opens with a decorative cover (PricingCover.jsx). The snapshot
+ * passes covers={false}: its plain-text fallback has no card styles.
  */
 function PriceLine({ price }) {
   if (price.custom) {
@@ -47,11 +51,12 @@ function DetailList({ title, items, icon = LuCheck, muted = false }) {
   );
 }
 
-export function PricingCard({ card, placement = "pricing_card" }) {
+export function PricingCard({ card, placement = "pricing_card", cover = true }) {
   const titleId = `pc-${card.id}`;
   const { details } = card;
   return (
     <article className={`pc-card${card.highlight ? " is-highlighted" : ""}`} aria-labelledby={titleId}>
+      {cover ? <PricingCover cover={card.cover} /> : null}
       {card.highlight ? <p className="pc-highlight">{card.highlight}</p> : null}
       <h3 id={titleId} className="pc-name">{card.name}</h3>
       <p className="pc-tagline">{card.tagline}</p>
@@ -118,7 +123,7 @@ function CategoryExtras({ extras }) {
   );
 }
 
-export function PricingCategory({ category }) {
+export function PricingCategory({ category, covers = true }) {
   const titleId = `${category.id}-title`;
   return (
     <section id={category.id} className={`pc-category${category.cards.length === 1 ? " pc-category--one" : ""}`} aria-labelledby={titleId}>
@@ -133,7 +138,7 @@ export function PricingCategory({ category }) {
       </div>
       <ul className={`pc-grid${category.cards.length === 1 ? " pc-grid--one" : ""}`}>
         {category.cards.map((card) => (
-          <li key={card.id}><PricingCard card={card} /></li>
+          <li key={card.id}><PricingCard card={card} cover={covers} /></li>
         ))}
       </ul>
       <CategoryExtras extras={category.extras} />
@@ -165,19 +170,19 @@ export function PricingCategoryNav({ categories = pricingCategories }) {
   );
 }
 
-export default function PricingCategories({ categories = pricingCategories }) {
+export default function PricingCategories({ categories = pricingCategories, covers = true }) {
   const marketing = categories.filter((category) => category.marketing);
   const firstMarketing = categories.indexOf(marketing[0]);
   const before = categories.slice(0, firstMarketing);
   const after = categories.slice(firstMarketing + marketing.length);
   return (
     <div className="pc-categories">
-      {before.map((category) => <PricingCategory key={category.id} category={category} />)}
+      {before.map((category) => <PricingCategory key={category.id} category={category} covers={covers} />)}
       {/* Older links point at /pricing#digital-marketing-pricing. */}
       <div id="digital-marketing-pricing" className="pc-marketing">
-        {marketing.map((category) => <PricingCategory key={category.id} category={category} />)}
+        {marketing.map((category) => <PricingCategory key={category.id} category={category} covers={covers} />)}
       </div>
-      {after.map((category) => <PricingCategory key={category.id} category={category} />)}
+      {after.map((category) => <PricingCategory key={category.id} category={category} covers={covers} />)}
     </div>
   );
 }

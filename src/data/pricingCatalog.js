@@ -3,6 +3,9 @@
 // costs (setup fees, ad spend, minimum terms, taxes), a few short benefits,
 // a "Get Started" link to the Contact page and the full details.
 //
+// Each card names its cover drawing (`cover`), defined in
+// src/data/pricingCovers.js.
+//
 // This file holds copy only. Every figure is read from the approved sources:
 // - website plans, the estimate builder and its add-ons: src/data/plans.js
 // - Google Ads, social media, Meta Ads and the bundles:
@@ -102,6 +105,7 @@ function planCard(plans, key, copy) {
   return {
     id: `plan-${plan.key}`,
     name: plan.name,
+    cover: copy.cover,
     tagline: copy.tagline,
     highlight: plan.featured ? plan.badge : "",
     price: priceFromPlan(plan),
@@ -123,6 +127,7 @@ function marketingCard(slug, key, copy) {
   return {
     id: card.key,
     name: card.name,
+    cover: copy.cover,
     tagline: copy.tagline,
     highlight: "",
     price: { amount: card.monthly, display: formatCad(card.monthly), from: false, unit: "per month" },
@@ -151,6 +156,7 @@ function packageCard(key, copy) {
   return {
     id: pkg.key,
     name: pkg.name,
+    cover: copy.cover,
     tagline: copy.tagline,
     highlight: "",
     price,
@@ -174,6 +180,7 @@ function customDevelopmentCard(id, copy) {
   return {
     id,
     name: copy.name,
+    cover: copy.cover,
     tagline: copy.tagline,
     highlight: "",
     price: { amount: service.basePrice, display: formatCad(service.basePrice), from: true, unit: "one-time" },
@@ -204,21 +211,25 @@ export function buildPricingCategories({ plans = pricingPlans } = {}) {
       learnMore: { label: "More about website design", to: serviceUrl("website-design") },
       cards: [
         planCard(plans, "one-page", {
+          cover: "site-one-page",
           tagline: "One clear page that explains what you do and how to reach you.",
           benefits: ["A custom design for your business", "Works on every phone", "A contact form for new inquiries", "Basic Google search setup"],
           costs: [charge.hosting],
         }),
         planCard(plans, "starter", {
+          cover: "site-starter",
           tagline: "A professional website for a small service business.",
           benefits: ["Up to five pages", "A custom look for your brand", "Works on every phone", "A form for customer inquiries"],
           costs: [charge.hosting],
         }),
         planCard(plans, "growth", {
+          cover: "site-growth",
           tagline: "More room for your services, locations and content.",
           benefits: ["Up to ten pages", "A page for each service", "Room to add more content later", "Two rounds of changes"],
           costs: [charge.hosting],
         }),
         planCard(plans, "redesign", {
+          cover: "site-redesign",
           tagline: "Give your current website a fresh, modern look.",
           benefits: ["A cleaner, more modern design", "Easier to use on phones", "A clearer path to contact you"],
           costs: ["Final price after we review your site"],
@@ -237,6 +248,7 @@ export function buildPricingCategories({ plans = pricingPlans } = {}) {
       learnMore: { label: "More about online stores", to: serviceUrl("ecommerce-development") },
       cards: [
         planCard(plans, "ecommerce", {
+          cover: "store",
           tagline: "Sell online with a store that is easy to shop.",
           benefits: ["Easy product browsing", "Simple checkout on any phone", "Payments with the provider you choose", "A walkthrough so you can run your store"],
           costs: ["Hosting, payment fees & paid apps extra"],
@@ -250,6 +262,7 @@ export function buildPricingCategories({ plans = pricingPlans } = {}) {
       learnMore: { label: "More about website maintenance", to: serviceUrl("website-maintenance") },
       cards: [
         planCard(plans, "maintenance", {
+          cover: "support",
           tagline: "We keep your website up to date and working well.",
           benefits: ["Text, photo and content changes", "Updates and health checks", "Speed fixes", "Pay only for the time you approve"],
           costs: ["Billed only for approved time"],
@@ -264,16 +277,19 @@ export function buildPricingCategories({ plans = pricingPlans } = {}) {
       marketing: true,
       cards: [
         marketingCard("google-ads-management", "google-ads-starter", {
+          cover: "search-ads-1",
           tagline: "Reach customers who search Google for your service.",
           spend: charge.googleSpend,
           benefits: ["1 campaign in your own account", "Weekly checks", "Call and form tracking", "A monthly report"],
         }),
         marketingCard("google-ads-management", "google-ads-growth", {
+          cover: "search-ads-3",
           tagline: "More campaigns for more services or areas.",
           spend: charge.googleSpend,
           benefits: ["Up to 3 campaigns", "Reviewed every week", "Call and form tracking", "A monthly report and call"],
         }),
         marketingCard("google-ads-management", "google-ads-advanced", {
+          cover: "search-ads-5",
           tagline: "Weekly attention for larger ad budgets.",
           spend: charge.googleSpend,
           benefits: ["Up to 5 campaigns", "Improvements every week", "Detailed tracking", "A monthly report, call and mid-month update"],
@@ -289,18 +305,22 @@ export function buildPricingCategories({ plans = pricingPlans } = {}) {
       marketing: true,
       cards: [
         marketingCard("social-media-management", "social-essentials", {
+          cover: "social-12",
           tagline: "Stay active on social media without doing it yourself.",
           benefits: ["2 platforms", "12 posts a month", "Posted only after you approve", "A monthly report"],
         }),
         marketingCard("social-media-management", "social-growth", {
+          cover: "social-16",
           tagline: "More posts, short videos and replies to comments.",
           benefits: ["3 platforms", "16 posts a month, including 4 short videos", "Comment replies 3 days a week", "A monthly report and call"],
         }),
         marketingCard("social-media-management", "social-premium", {
+          cover: "social-20",
           tagline: "Our fullest social media plan.",
           benefits: ["4 platforms", "20 posts a month, including 6 short videos", "Comment replies every business day", "A quarterly strategy review"],
         }),
         marketingCard("social-media-management", metaAdsAddOn.key, {
+          cover: "social-sponsored",
           tagline: "Facebook and Instagram ads, managed for you.",
           spend: charge.metaSpend,
           benefits: ["Ads on Facebook and Instagram", "Run in your own ad account", "Weekly checks", "A monthly report"],
@@ -319,16 +339,19 @@ export function buildPricingCategories({ plans = pricingPlans } = {}) {
       marketing: true,
       cards: [
         packageCard("digital-launch", {
+          cover: "package-launch",
           tagline: "Get online with a website, search setup and social profiles.",
           benefits: ["Your new website", "Google search setup", "Visitor stats from day one", "Matching social media profiles"],
           costs: ["Added to your website's price", "No monthly fee"],
         }),
         packageCard("business-growth", {
+          cover: "package-growth",
           tagline: "A website plus Google Ads and social media, working together.",
           benefits: ["A new or refreshed website", "Google Ads Starter", "Social Essentials: 12 posts a month", "Call and form tracking"],
           costs: ["Website billed separately"],
         }),
         packageCard("complete-digital-partnership", {
+          cover: "package-partnership",
           tagline: "Ongoing ads, social media and website care from one team.",
           benefits: ["Google Ads Growth", "Social Growth: 16 posts a month", "3 hours of website care a month", "One monthly report and call"],
           costs: [],
@@ -342,18 +365,21 @@ export function buildPricingCategories({ plans = pricingPlans } = {}) {
       learnMore: { label: "More about client portals", to: serviceUrl("client-portal-development") },
       cards: [
         customDevelopmentCard("client-portal-development", {
+          cover: "portal",
           name: "Client Portal Development",
           tagline: "A private sign-in area for your clients, customers or students.",
           benefits: ["Documents, messages and invoices in one place", "A private sign-in for each client", "Built around how your business works"],
           features: ["Secure sign-in for clients, customers, parents or students", "Documents, project status, messages and invoices in one place", "Roles and permissions agreed in your scope", "Planned, built and launched with a written scope"],
         }),
         customDevelopmentCard("business-automation", {
+          cover: "automation",
           name: "Business Process Automation",
           tagline: "Replace spreadsheets and repeated typing with one simple system.",
           benefits: ["Less retyping and fewer spreadsheets", "One system your whole team can see", "Fewer reminder emails"],
           features: ["Web apps and connected forms that replace spreadsheets, retyping and reminder emails", "One workflow your team can see", "Integrations agreed in your scope", "Planned, built and launched with a written scope"],
         }),
         planCard(plans, "moodle", {
+          cover: "online-courses",
           tagline: "Online courses and learning portals for schools and trainers.",
           benefits: ["Online courses set up for you", "Accounts for students and teachers", "Ongoing support available"],
           costs: ["Final price depends on your setup"],
@@ -362,6 +388,7 @@ export function buildPricingCategories({ plans = pricingPlans } = {}) {
         {
           id: "video-production",
           name: "Video Production",
+          cover: "video",
           tagline: "Short videos for your website and social media.",
           highlight: "",
           price: { amount: null, display: "Custom quote", from: false, unit: "Priced after a free consultation", custom: true },

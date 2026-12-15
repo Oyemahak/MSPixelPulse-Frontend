@@ -376,7 +376,8 @@ function renderServiceSnapshot(service) {
 // /pricing: the category cards are rendered from the same React component the
 // browser uses (src/components/pricing/PricingCategories.jsx), so the
 // crawlable HTML carries every price, category heading and the full package
-// details inside <details>. Copy comes from src/data/pricingCatalog.js.
+// details inside <details>. Copy comes from src/data/pricingCatalog.js. The
+// decorative card covers are left out: this text fallback has no card styles.
 function renderPricingSnapshot() {
   const list = (items) => `<ul>${items.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`;
   return staticShell("pricing", `
@@ -384,7 +385,7 @@ function renderPricingSnapshot() {
     <header><p>${escapeHtml(pricingHero.eyebrow)}</p><h1>${escapeHtml(pricingHero.title)}</h1><p>${escapeHtml(pricingHero.description)}</p><p><a href="#${helpMeChoose.id}">${escapeHtml(pricingCtas.helpMeChoose)}</a> · <a href="/contact">${escapeHtml(pricingCtas.talkToUs)}</a></p></header>
     ${renderComponent(PricingCategoryNav, {})}
     <ul aria-label="How we work">${pricingTrustStrip.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
-    ${renderComponent(PricingCategories, {})}
+    ${renderComponent(PricingCategories, { covers: false })}
     <section id="${helpMeChoose.id}"><h2>${escapeHtml(helpMeChoose.title)}</h2><p>${escapeHtml(helpMeChoose.body)}</p>${list(helpMeChoose.benefits)}<p><a href="${contactHrefFor(helpMeChoose.interest)}">${escapeHtml(pricingCtas.helpMeChoose)}</a></p></section>
     <section id="plan-builder"><h2>${escapeHtml(estimateSection.title)}</h2><p>${escapeHtml(estimateSection.description)}</p><ol><li>Choose a service type</li><li>Select a page count</li><li>Add optional project work</li><li>Review the estimate and request a written quote</li></ol><p><a href="/contact?inquiry=builder">Start a website quote request</a></p></section>
     <section><h2>What affects website pricing?</h2><p>Page count, content readiness, custom design, products, integrations, user roles, migration, accessibility requirements, and launch support can change the final scope.</p><p><a href="/services/website-redesign">Website redesign</a> · <a href="/services/wordpress-development">WordPress development</a> · <a href="/services/ecommerce-development">E-commerce development</a> · <a href="/services/moodle-lms-development">Moodle LMS development</a> · <a href="/services/website-maintenance">Website maintenance</a></p><p>Planning guides: <a href="/blog/small-business-pricing-page-trust">How we decided what to publish on this page</a> · <a href="/blog/small-business-website-2026-planning-guide">Website planning checklist</a> · <a href="/blog/small-business-website-cost-canada">What a small-business website costs in Canada</a></p></section>

@@ -14,8 +14,8 @@ import "@/styles/pricing-simple.css";
  * Every figure comes from src/data/pricingCatalog.js, which reads it from
  * plans.js and marketingPricing.js.
  *
- * Each card opens with a decorative cover (PricingCover.jsx). The snapshot
- * passes covers={false}: its plain-text fallback has no card styles.
+ * Each card opens with a real photo or screenshot (PricingCover.jsx). The
+ * snapshot passes covers={false}: its plain-text fallback has no card styles.
  */
 function PriceLine({ price }) {
   if (price.custom) {
@@ -51,12 +51,12 @@ function DetailList({ title, items, icon = LuCheck, muted = false }) {
   );
 }
 
-export function PricingCard({ card, placement = "pricing_card", cover = true }) {
+export function PricingCard({ card, placement = "pricing_card", cover = true, count = 1 }) {
   const titleId = `pc-${card.id}`;
   const { details } = card;
   return (
     <article className={`pc-card${card.highlight ? " is-highlighted" : ""}`} aria-labelledby={titleId}>
-      {cover ? <PricingCover cover={card.cover} /> : null}
+      {cover ? <PricingCover cover={card.cover} count={count} /> : null}
       {card.highlight ? <p className="pc-highlight">{card.highlight}</p> : null}
       <h3 id={titleId} className="pc-name">{card.name}</h3>
       <p className="pc-tagline">{card.tagline}</p>
@@ -138,7 +138,7 @@ export function PricingCategory({ category, covers = true }) {
       </div>
       <ul className={`pc-grid${category.cards.length === 1 ? " pc-grid--one" : ""}`}>
         {category.cards.map((card) => (
-          <li key={card.id}><PricingCard card={card} cover={covers} /></li>
+          <li key={card.id}><PricingCard card={card} cover={covers} count={category.cards.length} /></li>
         ))}
       </ul>
       <CategoryExtras extras={category.extras} />

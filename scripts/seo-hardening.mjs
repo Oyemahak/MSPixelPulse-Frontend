@@ -14,7 +14,7 @@ import { resolveTopicGroups } from "../src/data/blogTopicGroups.js";
 import { faqGroups } from "../src/data/faqs.js";
 import { locationPages } from "../src/data/locationPages.js";
 import { pricingFaqs, pricingPlans } from "../src/data/plans.js";
-import { estimateSection, helpMeChoose, pricingCtas, pricingHero, pricingTerms, pricingTrustStrip } from "../src/data/pricingCatalog.js";
+import { estimateSection, helpMeChoose, pricingCtas, pricingHero, pricingTerms, pricingTrademarkNote, pricingTrustStrip } from "../src/data/pricingCatalog.js";
 import { contactHrefFor } from "../src/lib/contactHref.js";
 import { publishedProjects } from "../src/data/projects.js";
 import { projectCardSummary } from "../src/lib/projectCardSummary.js";
@@ -377,7 +377,8 @@ function renderServiceSnapshot(service) {
 // browser uses (src/components/pricing/PricingCategories.jsx), so the
 // crawlable HTML carries every price, category heading and the full package
 // details inside <details>. Copy comes from src/data/pricingCatalog.js. The
-// decorative card covers are left out: this text fallback has no card styles.
+// card covers (photos and logos) are left out: this text fallback has no card
+// styles. The trademark line for those logos is kept.
 function renderPricingSnapshot() {
   const list = (items) => `<ul>${items.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`;
   return staticShell("pricing", `
@@ -392,6 +393,7 @@ function renderPricingSnapshot() {
     <section><h2>Website pricing questions</h2>${pricingFaqs.map((item) => `<h3>${escapeHtml(item.question)}</h3><p>${escapeHtml(item.answer)}</p>`).join("")}</section>
     <section><h2>${escapeHtml(pricingTerms.title)}</h2><p>${escapeHtml(pricingTerms.body)}</p><p>${escapeHtml(pricingTerms.writtenPlanTitle)}:</p>${list(pricingTerms.writtenPlan)}</section>
     <p><a href="/services">Compare services</a> · <a href="/projects">Review website projects</a> · <a href="/contact">Request a quote</a></p>
+    <p>${escapeHtml(pricingTrademarkNote)}</p>
   `);
 }
 

@@ -18,6 +18,7 @@ import {
   pricingCtas,
   pricingHero,
   pricingTerms,
+  pricingTrademarkNote,
   pricingTrustStrip,
 } from "@/data/pricingCatalog.js";
 import { usePublicContent } from "@/hooks/usePublicContent.js";
@@ -148,6 +149,8 @@ export default function Pricing() {
             <ButtonAnchor href={`#${helpMeChoose.id}`} variant="outline" data-analytics-cta="help_me_choose" data-analytics-placement="pricing_final_cta">{pricingCtas.helpMeChoose}</ButtonAnchor>
           </div>
         </section>
+
+        <p className="pricing-trademark-note">{pricingTrademarkNote}</p>
       </Container>
     </section>
   );

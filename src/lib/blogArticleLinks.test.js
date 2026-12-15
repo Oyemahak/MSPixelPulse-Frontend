@@ -138,3 +138,19 @@ test("every published guide has at least two rendered links from other guides", 
   const weak = [...inbound].filter(([, sources]) => sources.size < 2).map(([slug, sources]) => `${slug} (${[...sources].join(", ") || "none"})`);
   assert.deepEqual(weak, [], `guides with fewer than two rendered inbound links:\n${weak.join("\n")}`);
 });
+
+// relatedProjectFor falls back to the first published project whose services
+// map to the article's service, so a new service label on an earlier project
+// can silently swap the case study. Pin the ones that matter.
+test("school articles show Nexus Education and WordPress articles show Aimze", async () => {
+  const { relatedProjectFor, relatedServiceFor } = await import("../components/blog/relatedContent.js");
+  const expected = { "/services/school-websites": "nexus-education-private-school", "/services/wordpress-development": "aimze-salon" };
+  let checked = 0;
+  for (const post of publishedBlogPosts) {
+    const path = relatedServiceFor(post).path;
+    if (!expected[path]) continue;
+    checked += 1;
+    assert.equal(relatedProjectFor(post, path)?.slug, expected[path], `${post.slug} (${path})`);
+  }
+  assert.ok(checked >= 3, `only ${checked} school or WordPress articles checked`);
+});

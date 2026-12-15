@@ -291,7 +291,7 @@ export const servicePages = [
     catalogueDescription: "WordPress and Elementor websites built, repaired, and handed over so your team can keep editing them with confidence.",
     tags: ["Elementor support", "Block editor", "Editor training"],
     keywords: ["WordPress developer", "Elementor developer", "CMS", "themes", "plugins"],
-    lastModified: "2026-12-12",
+    lastModified: "2026-12-15",
     primaryIntent: "WordPress developer Toronto",
     seoTitle: "WordPress Developer Toronto | WordPress & Elementor | MSPixelPulse",
     metaDescription:
@@ -323,6 +323,20 @@ export const servicePages = [
     ],
     sections: [
       {
+        heading: "Published WordPress work",
+        body: "Three WordPress websites the founder built or worked on are published with case studies. None was an MSPixelPulse client engagement, and each is labelled for what it is.",
+        bullets: [
+          "Aimze Studio Salon & Spa: a live WordPress site for a Brampton salon and spa, built with Elementor. Custom sections such as the price list, offers and course tables are kept in a separate code repository with development and production versions. Founder freelance project; not contracted through MSPixelPulse",
+          "CanSTEM Education Private School: a large WordPress school website with one reusable layout for every course page, and courses published as WooCommerce product pages. The founder's in-house work at the school, as part of a wider team; not a client engagement",
+          "Dazzling Smile Dental Clinic: a WordPress site for a Toronto dental hygiene clinic, built with Elementor and Contact Form 7 before MSPixelPulse existed. Founder freelance project. The site is no longer online and is described from an April 2025 archive copy",
+        ],
+        links: [
+          { to: "/projects/aimze-salon", label: "Aimze Studio Salon & Spa case study" },
+          { to: "/projects/canstem-education", label: "CanSTEM Education case study" },
+          { to: "/projects/dazzling-smile-dental", label: "Dazzling Smile Dental Clinic case study" },
+        ],
+      },
+      {
         heading: "Elementor: fixes, rebuilds, and handoff",
         body: "Many small-business WordPress sites are built with Elementor, and some agencies decline to work on page-builder sites at all. MSPixelPulse works with existing Elementor sites rather than insisting on a rebuild.",
         bullets: [
@@ -341,6 +355,20 @@ export const servicePages = [
         body: "The block editor that ships with WordPress is lighter and has no licence to renew. Elementor gives non-technical editors more visual control and suits teams that already know it. Elementor Pro and other premium plugins are paid licences owned by you; they are included in a quote only when listed.",
         links: [
           { to: "/blog/wordpress-vs-react-business-website", label: "WordPress vs React for a business website" },
+        ],
+      },
+      {
+        heading: "WooCommerce on an existing WordPress site",
+        body: "If your business already runs on WordPress, WooCommerce can add a store to the site your team already edits, so products, pages and posts live in one place. It is not the right choice for everyone, and the quote says which route fits before any work starts.",
+        bullets: [
+          "WooCommerce suits a business that already uses WordPress, wants control over its store and is prepared to keep plugins and the theme updated",
+          "A hosted store platform suits owners who would rather not manage updates themselves",
+          "Online stores start from $4,000 CAD. Payment-provider fees, platform plans and paid extensions are separate unless written into the quote",
+        ],
+        links: [
+          { to: "/services/ecommerce-development", label: "E-commerce development" },
+          { to: "/blog/ecommerce-platform-choice-canada", label: "Choosing an e-commerce platform in Canada" },
+          { to: "/blog/woocommerce-maintenance-small-business-store", label: "Keeping a WooCommerce store healthy" },
         ],
       },
       {
@@ -374,7 +402,7 @@ export const servicePages = [
       note: "Hosting, domains, premium themes, Elementor Pro, and paid plugins are separate unless written into the quote.",
     },
     technologies: ["WordPress", "Elementor", "Block editor", "PHP-aware theming", "HTML", "CSS", "JavaScript"],
-    relatedProjects: ["aimze-salon", "canstem-education"],
+    relatedProjects: ["aimze-salon", "canstem-education", "dazzling-smile-dental"],
     relatedServices: ["website-maintenance", "website-redesign", "small-business-websites", "ecommerce-development"],
     guideSlug: "wordpress-vs-react-business-website",
     guides: [

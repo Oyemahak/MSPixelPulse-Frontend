@@ -849,6 +849,7 @@ const performancePosts = [
   {
     slug: "wordpress-plugin-audit-small-business",
     title: "WordPress Plugin Audit Checklist for Small Businesses",
+    relatedProject: "aimze-salon",
     category: "WordPress Care",
     pillar: "Performance & Care",
     tags: ["WordPress plugins", "Website maintenance", "Security"],

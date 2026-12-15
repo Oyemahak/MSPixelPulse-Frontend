@@ -156,6 +156,7 @@ export const privateSchoolMarketingPost = {
     sources.ontarioAccessibleWebsites,
   ],
   relatedService: { to: "/services/school-websites" },
+  relatedProject: "nexus-education-private-school",
   related: [
     "private-school-website-cost-canada",
     "online-enrolment-systems-private-schools",

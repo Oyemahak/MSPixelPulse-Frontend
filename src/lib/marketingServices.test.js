@@ -317,3 +317,11 @@ test("the redesign page lists the audit groups and labels its related work hones
   assert.ok(audit.links.some((link) => link.to === "/free-website-audit"));
   assert.match(redesign.relatedWorkHeading, /none of these is a before-and-after redesign case study/);
 });
+
+test("the Moodle page names its process and links the customization guide", () => {
+  const moodle = servicePages.find((service) => service.slug === "moodle-lms-development");
+  assert.equal(moodle.processHeading, "How a Moodle implementation runs");
+  const customization = moodle.sections.find((section) => section.heading === "What Moodle customization covers");
+  assert.ok(customization.links.some((link) => link.to === "/blog/moodle-customization-vs-custom-learning-platform"));
+  assert.match(moodle.pricing.note, /not affiliated with or endorsed by Moodle HQ/);
+});

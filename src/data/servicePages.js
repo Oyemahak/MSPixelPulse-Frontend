@@ -1076,7 +1076,7 @@ export const servicePages = [
     catalogueDescription: "Moodle setup, customization, hosting planning, upgrades, and support for private schools and training organizations in Canada.",
     tags: ["Moodle setup", "Roles and enrolment", "Hosting and upgrades"],
     keywords: ["Moodle developer", "Moodle customization", "Moodle hosting Canada", "learning management system", "online learning"],
-    lastModified: "2026-12-13",
+    lastModified: "2026-12-15",
     primaryIntent: "Moodle LMS development Canada",
     seoTitle: "Moodle LMS Development Canada | Schools & Training | MSPixelPulse",
     metaDescription:
@@ -1122,6 +1122,20 @@ export const servicePages = [
         ],
       },
       {
+        heading: "What Moodle customization covers",
+        body: "Customization here means configuring and extending Moodle so it fits the school, not replacing it with new software. Each item is agreed in the written scope.",
+        bullets: [
+          "Theme configuration, dashboard layout, navigation and mobile behaviour aligned with your school's identity",
+          "Course categories, course templates and naming rules, so every course is organized the same way",
+          "Student, teacher, manager and administrator roles, with self-enrolment, manual or cohort enrolment chosen to fit how you register learners",
+          "A reviewed plugin list and working email delivery for notifications",
+          "Agreed connections such as video meetings or single sign-on",
+        ],
+        links: [
+          { to: "/blog/moodle-customization-vs-custom-learning-platform", label: "Customize Moodle or build a custom platform?" },
+        ],
+      },
+      {
         heading: "Published Moodle work",
         body: "The Nexus Education Private School LMS is a Moodle 4.5 LTS environment built with PHP 8.3, MariaDB, Redis, and Docker Compose, with persistent data, backup and restore procedures, health checks, and migration guidance. It is published as a technical project: the repository is verified and no public LMS address is claimed. The school's public React website is a separate live project.",
         links: [
@@ -1161,6 +1175,7 @@ export const servicePages = [
       note: "Moodle itself has no licence fee. Hosting, paid plugins, and third-party services are separate unless written into the quote. MSPixelPulse is an independent service provider and is not affiliated with or endorsed by Moodle HQ.",
     },
     technologies: ["Moodle", "PHP", "MariaDB", "Redis", "Docker", "Responsive theming", "REST APIs"],
+    processHeading: "How a Moodle implementation runs",
     relatedProjects: ["nexus-education-private-school-lms", "nexus-education-private-school", "canstem-education"],
     relatedServices: ["education-technology", "school-websites", "client-portal-development", "website-maintenance"],
     guideSlug: "custom-moodle-lms-development-canada",

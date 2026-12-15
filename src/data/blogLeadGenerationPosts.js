@@ -144,7 +144,7 @@ const internalLinks = [
   { label: "Compare website starting points", to: "/pricing" },
 ];
 
-const makePost = (post) => {
+export const makePost = (post) => {
   const settings = topicSettings[post.pillar];
 
   return {
@@ -160,7 +160,10 @@ const makePost = (post) => {
       ...post.resourceKeys.map((key) => resources[key]),
       ...(post.extraResources || []),
     ],
-    sections: [
+    // A fully rewritten article sets its own `sections` and replaces the
+    // template below, as in blogGrowthPosts.js. Articles that only add to the
+    // template use `extraSections`.
+    sections: post.sections || [
       { heading: post.openingHeading, body: post.challenge },
       // Revised articles add sourced sections here; `blocks` render rich text.
       ...(post.extraSections || []),

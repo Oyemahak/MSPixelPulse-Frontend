@@ -100,6 +100,7 @@ export const websiteSocialMediaTogetherPost = {
           ],
         }),
         "Each post either reuses something that already lives on the website or adds something that should. Over time, the website becomes the permanent home of your best social content.",
+        "If you would rather hand both to one provider, our [website and marketing bundles](/services/digital-growth-bundles) put the website and social media under one written plan.",
       ],
     },
     {

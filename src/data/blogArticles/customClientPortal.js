@@ -151,7 +151,7 @@ export const customClientPortalPost = {
           "Who inside the business will own the portal after launch?",
           "What will you measure to know it worked: fewer status emails, faster approvals, quicker onboarding?",
         ]),
-        "If the answers point to custom work, it is scoped under our [web development](/services/web-development) and [React development](/services/react-development) services, and the plan builder on the [pricing](/pricing) page shows the published starting point.",
+        "If the answers point to custom work, it is scoped under our [client portal development](/services/client-portal-development), [web development](/services/web-development) and [React development](/services/react-development) services, and the plan builder on the [pricing](/pricing) page shows the published starting point.",
       ],
     },
   ],
@@ -181,7 +181,7 @@ export const customClientPortalPost = {
     sources.suitedashPricing,
     sources.torontoAgencyGuide,
   ],
-  relatedService: { to: "/services/web-development" },
+  relatedService: { to: "/services/client-portal-development" },
   relatedProject: "savora-kitchen-table",
   related: [
     "replace-spreadsheets-with-web-application",

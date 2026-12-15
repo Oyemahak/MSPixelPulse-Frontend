@@ -24,7 +24,7 @@ export const curatedGuideLinks = {
   "mississauga-local-business-website-search-visibility": { related: ["service-area-pages-without-doorway-content", "local-seo-audit-gta-small-business", "local-citation-nap-cleanup-checklist"] },
   "local-business-schema-markup-guide": { related: ["local-citation-nap-cleanup-checklist", "multi-location-local-seo-website-architecture", "faq-schema-ai-search-myths"] },
   "zero-click-search-local-business-strategy": { related: ["google-business-profile-website-leads", "ai-search-optimization-small-business-canada", "measure-website-and-ad-performance"] },
-  "video-seo-small-business-websites": { related: ["authentic-website-photography-business-trust", "content-clusters-local-service-website", "website-image-optimization-guide"], service: "website-seo" },
+  "video-seo-small-business-websites": { related: ["authentic-website-photography-business-trust", "content-clusters-local-service-website", "website-image-optimization-guide"], service: "video-production" },
   "google-business-profile-categories-service-business": { related: ["google-business-profile-landing-page-conversion", "local-seo-toronto-small-business-guide", "local-citation-nap-cleanup-checklist"] },
   "service-area-pages-without-doorway-content": { related: ["content-clusters-local-service-website", "multi-location-local-seo-website-architecture", "mississauga-local-business-website-search-visibility"] },
   "local-seo-audit-gta-small-business": { related: ["local-seo-toronto-small-business-guide", "local-citation-nap-cleanup-checklist", "measure-website-and-ad-performance"] },
@@ -58,7 +58,7 @@ export const curatedGuideLinks = {
 
   // Systems, e-commerce and integrations
   "ai-chatbot-small-business-website-guide": { related: ["website-form-crm-lead-routing", "privacy-friendly-analytics-cookie-consent-canada", "faq-section-conversion-accessibility"], service: "web-development" },
-  "online-booking-flow-local-service-business": { related: ["best-website-features-salons-dental-service-businesses", "mobile-friendly-website-design-local-businesses", "third-party-script-audit-small-business"], service: "web-development" },
+  "online-booking-flow-local-service-business": { related: ["best-website-features-salons-dental-service-businesses", "mobile-friendly-website-design-local-businesses", "third-party-script-audit-small-business"], service: "business-automation" },
   "ecommerce-product-page-schema-checklist": { related: ["checkout-trust-canadian-online-store", "accessible-online-store-product-cart-checkout", "local-business-schema-markup-guide"] },
   "abandoned-cart-email-privacy-canada": { related: ["checkout-trust-canadian-online-store", "privacy-friendly-analytics-cookie-consent-canada", "website-form-crm-lead-routing"] },
   "checkout-trust-canadian-online-store": { related: ["accessible-online-store-product-cart-checkout", "small-business-pricing-page-trust", "abandoned-cart-email-privacy-canada"] },

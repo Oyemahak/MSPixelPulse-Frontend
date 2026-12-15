@@ -72,7 +72,9 @@ function elementContent(html, element) {
 }
 
 function metaContent(html, name) {
-  return html.match(new RegExp(`<meta[^>]+(?:name|property)=["']${name}["'][^>]+content=["']([^"']+)["'][^>]*>`, "i"))?.[1] || "";
+  // The value ends at its own closing quote, so an apostrophe inside a
+  // double-quoted description is not mistaken for the end of the attribute.
+  return html.match(new RegExp(`<meta[^>]+(?:name|property)=["']${name}["'][^>]+content=(["'])(.*?)\\1[^>]*>`, "i"))?.[2] || "";
 }
 
 function linkHref(html, rel) {

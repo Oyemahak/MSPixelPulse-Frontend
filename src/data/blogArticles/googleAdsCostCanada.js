@@ -19,7 +19,8 @@ export const googleAdsCostCanadaPost = {
   coverCaption: illustrationCaption,
   ...founderByline,
   publishedAt: BATCH_DATE,
-  updatedAt: BATCH_DATE,
+  // 15 Dec 2026: the FAQ on our own Google Ads price now says the packages are published.
+  updatedAt: "2026-12-15",
   shortAnswer: {
     text: "Google Ads has two costs. **Ad spend** is what Google charges for clicks; you set the budget and there is no minimum. **Management** is what an agency or freelancer charges to run the account. Canadian published management fees for small accounts mostly start between about $300 and $800 a month, and Canadian agency guides we read suggest roughly $500 to a few thousand dollars a month in ad spend depending on how competitive your trade and city are. Start with a budget you can afford to lose while you learn, and make sure calls and forms are tracked before you spend it.",
     points: [
@@ -161,7 +162,7 @@ export const googleAdsCostCanadaPost = {
     },
     {
       question: "Does MSPixelPulse publish a Google Ads management price?",
-      answer: "No. [Google Ads management](/services/google-ads-management) is priced on request after a free consultation, and the written plan states the fee before anything starts. The published prices on our [pricing page](/pricing) cover websites and maintenance, and the ad budget you pay Google is always separate.",
+      answer: "Yes. Google Ads management has three published packages with a flat monthly fee and a one-time setup fee, listed on the [Google Ads management](/services/google-ads-management) page. The ad budget you pay Google is always separate.",
     },
     {
       question: "Can Google Ads guarantee leads?",
@@ -183,7 +184,8 @@ export const googleAdsCostCanadaPost = {
     sources.marketMarketingFlow,
     sources.localiqBenchmarks,
   ],
-  // Google Ads management is priced on request: never add a figure for it here.
+  // MSPixelPulse Google Ads prices live in src/data/marketingPricing.js and on the
+  // service page; link to them rather than typing a figure here.
   relatedService: { to: "/services/google-ads-management" },
   related: [
     "how-google-ads-works-local-business",

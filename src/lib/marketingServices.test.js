@@ -269,3 +269,29 @@ test("bundle copy keeps Digital Launch one-time and describes work, not results"
   assert.equal(getGrowthPackage("digital-launch").oneTime, true);
   assert.equal(Boolean(getGrowthPackage("business-growth").oneTime), false);
 });
+
+// Google Ads, social media and the bundles have published prices since
+// 13 Dec 2026, so neither their pages nor anything that describes them may
+// still say they are priced on request.
+test("nothing describes a service with published prices as priced on request", async () => {
+  const { readFileSync } = await import("node:fs");
+  const read = (file) => readFileSync(new URL(file, import.meta.url), "utf8");
+  const pricedOnRequest = /pric(?:ed|ing) (?:is )?(?:available )?on request/i;
+  for (const service of published) {
+    assert.doesNotMatch(text(service), /on request/i, `${service.slug} has published prices but says "on request"`);
+  }
+  const publishedNames = /Google Ads|social media|Complete Digital Partnership|Business Growth|Digital Launch|bundle/i;
+  for (const service of servicePages.filter((item) => !item.pricing?.onRequest)) {
+    for (const sentence of text(service).split(/(?<=[.!?])\s+|","/)) {
+      if (publishedNames.test(sentence)) assert.doesNotMatch(sentence, pricedOnRequest, `${service.slug}: ${sentence}`);
+    }
+  }
+  // The package section lead on the service page and in its prerendered snapshot.
+  for (const file of ["../pages/ServiceDetail.jsx", "../../scripts/seo-hardening.mjs"]) {
+    const source = read(file);
+    assert.doesNotMatch(source, /Pricing is on request: your written proposal/, `${file} still says the packages are priced on request`);
+    assert.doesNotMatch(source, /Google Ads and social media management \(priced on request\)/, `${file} still says marketing is priced on request`);
+  }
+  const { googleAdsCostCanadaPost } = await import("../data/blogArticles/googleAdsCostCanada.js");
+  assert.doesNotMatch(JSON.stringify(googleAdsCostCanadaPost.faq), pricedOnRequest);
+});

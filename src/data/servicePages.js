@@ -846,7 +846,7 @@ export const servicePages = [
     catalogueDescription: "Content updates, WordPress updates, speed fixes, and health checks billed only for the time you approve.",
     tags: ["Pay for approved time", "WordPress updates", "Speed fixes"],
     keywords: ["website support and maintenance", "website maintenance Mississauga", "website maintenance cost", "WordPress maintenance", "speed optimization", "backups"],
-    lastModified: "2026-12-13",
+    lastModified: "2026-12-15",
     primaryIntent: "website maintenance Toronto",
     seoTitle: "Website Maintenance & Support Toronto & GTA | MSPixelPulse",
     metaDescription:
@@ -925,7 +925,7 @@ export const servicePages = [
       },
       {
         heading: "Hourly support or an ongoing plan",
-        body: "Most small business sites are well served by paying for approved hours as needs come up. If you want scheduled checks, or maintenance together with SEO, ads and social media under one monthly scope, the Complete Digital Partnership bundle covers that and is priced on request after a free consultation.",
+        body: "Most small business sites are well served by paying for approved hours as needs come up. If you want scheduled checks, or maintenance together with SEO, ads and social media under one monthly scope, the Complete Digital Partnership bundle covers that, with a published monthly fee on the bundles page.",
         links: [
           { to: "/pricing", label: "Maintenance on the pricing page" },
           { to: "/services/digital-growth-bundles", label: "Website and digital marketing bundles" },
@@ -2475,7 +2475,7 @@ export const servicePages = [
     catalogueDescription: "Three packages, Digital Launch, Business Growth and Complete Digital Partnership, that combine your website and marketing under one written plan.",
     tags: ["Three packages", "One proposal", "One point of contact"],
     keywords: ["digital marketing packages", "website and marketing bundle", "small business marketing", "Google Ads", "social media"],
-    lastModified: "2026-12-13",
+    lastModified: "2026-12-15",
     primaryIntent: "website and digital marketing bundles",
     seoTitle: "Website and Digital Marketing Bundles | MSPixelPulse",
     metaDescription:

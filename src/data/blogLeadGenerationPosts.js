@@ -193,17 +193,122 @@ const localSeoPosts = [
     category: "Google Business Profile",
     pillar: "Local SEO",
     tags: ["Google Business Profile", "Local SEO", "Service business"],
-    readingTime: "7 min read",
-    excerpt: "Choose a specific primary category, add only relevant secondary categories, and keep services and website content aligned with the real business.",
+    readingTime: "6 min read",
+    excerpt: "What Google's rules say about categories, how to pick a primary and secondary category for common small-business types, what changes for service-area businesses, and how to match each category to a page on your website.",
     seoTitle: "Google Business Profile Categories for Service Businesses",
-    metaDescription: "Choose Google Business Profile categories using accurate primary and secondary options, service alignment, website content, and review checks.",
-    openingHeading: "Categories should describe the real business, not every keyword",
-    challenge: "A category helps Google and customers understand the core business. Selecting unrelated options to chase more searches can create an inaccurate profile, confuse visitors, and increase policy risk. The primary category should represent the main real-world service, while secondary categories should cover genuine additional work.",
-    priorities: ["Start with the service that best represents the primary revenue and customer need.", "Use the fewest secondary categories required to describe genuine additional services.", "Align profile services, website pages, photos, and contact paths with those categories.", "Review category availability after meaningful business changes without making constant speculative edits."],
-    steps: [{ title: "Inventory the offer", body: "List active services, how customers describe them, and which service is truly central." }, { title: "Compare accurate options", body: "Review available categories and choose the closest real-world match rather than a broad marketing term." }, { title: "Check the full profile", body: "Confirm descriptions, service lists, photos, hours, links, and website pages support the selection." }],
-    measurement: "Track profile discovery, calls, website visits, and qualified inquiries by service. Category edits can affect visibility, but local results also depend on relevance, distance, and prominence, so avoid attributing every change to one field.",
-    nextStep: "Make the linked website continue the same service promise with a focused page, genuine service-area context, and a clear request path.",
-    resourceKeys: ["businessProfile", "localRanking", "searchConsole"],
+    metaDescription: "Choose Google Business Profile categories for a service-area business: primary vs secondary, hiding the address, and matching each category to a page.",
+    resourceKeys: ["businessProfile", "localRanking"],
+    updatedAt: "2026-12-15",
+    extraResources: [sources.gbpPerformance, sources.gbpEligibility, sources.gbpServiceAreas],
+    relatedService: { to: "/services/website-seo" },
+    sections: [
+      {
+        heading: "What Google's rules say about categories",
+        blocks: [
+          "Your categories tell Google, and the people searching, what kind of business you are. Google's guidelines for representing a business are short on this point, and worth reading in full. In summary:",
+          ul([
+            "**Use as few as possible.** Google: “Choose the fewest number of categories it takes to describe your overall core business.”",
+            "**Describe what the business is, not what it has.** Google suggests categories that complete the sentence “This business IS a”, not “this business HAS a”.",
+            "**Be specific.** Choose the most specific category that fits. Google says that when you pick a specific category it “implicitly includes more general categories”, so you can skip broader ones.",
+            "**No keywords or attributes.** Categories must not be used “solely as keywords or to describe attributes of your business”.",
+            "**Only your own business.** Do not add categories for a business that operates inside yours, or one you operate inside.",
+          ]),
+          "One more line from the same page matters for your website: Google “can also detect category information from your website and from mentions about your business throughout the web.” Your categories and your pages should tell the same story.",
+        ],
+      },
+      {
+        heading: "Primary or secondary? A decision table by business type",
+        blocks: [
+          "The primary category should describe the business a customer would say you are. Secondary categories are only for genuine, separate lines of business. The table below covers the business types we most often prepare demos for. It describes the kind of category to look for; the exact names are in the category picker inside your profile, so confirm them there.",
+          table({
+            caption: "Choosing categories by business type",
+            columns: ["Business type", "Primary should describe", "Add a secondary only if", "Watch out for"],
+            rows: [
+              ["Restaurant or café", "What the place is, as specifically as the list allows, such as its cuisine or format", "You run a genuine second line, such as catering, with its own staff and bookings", "Google's own example: a pizza business with no dine-in uses delivery and takeout categories, not a restaurant one"],
+              ["Salon, spa or wellness", "The service most clients come for, such as hair, nails or spa treatments", "Another service is booked on its own, not just added on", "Products you retail are not a reason to add a store category"],
+              ["School or education centre", "The type of school or centre", "You also run a separately offered programme customers search for", "A tutoring service that rents a room inside another organization uses only its own categories"],
+              ["Wedding or events", "Whether you are a venue, a planner or a supplier", "You genuinely do both, for example plan events and own the venue", "A planner who travels to venues is a service-area business; a venue is not"],
+              ["Real estate", "The agency, brokerage or agent", "Rarely needed", "Individual properties for sale or rent are not eligible; sales and leasing offices are"],
+              ["Construction or home services", "The trade that defines you", "You are licensed and staffed for a second trade", "Most are service-area businesses, so the address is hidden (below)"],
+              ["Health or dental clinic", "The type of clinic", "A distinct specialty is practised on site by your own practitioners", "Do not add categories for specialties you refer elsewhere"],
+              ["Retail or e-commerce", "The type of shop", "You run a second kind of shop on the same premises", "Online-only stores are not eligible: Google says profiles are not for online-only businesses"],
+            ],
+            note: "Examples are general guidance, not category names. Google may add, rename or remove categories at any time.",
+          }),
+        ],
+      },
+      {
+        heading: "Service-area businesses: hide the address, list the areas",
+        blocks: [
+          "Many small businesses travel to their customers: trades, cleaners, mobile groomers, event planners. Google has specific rules for them, and they affect categories because the profile must describe the business as customers meet it.",
+          ul([
+            "**Eligibility depends on meeting customers.** Google's eligibility guidelines say a business “must make in-person contact with customers during its stated hours”. Online-only businesses are not eligible, with or without a hidden address.",
+            "**One profile for the whole area.** A business without a storefront that travels to customers is allowed one service-area profile.",
+            "**Hide the address if customers do not visit it.** Google's example is a plumber working from home: “clear the address from your Business Profile.”",
+            "**List areas by name.** You can set up to 20 service areas by city, postal code or similar, not as a radius, and the whole area “shouldn't be more than about 2 hours of driving time” from your base.",
+          ]),
+          "List the same areas on your website, in the same words. The [local SEO audit for GTA small businesses](/blog/local-seo-audit-gta-small-business) includes a short table of service-area checks for the profile and the site.",
+        ],
+      },
+      {
+        heading: "Match each category to a page on your website",
+        blocks: [
+          "A category earns its place when a customer who finds you through it lands on a page that confirms they are in the right place. The simplest rule is one category, one page.",
+          table({
+            caption: "Category-to-page alignment, using a fictional home-services business",
+            columns: ["Category (the kind)", "Website page", "What the page must confirm"],
+            rows: [
+              ["Primary: the main trade, such as plumbing", "The plumbing service page, linked from the profile's website field", "The service, the areas served, how to book, and real work examples"],
+              ["Secondary: a genuine second trade, such as drain cleaning", "A drain cleaning page, or a clear section of the main page", "That this is a regular service, not a one-off, with its own process"],
+              ["No category: emergency call-outs", "A section on the main service page", "Hours and response times you can actually keep"],
+            ],
+            note: "Illustrative example. A feature such as emergency service is usually an attribute or a service listing, not a category.",
+          }),
+          "We use the same discipline on our own service pages. Each one is assigned a single primary search intent, such as “website SEO Toronto”, and no other service page targets it. Applied to your profile, that means no two categories should point to the same thin page, and no category should point to a page that does not mention it.",
+          "To see whether profile visitors go on to contact you, tag the profile's website link. The method is in [connecting Google Business Profile traffic to better website leads](/blog/google-business-profile-website-leads).",
+        ],
+      },
+      {
+        heading: "Log the change, then measure for four to eight weeks",
+        blocks: [
+          steps([
+            { title: "Record the change", body: "Write down the date, the old and new categories, and why. Keep the note with your other profile records." },
+            {
+              title: "Change one thing at a time",
+              body: "If you also change the description, photos and website link in the same week, you will not know which change mattered.",
+            },
+            {
+              title: "Compare like with like",
+              body: "In the profile's performance view, compare calls, website clicks and direction requests for the four to eight weeks after the change with the same length of time before. Google notes that profile performance data includes views and actions from both organic results and Google Ads, so account for any ads you ran.",
+            },
+            {
+              title: "Decide, then leave it alone",
+              body: "Local results depend on relevance, distance and how well-known a business is, so one field rarely explains everything. Keep a change that made sense for the business even if the numbers barely moved.",
+            },
+          ]),
+        ],
+      },
+      {
+        heading: "Common mistakes",
+        blocks: [
+          checklist([
+            "Choosing a category because it contains a keyword or a city name. Categories describe the type of business, not where it is.",
+            "Switching categories every few weeks to test them. Frequent changes make results impossible to read.",
+            "Adding categories for work you rarely do or do not do at all.",
+            "Adding a category for a business that operates inside yours, or the one you operate inside.",
+            "Pointing every category at the home page, so no page confirms the service the customer searched for.",
+            "Keeping a street address on the profile when customers never visit it.",
+          ]),
+        ],
+      },
+      {
+        heading: "Next steps",
+        blocks: [
+          "Open your profile, list your current categories, and test each against the “This business IS a” sentence and the one-category, one-page rule. Then check that your profile, website and directory listings agree, using the [local citation and NAP cleanup checklist](/blog/local-citation-nap-cleanup-checklist).",
+          "MSPixelPulse advises on categories and service areas and builds the pages they link to; the profile itself stays in your own account. See [website SEO](/services/website-seo), or [request a free website demo](/free-website-demo?ref=blog:google-business-profile-categories-service-business) to see a service page built around your main category.",
+        ],
+      },
+    ],
   },
   {
     slug: "service-area-pages-without-doorway-content",
@@ -211,7 +316,7 @@ const localSeoPosts = [
     category: "Local Content",
     pillar: "Local SEO",
     tags: ["Service areas", "Local content", "SEO"],
-    readingTime: "8 min read",
+    readingTime: "3 min read",
     excerpt: "Create a location page only when local conditions, proof, logistics, availability, or customer questions make the page genuinely distinct.",
     seoTitle: "Service-Area Pages Without Doorway Content | Local SEO",
     metaDescription: "Plan useful service-area pages with distinct local logistics, proof, questions, internal links, and honest coverage instead of doorway pages.",
@@ -222,7 +327,7 @@ const localSeoPosts = [
     measurement: "Review whether each page earns relevant impressions, engaged visits, and qualified inquiries. Consolidate pages that overlap heavily or receive no distinct customer use instead of keeping them for URL count alone.",
     nextStep: "Connect every legitimate service-area page to the matching service, project evidence, and contact flow so visitors can act without returning to the home page.",
     resourceKeys: ["helpfulContent", "seoStarter", "businessProfile"],
-    updatedAt: "2026-12-13",
+    updatedAt: "2026-12-15",
     extraSections: [
       {
         heading: "Our own example: one hub instead of a page per city",
@@ -235,6 +340,30 @@ const localSeoPosts = [
             "It links to the full service pages instead of repeating them, and labels every project example honestly.",
           ]),
           "Toronto and Mississauga are covered on the service pages themselves, such as [website maintenance and support](/services/website-maintenance), rather than on thin city copies. If a second city ever earns its own page, it will be because it has different questions to answer, not because it is another name on a list.",
+        ],
+      },
+      {
+        heading: "Service page, location page or combined page?",
+        blocks: [
+          "A service page explains what you do. A location page explains where and how that changes. A combined page, such as a service plus a city, is justified only when both the search and the content are genuinely specific to that place. Start from the situation, not the keyword list:",
+          table({
+            caption: "Which page type fits the situation",
+            columns: ["Situation", "Best page type", "Why"],
+            rows: [
+              ["One service, many nearby towns, delivered the same way", "One service page with a clear service-area section", "Separate town pages would repeat the same content with a different name"],
+              ["Logistics, pricing or regulations differ by area", "A location page, or a section on the service page, for each area that genuinely differs", "The differences are real information a customer in that area needs"],
+              ["Several physical locations customers visit", "One page per location, linked from the services", "Each has its own address, hours, staff and directions"],
+              ["A service offered only in some areas", "The service page, stating plainly where it is offered", "Customers outside the area learn it straight away"],
+            ],
+          }),
+          checklist([
+            "**Local proof:** work done in that area, shown with permission.",
+            "**Logistics:** travel time, scheduling or delivery that differs from elsewhere.",
+            "**Scope:** services that are, or are not, offered there.",
+            "**Availability:** different lead times, seasons or capacity.",
+            "**Questions:** things customers there ask that others do not, such as a local permit rule.",
+          ], "Score the distinct value: a location URL needs real answers to several of these"),
+          "If a combined page scores on one point or none, it is probably a doorway. Merge it into the stronger service page, carry over anything genuinely local, and redirect the old address with a 301 so visitors and links are not lost. The [content cluster guide](/blog/content-clusters-local-service-website) shows how we decide what to merge. Businesses with several real premises have different needs, covered in [multi-location local SEO website architecture](/blog/multi-location-local-seo-website-architecture).",
         ],
       },
     ],
@@ -338,7 +467,7 @@ const localSeoPosts = [
     category: "Local Accuracy",
     pillar: "Local SEO",
     tags: ["Local citations", "NAP consistency", "Business listings"],
-    readingTime: "7 min read",
+    readingTime: "3 min read",
     excerpt: "Prioritize accurate business facts on profiles and trusted directories, remove duplicates, document ownership, and stop chasing low-value listing volume.",
     seoTitle: "Local Citation and NAP Cleanup Checklist",
     metaDescription: "Clean up business name, address, phone, hours, URLs, duplicate listings, ownership, and tracking across Google Business Profile and trusted directories.",
@@ -349,6 +478,44 @@ const localSeoPosts = [
     measurement: "Track corrected listings, duplicate resolution, wrong-number calls, direction errors, and profile actions. Avoid presenting citation quantity as a guaranteed ranking lever.",
     nextStep: "Place the same approved facts in the website footer, contact page, location pages, and structured data wherever they are genuinely relevant.",
     resourceKeys: ["businessProfile", "localRanking", "localBusinessSchema"],
+    updatedAt: "2026-12-15",
+    extraResources: [],
+    extraSections: [
+      {
+        heading: "Your website is the source record: visible facts, structured data and profiles must match",
+        blocks: [
+          "Directories, maps and AI tools pick up business details from many places. Your website is the one source you fully control, so make it the reference. Before cleaning up listings, write down the record everything else should match, in one document that one person owns:",
+          ul([
+            "**Name:** the public name exactly as customers see it on your signage and invoices, plus any former names to search for.",
+            "**Location or service area:** the address customers visit, or, for a business that travels, the list of areas served, in the same words everywhere.",
+            "**Contact routes:** the main phone number, email and website address, with tracking numbers recorded separately so they are never mistaken for the main one.",
+            "**Hours:** regular hours, how holidays are handled, and who updates them.",
+            "**Descriptions:** one short and one long description of what the business does, reused rather than rewritten for each site.",
+          ]),
+          "Then audit the public surfaces in order of how many people see them: the website footer and contact page, the structured data in your pages, your Business Profile and social profiles, then directories. When something changes, update in that same order, website first, and note the date in a change log so stale copies are easy to find later.",
+          h3("A worked example: how this site keeps one record"),
+          "MSPixelPulse is an online-first agency, and its own site is set up so that facts cannot quietly diverge:",
+          ul([
+            "**One service-area line.** The area served is written once in the site's settings and the footer, About page and prerendered pages all read it from there. Changing it once changes it everywhere.",
+            "**One organisation identity.** The structured data on every page refers to a single organisation ID, and the public llms-full.txt file names the same ID, so search engines see one business, not several.",
+            "**No street address, enforced by a test.** The business publishes no street address because customers do not visit an office. A code comment records that decision, and an automated test fails if an address appears in the site's data or structured data.",
+          ]),
+          "One lesson from doing this: the structured data lists the cities served as a separate list from the visible service-area sentence. Both live in the code, so both go in the change log. A record is only as good as the list of places it is copied to.",
+          table({
+            caption: "Where each fact lives and who fixes it",
+            columns: ["Surface", "Fact to check", "Where to fix", "Owner"],
+            rows: [
+              ["Website footer and contact page", "Name, phone, email, service area or address, hours", "Site settings or theme options", "Website owner"],
+              ["Structured data", "Name, URL, phone, area served; no address unless customers visit", "Site code or SEO plugin", "Developer"],
+              ["Google Business Profile", "Name, category, phone, website link, hours, service areas", "The profile dashboard", "Business owner"],
+              ["Social profiles", "Name, website link, short description", "Each platform's settings", "Whoever manages social media"],
+              ["Directories and associations", "Name, phone, website, area", "Each listing's claim or edit form", "Business owner, from the change log"],
+            ],
+          }),
+          "For the markup itself, see the [local business schema markup guide](/blog/local-business-schema-markup-guide). Consistent facts also help AI-assisted search features describe you correctly, as explained in [AI search optimization for small businesses](/blog/ai-search-optimization-small-business-canada).",
+        ],
+      },
+    ],
   },
   {
     slug: "local-keyword-research-customer-questions",
@@ -356,17 +523,147 @@ const localSeoPosts = [
     category: "Keyword Research",
     pillar: "Local SEO",
     tags: ["Keyword research", "Customer questions", "Local SEO"],
-    readingTime: "7 min read",
-    excerpt: "Use calls, forms, Search Console, profile insights, and service conversations to map phrases to genuine pages instead of collecting disconnected keyword lists.",
-    seoTitle: "Local Keyword Research Using Customer Questions",
-    metaDescription: "Build local keyword research from customer calls, forms, Search Console, profile insights, service language, intent groups, and useful page mapping.",
-    openingHeading: "Start with language customers already use",
-    challenge: "Keyword tools can estimate demand, but they do not know which questions produce a good-fit customer or which terminology the business can answer with real expertise. First-party conversations reveal intent, confusion, objections, and local context that generic lists miss.",
-    priorities: ["Collect recurring questions from sales, service, calls, email, and forms.", "Group phrases by customer problem, service, location need, and decision stage.", "Map each group to an existing useful page before proposing a new URL.", "Keep claims and location coverage aligned with real operations."],
-    steps: [{ title: "Capture evidence", body: "Create a shared log of exact customer phrasing without storing unnecessary personal details." }, { title: "Cluster by intent", body: "Separate discovery, comparison, eligibility, price, process, and urgent-action questions." }, { title: "Improve the best page", body: "Strengthen headings, examples, FAQs, links, and calls to action around one defined intent." }],
-    measurement: "Review query relevance, landing-page engagement, sales-question quality, and completed customer actions. A phrase with lower volume may be more valuable when it consistently produces qualified conversations.",
-    nextStep: "Use the research to improve service and FAQ content first, then create a new guide only when the customer has a distinct unanswered job.",
-    resourceKeys: ["searchConsole", "helpfulContent", "seoStarter"],
+    readingTime: "6 min read",
+    excerpt: "Start from the questions customers already ask, test the wording with autocomplete, give each intent one page, then use Search Console to find what is missing. A worked mapping with templates you can copy.",
+    seoTitle: "Local Keyword Research: Customer Questions + Search Console",
+    metaDescription: "A worked method for local keyword research: log real customer questions, test autocomplete, give each intent one page, and find gaps in Search Console.",
+    resourceKeys: ["searchConsole", "helpfulContent"],
+    updatedAt: "2026-12-15",
+    extraResources: [sources.searchConsolePerformance, sources.gscRegexFilter, sources.gscDiscrepancies, sources.searchConsoleIndexing],
+    relatedService: { to: "/services/website-seo" },
+    sections: [
+      {
+        heading: "Start with a question log, not a keyword tool",
+        blocks: [
+          "Keyword tools estimate how many people search a phrase. They cannot tell you which phrases come from people who become good customers. Your phone calls, emails and contact forms can. Before opening any tool, keep a simple log for a month.",
+          table({
+            caption: "Question log template, with example rows for a fictional renovation company",
+            columns: ["Source", "Exact phrase", "Stage", "Service", "Target page"],
+            rows: [
+              ["Phone call", "“Do you need a permit to finish a basement in Brampton?”", "Early research", "Basement finishing", "Basement finishing service page (add a permits section)"],
+              ["Contact form", "“Rough cost for a 600 sq ft basement?”", "Comparing", "Basement finishing", "Pricing or cost guide"],
+              ["Sales email", "“Can you work around a tenant upstairs?”", "Ready to book", "Basement finishing", "Service page FAQ"],
+              ["Search Console query", "basement apartment requirements ontario", "Early research", "Legal basement units", "New guide, if no page answers it"],
+              ["Google autocomplete", "basement finishing cost per square foot", "Comparing", "Basement finishing", "Pricing or cost guide"],
+            ],
+            note: "The business and phrases are invented to show the format. Log the words, not the person: no names, emails or phone numbers.",
+          }),
+          "Record the phrase exactly as the customer said it. “Finish a basement” and “basement renovation” may need the same page, but the customer's wording is what belongs in your headings and questions.",
+        ],
+      },
+      {
+        heading: "Test the wording with autocomplete",
+        blocks: [
+          "Google's autocomplete suggestions show which variants of a phrase people type. They are not search volumes, but they are free and they reveal modifiers you would not think of. A simple pattern works: **service + city + modifier**.",
+          ul([
+            "Seed: the service in the customer's words, such as “basement finishing”.",
+            "City: only places you really serve, such as “basement finishing brampton”.",
+            "Modifiers that reveal intent: “…cost”, “…checklist”, “…requirements”, “…permit”, “…vs”.",
+          ]),
+          "When we researched our own services in December 2026 with Canadian English settings, a compliance query, “aoda website compliance”, returned several variants, including checker, checklist and requirements. Some exact local phrases returned no suggestions at all. No suggestions does not mean no customers. It means you rely on your question log for that phrase rather than on a tool.",
+        ],
+      },
+      {
+        heading: "One intent, one page",
+        blocks: [
+          "Each group of questions with the same intent needs one page that owns it. On this site, every service page declares a single primary search intent in its data, and our release check fails if two service pages share one:",
+          table({
+            caption: "How three service pages on this site divide the work",
+            columns: ["Page", "Primary intent it owns", "What it leaves to other pages"],
+            rows: [
+              ["[Website accessibility](/services/website-accessibility)", "AODA website compliance Ontario", "Design how-tos, which live in accessibility guides that link back to it"],
+              ["[E-commerce development](/services/ecommerce-development)", "ecommerce website development Toronto", "Platform comparisons, which live in a separate platform guide"],
+              ["[Website SEO](/services/website-seo)", "website SEO Toronto", "Methods like this one, which live on the blog"],
+            ],
+          }),
+          "Location works the same way. Rather than a page for every city, the site has one hub for Brampton, where search demand was clearly highest. The reasoning is in [service-area pages without doorway content](/blog/service-area-pages-without-doorway-content).",
+        ],
+      },
+      {
+        heading: "Find the gaps in Search Console",
+        blocks: [
+          "Search Console shows the searches where your pages already appear. That makes it the best place to find gaps: questions Google already connects with your site that no page answers well.",
+          steps([
+            {
+              title: "Filter a query group",
+              body: "Open Performance > Search results, choose the last three months, and on the Queries tab add a Query filter set to Custom (regex). A pattern such as (cost|price|how much) gathers every price question. Google's filters use RE2 syntax, match anywhere in the query, and ignore capital letters by default.",
+            },
+            {
+              title: "Switch to the Pages tab",
+              body: "Keep the filter on. You now see which URLs Google shows for that group. If a blog post appears for a buying question, the service page may be missing an answer or a link.",
+            },
+            {
+              title: "Read the landing page against the queries",
+              body: "Does the page answer what the queries ask, in their words? If the queries ask about cost and the page has no price information, that is the gap.",
+            },
+            {
+              title: "Read position with impressions",
+              body: "Average position is the average of your topmost result. Plenty of impressions at a position around 8 to 20 means you are close, and a clearer title or section may help. A position past 50 with few impressions means the page is not really competing yet.",
+            },
+            {
+              title: "Look for two pages sharing one group",
+              body: "Filter to a single query and check the Pages tab. If two of your URLs take turns, they compete with each other. That is cannibalisation, and the usual fix is to merge them.",
+            },
+          ]),
+          callout("Two caveats before you trust the totals", "To protect privacy, Search Console leaves rare (anonymized) queries out of the query table, although they still count in the chart totals until you apply a query filter. So filtered totals may not add up to the unfiltered ones, and a small business may see only part of its long-tail searches."),
+          "Also check **Indexing > Pages**. “Discovered – currently not indexed” means Google found the URL but has not crawled it yet. “Crawled – currently not indexed” means it crawled the page and chose not to index it, which Google says is common and not necessarily a problem. Either way, a page in those states cannot fill a gap. Improving or merging it is often a better next step than adding another URL.",
+        ],
+      },
+      {
+        heading: "Improve, merge or create: choose the smallest fix",
+        blocks: [
+          table({
+            caption: "What the evidence shows, and the smallest change that addresses it",
+            columns: ["What you see", "Smallest fix", "Why"],
+            rows: [
+              ["The right page appears but few people click", "Rewrite the title and description in the searchers' words", "The page may already answer the question; the result does not say so"],
+              ["The right page appears but skips one sub-question", "Add a section with a clear heading", "One page answering the whole intent beats two half-answers"],
+              ["A guide appears for a buying search", "Add a descriptive link from the guide to the service page", "Helps people and search engines find the page that owns the intent"],
+              ["Two of your pages share one query group", "Merge them into the stronger page and 301 the other", "Removes the competition and combines what each page did well"],
+              ["A repeated question has no page and fits a service you sell", "Create one new page and link it from the service page", "A genuine gap that a section elsewhere would bury"],
+              ["Queries for a city or service you do not offer", "Do nothing", "Impressions you cannot serve are not demand"],
+            ],
+          }),
+        ],
+      },
+      {
+        heading: "Our own decisions, December 2026",
+        blocks: [
+          "We applied this method to our own site. Three decisions came out of it:",
+          ul([
+            "**We strengthened a page instead of writing a new one.** Research on WordPress searches showed interest in Elementor support, so it became part of the [WordPress development](/services/wordpress-development) page, not a separate page or post.",
+            "**We merged thin guides that overlapped.** Where two short guides answered the same question, the weaker one was folded into the stronger and redirected with a 301. The full list, and the pairs we deliberately kept, are in the [content cluster guide](/blog/content-clusters-local-service-website).",
+            "**We kept one location hub,** for Brampton, rather than cloning it for each GTA city.",
+          ]),
+        ],
+      },
+      {
+        heading: "A backlog sheet you can copy",
+        blocks: [
+          "Keep every idea in one sheet so decisions are based on evidence, not on whoever asked last.",
+          table({
+            caption: "Content backlog columns",
+            columns: ["Column", "What goes in it", "Example"],
+            rows: [
+              ["Query group", "The intent in plain words, plus the regex you used", "Basement costs: (cost|price|how much)"],
+              ["Evidence", "Where the demand showed up", "4 calls this month; Search Console impressions on the pricing page"],
+              ["Target page", "The one URL that should own it", "/basement-finishing"],
+              ["Smallest fix", "Title, section, link, merge or new page", "Add a cost-factors section"],
+              ["Owner and review date", "Who does it and when to look again", "Owner, first Monday of next month"],
+              ["Outcome", "What happened, including “no change”", "Impressions up; no new enquiries yet"],
+            ],
+            note: "Example values are invented. Review the sheet monthly; close rows that made no difference rather than repeating them.",
+          }),
+        ],
+      },
+      {
+        heading: "Next steps",
+        blocks: [
+          "Start the question log this week, and run the Search Console filter for your most valuable service. For the monthly reporting routine, see [how to measure website and ad performance](/blog/measure-website-and-ad-performance). For a broader check of profile, pages and tracking, use the [local SEO audit for GTA small businesses](/blog/local-seo-audit-gta-small-business).",
+          "If you would like help mapping queries to pages, that is part of our [website SEO](/services/website-seo) work. If the site itself needs replacing, you can [request a free website demo](/free-website-demo?ref=blog:local-keyword-research-customer-questions).",
+        ],
+      },
+    ],
   },
 ];
 
@@ -792,17 +1089,124 @@ const aiSearchPosts = [
     category: "Content Architecture",
     pillar: "AI & Search",
     tags: ["Content clusters", "Service pages", "Local SEO"],
-    readingTime: "8 min read",
-    excerpt: "Use a primary service page supported by focused process, comparison, cost, maintenance, and FAQ guides instead of unrelated high-volume publishing.",
-    seoTitle: "Content Clusters for Local Service Websites",
-    metaDescription: "Build a local service website content cluster with a primary service page, supporting process, comparison, cost, FAQ, proof, maintenance, and internal links.",
-    openingHeading: "A cluster should support a service, not just a keyword",
-    challenge: "Topical coverage is useful when it helps a customer move from problem recognition to a confident next step. Publishing loosely related articles because they share a phrase can dilute the site's purpose and create maintenance work without strengthening the service journey.",
-    priorities: ["Start with a complete primary service page.", "Add supporting pages only for distinct questions customers repeatedly ask.", "Link from guides back to the relevant service, proof, and contact path.", "Review overlap and consolidate pages that compete for the same intent."],
-    steps: [{ title: "Select one service", body: "Choose a priority offer with clear audience, delivery, proof, and business capacity." }, { title: "Map six decision questions", body: "Cover fit, process, comparison, price factors, risk, and preparation with the best page type." }, { title: "Create an editorial loop", body: "Use Search Console and real inquiries to refresh, combine, or add content." }],
-    measurement: "Track relevant queries, service-page entrances, internal link use, assisted inquiries, sales questions, and content maintenance effort. A cluster is successful when it improves understanding and fit.",
-    nextStep: "Add topic navigation or related reading where it helps people discover the next answer, while preserving a simple site-wide information architecture.",
+    readingTime: "6 min read",
+    excerpt: "How to plan a content cluster around one service: the page that owns the buying intent, the guides that answer the questions before it, honest comparison pages, project evidence, and when to merge pages. A worked example from our own site.",
+    seoTitle: "Content Clusters for Local Service Websites: Worked Example",
+    metaDescription: "Plan a content cluster for a local service website: one service page, supporting guides, project proof and one action, with a worked example from our site.",
     resourceKeys: ["helpfulContent", "aiFeatures", "searchConsole"],
+    updatedAt: "2026-12-15",
+    extraResources: [],
+    relatedService: { to: "/services/website-seo" },
+    sections: [
+      {
+        heading: "What a cluster is for",
+        blocks: [
+          "A content cluster is a small set of pages built around one service a business actually sells. The service page answers “can you do this for me, and how?”. The guides answer the questions people ask before they are ready to ask that. Project pages show the work has been done before, and every page leads to the same next step.",
+          "A cluster is not a pile of posts that share a keyword. If a guide would not help someone decide about the service, it does not belong in the cluster, however much it is searched.",
+          "Keep it small. On this site, each service page lists between two and five supporting guides. A short list forces a choice about which guides really help the decision, and every guide on it has to be kept accurate, so each one is a maintenance commitment as well as a page.",
+        ],
+      },
+      {
+        heading: "Anatomy of a cluster, from our own site",
+        blocks: [
+          "Here is the accessibility cluster on this site, built from the same data that renders the pages:",
+          table({
+            caption: "The website accessibility cluster, layer by layer",
+            columns: ["Layer", "Its job", "On this site"],
+            rows: [
+              ["Service page", "Owns the buying intent and states scope and price terms", "[Website accessibility](/services/website-accessibility), whose primary intent is “AODA website compliance Ontario”"],
+              ["Supporting guides", "Answer the questions before the decision", "[Accessible website design for Ontario businesses](/blog/accessible-website-design-ontario-businesses), [an AODA and WCAG procurement checklist](/blog/aoda-wcag-website-procurement-checklist) and [accessible FAQ sections](/blog/faq-section-conversion-accessibility), listed on the service page"],
+              ["Project evidence", "Shows the work, honestly labelled", "Unity & Hope Home Care and Nexus Education Private School (live website work), and Serenity Home Care (agency demo)"],
+              ["One action", "The same next step from every page", "A free website demo, or a contact form that preselects the service"],
+            ],
+          }),
+          "The blog index applies the same idea for readers. Its topic groups (schools, small businesses, custom systems) each name the reader they serve, one featured guide to start with, and the service pages that own the commercial intent. A visitor who starts with a guide is never more than one link from the service.",
+        ],
+      },
+      {
+        heading: "The questions every buyer asks, mapped to page types",
+        blocks: [
+          "Most purchase decisions run through the same questions. Decide which page answers each one before writing anything new.",
+          table({
+            caption: "Decision questions and where each belongs",
+            columns: ["Question", "Example, accessibility cluster", "Best page type"],
+            rows: [
+              ["Fit: is this for me?", "Does AODA apply to my organization?", "Service page, with a short guide linked for detail"],
+              ["Options: what are my choices?", "Audit only, remediation, or a rebuild?", "Comparison section or guide"],
+              ["Process: what happens?", "What does an accessibility review involve?", "Service page"],
+              ["Evidence: have you done it?", "Which sites have you worked on?", "Project pages, linked from the service page"],
+              ["Risk: what can go wrong?", "Will an overlay plugin make us compliant?", "Guide or FAQ"],
+              ["Cost: what will it cost?", "What does the work cost, and what is extra?", "Pricing page or a cost section"],
+              ["Action: what do I do next?", "How do I start?", "One call to action, the same on every page"],
+            ],
+          }),
+          "If one page already answers a question well, link to it rather than writing another. That keeps the cluster small enough to maintain.",
+        ],
+      },
+      {
+        heading: "Comparison pages inside a cluster",
+        blocks: [
+          "The “options” question is often answered by a comparison: platform A or B, build or buy, ads or SEO. Comparisons are valuable and easy to get wrong, because they tempt the writer to crown the option they sell.",
+          checklist([
+            "Compare on criteria that change the outcome for the reader: cost over time, who can edit, ownership, maintenance, fit with existing tools.",
+            "Check provider facts such as prices, features and limits at the provider's own site, and say when you checked.",
+            "Disclose your role. If you sell one of the options, or both, say so.",
+            "Name no winner that wins in every case. Say which option suits which situation, including when it is not you.",
+            "Put a review date on the page and re-check it when you edit.",
+          ], "Rules for a comparison you can trust"),
+          "On this site, [WordPress vs React for a business website](/blog/wordpress-vs-react-business-website) has a section on when each makes sense. [Choosing an e-commerce platform in Canada](/blog/ecommerce-platform-choice-canada) compares by catalogue, payments, taxes and upkeep rather than by brand. [Google Ads vs SEO](/blog/google-ads-vs-seo-small-business) is written by an agency that offers both, so it explains when to start with each and lists questions to ask anyone selling either. [Moodle customization vs a custom learning platform](/blog/moodle-customization-vs-custom-learning-platform) describes the hybrid most organizations choose rather than naming a winner.",
+        ],
+      },
+      {
+        heading: "Merge or keep: our own consolidation",
+        blocks: [
+          "Clusters drift. Over time, short guides pile up that answer nearly the same question. In December 2026 we reviewed every guide on this blog and merged those that overlapped, keeping the URL that served readers better and sending the other there with a permanent (301) redirect.",
+          table({
+            caption: "Guides merged on this site, and pairs deliberately kept",
+            columns: ["Retired or kept", "Now", "Why"],
+            rows: [
+              ["SEO measurement with GA4 and Search Console; local SEO reporting", "Redirect to [measuring website and ad performance](/blog/measure-website-and-ad-performance)", "Three guides answered one question: is my marketing working?"],
+              ["Largest Contentful Paint and the hero image", "Redirect to the image optimization guide", "The hero image is one part of image optimization"],
+              ["Mobile call-to-action design", "Redirect to the mobile-friendly design guide", "A mobile button is one part of a mobile-friendly page"],
+              ["AI Overviews readiness audit; AI Mode query fan-out", "Redirect to [AI search optimization for small businesses](/blog/ai-search-optimization-small-business-canada)", "One reader question: what changes for my site in AI search?"],
+              ["AI-assisted content workflow", "Redirect to [original evidence and E-E-A-T](/blog/original-evidence-eeat-small-business-content)", "Drafting with AI is a part of proving first-hand evidence"],
+              ["Search Console content gap analysis", "Redirect to [local keyword research from customer questions](/blog/local-keyword-research-customer-questions)", "Finding gaps is the second half of keyword research"],
+              ["Comparison pages for AI search", "Merged into this guide", "Comparisons are one page type inside a cluster"],
+              ["Business entity consistency", "Redirect to [the local citation and NAP cleanup checklist](/blog/local-citation-nap-cleanup-checklist)", "Both are about keeping business facts identical everywhere"],
+              ["Location pages vs service pages", "Redirect to [service-area pages without doorway content](/blog/service-area-pages-without-doorway-content)", "Both decide when a place deserves its own page"],
+              ["Kept: the three Moodle guides", "Each stays, linked to the others", "Planning, setup for private schools, and customize-or-build win different searches"],
+              ["Kept: redesign checklist and SEO migration plan", "Both stay, linked to each other", "The whole project versus the search detail of one step"],
+            ],
+            note: "Every merged guide's useful points were carried into the guide it now redirects to.",
+          }),
+          "Merging is not deleting. Before redirecting a page, copy over anything unique it said, update every internal link that pointed to it, and remove it from the sitemap.",
+        ],
+      },
+      {
+        heading: "Keep the cluster healthy with Search Console",
+        blocks: [
+          steps([
+            { title: "Each quarter, list the cluster's pages", body: "Service page, guides and projects, with the query group each one owns." },
+            {
+              title: "Check what Google shows for each group",
+              body: "In Search Console, filter the query group and open the Pages tab. If two of your pages share it, merge or re-aim one. The method is in [local keyword research from customer questions](/blog/local-keyword-research-customer-questions).",
+            },
+            {
+              title: "Follow visitors to the service page",
+              body: "Check whether guide readers go on to the service page and get in touch. The setup is in [how to measure website and ad performance](/blog/measure-website-and-ad-performance).",
+            },
+            { title: "Update before you add", body: "Refresh facts, links and review dates on existing pages before writing a new one." },
+          ]),
+        ],
+      },
+      {
+        heading: "Next steps",
+        blocks: [
+          "Pick the one service that matters most to your business and fill in the decision-question table for it. Most owners find that two or three strong pages and a few links do more than ten new posts. For cities, the same discipline applies: see [service-area pages without doorway content](/blog/service-area-pages-without-doorway-content). For why connected pages matter in AI search, see [AI search optimization for small businesses](/blog/ai-search-optimization-small-business-canada).",
+          "Planning clusters and fixing overlaps is part of our [website SEO](/services/website-seo) work. If you would rather see a new structure first, [request a free website demo](/free-website-demo?ref=blog:content-clusters-local-service-website).",
+        ],
+      },
+    ],
   },
   {
     slug: "do-small-business-websites-need-llms-txt",
@@ -874,17 +1278,118 @@ const aiSearchPosts = [
     category: "Content Trust",
     pillar: "AI & Search",
     tags: ["E-E-A-T", "Original evidence", "Website content"],
-    readingTime: "8 min read",
-    excerpt: "Build trust with accurate authorship, first-hand process detail, real photos, clearly labelled work, source links, limitations, and maintained business facts.",
-    seoTitle: "Original Evidence and E-E-A-T for Business Content",
-    metaDescription: "Strengthen content with accurate authorship, first-hand process detail, real visuals, labelled work, primary sources, limits, and maintained facts.",
-    openingHeading: "Trust grows from evidence readers can understand",
-    challenge: "Expertise is not demonstrated by repeating the word expert. A service business can show knowledge through process decisions, real constraints, original visuals, maintained examples, accurate authorship, and honest explanations of what the guidance does not cover.",
-    priorities: ["Name the responsible author or editorial owner accurately.", "Add first-hand process details that come from real delivery experience.", "Use real work or clearly labelled demonstrations with permission.", "Cite primary sources for time-sensitive, technical, legal, safety, or platform facts."],
-    steps: [{ title: "Inventory available evidence", body: "Collect approved process notes, visuals, examples, tools, source links, and author information." }, { title: "Match evidence to claims", body: "Place support beside the service, result, recommendation, or limitation it explains." }, { title: "Review trust signals", body: "Remove unsupported superlatives, fabricated proof, stale biographies, and unclear demo labels." }],
-    measurement: "Review corrections, customer questions, assisted inquiries, source-link freshness, and whether readers understand who created the content and why. E-E-A-T is not a single score to optimize.",
-    nextStep: "Create an editorial ownership page or byline pattern that explains experience and AI assistance without inventing credentials.",
-    resourceKeys: ["helpfulContent", "aiFeatures", "waiImages"],
+    readingTime: "6 min read",
+    excerpt: "What counts as evidence on a small-business website, claim by claim; a workflow for content that AI helps draft, with the checks that stop a page being published; and the policy we follow on our own guides.",
+    seoTitle: "E-E-A-T for Small Business Content: Evidence and AI Drafts",
+    metaDescription: "An E-E-A-T and AI-drafting checklist for small-business websites: the evidence each claim needs, when not to publish, and how we handle our own guides.",
+    resourceKeys: ["helpfulContent", "aiFeatures"],
+    updatedAt: "2026-12-15",
+    extraResources: [sources.competitionMisleading],
+    relatedService: { to: "/services/website-seo" },
+    sections: [
+      {
+        heading: "What E-E-A-T is, and what it is not",
+        blocks: [
+          "E-E-A-T stands for experience, expertise, authoritativeness and trust. It comes from the guidelines Google gives its human quality raters, and Google is clear about its status: “While E-E-A-T itself isn't a specific ranking factor, using a mix of factors that can identify content with good E-E-A-T is useful.” It is not a score you can raise by adding the word “expert” to a page.",
+          "Google's helpful-content guide suggests three plainer questions: **who** created the content, **how** it was made, and **why**. For a small business, those questions come down to evidence. Does the page show that someone who does this work wrote it, from real experience, for the customer reading it?",
+        ],
+      },
+      {
+        heading: "Match every claim to evidence",
+        blocks: [
+          "Most website copy makes the same handful of claims. Each one needs a different kind of proof, and each has a version that crosses the line.",
+          table({
+            caption: "Claim types, acceptable evidence, and what not to do",
+            columns: ["Claim", "Acceptable evidence", "What not to do"],
+            rows: [
+              ["“We have done this kind of work”", "A project page that says what was built, for whom (with permission), when it was last checked, and what was not included", "Present a demo or concept as client work, or use another company's screenshots"],
+              ["“Customers are happy with us”", "Genuine reviews linked to their source, or testimonials quoted with written permission", "Write testimonials yourself, reward reviews, or publish only the good ones"],
+              ["“We are qualified”", "The licence, membership or certification, with the issuing body named so readers can check it", "Imply credentials you do not hold, or say “award-winning” with no award"],
+              ["“This gets results”", "Your own before-and-after measurement, with the method and date, or no number at all", "Invent percentages, or present one best case as typical"],
+              ["Prices and timelines", "Published prices or quote terms that say what is included and what is extra", "Show a “from” price that no real project could meet"],
+              ["Rules, laws and platform facts", "The primary source (a government page or the platform's own documentation) with the date you checked it", "Repeat a blog post that paraphrased the source"],
+              ["Process know-how", "Your own steps, real photos of the work, limits and mistakes you have seen", "Generic tips anyone could write without doing the job"],
+            ],
+          }),
+          "In Canada, the Competition Bureau judges marketing by “both the literal meaning of the information and the general impression it makes”. A page can be technically true and still misleading if the overall impression is wrong, for example a portfolio of concept designs that reads like a client list.",
+        ],
+      },
+      {
+        heading: "If AI helps draft your website content",
+        blocks: [
+          "AI tools are good at outlines, alternative wording and tidying sentences. They are also good at confident errors, invented examples and paragraphs that say nothing. Google's position is that the method matters less than the result: if you use generative AI tools, “be sure that your work meets the standards of the Search Essentials and our spam policies”, and using automation “for the primary purpose of manipulating search rankings” is a violation of those policies.",
+          steps([
+            {
+              title: "Write the brief",
+              body: "Name the reader, the question they are asking, the sources the draft may rely on, the claims it must not make, the internal links it should include and the one next step. A vague brief produces a vague draft.",
+            },
+            {
+              title: "Draft in controlled pieces",
+              body: "Generate one section at a time from your own notes and approved sources. Never let the tool supply examples, numbers, quotes or client names: those must come from you.",
+            },
+            {
+              title: "Fact-check every claim",
+              body: "Check each number, name, date, price, law and platform feature against its primary source. Delete anything you cannot verify rather than softening it.",
+            },
+            {
+              title: "Disclose where readers would ask",
+              body: "Google suggests disclosing automation where someone might reasonably wonder “How was this created?”. A short note on the article is enough.",
+            },
+            {
+              title: "Name an owner",
+              body: "One person approves the page, is accountable for it, and sets a date to review it. If nobody will own it, do not publish it.",
+            },
+          ]),
+          checklist([
+            "A factual claim has no source, or the source is not a primary one.",
+            "Nothing on the page comes from first-hand experience of doing the work.",
+            "AI drafted a material part of it and the page does not say so.",
+            "No named person has reviewed and approved it.",
+            "It contains an example, quote or number presented as real that you cannot trace.",
+            "A demo, concept or stock photo could be read as a real client or result.",
+          ], "Publication blockers: if any of these is true, the page is not published"),
+        ],
+      },
+      {
+        heading: "How we handle our own guides",
+        blocks: [
+          "This site follows the same rules, and the rules are written into the code that builds the blog:",
+          ul([
+            "**Bylines and disclosure.** Short guides in this series, including this one, are credited to MSPixelPulse as an organisation and carry an AI-assisted flag, which the template sets for every guide. Long-form guides carry the founder's name and the same flag. We keep the organisation byline until a person has reviewed a guide closely enough to put their name on it.",
+            "**Honest update dates.** An article's “updated” date changes only when its visible guidance changes substantively. Fixing a link, recalculating reading time or shortening a description does not count.",
+            "**Source audits.** In December 2026 we re-fetched every external source cited across the blog, replaced the addresses that had moved, including Google's own guide to AI features, and corrected an article that still said FAQ markup could earn rich results after Google had removed them. Long-form guides now show when each source was checked.",
+          ]),
+          "The point is not that this is unusual. It is that every one of these claims can be checked, which is what we would ask of any business writing about itself. The [About page](/about) explains who is behind MSPixelPulse.",
+        ],
+      },
+      {
+        heading: "Show outcomes you can observe, not numbers you cannot",
+        blocks: [
+          "Many small businesses have no clean before-and-after data, and inventing it is worse than leaving it out. Observable facts make good evidence instead. Each case study on this site carries a date on which its facts were verified, and several list what was deliberately left out. The LUMINA Dental Studio agency demo, for example, records the 24 pages confirmed on 12 December 2026 and states “Not configured by design: an appointment backend, patient data handling and insurance processing.” The Unity & Hope Home Care case study, live website work, says its stock photos carry a note that the models are not identified as clients or employees.",
+          "A limitation stated plainly is evidence too. It tells the reader the rest of the page has been held to the same standard. How we label client work, demos and concepts is explained in [honest case studies and demo labels](/blog/honest-case-studies-demo-labels-website-agency).",
+        ],
+      },
+      {
+        heading: "Source hygiene in five habits",
+        blocks: [
+          checklist([
+            "Cite the primary source: the government page, the platform's documentation or the standard itself, not a summary of it.",
+            "Record the date you checked it next to the citation, because prices, policies and features change.",
+            "Quote rules word for word when the exact wording matters, and paraphrase everything else.",
+            "Label third-party figures as third-party, for example another company's published prices, so they are not read as your own.",
+            "Re-check every source when you next edit the page, and replace links that have moved.",
+          ]),
+          "More on why this builds trust with customers, not only with search engines, is in [how to improve customer trust online](/blog/improve-customer-trust-online-small-business).",
+        ],
+      },
+      {
+        heading: "Next steps",
+        blocks: [
+          "Pick your most important service page and run it through the claims table. Anything without evidence either gets its proof added or comes out. Then decide who owns the page and when it is next reviewed.",
+          "The same evidence also feeds AI search: Google's guide to its AI features favours first-hand, “non-commodity” content, as explained in [AI search optimization for Canadian small businesses](/blog/ai-search-optimization-small-business-canada). If you want help reviewing your content, see [website SEO](/services/website-seo), or [request a free website demo](/free-website-demo?ref=blog:original-evidence-eeat-small-business-content) if the site needs a fresh start.",
+        ],
+      },
+    ],
   },
 ];
 const platformPosts = [

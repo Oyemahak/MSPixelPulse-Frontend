@@ -554,6 +554,42 @@ export const sources = {
     url: "https://web.dev/articles/optimize-inp",
     note: "Practical fixes for each phase, including yielding to the main thread (checked 15 December 2026).",
   },
+  // Added 15 December 2026 for the expanded short guides.
+  gscGenAiReport: {
+    label: "Search Console Help: Generative AI performance report",
+    url: "https://support.google.com/webmasters/answer/16984139?hl=en",
+    note: "Clicks, impressions and CTR from AI Overviews and AI Mode, by page, device and country. Checked 15 December 2026.",
+  },
+  gscGenAiControl: {
+    label: "Search Console Help: Search generative AI control",
+    url: "https://support.google.com/webmasters/answer/16908024?hl=en",
+    note: "The Search Console setting that includes (the default) or excludes a site from AI Overviews, AI Mode and Discover AI features. Checked 15 December 2026.",
+  },
+  genAiControls: {
+    label: "Google Search Central: Control how your content is used for generative AI at Google",
+    url: "https://developers.google.com/search/docs/fundamentals/gen-ai-controls",
+    note: "nosnippet and max-snippet, the Search Console control, and why Google-Extended is not a Search ranking signal. Checked 15 December 2026.",
+  },
+  gscRegexFilter: {
+    label: "Search Console Help: Advanced filtering and comparison",
+    url: "https://support.google.com/webmasters/answer/17011165?hl=en",
+    note: "Custom (regex) filters for queries and pages: RE2 syntax, partial matching, not case-sensitive by default. Checked 15 December 2026.",
+  },
+  gscDiscrepancies: {
+    label: "Search Console Help: Troubleshooting data discrepancies",
+    url: "https://support.google.com/webmasters/answer/17010575?hl=en",
+    note: "Why rare (anonymized) queries are left out of the query table and why filtered totals may not add up. Checked 15 December 2026.",
+  },
+  gbpEligibility: {
+    label: "Google Business Profile Help: Business eligibility and ownership guidelines",
+    url: "https://support.google.com/business/answer/13763036?hl=en",
+    note: "A business must make in-person contact with customers during its stated hours; online-only businesses are not eligible. Checked 15 December 2026.",
+  },
+  gbpServiceAreas: {
+    label: "Google Business Profile Help: Manage your service areas",
+    url: "https://support.google.com/business/answer/9157481?hl=en",
+    note: "Service-area and hybrid businesses, up to 20 service areas, no radius, and about two hours' driving time. Checked 15 December 2026.",
+  },
 };
 
 // Shared article defaults for the December 2026 long-form batch.

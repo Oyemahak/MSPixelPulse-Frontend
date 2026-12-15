@@ -87,30 +87,117 @@ const postSpecs = [
     category: "AI Search",
     pillar: "AI & Search",
     tags: ["AI search", "SEO", "Canada"],
-    readingTime: "7 min read",
-    excerpt:
-      "AI Overviews and AI-assisted search do not require a secret new tactic. Clear services, original expertise, crawlable pages, useful evidence, and accurate business information still do the heavy lifting.",
-    seoTitle: "AI Search Optimization for Canadian Small Businesses",
-    metaDescription:
-      "Learn practical AI search optimization for Canadian small businesses using helpful content, technical SEO, clear services, and trustworthy business information.",
-    openingHeading: "Start with the same foundations that help people",
-    challenge:
-      "Search experiences are changing, but a small business still needs pages that explain what it does, who it helps, where it works, and why its guidance can be trusted. Adding vague AI language or special markup does not replace useful content, crawlable pages, and a strong customer experience.",
-    priorities: [
-      "Create focused service pages that answer real buying questions in plain language.",
-      "Show first-hand process knowledge, accurate examples, and clearly labeled project evidence.",
-      "Keep important information available in HTML text instead of hiding it inside images or scripts.",
-      "Use descriptive titles, internal links, image alt text, and structured data that matches visible content.",
-      "Maintain accurate organization, contact, and service-area details across the website and business profiles.",
-    ],
-    steps: [
-      { title: "Audit the basics", body: "Check indexing, mobile usability, titles, service clarity, contact paths, and page speed." },
-      { title: "Strengthen useful evidence", body: "Add real process detail, original explanations, FAQs, and accurately labeled work." },
-      { title: "Measure qualified outcomes", body: "Track useful queries, landing pages, calls, forms, and booked conversations instead of chasing impressions alone." },
-    ],
-    measurement:
-      "Review Search Console query groups, assisted conversions, branded discovery, and the quality of inquiries. AI visibility can be difficult to isolate, so use several signals and avoid claiming that one markup change caused every result.",
+    readingTime: "8 min read",
+    excerpt: "Google says AI Overviews and AI Mode need no special optimization, files or schema. What actually changes for a small-business website, what stays the same, a readiness audit you can run in an afternoon, and how we handle it on our own site.",
+    seoTitle: "AI Search Optimization for Small Businesses: What Changes",
+    metaDescription: "What AI Overviews, AI Mode and AI chat search change for a small-business website, what they don't, and a readiness audit you can run yourself.",
     resources: [officialResources.aiSearch, officialResources.helpfulContent, officialResources.searchConsole],
+    updatedAt: "2026-12-15",
+    extraResources: [sources.gscGenAiReport, sources.gscGenAiControl, sources.genAiControls, sources.searchConsoleIndexing],
+    relatedService: { to: "/services/website-seo" },
+    sections: [
+      {
+        heading: "The short answer",
+        blocks: [
+          "Google's guide to its generative AI features says they are “rooted in our core Search ranking and quality systems”. AI Overviews and AI Mode pick pages from the normal Search index, then summarise them with links. So the work that makes a page eligible for ordinary search results is the same work that makes it eligible for an AI answer.",
+          "The same guide is unusually direct about what you can skip: “You don't need to create new machine readable files, AI text files, markup, or Markdown to appear in Google Search”, and “there's no special schema.org markup you need to add.” It also says that what people call “AEO” or “GEO” is, from Google Search's point of view, still SEO.",
+          table({
+            caption: "What changes for a small-business website, and what does not",
+            columns: ["Area", "What changes", "What stays the same"],
+            rows: [
+              ["How answers are built", "One answer can draw on several pages, and AI Mode runs related searches behind the scenes (see below)", "A page must be indexed and eligible to show with a snippet before it can be used"],
+              ["What stands out", "Google's guide favours “non-commodity” content: first-hand experience rather than a summary of what is already online", "Helpful, accurate, people-first pages written for customers"],
+              ["Measurement", "Search Console now has a Generative AI performance report for AI Overviews and AI Mode", "Clicks and impressions are still estimates of attention; enquiries are the real result"],
+              ["Controls", "A Search Console setting can include or exclude your site from Google's AI features; it is on by default", "robots.txt, noindex, canonicals and snippet rules work as before"],
+              ["Other AI chat tools", "Each provider runs its own crawlers and publishes its own rules", "A crawlable, accurate public page is the common starting point. Check each provider's documentation before acting"],
+            ],
+          }),
+        ],
+      },
+      {
+        heading: "A readiness audit you can run in an afternoon",
+        blocks: [
+          "Before paying for an “AI visibility” package, check the basics. Google's guide says a page must be “indexed and eligible to be shown in Google Search with a snippet” to appear in its AI features. Everything below is free to check with Search Console and a browser.",
+          table({
+            caption: "Six checks for AI Overviews, AI Mode and ordinary search",
+            columns: ["Check", "Where to look", "A pass looks like"],
+            rows: [
+              ["Indexed and canonical", "Search Console URL Inspection, and the Page indexing report", "The page is on Google, and the canonical Google selected is the page itself, not a duplicate"],
+              ["Snippet allowed", "The page's robots meta tag and any X-Robots-Tag header", "No nosnippet or very small max-snippet on pages you want quoted. Google says both can stop a page being used as a direct input for AI Overviews and AI Mode"],
+              ["Content in the HTML before JavaScript", "View the page source (not the inspector), or the HTML shown in URL Inspection", "The service description, price or price factors, service area and contact routes appear as text, not only after scripts run or inside images"],
+              ["Descriptive internal links", "Your service pages and guides", "Links say where they lead, such as “website maintenance pricing”, and every important page is linked from related pages, not only from the menu"],
+              ["Structured data matches visible text", "A structured data testing tool, then a side-by-side read of the page", "Every name, price, service area or question in the markup is also visible on the page"],
+              ["Consistent business facts", "Footer, Contact and About pages, Business Profile, directories", "The same business name, phone number, service area and hours everywhere"],
+            ],
+            note: "Passing makes a page eligible. It does not guarantee inclusion: Google's guide says “Indexing and serving aren't guaranteed.”",
+          }),
+          "One more setting is worth a glance. In Search Console, **Settings > Search generative AI** controls whether your site's content can appear in AI Overviews, AI Mode and Discover's AI features. Inclusion is the default, so most owners need to do nothing, but it is the first place to look if a site never appears in those features.",
+          callout("Be careful with “AI optimization” sales pitches", "Google's guide says many suggested AEO and GEO “hacks” are not effective, and points readers to its guidance on evaluating third-party SEO advice. A provider who cannot explain which of the six checks above they will fix is selling something else.", "caution"),
+        ],
+      },
+      {
+        heading: "How AI Mode breaks a question into sub-questions",
+        blocks: [
+          "Google describes “query fan-out” as “a set of concurrent, related queries generated by the model to request more information”. Its own example: a question about a lawn full of weeds may fan out into searches about herbicides, removing weeds without chemicals, and preventing them.",
+          "A customer's question to a small business fans out the same way. Someone asking what a bakery website costs in Brampton is also, in effect, asking about cost factors, online ordering, who maintains the site afterwards and whether the provider has built something similar. That example is ours, for illustration; Google does not publish the sub-queries it runs.",
+          ul([
+            "**Answer each sub-question on the page that owns it.** Cost factors belong on a pricing or cost page, process on the service page, proof on a project page.",
+            "**Link the pages in the order a customer decides,** with link text that says what the next page answers.",
+            "**Do not write a page for every variation.** Google warns that creating separate content for fan-out queries primarily to manipulate rankings or AI responses violates its scaled content abuse policy.",
+          ]),
+          "The planning method we use for this, one service page supported by a small set of guides and project evidence, is set out in [how to plan a content cluster for a local service website](/blog/content-clusters-local-service-website).",
+        ],
+      },
+      {
+        heading: "How we handle it on this website",
+        blocks: [
+          "MSPixelPulse applies the same checks to its own site. Four choices are visible in the code that builds it:",
+          ul([
+            "**Prerendered HTML.** At build time, every public page, service page, project and article is rendered to static HTML, so its text is in the page source before any JavaScript runs. A search or AI crawler that does not run scripts still reads the full article.",
+            "**A robots.txt with two kinds of crawler.** Search and retrieval crawlers are listed in their own groups, separate from crawlers associated with AI model training, so either policy can change without touching the other. Today both may read the public marketing pages, and private account areas, sign-in pages and form endpoints are blocked for every crawler. Google notes that the Google-Extended setting “is not used as a ranking signal in Search”, so blocking training crawlers is a business decision, not an SEO lever.",
+            "**An llms.txt generated at build.** It comes from the same service, project and guide data as the sitemap, so it cannot drift out of date. We treat it as a courtesy to tools that read it; [Google says llms.txt is not needed for Search](/blog/do-small-business-websites-need-llms-txt).",
+            "**One set of business facts.** The site states the same online-first model and service area everywhere, with no street address. How we keep that consistent is in the [local citation and NAP cleanup checklist](/blog/local-citation-nap-cleanup-checklist).",
+          ]),
+          "None of this guarantees that an AI answer will cite us, and we do not promise it to clients either. It removes the technical reasons a page could be skipped.",
+        ],
+      },
+      {
+        heading: "Myths to ignore",
+        blocks: [
+          ul([
+            "**“FAQ markup gets you into AI answers or rich results.”** Google stopped showing FAQ rich results in 2026 and says no special markup is needed for its AI features. The detail is in [FAQ schema and AI search](/blog/faq-schema-ai-search-myths).",
+            "**“There is a special AI schema.”** Google: “there's no special schema.org markup you need to add.” Structured data is still useful for rich results; it is not an AI switch.",
+            "**“llms.txt is a ranking file.”** Google says creating one “will neither harm nor help your site's visibility or rankings in Google Search, as Google Search ignores them.”",
+            "**“Break every page into tiny chunks for AI.”** Google says there is no requirement to chunk content and “no ideal page length”.",
+          ]),
+        ],
+      },
+      {
+        heading: "Measure honestly",
+        blocks: [
+          "Google's AI features are part of Google Search, so their clicks and impressions sit inside Search Console's Web search data. Search Console's Generative AI performance report, which Google says reached all properties by 31 August 2026, separates out clicks, impressions and click-through rate from AI Overviews and AI Mode by page, device and country. Google notes the report may not appear for a site with too few impressions in those features.",
+          checklist([
+            "Once a month, open the Generative AI performance report, if your site has one, and note which pages earn impressions there.",
+            "Compare those pages with your service priorities. A guide that appears often but never leads to a service page needs a better internal link.",
+            "Count enquiries by landing page in Analytics and in your own records. That number, not AI impressions, tells you whether the work paid off.",
+          ], "A monthly check that takes ten minutes"),
+          "The full routine, including key events and tagged links, is in [how to measure website and ad performance without a marketing team](/blog/measure-website-and-ad-performance).",
+        ],
+      },
+      {
+        heading: "When the answer means no click",
+        blocks: [
+          "Some searches will end on Google: the customer gets the phone number, opening hours or a short answer and never visits. That is not always a loss. A call straight from a result is still a customer. The response is to keep the facts Google shows accurate and to give the website a reason to visit that a summary cannot replace, such as prices, process detail and real project evidence. The [zero-click search strategy for local businesses](/blog/zero-click-search-local-business-strategy) covers how to measure those outcomes.",
+        ],
+      },
+      {
+        heading: "Where to start",
+        blocks: [
+          "Run the six checks on your three most important service pages first. If a page fails on indexing or HTML, fix that before writing anything new. If it passes but says nothing a competitor could not say, add first-hand evidence; [original evidence and E-E-A-T for small-business content](/blog/original-evidence-eeat-small-business-content) shows what that looks like.",
+          "If you want a second pair of eyes, the [free website audit](/free-website-audit) checks one page's search basics in plain language, and [website SEO](/services/website-seo) covers the full technical and content review. If your site needs rebuilding rather than fixing, you can [request a free website demo](/free-website-demo?ref=blog:ai-search-optimization-small-business-canada) to see a direction before you pay for anything.",
+        ],
+      },
+    ],
   },
   {
     slug: "local-seo-toronto-small-business-guide",

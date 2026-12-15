@@ -1103,7 +1103,7 @@ const aiSearchPosts = [
         blocks: [
           "A content cluster is a small set of pages built around one service a business actually sells. The service page answers “can you do this for me, and how?”. The guides answer the questions people ask before they are ready to ask that. Project pages show the work has been done before, and every page leads to the same next step.",
           "A cluster is not a pile of posts that share a keyword. If a guide would not help someone decide about the service, it does not belong in the cluster, however much it is searched.",
-          "Keep it small. On this site, each service page lists between two and five supporting guides. A short list forces a choice about which guides really help the decision, and every guide on it has to be kept accurate, so each one is a maintenance commitment as well as a page.",
+          "Keep it small. On this site, each service page lists between two and six supporting guides. A short list forces a choice about which guides really help the decision, and every guide on it has to be kept accurate, so each one is a maintenance commitment as well as a page.",
         ],
       },
       {
@@ -2819,7 +2819,7 @@ const trustPosts = [
         heading: "A correction we made on this website",
         blocks: [
           "In our December 2026 blog audit, 32 stock cover photos on this blog had alt text that read “A real small-business professional featured on the cover of …” followed by the article title. It was wrong twice. It described the article instead of the photo, and it called a stock model a real small-business professional.",
-          "The fix uses each photo's own description and says what it is, for example: “Stock photo: A carpenter is using a saw to cut wood.” The alt is now built from the photo library's description with the “Stock photo:” prefix added in code, so a new cover cannot fall back to the old wording. After a later article merge, 31 stock covers use this form.",
+          "The fix uses each photo's own description and says what it is, for example: “Stock photo: A carpenter is using a saw to cut wood.” The alt is now built from the photo library's description with the “Stock photo:” prefix added in code, so a new cover cannot fall back to the old wording. Every stock cover on the blog now uses this form.",
           "The lesson applies to any business: alt text has to be true as well as descriptive. If the person in a photo is not your employee or customer, the alt text should not suggest they are.",
         ],
       },

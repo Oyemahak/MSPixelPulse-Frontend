@@ -1,4 +1,4 @@
-import { blogDemoPath, callout, checklist, steps, table, ul } from "./blogBlocks.js";
+import { blogDemoPath, callout, checklist, ol, steps, table, ul } from "./blogBlocks.js";
 import { maintenanceQuoteCta, sources } from "./blogArticles/sources.js";
 import { serviceCtaLabels } from "./serviceCtaLabels.js";
 
@@ -673,17 +673,115 @@ const conversionPosts = [
     category: "Navigation UX",
     pillar: "Design & UX",
     tags: ["Website navigation", "Mobile menu", "Small business"],
-    readingTime: "7 min read",
-    excerpt: "Use familiar labels, a clear service hierarchy, visible current state, accessible mobile menus, and fewer competing destinations.",
-    seoTitle: "Small Business Website Navigation UX Guide",
-    metaDescription: "Simplify website navigation with familiar labels, service hierarchy, mobile menus, current-page state, accessibility, and clear contact actions.",
-    openingHeading: "Navigation should reveal the business model quickly",
-    challenge: "Clever labels, crowded dropdowns, and duplicated buttons make visitors interpret the interface before they can evaluate a service. Navigation should make the main destinations predictable and preserve context across mobile and desktop.",
-    priorities: ["Use descriptive labels such as Services, Projects, Pricing, About, and Contact.", "Group services by customer understanding rather than internal teams.", "Show the current page and provide a predictable back or close action in mobile menus.", "Keep keyboard focus, escape behaviour, screen reader labels, and 44-pixel targets intact."],
-    steps: [{ title: "Inventory destinations", body: "List every header, footer, in-page, and utility link and the customer job it supports." }, { title: "Reduce and group", body: "Prioritize key destinations and move low-frequency utilities to a secondary location." }, { title: "Test routes", body: "Complete common tasks with keyboard, touch, zoom, and both themes across breakpoints." }],
-    measurement: "Review service discovery, menu use, search behaviour, contact-path completion, backtracking, and usability feedback. Avoid interpreting fewer menu clicks as failure when visitors reach destinations more directly.",
-    nextStep: "Repeat the same service names in page headings, internal links, and contact context so customers never have to translate the information architecture.",
-    resourceKeys: ["wcag", "helpfulContent", "pageSpeed"],
+    readingTime: "6 min read",
+    excerpt: "Three real menus compared, a label rewrite table, when to use a dropdown, a services hub or the footer, grouping services by customer need, and a five-task first-click test.",
+    seoTitle: "Small Business Website Navigation: A Worked Menu Plan",
+    metaDescription: "Plan small business website navigation: how many menu items, clearer labels, dropdown or services page, grouping by customer need and a first-click test.",
+    resourceKeys: ["wcag", "helpfulContent"],
+    updatedAt: "2026-12-15",
+    extraResources: [sources.wcagConsistentNavigation, sources.wcagMultipleWays, sources.wcagConsistentHelp, sources.wcagTargetSize],
+    sections: [
+      {
+        heading: "Three real menus, three different jobs",
+        blocks: [
+          "There is no single correct menu. The right one depends on how many things you sell, who is looking, and what you most want them to do. These three are from sites we can describe accurately, each labelled for what it is.",
+          table({
+            caption: "Three menus compared",
+            columns: ["Site", "Top level", "Where everything else goes", "Why it suits that site"],
+            rows: [
+              ["MSPixelPulse (this website)", "Seven links: Home, Projects, About, Services, Pricing, Blog and Contact, plus a Free demo button and Login", "The footer has an Explore column that adds FAQ and the free demo, a Services column with 13 service links, a contact column and legal links", "One Services link opens a hub page that groups all 20 services, so the header never has to list them"],
+              ["CanSTEM Education Private School (founder's in-house work, not a client)", "Six areas: About, High School Credits, Full-Time School, Student Support, Tutoring and Contact, each with a submenu, plus an Enroll Now button", "The footer repeats an index of main and secondary pages", "A school has several audiences and a large catalogue, so submenus group pages by what each visitor is trying to do"],
+              ["LUMINA Dental Studio (agency demo)", "A desktop menu, with the current page marked", "Below 1,100 pixels the menu becomes a button; on phones the appointment button shortens to “Book a visit”", "The booking action stays visible at every width, even when the menu is folded away"],
+            ],
+          }),
+          "A fourth example, from client work: the [Nexus Education Private School](/projects/nexus-education-private-school) header carries Home, About Us, Courses, Admissions, Resources and Contact, plus a course cart and an Enroll Now button. Courses and Admissions are the two tasks families come for, and they are named in the families' words.",
+        ],
+      },
+      {
+        heading: "Rewrite vague labels",
+        blocks: [
+          "A menu label is a promise about what is behind it. Clever or generic words make visitors guess, and guessing on a phone is slow.",
+          table({
+            caption: "Vague labels and clearer replacements",
+            columns: ["Vague label", "Clearer label", "Why"],
+            rows: [
+              ["Solutions", "Services, or the service itself, such as Kitchen renovations", "People look for what you do, not a category word"],
+              ["What We Do", "Services", "The common word is the fastest to scan"],
+              ["Our Work", "Projects, or Recent jobs", "Says what kind of evidence is behind it"],
+              ["Get Started", "Book a visit, or Request a quote", "Says what happens when you tap it"],
+              ["Resources", "Blog, Guides, or the topic, such as Planning guides", "“Resources” can mean anything from PDFs to a login"],
+              ["Who We Are", "About", "Visitors know where About pages live"],
+              ["Connect", "Contact", "Nobody searches a menu for “Connect”"],
+              ["Investment", "Pricing", "Euphemisms for price make people suspect the price is high"],
+            ],
+          }),
+          "Use the same name everywhere. If the menu says Kitchen renovations, the page heading, the contact form option and the confirmation email should say Kitchen renovations too.",
+        ],
+      },
+      {
+        heading: "How many top-level items, and where the rest belong",
+        blocks: [
+          "There is no magic number, but most small business sites fit in five to seven top-level links including Contact. Every extra item makes the others slower to scan, and on a phone they all stack into one long list. Our own header has seven, and everything else is reached through a hub page or the footer.",
+          table({
+            caption: "Dropdown, hub page, footer or button?",
+            columns: ["Option", "Use it when", "Watch out for"],
+            rows: [
+              ["Dropdown", "A few closely related pages that people need often, such as a clinic's main treatments", "It must open with a click, tap or Enter, not hover alone, and the parent label must still lead somewhere useful"],
+              ["Services hub page", "You offer more than a handful of services, or they need a sentence each to tell apart", "The hub has to group and describe, not just list; link back to it from each service page"],
+              ["Footer links", "Secondary pages: FAQ, policies, careers, a full service index", "The footer supports the menu; it does not replace a clear path to the main pages"],
+              ["Header button", "One main action, such as Free demo, Book or Request a quote", "Keep it to one; three competing buttons cancel each other out"],
+            ],
+          }),
+          "WCAG 2.2 supports this structure. Consistent Navigation (3.2.3, Level AA) asks that repeated menus keep the same order on every page. Multiple Ways (2.4.5, Level AA) asks for more than one route to a page, which a menu plus a hub page plus a footer index provides. Consistent Help (3.2.6, Level A, new in 2.2) asks that contact options stay in the same place across pages.",
+        ],
+      },
+      {
+        heading: "Group services by what the customer needs",
+        blocks: [
+          "Customers do not think in your internal departments. Our [services page](/services) groups 20 services into five groups, and each service page carries one group field so the hub, filters and related links all agree:",
+          ul([
+            "**Websites:** new, redesigned and content-managed websites.",
+            "**Digital marketing:** Google Ads, social media, video and website-and-marketing packages.",
+            "**Education technology:** school websites, Moodle learning platforms and enrolment journeys.",
+            "**Custom systems:** client portals, web applications and automation.",
+            "**Care, accessibility & performance:** maintenance, accessibility, search foundations and interface reviews.",
+          ]),
+          "A school administrator does not need to know whether the work is called React development or Moodle LMS development; they look for Education technology. The same thinking works for any local business. A renovation contractor might group by room (kitchens, bathrooms, basements) rather than by trade. A clinic might group by concern (pain, injury, prevention) rather than by practitioner. Pick the grouping your customers use when they phone you.",
+        ],
+      },
+      {
+        heading: "A five-task first-click test",
+        blocks: [
+          "A wrong first click usually points to a label or grouping problem, and you can find those without software: show five people who resemble your customers a screenshot of your home page, or the live site on a phone, and ask where they would click first for each task.",
+          steps([
+            { title: "Area", body: "“Find out whether this business serves your neighbourhood.”" },
+            { title: "Price", body: "“Find the price, or how pricing works, for [your main service].”" },
+            { title: "Proof", body: "“Find an example of work like the job you need.”" },
+            { title: "Action", body: "“Book a visit or request a quote for [your main service].”" },
+            { title: "Help", body: "“Find out how to reach the business if something goes wrong after the job.”" },
+          ]),
+          "Write down each first click. If two or more of the five people click the same wrong item for a task, rename or move something; that is a pattern, not bad luck. Run at least half the sessions on a phone, where the menu is hidden behind a button and the first click is often the menu itself.",
+        ],
+      },
+      {
+        heading: "Mobile checks",
+        blocks: [
+          checklist([
+            "The menu button has a text label or accessible name and reports whether the menu is open. The full mechanics, with code, are in the [keyboard-accessible mobile menu checklist](/blog/keyboard-accessible-mobile-menu-checklist).",
+            "The main action is visible without opening the menu. Our own header keeps a Free demo link beside the menu button on smaller screens.",
+            "The current page is marked in the open menu, not only on desktop.",
+            "Targets meet at least the WCAG 2.2 Level AA minimum of 24 by 24 CSS pixels (2.5.8). 44 by 44 is the Level AAA size (2.5.5) and a good goal for the menu button and main rows; our menu button and the action buttons inside our mobile menu are 44 pixels tall.",
+            "A long menu scrolls inside its panel at 320 CSS pixels wide, and the page behind does not scroll.",
+            "The first screen still answers what you do and where, as covered in the [homepage first-screen checklist](/blog/small-business-homepage-first-screen-checklist).",
+          ], "Before you sign off the menu on a phone"),
+          "Navigation is part of every [website design](/services/website-design) and [website redesign](/services/website-redesign) project, and a [UX/UI review](/services/ui-ux-design) can test an existing menu without a rebuild. Schools with large catalogues should look at our [school website service](/services/school-websites). To see a proposed menu for your own business, ask for a [free website demo](/free-website-demo?ref=blog:website-navigation-small-business-ux).",
+        ],
+        links: [
+          { label: "Website design", to: "/services/website-design" },
+          { label: "UX/UI design", to: "/services/ui-ux-design" },
+        ],
+      },
+    ],
   },
 ];
 
@@ -1342,17 +1440,127 @@ const trustPosts = [
     category: "Accessibility Planning",
     pillar: "Content & Brand",
     tags: ["AODA", "WCAG", "Ontario"],
-    readingTime: "9 min read",
-    excerpt: "Define applicable requirements, WCAG acceptance criteria, content ownership, third-party scope, testing, evidence, remediation, and maintenance before selecting a website provider.",
-    seoTitle: "AODA WCAG Website Procurement Checklist Ontario",
-    metaDescription: "Plan accessible website procurement in Ontario with AODA review, WCAG criteria, third-party scope, testing, remediation, ownership, and maintenance.",
-    openingHeading: "Accessibility expectations belong in the project scope",
-    challenge: "A vague promise that a website will be accessible is difficult to test or maintain. Ontario organizations should confirm current legal obligations with qualified guidance and translate the intended accessibility standard into design, content, development, vendor, and acceptance requirements.",
-    priorities: ["Confirm which organization, content, and current AODA requirements apply.", "Set specific WCAG criteria and supported browsers, devices, and assistive workflows.", "Include documents, media, forms, third-party tools, authoring, and future updates in scope.", "Require issue evidence, remediation responsibilities, retesting, and known limitations."],
-    steps: [{ title: "Define obligations and users", body: "Review current requirements and identify the customer and staff tasks the site must support." }, { title: "Write testable acceptance", body: "Specify semantic, keyboard, contrast, zoom, forms, media, responsive, and screen-reader expectations." }, { title: "Plan ongoing ownership", body: "Train content owners, audit releases, track defects, and maintain an accessible feedback path." }],
-    measurement: "Record automated and manual findings, severity, affected journeys, remediation, retesting, user feedback, and recurring content errors. This guide is general planning information, not legal certification.",
-    nextStep: "Ask providers to explain their testing method and evidence rather than accepting a badge or automated score as proof of complete compliance.",
+    readingTime: "8 min read",
+    excerpt: "Contract clauses, vendor questions and launch acceptance tests for buying an accessible website in Ontario, with the evidence to ask for and the promises to walk away from.",
+    seoTitle: "AODA Website Compliance Checklist for Buying a Website",
+    metaDescription: "Buying a website in Ontario? AODA and WCAG contract clauses, vendor questions with red flags, and launch tests you can copy. General guidance, not legal advice.",
     resourceKeys: ["ontarioAccessibility", "wcag", "waiForms"],
+    updatedAt: "2026-12-15",
+    extraResources: [sources.ontarioComplianceReport, sources.ontarioAccessibilityRules, sources.wcag20, sources.moodleAccessibility],
+    sections: [
+      {
+        heading: "Why accessibility belongs in the contract",
+        blocks: [
+          callout("General information, not legal advice", "This checklist summarizes Government of Ontario guidance read on 15 December 2026. Confirm which rules apply to your organization with a qualified adviser.", "caution"),
+          "A proposal that says the site “will be accessible” is hard to hold anyone to. Ontario's guidance says the organization that controls a website, “either directly or through a contractual relationship”, must meet the requirements, so hiring a developer does not move the responsibility. The contract is where a promise becomes something you can test.",
+          table({
+            caption: "Ontario's website rule in five answers",
+            columns: ["Question", "What ontario.ca says"],
+            rows: [
+              ["Who must have an accessible public website?", "Designated public sector organizations, and businesses and non-profits with 50 or more employees"],
+              ["Which standard?", "WCAG 2.0 Level AA, except success criteria 1.2.4 (live captions) and 1.2.5 (pre-recorded audio descriptions)"],
+              ["Which content?", "Public websites and web content published after 1 January 2012. Intranets and extranets do not have to meet WCAG 2.0 Level A or AA, but you must still work with anyone who asks for information in an accessible format"],
+              ["Who is responsible?", "The organization that controls the website's appearance, functionality and content, directly or through a contract"],
+              ["Compliance reports?", "Businesses and non-profits with 20 or more employees file every three years; ontario.ca lists 31 December 2026 as the deadline. Designated public sector organizations file every two years; their last deadline was 31 December 2025"],
+            ],
+            note: "Sources: ontario.ca, “How to make websites accessible” and “Completing your accessibility compliance report”, checked 15 December 2026. Confirm dates on ontario.ca before you rely on them.",
+          }),
+          "The full breakdown of duties by employee count, including the ones that apply below 50 employees, is in [accessible website design for Ontario businesses](/blog/accessible-website-design-ontario-businesses). Under 50 employees, the checklist is still worth using: it describes a site that works for customers who use a keyboard, a screen reader or zoom.",
+        ],
+      },
+      {
+        heading: "Contract and RFP clauses you can copy",
+        blocks: [
+          "Ontario's own advice for working with a developer is to ask for a project plan that names the accessible techniques used, explains how the site will be tested (automated and manual tests, plus assistive technology such as screen readers) and says how it will be maintained, including training your staff. These clauses turn that advice into wording. Adapt them with your adviser and your procurement rules.",
+          ol([
+            "**Standard.** “The Supplier will design, build and test the public website to WCAG 2.0 Level AA, the standard referenced by Ontario Regulation 191/11 under the Accessibility for Ontarians with Disabilities Act. WCAG 2.1 and 2.2 Level AA criteria that are not met will be reported as recommendations.”",
+            "**Scope.** “Accessibility applies to every page template and component, not only pages reviewed at launch: navigation, forms and their error messages, dialogs, documents we supply for publication, video captions, and any embedded third-party booking, payment, chat, map or learning-platform tool. Where a third-party tool cannot meet the standard, the Supplier will tell us in writing before launch and propose an alternative.”",
+            "**Method.** “Testing will combine automated scans with manual keyboard testing and screen-reader testing on desktop and phone. An automated score on its own is not accepted as evidence.”",
+            "**Evidence.** “Before acceptance, the Supplier will deliver a findings report listing each issue with its page or component, the WCAG success criterion, who it affects, the fix applied or recommended, and the date it was retested.”",
+            "**No overlays.** “The Supplier will not install an accessibility overlay, toolbar or widget as a substitute for fixing the site's code and content.”",
+            "**Handover.** “At launch, the Supplier will show our content editors how to add headings, descriptive link text, image alternatives, captions and accessible documents, and will provide short written notes.”",
+            "**Known limits.** “Anything the Supplier cannot make accessible will be listed with the reason and the alternative offered to visitors.”",
+          ]),
+          callout("The clause that is skipped most often", "Scope. A site's own pages can pass while the embedded booking calendar, payment step or course login fails with a keyboard. Visitors do not see where your developer's work stops and a vendor's widget starts, so list every third-party tool in the contract and ask how each one will be tested."),
+        ],
+      },
+      {
+        heading: "Questions to ask a vendor, with good answers and red flags",
+        blocks: [
+          "Ontario's guidance suggests asking developers whether they know WCAG 2.0, whether you can see accessible sites they built, and how they test. These follow-ups separate a tested site from a confident pitch.",
+          table({
+            caption: "Vendor questions: what to listen for",
+            columns: ["Ask", "A good answer sounds like", "Red flag"],
+            rows: [
+              ["Which standard will you build and test to?", "WCAG 2.0 Level AA, the level Ontario names, with newer 2.1 and 2.2 criteria reported as recommendations", "“Fully accessible” with no standard or level named"],
+              ["How do you test?", "An automated scan first, then keyboard and screen-reader testing of menus, forms and dialogs on desktop and phone", "Only an automated checker, or a score out of 100"],
+              ["What do I get as evidence?", "A findings report with location, criterion, who it affects, the fix and a retest date", "A badge, a certificate image or a screenshot of a score"],
+              ["Do you use an overlay widget?", "No. Problems are fixed in the templates, components and content", "An overlay offered as the compliance solution"],
+              ["Will you certify that we comply?", "No. You get a record of what was tested, fixed and left outstanding; whether you meet your legal duties is for your adviser", "“We certify 100% AODA compliance” or a promise that you cannot be fined"],
+              ["What about our booking, payment or course platform?", "It goes into the test plan, and anything that fails is reported with options", "“That is the vendor's problem”"],
+              ["How does the site stay accessible after launch?", "Editor training, written notes and a way for visitors to report a problem", "No mention of content added after launch"],
+              ["Can I see a site you built and tested?", "Live client examples, described honestly, with demos labelled as demos", "Unlabelled concepts presented as client work"],
+            ],
+          }),
+          "Here is our own limit, in the words of the MSPixelPulse accessibility service page: “No one can honestly certify a website as permanently compliant, because content changes every week. MSPixelPulse is a web studio, not a law firm or a certification body.” A vendor who promises more is promising something nobody can deliver.",
+        ],
+      },
+      {
+        heading: "Launch acceptance tests to run before you sign off",
+        blocks: [
+          "Run these on the finished site, not on design files. Each takes minutes and maps to WCAG 2.0 Level AA unless noted.",
+          table({
+            caption: "Acceptance tests for an accessible website",
+            columns: ["Test", "How to run it", "It passes when"],
+            rows: [
+              ["Keyboard path", "Put the mouse aside. Press Tab from the top of the home page through the menu, a service page, the contact form and any pop-up", "Every link and control can be reached and used, focus is always visible, and you are never stuck"],
+              ["Mobile menu", "Narrow the window until the menu button appears, then open it with Enter, Tab through it and press Escape", "The button reports open or closed, focus moves sensibly, and Escape closes the menu"],
+              ["Forms", "Submit the contact form empty, then with one mistake", "Every field has a visible label, each error names the field and the fix, and success is announced"],
+              ["Screen reader", "Use VoiceOver on a Mac or iPhone, or NVDA on Windows, on the home page and main form", "Headings form an outline, informative images are described and every button has a name"],
+              ["Zoom", "Zoom the browser to 200%", "Text grows and nothing is cut off or overlapping (criterion 1.4.4)"],
+              ["Reflow", "Make the window 320 CSS pixels wide", "Ordinary text does not scroll sideways (criterion 1.4.10 from WCAG 2.1, recommended)"],
+              ["Contrast", "Check body text, links, buttons, placeholder text and focus outlines in every theme", "Normal text reaches 4.5:1 and large text 3:1 (criterion 1.4.3)"],
+              ["Captions", "Play every video with the sound off", "Pre-recorded speech has accurate, edited captions (criterion 1.2.2)"],
+              ["Documents", "Open each PDF linked from a key page", "Text can be selected, headings are tagged and the reading order makes sense, or an accessible web version exists"],
+            ],
+            note: "The keyboard pattern for menus is covered step by step in the [keyboard-accessible mobile menu checklist](/blog/keyboard-accessible-mobile-menu-checklist).",
+          }),
+          "Do not sign off on a pass rate. Check that each high-impact finding was retested, and agree in writing what remains open. Ontario's guidance suggests keeping a record of resolved issues; the retest record is that record.",
+        ],
+      },
+      {
+        heading: "What passing looks like on real projects",
+        blocks: [
+          "Two MSPixelPulse client websites show the behaviour these tests look for. The [Unity & Hope Home Care](/projects/unity-and-hope-home-care) case study records a skip-to-main-content link, landmark regions, alt attributes on every image checked, and a mobile menu that returns focus to the menu button when it closes. On the [Nexus Education Private School](/projects/nexus-education-private-school) website, the menu button and FAQ questions are real buttons that report their expanded state, and menus close with Escape.",
+          "Both case studies end with the same sentence: “These are considerations, not a conformance claim.” Expect that tone from an honest vendor.",
+        ],
+      },
+      {
+        heading: "Schools and learning platforms",
+        blocks: [
+          "Ontario names district school boards, public colleges and publicly funded universities among designated public sector organizations, which are covered at any size. A private school generally falls under businesses and non-profits, so its employee count decides what applies. The school-specific rules, including the extra duties for educational and training institutions, are in [AODA and WCAG essentials for Ontario school websites](/blog/school-website-accessibility-performance-ontario).",
+          "For schools, the scope clause matters more, because students spend most of their time in the learning platform. Moodle's accessibility documentation notes that themes and user-created content affect the result, so put the theme, the login, a course page and a quiz in the test plan, and show teachers how to keep uploaded documents accessible. Our [school website service](/services/school-websites) treats the public site and the platform as one journey.",
+        ],
+      },
+      {
+        heading: "How MSPixelPulse runs an accessibility audit",
+        blocks: [
+          "If you would rather have someone run the tests above for you, this is the process from our [website accessibility service](/services/website-accessibility):",
+          steps([
+            { title: "Scope", body: "Agree the pages, templates, and journeys to test, starting with the ones customers use most." },
+            { title: "Test", body: "Run automated scans, then test by keyboard and screen reader on desktop and phone." },
+            { title: "Report", body: "Deliver the prioritized findings with a recommended fix for each issue." },
+            { title: "Fix", body: "Repair the agreed issues in the site's code and content, on a copy where possible." },
+            { title: "Retest", body: "Confirm the fixes, record what remains, and show your team how to keep new content accessible." },
+          ]),
+          "Audits are quoted after a scope call, because the price depends on how many pages, templates and forms are tested. Small approved fixes can be billed at $25 CAD per hour. The [free website audit](/free-website-audit) is a useful first look at one page, but it is not a full accessibility audit with manual keyboard and screen-reader testing. Planning a new site instead? A [free website demo](/free-website-demo?ref=blog:aoda-wcag-website-procurement-checklist) shows a direction first, and the clauses above can go into the quote.",
+        ],
+        links: [
+          { label: "Website accessibility audits and fixes", to: "/services/website-accessibility" },
+          { label: "School websites", to: "/services/school-websites" },
+        ],
+      },
+    ],
   },
   {
     slug: "accessible-contact-form-small-business",
@@ -1378,17 +1586,105 @@ const trustPosts = [
     category: "Accessible Content",
     pillar: "Content & Brand",
     tags: ["Alt text", "Website images", "Accessibility"],
-    readingTime: "8 min read",
-    excerpt: "Describe the information an image contributes, identify functional images by action, explain complex visuals nearby, and leave decorative images silent.",
-    seoTitle: "Alt Text for Local Business Website Images",
-    metaDescription: "Write useful alt text for local-business team, service, product, project, map, logo, icon, and decorative images based on purpose, context, and accessibility.",
-    openingHeading: "Write for the image's purpose in that exact context",
-    challenge: "The same photograph may need different text on an About page, service page, and decorative banner. Keyword lists do not replace the information a person needs, while describing every decorative flourish creates noise.",
-    priorities: ["Describe meaningful information that is not already stated nearby.", "Use the action or destination for linked and button images.", "Provide nearby explanations or data alternatives for complex charts, maps, and diagrams.", "Use empty alt text for purely decorative images and avoid repeating captions word for word."],
-    steps: [{ title: "Classify the image", body: "Decide whether it is informative, functional, complex, text-bearing, grouped, or decorative." }, { title: "Write in context", body: "Capture the necessary information concisely without phrases like image of unless useful." }, { title: "Review rendered pages", body: "Check responsive crops, duplicate announcements, missing files, captions, and screen-reader flow." }],
-    measurement: "Audit missing and poor alternatives, functional-image labels, duplicate announcements, user feedback, and content-editor errors. Search traffic should not be the primary purpose of alt text.",
-    nextStep: "Add alt-text guidance to the media upload workflow so accessibility is maintained when business owners replace photos later.",
+    readingTime: "6 min read",
+    excerpt: "Worked alt text examples for salons, restaurants, clinics and trades, a decision table by image role, a real correction from this website, and where to set alt text in WordPress and online stores.",
+    seoTitle: "Alt Text Examples for Local Business Websites",
+    metaDescription: "Alt text examples for salon, restaurant, clinic and trades websites: why one photo needs different alt in different places, and when to leave it empty.",
     resourceKeys: ["waiImages", "wcag", "helpfulContent"],
+    updatedAt: "2026-12-15",
+    extraResources: [sources.googleImageSeo, sources.waiAltDecisionTree, sources.wordpressImageBlock],
+    sections: [
+      {
+        heading: "The same photo can need three different alt texts",
+        blocks: [
+          "Alt text describes what an image contributes in the place it appears, not the image in general. Take one photo from a salon shoot: a stylist painting highlights onto a client's hair.",
+          ul([
+            "**On the highlights service page,** where the photo shows the work: “Stylist painting balayage highlights onto long brown hair.”",
+            "**As a linked card on the home page** that opens the highlights page: “Balayage and highlights.” A link's alt names where it goes.",
+            "**As a faded background** behind the words “Book your appointment”: empty alt (alt=\"\"), because the words already say everything and the photo is decoration.",
+          ]),
+          callout("About the examples in this guide", "The salon, restaurant, clinic and trades examples here were written for this guide. They are illustrations, not descriptions of client projects."),
+        ],
+      },
+      {
+        heading: "Alt text by image role: a decision table",
+        blocks: [
+          table({
+            caption: "What alt text should do for each kind of image",
+            columns: ["Image role", "What the alt should do", "Salon or restaurant example", "Clinic or trades example"],
+            rows: [
+              ["Informative photo", "Say what matters in this context, in one plain sentence", "“Butter chicken with naan and rice on a slate board”", "“Plumber fitting a new shut-off valve under a kitchen sink”"],
+              ["Linked image or icon button", "Name the destination or action, not the picture", "A card linking to the menu: “Dinner menu”", "A logo that links home: “[Business name] home page”"],
+              ["Decorative image", "Use empty alt (alt=\"\") so screen readers skip it", "A watercolour leaf border behind a heading", "An abstract wave behind a “Request a quote” band"],
+              ["Text in an image", "Repeat the text, or better, put the text in the page itself", "A promo graphic: “Tuesdays: 20% off all haircuts”", "A poster: “Free estimates across Peel Region”"],
+              ["Complex image: map, chart or floor plan", "Give a short alt, and put the full information in text nearby", "Delivery map: “Map of our delivery area”, with the neighbourhoods listed below it", "Floor plan: “Ground-floor layout of the clinic”, with step-free entrance details in text"],
+              ["Image already explained by text beside it", "Do not repeat the caption or name; empty alt is often right", "A team card with the name and role printed under the photo", "A before-and-after pair where the caption already describes the change"],
+            ],
+            note: "Based on the W3C WAI images tutorial and its alt decision tree.",
+          }),
+          "Leave out “image of”; screen readers already announce an image. Keep “illustration” or “stock photo” when the reader needs to know.",
+        ],
+      },
+      {
+        heading: "A correction we made on this website",
+        blocks: [
+          "In our December 2026 blog audit, 32 stock cover photos on this blog had alt text that read “A real small-business professional featured on the cover of …” followed by the article title. It was wrong twice. It described the article instead of the photo, and it called a stock model a real small-business professional.",
+          "The fix uses each photo's own description and says what it is, for example: “Stock photo: A carpenter is using a saw to cut wood.” The alt is now built from the photo library's description with the “Stock photo:” prefix added in code, so a new cover cannot fall back to the old wording. After a later article merge, 31 stock covers use this form.",
+          "The lesson applies to any business: alt text has to be true as well as descriptive. If the person in a photo is not your employee or customer, the alt text should not suggest they are.",
+        ],
+      },
+      {
+        heading: "What our published case studies show",
+        blocks: [
+          ul([
+            "**Aurelia Restaurant & Bar (agency demo):** “menu photos are described by dish and category”, which is the restaurant row of the table above in practice.",
+            "**Bloom by Maryam Flower Boutique (industry concept):** “the decorative petal animation is hidden from screen readers”, and icon-only controls have text labels: “the cart link announces its item count and wishlist buttons name the product.”",
+            "**Dazzling Smile Dental Clinic (founder freelance project, described from an archived copy):** “All 14 images in the archived page have an alt attribute, seven of them empty.” Empty alt is the correct choice for decorative images, and a present but empty attribute tells screen readers to skip the image instead of reading its file name. Whether each of those seven was truly decorative is what a reviewer has to check by looking.",
+            "**Unity & Hope Home Care (client project):** photographs are labelled as illustrative, and the site carries a note that the models are not identified as clients or employees.",
+          ]),
+        ],
+      },
+      {
+        heading: "Where alt text lives in WordPress and online stores",
+        blocks: [
+          "WordPress keeps alt text in two places, and the difference matters for the “same photo, different alt” problem. According to the WordPress documentation, alt text added in the Media Library sets the default when an image is inserted, while alt text added in an Image block's settings applies only to that page or post. The block settings also let you mark an image as decorative.",
+          checklist([
+            "Write a sensible default in the Media Library as soon as photos arrive, while you still remember what each one shows.",
+            "Change it in the block settings wherever the photo plays a different role, such as a linked card or a background.",
+            "If your theme or page builder has its own image widget, publish one page and check the alt in the browser, because some widgets pull the library default and some do not.",
+            "In an online store, describe the product and the visible option on the main image, such as “Linen tote bag in olive, front view”, and say which view each gallery thumbnail shows.",
+            "Give colour swatches text names. A swatch that is only a colour is unusable for many shoppers.",
+            "Do not put meaningful images in CSS backgrounds. They cannot carry alt text, and Google's image guidance notes that it does not index CSS images.",
+          ], "Set alt text at upload, then adjust in context"),
+          "Store-specific checks, including variant pickers and cart updates, are in [accessible online stores](/blog/accessible-online-store-product-cart-checkout).",
+        ],
+      },
+      {
+        heading: "Alt text and search, without keyword stuffing",
+        blocks: [
+          "Google's image SEO guidance calls alt text the most important attribute for image metadata and says Google uses it together with computer vision and the page's content to understand an image. It also warns that filling alt attributes with keywords is a poor experience and may be treated as spam. Its own example moves from “puppy” to “Dalmatian puppy playing fetch”: specific, accurate and short.",
+          "For a local business, that means “Stylist cutting a short layered bob” rather than “best hair salon Brampton haircut salon near me”. The city belongs in the alt text only when it is visible and relevant, such as a photo of your storefront sign. Good photos help too: [authentic website photography](/blog/authentic-website-photography-business-trust) covers what to shoot, and the [image optimization guide](/blog/website-image-optimization-guide) covers file size and formats.",
+        ],
+      },
+      {
+        heading: "Check your own site in five minutes",
+        blocks: [
+          ol([
+            "Run the [free website audit](/free-website-audit) on your home page. Its mobile and accessibility basics include image alt text, form labels and link text. It reads one page's markup, so it is a first check, not a full accessibility review.",
+            "Open your most important service page with a screen reader (VoiceOver on a Mac or iPhone, NVDA on Windows) and listen to each image.",
+            "Note any file names read aloud, such as “IMG 4032 dot jpg”. Those images have no alt attribute at all.",
+            "Note any alt that starts with “image of”, lists keywords or repeats the caption word for word.",
+            "Check that every linked image and icon button says where it goes or what it does.",
+            "Check that any text inside an image also appears as real text on the page.",
+          ]),
+          "If you find more than a few problems, our [website accessibility service](/services/website-accessibility) can review and fix them in the site itself, and a new build through [website design](/services/website-design) sets alt text as part of the content handover. To see how your photos could work on a new site, start with a [free website demo](/free-website-demo?ref=blog:alt-text-local-business-website-images).",
+        ],
+        links: [
+          { label: "Website accessibility audits and fixes", to: "/services/website-accessibility" },
+          { label: "Website design", to: "/services/website-design" },
+        ],
+      },
+    ],
   },
   {
     slug: "accessible-brand-colour-contrast-palette",
@@ -1414,17 +1710,145 @@ const trustPosts = [
     category: "Navigation Accessibility",
     pillar: "Content & Brand",
     tags: ["Keyboard navigation", "Mobile menu", "Accessibility"],
-    readingTime: "8 min read",
-    excerpt: "Use a real button, expose expanded state, move and return focus deliberately, support Escape, preserve reading order, and avoid hidden focusable controls.",
-    seoTitle: "Keyboard-Accessible Mobile Menu Checklist",
-    metaDescription: "Build an accessible mobile menu with a real button, expanded state, focus management, Escape, reading order, current page, touch targets, and testing.",
-    openingHeading: "A mobile menu is still a keyboard and screen-reader interaction",
-    challenge: "Menus often look correct with touch but leave links focusable while hidden, lose focus when closing, or provide no expanded state. Responsive behaviour should preserve semantics and predictable control across input methods.",
-    priorities: ["Use a button with an accurate accessible name and aria-expanded state.", "Keep hidden menu content out of the focus and accessibility trees.", "Move focus into modal-style menus when appropriate and return it to the trigger on close.", "Support Escape, current-page indication, logical order, zoom, and 44-pixel touch targets."],
-    steps: [{ title: "Choose the pattern", body: "Decide whether the menu is inline disclosure, drawer, or modal and apply the matching focus behaviour." }, { title: "Implement state semantics", body: "Synchronize visibility, expanded state, labels, focus, overlay, scroll, and route changes." }, { title: "Test every transition", body: "Open, navigate, close, resize, change theme, follow a link, press Back, and use assistive technology." }],
-    measurement: "Record keyboard traps, focus loss, hidden controls, duplicate landmarks, touch-target failures, route issues, and user feedback across browsers and breakpoints.",
-    nextStep: "Keep the mobile menu inside the shared site header so public pages do not create competing navigation or theme controls.",
+    readingTime: "7 min read",
+    excerpt: "Choose a disclosure or a modal drawer, wire up aria-expanded, focus and Escape, map each behaviour to WCAG 2.2, and test a hamburger menu in about two minutes.",
+    seoTitle: "Accessible Mobile Menu Checklist: Keyboard, ARIA, Focus",
+    metaDescription: "An accessible mobile menu, tested: aria-expanded button, focus moved in and returned, Escape to close, the WCAG 2.2 criteria involved and a two-minute test.",
     resourceKeys: ["wcag", "ontarioAccessibility"],
+    updatedAt: "2026-12-15",
+    extraResources: [sources.apgDisclosure, sources.apgModalDialog, sources.wcagTargetSize, sources.wcagFocusNotObscured, sources.mdnInert],
+    sections: [
+      {
+        heading: "Pick the pattern first: disclosure or modal drawer",
+        blocks: [
+          "Most mobile menu bugs come from mixing two patterns. A **disclosure** shows links below the header with the page still there. A **modal drawer** covers the page, and the page behind should be out of reach until it closes. Each needs its own focus rules.",
+          table({
+            caption: "Two menu patterns and the focus rules each needs",
+            columns: ["Behaviour", "Inline disclosure", "Modal drawer or full-screen menu"],
+            rows: [
+              ["Trigger", "A real button with aria-expanded and aria-controls", "The same, and the panel has role=\"dialog\", aria-modal=\"true\" and a label"],
+              ["Focus on open", "Stays on the button; the next Tab enters the menu", "Moves into the panel, usually to the first link"],
+              ["Tab past the last item", "Continues into the page", "Loops back to the first item; the page behind is inert"],
+              ["Escape", "Helpful: closes the menu and leaves focus on the button", "Expected: closes the menu and returns focus to the button"],
+              ["Page scrolling", "Unchanged", "Locked while the menu is open"],
+            ],
+            note: "Based on the W3C ARIA Authoring Practices disclosure and modal dialog patterns.",
+          }),
+          "Trap focus only when the menu behaves as a modal. A disclosure that traps focus stops a keyboard user from reaching the page. A drawer that does not contain focus lets Tab wander behind the overlay into links nobody can see.",
+        ],
+      },
+      {
+        heading: "How this website's own header does it",
+        blocks: [
+          "The MSPixelPulse header uses the modal drawer pattern below 1,280 CSS pixels. You can try it now by narrowing this window. Here is what the code in the header component does, step by step.",
+          ol([
+            "The trigger is a real button with aria-expanded, aria-controls=\"public-mobile-navigation\", and a label that switches between “Open menu” and “Close menu”. It is 2.75rem, or 44 CSS pixels, square.",
+            "While closed, the panel has aria-hidden and the inert attribute, so its links cannot be reached with Tab or read by a screen reader.",
+            "The panel itself has role=\"dialog\", aria-modal=\"true\" and the label “Site navigation”.",
+            "On opening, focus moves to the first link after 80 milliseconds, which lets the opening animation start first.",
+            "Tab on the last item returns to the first, and Shift+Tab on the first goes to the last.",
+            "Escape closes the menu and puts focus back on the menu button. The same clean-up runs however the menu closes, including choosing a link.",
+            "Scrolling is locked on both the html and body elements while the menu is open, and their previous values are restored on close.",
+          ]),
+          callout("One thing to improve if you copy it", "The close button is the same header button that opened the menu, and it sits outside the looped panel. Keyboard users close the menu with Escape rather than tabbing to it. That works, and touch users tap the button, but a close control inside the loop is clearer for anyone who does not know about Escape."),
+        ],
+      },
+      {
+        heading: "A minimal version you can adapt",
+        blocks: [
+          "This framework-neutral outline follows the same steps. Use hidden if the panel does not animate; use inert with aria-hidden, as our header does, if it does.",
+          ol([
+            "Markup: <button type=\"button\" aria-expanded=\"false\" aria-controls=\"site-menu\">Menu</button> and <div id=\"site-menu\" role=\"dialog\" aria-modal=\"true\" aria-label=\"Site navigation\" hidden> containing a <nav> with your links.",
+            "open(): remove hidden, set aria-expanded=\"true\", set overflow: hidden on html and body, then move focus to the first link in the panel.",
+            "While open, listen for keydown: Escape calls close(); Tab on the last item focuses the first; Shift+Tab on the first item focuses the last.",
+            "close(): set hidden, set aria-expanded=\"false\", restore the previous overflow values, then call button.focus().",
+            "In a single-page app, call close() when a menu link is chosen, so focus and scrolling are reset on the new page.",
+            "For a disclosure instead of a drawer, keep aria-expanded and Escape, but do not move focus on open and do not loop Tab.",
+          ]),
+        ],
+      },
+      {
+        heading: "Client sites that pass the same checks",
+        blocks: [
+          "On the [Unity & Hope Home Care](/projects/unity-and-hope-home-care) website, a client project, the case study records that “The mobile menu keeps keyboard focus inside the panel, closes with Escape and returns focus to the menu button.” Below 1,100 pixels the desktop navigation gives way to a menu button and a slide-in panel with 56-pixel rows.",
+          "On the [Nexus Education Private School](/projects/nexus-education-private-school) website, also a client project, “The menu button and FAQ questions are real buttons that report their expanded state, and menus close with Escape.” LUMINA Dental Studio, an agency demo, shows the same pattern: its mobile menu keeps tabbing inside the panel and closes with Escape.",
+          "Each case study calls these considerations, not a conformance claim.",
+        ],
+      },
+      {
+        heading: "Which WCAG criteria a mobile menu touches",
+        blocks: [
+          table({
+            caption: "WCAG 2.2 success criteria for a mobile menu",
+            columns: ["Criterion", "Level", "What it means for the menu"],
+            rows: [
+              ["2.1.1 Keyboard", "A", "The menu button and every link work with a keyboard alone"],
+              ["2.1.2 No Keyboard Trap", "A", "You can always get out. A focus loop inside a modal menu is fine because Escape closes it"],
+              ["2.4.3 Focus Order", "A", "Focus moves into the menu when it opens and back to the button when it closes"],
+              ["2.4.7 Focus Visible", "AA", "Every item shows a visible focus indicator, in every colour theme"],
+              ["2.4.11 Focus Not Obscured (Minimum)", "AA, new in 2.2", "A sticky header, cookie banner or chat bubble does not completely hide the focused item"],
+              ["4.1.2 Name, Role, Value", "A", "The button has a name and reports whether the menu is expanded"],
+              ["1.4.10 Reflow", "AA, from 2.1", "The open menu works at 320 CSS pixels wide; a long menu scrolls inside its panel"],
+              ["2.5.8 Target Size (Minimum)", "AA, new in 2.2", "Targets are at least 24 by 24 CSS pixels, or spaced so a 24-pixel circle around each does not overlap another"],
+              ["2.5.5 Target Size (Enhanced)", "AAA", "44 by 44 CSS pixels. A good goal for the menu button and rows, not the AA minimum"],
+            ],
+            note: "Ontario's website rule refers to WCAG 2.0 Level AA. Reflow, Focus Not Obscured and Target Size come from WCAG 2.1 and 2.2 and are recommendations there.",
+          }),
+          callout("Correction", "An earlier version of this checklist listed 44-pixel touch targets as if they were the requirement. The WCAG 2.2 Level AA minimum is 24 by 24 CSS pixels (criterion 2.5.8). 44 by 44 is the Level AAA target (criterion 2.5.5), and we still recommend it for primary controls such as the menu button.", "caution"),
+        ],
+      },
+      {
+        heading: "A two-minute test script",
+        blocks: [
+          steps([
+            {
+              title: "Find the button",
+              body: "Narrow the window or use a phone. Press Tab until the menu button is focused. You should see a focus outline, and a screen reader should announce a button that is collapsed.",
+            },
+            {
+              title: "Open it",
+              body: "Press Enter. In a drawer, focus should land inside the menu. In a disclosure, it stays on the button and the button now reports expanded.",
+            },
+            {
+              title: "Tab through",
+              body: "Tab past the last item. A drawer loops to the first item; a disclosure continues into the page. Nothing invisible should receive focus.",
+            },
+            { title: "Escape", body: "Press Escape. The menu closes and focus is back on the menu button, not at the top of the page." },
+            {
+              title: "Follow a link, then go Back",
+              body: "Open the menu and choose a page. The new page should load with the menu closed and scrolling working. Press the browser's Back button and check the same.",
+            },
+            {
+              title: "Resize while open",
+              body: "Open the menu and widen the window past the desktop breakpoint, or rotate the phone. The page must not stay scroll-locked behind a menu that is no longer visible.",
+            },
+            { title: "Switch theme", body: "With the menu open, switch between light and dark themes. Text and focus outlines should stay visible." },
+          ]),
+        ],
+      },
+      {
+        heading: "Common bugs and how to fix them",
+        blocks: [
+          table({
+            caption: "Mobile menu bugs",
+            columns: ["Bug", "What the user experiences", "Fix"],
+            rows: [
+              ["Hidden links still focusable", "Tab disappears into invisible links", "Use hidden, or inert with aria-hidden, on the closed panel; hiding it with opacity alone is not enough"],
+              ["Focus dropped on close", "The next Tab starts again from the top of the page", "Return focus to the menu button whenever the menu closes"],
+              ["No expanded state", "A screen reader says “button” but not whether the menu is open", "Toggle aria-expanded on the button with the panel"],
+              ["A div or icon as the trigger", "It cannot be reached with Tab or activated with Enter or Space", "Use a real button element with a text label"],
+              ["Scroll bleed on iPhone", "The page scrolls behind the open menu", "Lock html and body, give the panel its own scroll with overscroll-behavior: contain, and test on a real iPhone"],
+              ["Scroll lock left behind", "After navigating, the page will not scroll", "Restore overflow in every close path, including route changes"],
+            ],
+          }),
+          "What goes in the menu is covered in [small business website navigation](/blog/website-navigation-small-business-ux); whole-site launch tests are in the [AODA and WCAG procurement checklist](/blog/aoda-wcag-website-procurement-checklist); the wider phone experience is in [mobile-friendly website design](/blog/mobile-friendly-website-design-local-businesses). If your menu fails these checks, our [website accessibility service](/services/website-accessibility) fixes it in the site's code, and [UX/UI design](/services/ui-ux-design) covers navigation structure. To see one on a design for your business, ask for a [free website demo](/free-website-demo?ref=blog:keyboard-accessible-mobile-menu-checklist).",
+        ],
+        links: [
+          { label: "Website accessibility audits and fixes", to: "/services/website-accessibility" },
+          { label: "UX/UI design", to: "/services/ui-ux-design" },
+        ],
+      },
+    ],
   },
   {
     slug: "privacy-friendly-analytics-cookie-consent-canada",
@@ -1464,21 +1888,158 @@ const trustPosts = [
   },
   {
     slug: "honest-case-studies-demo-labels-website-agency",
-    title: "Honest Case Studies and Demo Labels for a Website Agency",
+    title: "Case Studies You Can Trust: Reading a Web Designer's Portfolio, and Writing Your Own",
     category: "Portfolio Trust",
     pillar: "Content & Brand",
     tags: ["Case studies", "Demo websites", "Agency trust"],
-    readingTime: "8 min read",
-    excerpt: "Separate real client work, internal products, redesign concepts, and sales demos; state the scope and role; and use only approved, verifiable outcomes.",
-    seoTitle: "Honest Case Studies and Demo Labels for Web Agencies",
-    metaDescription: "Present agency case studies and demos honestly with project type, role, scope, permissions, approved visuals, verifiable outcomes, and clear labels.",
-    openingHeading: "A clear label makes a strong demo more credible",
-    challenge: "A polished concept can demonstrate design and implementation skill without being presented as a paid client result. Confusing a demo with real client work or attaching invented outcomes weakens trust and creates legal and reputational risk.",
-    priorities: ["Label client work, internal products, speculative concepts, templates, and personalized demos accurately.", "State the role, scope, platform, deliverables, and constraints the agency actually handled.", "Use approved names, visuals, quotations, and performance outcomes only.", "Mark placeholder businesses, prices, stats, listings, and contact information clearly."],
-    steps: [{ title: "Classify every project", body: "Record project type, ownership, permissions, responsibilities, and safe public details." }, { title: "Build an evidence-based story", body: "Show problem, process, decisions, responsive execution, and verified outcome or learning." }, { title: "Run a trust review", body: "Remove ambiguous client language, unsupported numbers, private information, and copyrighted assets." }],
-    measurement: "Track corrections, project-page engagement, qualified inquiries, sales questions, and permission status. Avoid converting attention into false proof.",
-    nextStep: "Use a consistent visible badge and explanatory sentence for demo projects so visitors understand the work without diminishing its craft.",
-    resourceKeys: ["helpfulContent", "waiImages", "privacyCanada"],
+    readingTime: "9 min read",
+    excerpt: "What each portfolio label proves and what it does not, eight questions to ask a web designer, the red flags, and a case-study template for your own website that never needs an invented number.",
+    seoTitle: "How to Check a Web Designer's Portfolio and Case Studies",
+    metaDescription: "Check a web designer's portfolio: what client, freelance and demo labels prove, the red flags to spot, and a case study template that needs no invented numbers.",
+    resourceKeys: ["helpfulContent", "reviews", "privacyCanada"],
+    updatedAt: "2026-12-15",
+    extraResources: [sources.competitionGeneralImpression],
+    sections: [
+      {
+        heading: "One standard for buyers and for writers",
+        blocks: [
+          "A portfolio is the main evidence most small businesses use to choose a web designer, and a case study is one of the most persuasive pages any service business can publish. Both depend on every claim being checkable. Part 1 is for buyers reading a designer's portfolio. Part 2 is for any business writing its own case studies, whether you build websites, renovate kitchens or run a salon.",
+          "We use our own portfolio as the worked example throughout, including its limits.",
+        ],
+      },
+      {
+        heading: "Part 1: What portfolio labels prove, and what they do not",
+        blocks: [
+          "A label tells you what kind of evidence you are looking at. On 15 December 2026 the [MSPixelPulse projects page](/projects) listed 20 published projects: 3 client projects, 2 founder freelance projects, 1 piece of founder's in-house work and 14 demos or concepts (8 labelled Agency Demo, 3 Concept Website, 2 Industry Concept and 1 Concept Project).",
+          table({
+            caption: "Portfolio labels and what each one can show",
+            columns: ["Label", "Examples on our site", "What it proves", "What it does not prove"],
+            rows: [
+              ["Client project", "Nexus Education Private School website and LMS codebase; Unity & Hope Home Care", "A business hired the agency, and the work is live or documented in a way you can check", "That the client is happy, or any traffic, ranking or revenue result. Our case study pages say “No traffic, ranking or revenue results are claimed.”"],
+              ["Founder freelance project", "Aimze Studio Salon & Spa; Dazzling Smile Dental Clinic", "The founder's own design and build skill on real businesses", "An agency engagement. The disclosure says each was “Not contracted through MSPixelPulse.”"],
+              ["Founder's in-house work", "CanSTEM Education Private School", "Experience inside a working school website team", "A client relationship: “Not an MSPixelPulse client engagement.” The case study says the site belongs to the school and is not one person's build"],
+              ["Agency Demo, Concept Website, Industry Concept", "Bloom by Maryam Flower Boutique; Yemi Hair Affordables; LUMINA Dental Studio", "Interface craft, responsive layouts and accessibility behaviour you can test yourself on a live address", "That a real business uses it, or any customer result. Products, prices, menus and reviews are sample content"],
+              ["Concept Project", "BrightPath Autism & Child Development Center", "How the studio would approach a sector", "Client work. Our projects page describes concepts as ideas for fictional organizations, “Not client work.”"],
+            ],
+            note: "Counts and labels from src/data/projects.js on 15 December 2026.",
+          }),
+          "Demos are not second-class evidence. You can often learn more from a working demo than from screenshots, because you can try it: open the menu with a keyboard, narrow the window, submit a form with a mistake. What a demo cannot show is how a studio handles a real client's content, deadlines and approvals. For that, look at labelled client work and ask the questions below.",
+        ],
+      },
+      {
+        heading: "Eight questions to ask before you trust a portfolio",
+        blocks: [
+          ol([
+            "**Is it live?** Open it. If it is not, ask why. Our Dazzling Smile case study, for example, is described from an Internet Archive copy and says plainly that the live site is unavailable.",
+            "**Whose domain is it on?** A real business's site usually sits on its own domain. Our demos run on our own subdomains, such as flower.mspixelpulse.com, which is one quick way to tell them apart.",
+            "**What exactly was your role?** Design, build, writing, hosting, updates? On a team project, the honest version names one person's part, as our CanSTEM case study does.",
+            "**Was it contracted through your business?** Work a founder did before starting the agency is real experience, but it is not proof of how the agency delivers.",
+            "**Which numbers are verified, and how?** A count such as 207 courses can be checked on the live site. “Leads up 300%” needs a source, a period and the client's permission.",
+            "**When was this last checked?** Look for a date. Every MSPixelPulse case study shows when its statements were last verified.",
+            "**Can I speak to the client?** A reasonable request for client work. A refusal can be fair, but then weigh the example less.",
+            "**What was left out or did not work?** Honest case studies name limits. If every project was flawless, the page is marketing, not evidence.",
+          ]),
+        ],
+      },
+      {
+        heading: "Red flags in a web designer's portfolio",
+        blocks: [
+          ul([
+            "Concept or practice sites with no label, or a label hidden on the detail page only.",
+            "Round-number results with no source, period or client name, such as “3x more leads”.",
+            "Testimonials with only a first name and a stock photo, or praise you cannot trace to a real review.",
+            "Logos of well-known companies with no case study or explanation behind them.",
+            "Badges or certifications you cannot confirm with the organization that issues them.",
+            "Screenshots only, with no live links and no reason given.",
+          ]),
+          "These are not only trust problems. Competition Bureau Canada explains that a court judging whether marketing is misleading looks at the general impression it creates, not only its literal words, and it lists the use of tests and testimonials among the provisions where that test applies. An unlabelled demo next to the words “our clients” can create a false impression even if no single sentence is untrue. For reviews in particular, see [how to show Google reviews on your website](/blog/google-reviews-on-business-website).",
+        ],
+      },
+      {
+        heading: "Part 2: The anatomy of a case study page",
+        blocks: [
+          "The second half of this guide is for writing your own. Each MSPixelPulse case study is built from the same fields, and each field answers a question a buyer would otherwise have to ask you.",
+          table({
+            caption: "Case study sections and the question each one answers",
+            columns: ["Section", "The reader's question", "Example from our case studies"],
+            rows: [
+              ["Overview", "What is this, and who did what?", "Nexus Education: “The project repository describes the site as built and maintained by MSPixelPulse Web Solutions, and the live footer carries the same credit.”"],
+              ["Problem", "Is their situation like mine?", "Unity & Hope: families usually look for home care “when something has changed”"],
+              ["Audience", "Who was it built for?", "Older adults: “Read comfortably and reach the phone number in one tap.”"],
+              ["Objectives", "What were you trying to achieve?", "“Ask only for what is needed for a first conversation.”"],
+              ["Design and development", "How did you approach it?", "Nexus Education: catalogue search puts an exact course code first, then code prefixes, then title matches"],
+              ["Features", "What does it actually do?", "Unity & Hope's Request Care form, which warns visitors against sending medical records"],
+              ["Responsive", "Will it work on my customers' phones?", "“Checked at 390 pixels wide, the home page did not scroll sideways.”"],
+              ["Accessibility", "Can everyone use it?", "Specific behaviours, ending with “These are considerations, not a conformance claim.”"],
+              ["Challenges and solutions", "What went wrong, and how was it handled?", "“Stock photography could be read as real clients or staff.” Solution: “Photos carry a note that the models are not identified as clients or employees.”"],
+              ["Outcome", "What can I verify for myself?", "A live address and facts anyone can count"],
+              ["Verified on", "Is this still true?", "A date, such as 12 December 2026"],
+            ],
+          }),
+          "Writing challenges as pairs, a challenge and the solution, does two jobs: it shows judgment, and it admits the project had constraints, which makes the rest of the page more believable. For a demo, our project page changes the problem heading to “What a business like this needs”, so no one reads it as a real client's brief.",
+        ],
+      },
+      {
+        heading: "Outcomes without invented numbers",
+        blocks: [
+          "Most small businesses do not have clean before-and-after analytics for a project, and that is fine. These outcomes are true, checkable and still persuasive:",
+          ul([
+            "**Counts anyone can check, with a date.** Bloom by Maryam (Industry Concept): “Counted in source and confirmed live: 16 products, 16 occasion pages, 13 event pages, three subscription plans and nine delivery areas.”",
+            "**A verified date.** Yemi Hair Affordables (Agency Demo) is verified on 12 December 2026 and states that “No orders are placed and no payments are taken through the site.” Our case study pages add: “Every statement on this page was checked against the live site or the project source” on that date.",
+            "**What was deliberately not built.** AUREL FRAME (Agency Demo): “Not configured by design: booking, payment, email delivery and analytics.” For Aimze Studio, a founder freelance project, the case study says appointments are requested by phone or WhatsApp rather than through an online booking system.",
+            "**What the evidence cannot show.** Dazzling Smile: “No inner pages, live behaviour or results can be verified at this time.”",
+            "**Real performance numbers, only with permission and a source.** If a client gives you enquiry counts from their own analytics, name the period and the source, and get written permission to publish them.",
+          ]),
+          "For evidence inside articles and service pages, rather than project pages, including how to use AI drafting without inventing experience, see [original evidence and E-E-A-T for small business content](/blog/original-evidence-eeat-small-business-content).",
+        ],
+      },
+      {
+        heading: "Permissions and attribution checklist",
+        blocks: [
+          checklist([
+            "Written permission to name the client, link to the site and show screenshots.",
+            "Agreement on who is credited. Our site credits founder freelance and in-house work to Mahak Patel rather than the agency, and an automated test fails if the structured data for those projects names the agency as creator.",
+            "Screenshots cleaned of personal data: names, email addresses, student or patient details, order numbers.",
+            "Licences confirmed for every photo, with stock photos labelled as stock wherever they could be mistaken for staff, customers or results.",
+            "Reviews and quotes used only with consent and a source; a review you moderate is not evidence of results.",
+            "A label and a one-sentence disclosure on every demo, concept or non-client project, on both the card and the detail page.",
+            "A verified-on date, and a reminder to re-check the page when the client's site changes or the relationship ends.",
+          ], "Before a case study goes live"),
+        ],
+      },
+      {
+        heading: "A fill-in case study template for a salon or contractor",
+        blocks: [
+          "Copy this structure for one project. The bracketed parts are prompts, not facts; replace each with something you can show or check.",
+          steps([
+            {
+              title: "Headline",
+              body: "[Service] for [type of customer] in [area], [month and year]. For example: “Kitchen refit for a family home in Brampton, spring 2026.”",
+            },
+            {
+              title: "The situation",
+              body: "Two or three sentences in the customer's words: what was wrong, what they had tried, what they were worried about.",
+            },
+            { title: "What we did", body: "The work in plain steps, with the one decision that mattered most and why you made it." },
+            {
+              title: "What we did not do",
+              body: "Anything excluded or handed to someone else, such as permits, electrical work or colour correction by a specialist.",
+            },
+            { title: "Photos", body: "Before and after photos you took, dated, from the same angle. Say if any image is illustrative." },
+            {
+              title: "What you can check",
+              body: "A fact from your own records, such as finished within the quoted dates, or a link to the customer's own review with their permission.",
+            },
+            { title: "One clear next step", body: "A single action named for what happens next, such as “Ask about a similar project”." },
+          ]),
+          "Place the action twice: near the top for visitors who already know they want to talk, and at the end for everyone else. Our own project pages do this with a “Request a similar project” button in the opening section and again at the end, beside a link to browse all projects. If you would like to see how a project page like this could look for your business, start with a [free website demo](/free-website-demo?ref=blog:honest-case-studies-demo-labels-website-agency).",
+        ],
+        links: [
+          { label: "Browse labelled MSPixelPulse projects", to: "/projects" },
+          { label: "About the founder and how work is credited", to: "/about" },
+        ],
+      },
+    ],
   },
 ];
 

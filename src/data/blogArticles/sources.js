@@ -427,6 +427,87 @@ export const sources = {
     url: "https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html",
     note: "Level AA in WCAG 2.2: pointer targets of at least 24 by 24 CSS pixels, with exceptions (checked 15 December 2026).",
   },
+  // Added 15 December 2026 for the expanded short guides.
+  wcag20: {
+    label: "W3C: Web Content Accessibility Guidelines (WCAG) 2.0",
+    url: "https://www.w3.org/TR/WCAG20/",
+    note: "The version of WCAG that Ontario's website rule refers to, with every success criterion.",
+  },
+  competitionGeneralImpression: {
+    label: "Competition Bureau Canada: The general impression test",
+    url: "https://competition-bureau.canada.ca/en/deceptive-marketing-practices/general-impression-test",
+    note: "How Canadian courts judge whether a marketing claim, including the use of tests and testimonials, is false or misleading. Checked 15 December 2026.",
+  },
+  waiWritingTips: {
+    label: "W3C WAI: Writing for web accessibility",
+    url: "https://www.w3.org/WAI/tips/writing/",
+    note: "W3C tips on clear page titles, meaningful headings and link text, and keeping content clear and concise.",
+  },
+  apgDisclosure: {
+    label: "W3C ARIA Authoring Practices: Disclosure pattern",
+    url: "https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/",
+    note: "Keyboard and ARIA behaviour for a button that shows and hides content.",
+  },
+  apgModalDialog: {
+    label: "W3C ARIA Authoring Practices: Modal dialog pattern",
+    url: "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/",
+    note: "Focus movement, Tab containment and Escape for content that covers the page.",
+  },
+  wcagFocusNotObscured: {
+    label: "W3C: Understanding 2.4.11 Focus Not Obscured (Minimum)",
+    url: "https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html",
+    note: "Why sticky headers and banners must not hide the focused item.",
+  },
+  mdnInert: {
+    label: "MDN: The inert attribute",
+    url: "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/inert",
+    note: "How inert removes content from focus and the accessibility tree.",
+  },
+  googleImageSeo: {
+    label: "Google Search Central: Image SEO best practices",
+    url: "https://developers.google.com/search/docs/appearance/google-images",
+    note: "Google's guidance on descriptive alt text, keyword stuffing and HTML image elements. Checked 15 December 2026.",
+  },
+  waiAltDecisionTree: {
+    label: "W3C WAI: An alt decision tree",
+    url: "https://www.w3.org/WAI/tutorials/images/decision-tree/",
+    note: "A short set of questions for choosing the right text alternative, including empty alt.",
+  },
+  wordpressImageBlock: {
+    label: "WordPress documentation: Image block",
+    url: "https://wordpress.org/documentation/article/image-block/",
+    note: "Where alternative text is set in the block editor and the media library, and how to mark an image as decorative.",
+  },
+  wcagConsistentNavigation: {
+    label: "W3C: Understanding 3.2.3 Consistent Navigation",
+    url: "https://www.w3.org/WAI/WCAG22/Understanding/consistent-navigation.html",
+    note: "Why repeated navigation should appear in the same order on every page.",
+  },
+  wcagMultipleWays: {
+    label: "W3C: Understanding 2.4.5 Multiple Ways",
+    url: "https://www.w3.org/WAI/WCAG22/Understanding/multiple-ways.html",
+    note: "Offering more than one way to find a page, such as a menu, a hub page and a footer index.",
+  },
+  wcagConsistentHelp: {
+    label: "W3C: Understanding 3.2.6 Consistent Help",
+    url: "https://www.w3.org/WAI/WCAG22/Understanding/consistent-help.html",
+    note: "WCAG 2.2: keep contact and help options in the same relative place across pages.",
+  },
+  googleLocalizedVersions: {
+    label: "Google Search Central: Tell Google about localized versions of your page",
+    url: "https://developers.google.com/search/docs/specialty/international/localized-versions",
+    note: "hreflang rules: each version lists itself and every other version, with return links. Checked 15 December 2026.",
+  },
+  googleMultiRegional: {
+    label: "Google Search Central: Managing multi-regional and multilingual sites",
+    url: "https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites",
+    note: "Separate URLs per language, no automatic language redirects, and URL structure options.",
+  },
+  wcagLanguageOfParts: {
+    label: "W3C: Understanding 3.1.2 Language of Parts",
+    url: "https://www.w3.org/WAI/WCAG22/Understanding/language-of-parts.html",
+    note: "Marking passages in another language so screen readers pronounce them correctly.",
+  },
 };
 
 // Shared article defaults for the December 2026 long-form batch.

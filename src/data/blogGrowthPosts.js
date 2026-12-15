@@ -1,5 +1,5 @@
 import { moodleDeveloperBriefPost } from "./blogEducationPosts.js";
-import { callout, checklist, ol, table, ul } from "./blogBlocks.js";
+import { callout, checklist, ol, steps, table, ul } from "./blogBlocks.js";
 import { sources } from "./blogArticles/sources.js";
 
 const officialResources = {
@@ -614,34 +614,148 @@ const postSpecs = [
   },
   {
     slug: "service-page-content-strategy-local-business",
-    title: "Service Page Content Strategy for Local Businesses",
+    title: "Service Pages That Bring Better-Qualified Enquiries: Structure, Plain Language and Proof",
     category: "Content",
     pillar: "Content & Brand",
     tags: ["Service pages", "Local business", "SEO"],
     readingTime: "7 min read",
-    excerpt:
-      "Build service pages that answer who the service is for, what is included, how the process works, what proof exists, and what the customer should do next.",
-    seoTitle: "Service Page Content Strategy for Local Businesses",
-    metaDescription:
-      "Plan local-business service pages with clear intent, process, proof, FAQs, internal links, local context, calls to action, and useful SEO structure.",
-    openingHeading: "A service page should help a customer make a decision",
-    challenge:
-      "Thin pages that repeat a service name and city do not explain enough. Customers need scope, fit, process, proof, expectations, and a useful next step before they feel ready to contact a business.",
-    priorities: [
-      "Use a descriptive heading that states the real service and customer outcome.",
-      "Explain what is included, what is not included, and who the service fits.",
-      "Add process detail, credible evidence, common questions, and relevant constraints.",
-      "Use local context only when it genuinely affects delivery or customer decisions.",
-      "Connect related services, projects, articles, and contact options with descriptive links.",
-    ],
-    steps: [
-      { title: "Interview the service owner", body: "Capture real questions, objections, scope boundaries, process details, and proof." },
-      { title: "Structure the decision", body: "Order the page around understanding, fit, evidence, questions, and action." },
-      { title: "Improve from inquiries", body: "Use sales and support questions to strengthen weak sections over time." },
-    ],
-    measurement:
-      "Review service-specific queries, engaged visits, calls, forms, lead quality, FAQ usage, and sales questions. A useful page should reduce uncertainty as well as attract traffic.",
+    excerpt: "A service page order that helps the right customer recognize themselves and the wrong one opt out, plain-language rewrites from our own pages, and a review loop for wrong-fit enquiries.",
+    seoTitle: "How to Write a Service Page: Structure, Copy and Proof",
+    metaDescription: "How to write a service page that brings better-qualified enquiries: the page order, plain-language copy, honest scope and pricing notes, and a checklist.",
     resources: [officialResources.helpfulContent, officialResources.searchConsole],
+    updatedAt: "2026-12-15",
+    extraResources: [sources.waiWritingTips, sources.googleSeoStarter],
+    sections: [
+      {
+        heading: "A service page should help the wrong customer opt out too",
+        blocks: [
+          "The goal of a service page is not the largest number of form submissions. It is the largest number of good conversations: enquiries from people who need what you sell, can afford it and understand what happens next. A vague page attracts everyone and leaves you to explain the basics on every call. A clear page does some of that explaining for you, and it also tells the wrong customer, politely, to look elsewhere.",
+          "Our own website design page does this in its introduction: “If you are launching a first website on a tight budget, the small-business website packages are the better starting point.” That sentence sends away some enquiries. It also means the people who do get in touch have already decided the design-led route fits.",
+        ],
+      },
+      {
+        heading: "The order that works: recognition, fit, method, evidence, questions, action",
+        blocks: [
+          "Customers read a service page in roughly the order they make the decision. Arrange the sections the same way.",
+          table({
+            caption: "Service page order",
+            columns: ["Stage", "The visitor is asking", "What goes there"],
+            rows: [
+              ["Recognition", "Is this my problem?", "A headline that names the service and outcome, and three or four problems written in the customer's words"],
+              ["Fit", "Is this for someone like me?", "Who it is for, and who should start somewhere else"],
+              ["Method", "What will actually happen?", "What is included, the steps, what you need from them and how the timeline is set"],
+              ["Evidence", "Have you done this before?", "Labelled examples and case studies that match the service"],
+              ["Questions", "What does it cost, and what is the catch?", "How pricing works, what is excluded and the questions people ask on calls"],
+              ["Action", "What do I do now?", "One next step, named for what happens when they take it"],
+            ],
+          }),
+          "Put the main action at the end, after enough information to decide, and one quieter action near the top for visitors who arrive ready. Repeating three different buttons on every screen does the opposite: it asks people to act before the page has answered their questions.",
+        ],
+      },
+      {
+        heading: "A worked example: how our own service pages are built",
+        blocks: [
+          "On 12 December 2026 we rebuilt every MSPixelPulse service page to one structure. Each page is filled in from the same set of fields, so every service answers the same questions in the same order.",
+          table({
+            caption: "MSPixelPulse service page fields",
+            columns: ["Field", "Heading on the page", "Real example"],
+            rows: [
+              ["problems", "The problems this service solves", "UX/UI design: “People do not know where to start”"],
+              ["audience", "Who it is for", "Website accessibility: “Ontario businesses and non-profits with 50 or more employees”"],
+              ["deliverables", "What the service can include", "“Prioritized findings report: Each issue with its location, the WCAG success criterion, who it affects, and a recommended fix, ordered by impact.”"],
+              ["sections", "What to know before you start", "WordPress: “Honest advice when a site would be simpler, faster, and cheaper to maintain in the block editor or on another platform”"],
+              ["process", "A clear process from first call to handoff", "Accessibility: Scope, Test, Report, Fix, Retest"],
+              ["clientProvides", "What we need from you", "UX/UI design: “The three or four tasks that matter most to your users and to your business”"],
+              ["timeline", "Timeline", "“MSPixelPulse does not publish a standard turnaround, because the honest answer depends on your content, approvals and integrations.”"],
+              ["pricing lead and note", "What the service costs", "UX/UI design: “UX reviews and interface design are quoted after a scope call, because the price depends on how many screens and flows are covered.”"],
+              ["faq", "Common questions", "WordPress: “Is every WordPress plugin included?” “No. Paid themes, plugins, subscriptions, hosting, and third-party services are included only when they are listed in the agreed scope or quote.”"],
+              ["guides", "Related guides", "Links to articles like this one, so a reader who is not ready to talk can keep learning"],
+            ],
+          }),
+          "Three of those answers do the most work. The plugin answer starts with a plain “No”, which saves a dispute about a licence fee later. The UX/UI page says “MSPixelPulse does not publish a fixed price for UX reviews” and explains that the cost is “quoted after a short scope call”, which is better than silence because the visitor learns why there is no number. And the WordPress page offers “honest advice” when a simpler platform would suit the client better. None of these sentences sells harder. Each one removes a misunderstanding before it reaches a call or an invoice.",
+        ],
+      },
+      {
+        heading: "Plain language without losing expertise",
+        blocks: [
+          "Plain language does not mean removing technical terms. It means organizing what you know around what the customer needs to decide, and explaining any term they need the first time it appears. W3C's writing tips put it simply: use short, clear sentences, avoid unnecessarily complex words, and expand acronyms on first use.",
+          steps([
+            {
+              title: "Collect the confusing language",
+              body: "Read your last few weeks of enquiry emails, call notes, proposals and support messages. Note the words customers use for the service and the questions they ask more than once.",
+            },
+            {
+              title: "Rewrite the decision path, not every sentence",
+              body: "Work through the headline, who it is for, what is included, the process, pricing context, FAQs and the action, in that order. Most of the gain is in these seven places.",
+            },
+            {
+              title: "Test comprehension",
+              body: "Ask three to five people who resemble your customers, not your staff, to read the page and tell you in their own words what the service is, who it suits and what happens after they get in touch. Rewrite anything they get wrong.",
+            },
+            {
+              title: "Use the same names everywhere",
+              body: "Call each service the same thing in the menu, page title, contact form, confirmation email and proposal. On our site the contact form's service list uses the service page names exactly, which is what lets a link from a service page preselect the right option.",
+            },
+          ]),
+        ],
+      },
+      {
+        heading: "Before and after: three rewrites from our own service pages",
+        blocks: [
+          "These are real lines from the MSPixelPulse UX/UI design page, as they read in September 2026 and after the December rebuild.",
+          table({
+            caption: "UX/UI design page, before and after",
+            columns: ["Before (September 2026)", "After (December 2026)", "What changed"],
+            rows: [
+              ["“People cannot quickly tell where to start or what happens next”", "**People do not know where to start.** “The first screen offers several competing actions, or none, so visitors leave without taking the step you wanted.”", "It names the cause and the cost, in terms the owner recognizes"],
+              ["“Important controls depend on hover, colour, or unclear labels”", "**Controls depend on hover or colour.** “Menus, status labels, and links fail on touch screens or for people who cannot distinguish the colours.”", "It says where the problem shows up and who it affects"],
+              ["“Accessibility, keyboard, focus, form, and touch-target review”", "**Accessibility review.** “Keyboard use, focus order, labels, contrast, touch-target size, and error feedback checked on the agreed screens.”", "A list of nouns became a description of the work, and “on the agreed screens” sets the scope"],
+            ],
+          }),
+          "The rebuild also added a pricing statement, a “What we need from you” list and three more FAQs, including the cost question and “Do you test with real users?”, whose answer explains that the quote states which method applies. The old page was not wrong. It was written for someone who already knew what a UX review was.",
+        ],
+      },
+      {
+        heading: "Use sales feedback to fix the page",
+        blocks: [
+          "The best source of service page improvements is the enquiries you did not want. For one month, note each enquiry's service, whether it was a good fit, and if not, why. Then look for repeats. When several wrong-fit enquiries share a reason, the page is usually missing one sentence.",
+          table({
+            caption: "Repeated wrong-fit enquiries and what they reveal",
+            columns: ["You keep hearing", "Probably missing from the page", "What to add"],
+            rows: [
+              ["“Can you do it for a much lower price?”", "How pricing works, or the lowest-cost route", "A pricing statement and a link to the simpler option"],
+              ["“Is hosting or the licence included?”", "Exclusions", "An FAQ that starts with a plain yes or no"],
+              ["“Can you start on Monday?”", "How timelines are set", "A timeline statement and what affects it"],
+              ["“Do you come to our office?”", "How and where you work", "A line near the top about service area or remote working"],
+              ["A request for a service you do not offer", "Clear names and links", "A link to the right service, or a sentence about what you do not do"],
+            ],
+          }),
+          "Judge the page by the share of enquiries that fit, not by form volume. A page that brings fewer, better conversations is doing its job. If you want help writing one, the [FAQ section guide](/blog/faq-section-conversion-accessibility) covers the questions block in detail, the [pricing page guide](/blog/small-business-pricing-page-trust) covers price context, and [honest case studies](/blog/honest-case-studies-demo-labels-website-agency) covers the evidence section.",
+        ],
+      },
+      {
+        heading: "Service page checklist",
+        blocks: [
+          checklist([
+            "The headline names the service and the outcome, in words a customer would search for.",
+            "Three or four problems are written the way customers describe them.",
+            "The page says who the service is for, and where someone else should start instead.",
+            "What is included is listed as work you will do, not as a list of nouns.",
+            "At least one exclusion is stated plainly.",
+            "The process has named steps, and the page says what you need from the customer.",
+            "Pricing is either shown or explained, including why there is no fixed number.",
+            "Evidence is labelled honestly: client work, your own work or a demo.",
+            "FAQs answer the questions you heard on real calls this year.",
+            "There is one main action, named for what happens next, and the service name matches the contact form.",
+          ], "Before you publish a service page"),
+          "If you would like a second pair of eyes on a service page, our [UX/UI design service](/services/ui-ux-design) includes content and microcopy notes, and [website design](/services/website-design) covers the page structure for a new site. You can also see a proposed structure for your own services in a [free website demo](/free-website-demo?ref=blog:service-page-content-strategy-local-business).",
+        ],
+        links: [
+          { label: "UX/UI design", to: "/services/ui-ux-design" },
+          { label: "Website design", to: "/services/website-design" },
+        ],
+      },
+    ],
   },
   {
     slug: "local-business-schema-markup-guide",
@@ -804,30 +918,126 @@ const postSpecs = [
     category: "Content",
     pillar: "Content & Brand",
     tags: ["Bilingual website", "Canada", "French"],
-    readingTime: "7 min read",
-    excerpt:
-      "Plan English and French website content with clear URL structure, human-reviewed translation, language switching, metadata, maintenance ownership, and accessibility.",
-    seoTitle: "Bilingual Website Planning in Canada | MSPixelPulse",
-    metaDescription:
-      "Plan an English-French Canadian website: language URLs, translation workflow, language switching, metadata, accessibility and search.",
-    openingHeading: "Treat each language as a complete customer experience",
-    challenge:
-      "A language toggle is not enough if translated pages are incomplete, navigation changes unpredictably, forms stay in one language, or updates reach only the primary version. Bilingual publishing needs an operating model.",
-    priorities: [
-      "Choose stable, crawlable URLs for each language version.",
-      "Use professional or qualified human review for important customer-facing translation.",
-      "Keep navigation, forms, errors, policies, metadata, and calls to action consistent across languages.",
-      "Make the language switch easy to find and preserve the equivalent page when possible.",
-      "Define who owns translation updates when services, prices, policies, or campaigns change.",
-    ],
-    steps: [
-      { title: "Inventory content", body: "List every page, component, form, email, legal notice, and downloadable item that needs language coverage." },
-      { title: "Design the workflow", body: "Define URL rules, translation review, publishing, QA, and update ownership." },
-      { title: "Test both journeys", body: "Review mobile layouts, navigation, forms, metadata, links, accessibility, and content parity in each language." },
-    ],
-    measurement:
-      "Track language-specific discovery, page engagement, form completion, translation gaps, support questions, and maintenance lag. Confirm any legal language obligations that apply to the specific organization.",
+    readingTime: "6 min read",
+    excerpt: "Which pages to translate first, how to structure URLs and language markup, how a language switcher should behave, and who keeps two languages in sync after launch.",
+    seoTitle: "Bilingual Website Planning in Canada: Pages, URLs, Upkeep",
+    metaDescription: "Plan an English-French or two-language website in Canada: which pages to translate first, /fr/ URLs, hreflang, language switchers and keeping both in sync.",
     resources: [officialResources.helpfulContent, officialResources.wcag, officialResources.searchConsole],
+    updatedAt: "2026-12-15",
+    extraResources: [sources.googleLocalizedVersions, sources.googleMultiRegional, sources.wcagLanguageOfParts],
+    sections: [
+      {
+        heading: "Start smaller than you think",
+        blocks: [
+          callout("Not legal advice", "Language obligations in Canada depend on who you are, where you operate and who you serve. This guide covers planning, not law. Confirm what applies to your organization with a qualified adviser before deciding which pages must be in which language.", "caution"),
+          "A second language doubles every page you publish and every change you make afterwards. The most common failure is not a bad translation; it is a French or second-language version that was complete at launch and quietly fell behind. So start with the pages that matter most, and add the rest when you know you can keep them current.",
+          "That is the advice on our Brampton page too: add “extra languages later, when the core site is working”, and get translation “from you or a professional translator rather than an automatic tool”. When MSPixelPulse scopes a second language, the quote states how many pages and languages are included. We have not yet published a bilingual project in our portfolio, so this guide is planning advice rather than a case study.",
+          table({
+            caption: "What to translate first",
+            columns: ["Content", "When", "Why"],
+            rows: [
+              ["Contact page, form labels, error messages and success message", "At launch", "If people cannot ask a question in their language, the rest does not matter"],
+              ["Your two or three main service pages", "At launch", "Where most enquiries start"],
+              ["Form auto-replies and confirmation emails", "At launch", "Otherwise the conversation switches language after the first click"],
+              ["Privacy policy and consent text", "At launch", "People should understand what they are agreeing to"],
+              ["Home page and the language switcher", "At launch", "The entry point, and the way back"],
+              ["Booking or payment steps", "At launch, if you offer them", "Switching language mid-task loses people"],
+              ["Other service pages", "Later", "Translate in order of enquiries, not alphabetically"],
+              ["Blog articles", "Later, selectively", "Translate the ones that bring enquiries; leave the rest in one language"],
+              ["PDFs and downloads", "Later, unless they are forms people must complete", "Expensive to keep in sync"],
+            ],
+          }),
+        ],
+      },
+      {
+        heading: "URLs and language markup",
+        blocks: [
+          "Google recommends a separate URL for each language version rather than switching the language with cookies or browser settings. For most small businesses, a subfolder is the simplest way to do that.",
+          table({
+            caption: "URL patterns for a two-language site",
+            columns: ["Pattern", "Example", "Good for", "Watch out for"],
+            rows: [
+              ["Subfolder", "example.ca/fr/services/", "Most small businesses: one site, one hosting account, one set of updates", "Decide early whether page addresses are translated too"],
+              ["Subdomain", "fr.example.ca", "A second language run on a different platform", "Two set-ups to maintain and secure"],
+              ["Separate domain", "a second .ca domain", "A brand that genuinely differs by language", "Two domains to renew and two sets of business profiles to keep consistent"],
+              ["Parameter or cookie", "example.ca?lang=fr", "Not recommended", "Google advises against it; visitors cannot share or bookmark a language reliably"],
+            ],
+          }),
+          ul([
+            "**Page language.** Set lang on the html element of every page, for example lang=\"fr-CA\" or lang=\"en-CA\" (WCAG 3.1.1, Level A).",
+            "**Passages in the other language.** Mark them with their own lang attribute, such as a French program name on an English page, so screen readers switch pronunciation (WCAG 3.1.2, Level AA).",
+            "**hreflang.** Each language version lists itself and every other version, using full URLs. Google ignores annotations that are not returned: if page A points to page B, page B must point back to page A.",
+            "**Canonical.** Give each language page a canonical that points to itself. Pointing the French page's canonical at the English page tells search engines the French page is a duplicate.",
+            "**No automatic redirects.** Google advises against redirecting visitors by guessed language. Let people choose, and remember the choice.",
+          ]),
+          "One detail surprises people: Google says it does not use hreflang or the html lang attribute to detect a page's language; it reads the content. A page that is half translated still looks like the original language to a search engine, and to a customer.",
+        ],
+      },
+      {
+        heading: "How the language switcher should behave",
+        blocks: [
+          checklist([
+            "Link to the same page in the other language, not to the other home page.",
+            "Write each language in itself: “Français” and “English”. The Government of Canada's own pages label the switch “Français” on English pages.",
+            "Use words, not flags. A flag stands for a country, and both English and French are spoken in many countries, including this one.",
+            "Put the switcher in the same place on every page, usually the header, and include it inside the mobile menu. It must work with a keyboard; see the [keyboard-accessible mobile menu checklist](/blog/keyboard-accessible-mobile-menu-checklist).",
+            "Give the link text its own lang attribute so “Français” is pronounced correctly by a screen reader set to English.",
+            "If a page has no translation yet, say so and link to the closest translated page rather than sending people to an error or a silent fallback.",
+          ], "Language switcher rules"),
+        ],
+      },
+      {
+        heading: "Keeping both languages in sync",
+        blocks: [
+          "Parity is a process, not a plugin. Even a two-person business needs to know who does what when a page changes.",
+          table({
+            caption: "Roles for a two-language website",
+            columns: ["Role", "Responsible for", "In a small business, usually"],
+            rows: [
+              ["Source-language owner", "Approving a change in the original language and flagging it for translation", "The owner or office manager"],
+              ["Translator", "Translating meaning, not word for word, and asking when something is unclear", "A professional translator, or a fluent staff member whose work is reviewed"],
+              ["Reviewer", "Reading the translation on the page itself: buttons, forms, line breaks", "A second fluent person"],
+              ["Approver", "Publishing both versions together", "Usually the source-language owner"],
+            ],
+          }),
+          ul([
+            "**Set a parity deadline,** such as translating within a set number of business days of a source change. For prices, hours, closures and safety notices, publish both languages together or hold the change.",
+            "**Prepare emergency notices in advance:** closed today, delayed, holiday hours. A short pre-translated notice beats an English-only one.",
+            "**Track more than pages:** form errors, auto-replies, notification emails, PDFs, page titles and meta descriptions, image alt text, structured data and your Google Business Profile description all have a language.",
+          ]),
+          table({
+            caption: "A content status table (illustrative example)",
+            columns: ["Page", "Source change", "Second-language status", "Next step"],
+            rows: [
+              ["Contact", "Day 1: new phone hours", "Updated on day 2", "In sync"],
+              ["Kitchen renovations", "Day 3: new pricing note", "Not yet updated", "Translation due day 8"],
+              ["Privacy policy", "Day 5: new analytics provider", "Translated, not reviewed", "Reviewer to check on the live page"],
+            ],
+            note: "A shared spreadsheet with these four columns is enough for most small businesses. Review it whenever you publish.",
+          }),
+        ],
+      },
+      {
+        heading: "When the second language is not French",
+        blocks: [
+          "Many GTA businesses serve customers who are more comfortable in a community language such as Punjabi, Tamil, Tagalog or Mandarin. Our Brampton page puts it simply: if your customers are more comfortable in another language, “plan which pages need it and who will translate them properly”.",
+          "The same rules apply: a separate URL per language, lang attributes, reciprocal hreflang, a switcher in words, and a named person responsible for keeping each page current. A few things need extra care. Right-to-left scripts such as Urdu or Arabic need dir=\"rtl\" and a layout test, not just translated text. Your fonts must include every character of the script. And translated text is often longer or shorter than the English, so check buttons and menus on a phone.",
+          "Offering a community language is a customer-service choice. This guide does not suggest any legal duty to do so.",
+        ],
+      },
+      {
+        heading: "Next steps",
+        blocks: [
+          "If you are planning a new site and expect a second language later, tell your designer now. URL structure, the switcher position and space for longer labels are cheap to plan and expensive to retrofit. Accessibility rules apply to every language version, as covered in [accessible website design for Ontario businesses](/blog/accessible-website-design-ontario-businesses).",
+          "For Brampton businesses, our [Brampton web design page](/web-design-brampton) explains how extra languages fit a staged budget, and [pricing](/pricing) shows the published starting points. A [website design](/services/website-design) quote states how many pages and languages are included. To see the core site first, start with a [free website demo](/free-website-demo?ref=blog:bilingual-website-planning-canada).",
+        ],
+        links: [
+          { label: "Web design in Brampton", to: "/web-design-brampton" },
+          { label: "Website design", to: "/services/website-design" },
+          { label: "Pricing", to: "/pricing" },
+        ],
+      },
+    ],
   },
   {
     slug: "website-image-optimization-guide",

@@ -185,8 +185,8 @@ export const privateSchoolWebsiteCostPost = {
   relatedProject: "nexus-education-private-school",
   related: [
     "online-enrolment-systems-private-schools",
+    "digital-marketing-private-schools-ontario",
     "school-website-accessibility-performance-ontario",
-    "moodle-lms-setup-private-schools",
   ],
   finalCta: demoCta(slug, {
     heading: "See your school's homepage before you set a budget",

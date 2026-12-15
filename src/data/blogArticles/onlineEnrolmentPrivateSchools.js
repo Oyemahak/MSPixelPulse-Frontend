@@ -194,8 +194,8 @@ export const onlineEnrolmentPrivateSchoolsPost = {
   relatedProject: "nexus-education-private-school",
   related: [
     "private-school-website-cost-canada",
+    "digital-marketing-private-schools-ontario",
     "moodle-lms-setup-private-schools",
-    "when-business-needs-custom-client-portal",
   ],
   finalCta: contactCta(slug, "school-websites", {
     heading: "Want your admissions flow mapped?",

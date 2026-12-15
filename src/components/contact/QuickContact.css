@@ -1,0 +1,360 @@
+/* QuickContact: the short email-or-phone form (src/components/contact/QuickContact.jsx).
+   Uses the shared tokens and form classes (.form-control, .form-details,
+   .form-error, .form-status, .btn) so it matches both themes. */
+
+.qc {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  border: 1px solid var(--borderSoft);
+  border-radius: var(--premium-radius, 1.25rem);
+  background: var(--glass-default, var(--surface));
+  box-shadow: var(--shadow-soft, none);
+  padding: clamp(1rem, 4vw, 1.5rem);
+  color: var(--textMain);
+}
+
+.qc--compact {
+  gap: 0.85rem;
+  padding: clamp(0.9rem, 3vw, 1.2rem);
+}
+
+.qc-title {
+  margin: 0;
+  color: var(--textMain);
+  font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem);
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.qc--compact .qc-title {
+  font-size: clamp(1.1rem, 1rem + 0.4vw, 1.3rem);
+}
+
+.qc-description {
+  margin: 0;
+  color: var(--textSub);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+/* "You're asking about" chip */
+.qc-interest {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  border: 1px solid color-mix(in srgb, var(--primary) 34%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--primary) 9%, transparent);
+  padding: 0.15rem 0.15rem 0.15rem 0.85rem;
+  color: var(--textMain);
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.qc-interest-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.qc-interest-label {
+  color: var(--textSub);
+}
+
+.qc-interest-clear {
+  display: inline-grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--textMain);
+  cursor: pointer;
+}
+
+.qc-interest-clear:hover {
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+}
+
+.qc-interest-clear:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--primary) 60%, transparent);
+  outline-offset: 1px;
+}
+
+.qc-interest-clear svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+/* Field groups */
+.qc-group,
+.qc-methods {
+  display: grid;
+  min-width: 0;
+  gap: 0.6rem;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.qc-legend {
+  margin: 0 0 0.15rem;
+  padding: 0;
+  color: var(--textMain);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.qc-legend--small {
+  font-size: 0.92rem;
+}
+
+.qc-hint {
+  margin: 0;
+  color: var(--textSub);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.qc-pair {
+  display: grid;
+  gap: 0.85rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr));
+}
+
+.qc-field {
+  display: grid;
+  min-width: 0;
+  gap: 0.4rem;
+  align-content: start;
+}
+
+.qc-field > label {
+  color: var(--textMain);
+  font-size: 0.9rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.qc-optional {
+  color: var(--textSub);
+  font-weight: 500;
+}
+
+/* 16px or more so iOS Safari does not zoom into the field. */
+.qc .form-control {
+  min-height: 3rem;
+  font-size: max(1rem, 16px);
+}
+
+.qc textarea.form-control {
+  min-height: 6.5rem;
+}
+
+/* Field and chip edges with at least 3:1 contrast in both themes (WCAG 1.4.11).
+   The #main-content id matches the site-wide light-theme glass input rule. */
+html:not([data-theme="dark"]) #main-content .qc .form-control,
+html:not([data-theme="dark"]) .qc .form-control {
+  border-color: #7c8798;
+  background: #ffffff;
+}
+
+[data-theme="dark"] .qc .form-control {
+  border-color: #6b7689;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+html:not([data-theme="dark"]) #main-content .qc .form-control[aria-invalid="true"],
+[data-theme="dark"] .qc .form-control[aria-invalid="true"] {
+  border-color: #e11d48;
+}
+
+[data-theme="dark"] .qc .form-control[aria-invalid="true"] {
+  border-color: #fb7185;
+}
+
+.qc .form-error {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+/* Preferred method: large radio chips that wrap on narrow screens. */
+.qc-method-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.qc-method {
+  display: inline-flex;
+  min-height: 2.75rem;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 1px solid #7c8798;
+  border-radius: 999px;
+  background: var(--inputBg);
+  padding: 0.45rem 0.95rem;
+  color: var(--textMain);
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease;
+}
+
+.qc-method input {
+  width: 1.1rem;
+  height: 1.1rem;
+  flex: 0 0 auto;
+  margin: 0;
+  accent-color: var(--primary);
+}
+
+.qc-method:has(input:checked) {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 12%, var(--inputBg));
+}
+
+.qc-method:has(input:focus-visible) {
+  outline: 3px solid color-mix(in srgb, var(--primary) 55%, transparent);
+  outline-offset: 2px;
+}
+
+.qc-method:has(input[aria-invalid="true"]) {
+  border-color: #e11d48;
+}
+
+/* Optional details */
+.qc-details summary small {
+  color: var(--textSub);
+  font-size: inherit;
+  font-weight: 500;
+}
+
+.qc-details summary {
+  min-height: 2.75rem;
+}
+
+.qc-details .form-details-content {
+  gap: 0.85rem;
+}
+
+/* Submit and notes */
+.qc-actions {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: start;
+}
+
+.qc-submit {
+  min-height: 3rem;
+}
+
+.qc-submit svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.qc-submit:disabled {
+  cursor: progress;
+  opacity: 0.75;
+}
+
+.qc-reassurance {
+  margin: 0;
+  color: var(--textMain);
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.qc-request-error {
+  margin: 0;
+}
+
+.qc-privacy {
+  margin: 0;
+  color: var(--textSub);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.qc-privacy a {
+  display: inline-block;
+  min-height: 2.75rem;
+  padding-block: 0.7rem;
+  margin-block: -0.7rem;
+  color: var(--textMain);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+/* Success panel */
+.qc--sent {
+  justify-items: start;
+  gap: 0.6rem;
+}
+
+.qc-success-icon {
+  width: 2rem;
+  height: 2rem;
+  color: #059669;
+}
+
+[data-theme="dark"] .qc-success-icon {
+  color: #6ee7b7;
+}
+
+.qc-success-title {
+  margin: 0;
+  color: var(--textMain);
+  font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem);
+  font-weight: 750;
+  line-height: 1.25;
+}
+
+.qc-success-title:focus {
+  outline: none;
+}
+
+.qc-success-title:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--primary) 55%, transparent);
+  outline-offset: 4px;
+}
+
+.qc-success-text {
+  margin: 0;
+  color: var(--textSub);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+[data-theme="dark"] .qc-method {
+  border-color: #6b7689;
+}
+
+@media (max-width: 639px) {
+  .qc-actions {
+    justify-items: stretch;
+  }
+
+  .qc-submit {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qc-method {
+    transition: none;
+  }
+}

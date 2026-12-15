@@ -199,6 +199,12 @@ export function buildLeadAttribution(context = initialContext) {
     utmSource: param("utm_source"),
     utmMedium: param("utm_medium"),
     utmCampaign: param("utm_campaign"),
+    utmTerm: param("utm_term"),
+    utmContent: param("utm_content"),
+    gclid: param("gclid"),
+    // The referring site's origin (or the internal path); never a full
+    // external URL, which can carry search terms or personal data.
+    referrer: sanitizePageReferrer(context.referrer, context.siteOrigin || landing?.origin),
     paidClick: ["gclid", "gbraid", "wbraid", "msclkid"].some((key) => param(key)),
   };
 }

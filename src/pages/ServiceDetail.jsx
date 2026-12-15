@@ -191,7 +191,8 @@ export default function ServiceDetail({ slug: slugOverride }) {
   // Which button leads, and in what order, comes from serviceActions() so the
   // hydrated page and the prerendered snapshot always agree.
   const actions = serviceActions(service);
-  const contactTo = `/contact?service=${encodeURIComponent(service.name)}`;
+  // The Contact page shows the service as "You're asking about: <service>".
+  const contactTo = `/contact?interest=${encodeURIComponent(service.slug)}`;
   const contactCta = consultation ? "request_consultation" : actions.primary === "contact" ? "request_quote" : "discuss_service";
 
   const demoButton = (variant) => (
@@ -437,7 +438,6 @@ export default function ServiceDetail({ slug: slugOverride }) {
               title={service.pricing.title}
               lead={service.pricing.lead}
               note={service.pricing.note}
-              contactLabel={actions.contactLabel}
             />
           ) : (
           <PricingGuidance

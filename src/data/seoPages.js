@@ -30,7 +30,6 @@ export const organizationJsonLd = {
   "@type": "Organization",
   "@id": organizationId,
   name: site.name,
-  legalName: site.legalName,
   alternateName: site.alternateName,
   url: `${site.url}/`,
   email: site.email,
@@ -57,6 +56,8 @@ export const organizationJsonLd = {
     "School website development",
     "Google Ads management",
     "Social media management",
+    "Business process automation",
+    "AI-assisted workflow automation",
   ],
   founder: founderRef,
   areaServed: [
@@ -74,8 +75,8 @@ export const organizationJsonLd = {
     areaServed: "CA",
     availableLanguage: "English",
   },
-  // Company profiles only; the founder's own profiles belong to the Person.
-  sameAs: [site.github],
+  // Agency profiles only. The founder's own profiles belong to the Person below.
+  sameAs: [site.github, site.youtube],
 };
 
 export const websiteJsonLd = {
@@ -83,6 +84,7 @@ export const websiteJsonLd = {
   "@type": "WebSite",
   "@id": websiteId,
   name: site.name,
+  alternateName: site.alternateName,
   url: `${site.url}/`,
   description: site.description,
   inLanguage: "en-CA",
@@ -112,7 +114,7 @@ export const seoPages = {
     component: "src/pages/Home.jsx",
     jsonLd: [organizationJsonLd, websiteJsonLd],
     // Homepage redesign and free-demo promotion shipped 2026-12-12.
-    lastModified: "2026-12-13",
+    lastModified: "2026-12-29",
   },
   projects: {
     path: "/projects",
@@ -277,7 +279,7 @@ export const seoPages = {
       ]),
     ],
     // Online-first positioning and remote-working section added 2026-12-13.
-    lastModified: "2026-12-13",
+    lastModified: "2026-12-29",
   },
   websiteAudit: {
     path: "/free-website-audit",

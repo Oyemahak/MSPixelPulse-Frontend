@@ -6,7 +6,7 @@ export default function RichText({ text }) {
     const key = `${token.type}-${index}`;
     if (token.type === "strong") return <strong key={key}>{token.value}</strong>;
     if (token.type === "link") {
-      return isExternalHref(token.href) ? (
+      const link = isExternalHref(token.href) ? (
         <a key={key} href={token.href} target="_blank" rel="noopener noreferrer">
           {token.label}
         </a>
@@ -15,6 +15,7 @@ export default function RichText({ text }) {
           {token.label}
         </Link>
       );
+      return token.strong ? <strong key={key}>{link}</strong> : link;
     }
     return token.value;
   });

@@ -26,7 +26,7 @@ export function AcademyPasswordSetup() {
   return <section className="container-edge stack py-12">
     <Meta title="Set your Academy password" robots="noindex, nofollow, noarchive" />
     <h1>Set your Academy password</h1>
-    {saved ? <div className="stack"><p role="status">Your password is ready.</p><Link to="/login" className="btn btn-primary">Sign in</Link></div> :
+    {saved ? <div className="stack"><p role="status">Your password is ready.</p><Link to="/login" reloadDocument className="btn btn-primary">Sign in</Link></div> :
       !/^[a-f0-9]{64}$/.test(token) ? <p>Ask Academy staff for a new setup link.</p> :
       <form className="card card-pad-lg form-narrow stack" onSubmit={submit}>
         {["password","confirm"].map((name) => <label key={name} className="form-field">

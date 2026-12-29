@@ -5,8 +5,7 @@ const publicSiteUrl = (runtimeEnv.VITE_SITE_URL || "https://mspixelpulse.com")
 
 export const site = {
   name: "MSPixelPulse",
-  legalName: "MSPixelPulse",
-  // The longer name used in client-site credits and business accounts.
+  // The longer name used on the agency's own channels and in client-site credits.
   alternateName: "MSPixelPulse Web Solutions",
   // Online-first: there is no customer-facing office and no street address is
   // published anywhere (owner decision, 13 Dec 2026). Never add one here.
@@ -21,11 +20,12 @@ export const site = {
   portfolio: "https://mahakpatel.com",
   linkedin: "https://www.linkedin.com/in/mahak-patel-167640150/",
   github: "https://github.com/MSPixelPulseAgency",
+  youtube: "https://www.youtube.com/@MSPixelPulseWebSolutions",
   email: runtimeEnv.VITE_SUPPORT_EMAIL || "info@mspixelpulse.com",
   emailHref: `mailto:${runtimeEnv.VITE_SUPPORT_EMAIL || "info@mspixelpulse.com"}`,
   url: publicSiteUrl,
   description:
-    "Online-first Canadian digital agency serving Toronto, Brampton, Mississauga, the GTA and clients across Canada remotely: web design, development, e-commerce, SEO, maintenance and digital marketing.",
+    "Online-first Canadian digital agency serving Toronto, Brampton, Mississauga, the GTA and clients across Canada remotely: web design and development, UX design, WordPress, e-commerce, SEO, business and AI-assisted automation, and digital marketing.",
 };
 
 export function supportsNativeMessages() {

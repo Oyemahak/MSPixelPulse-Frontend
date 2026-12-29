@@ -79,7 +79,7 @@ export const humanBlogCoverPhotos = [
   },
   {
     "id": "Hb4MfbppIRo",
-    "description": "a person playing a musical instrument",
+    "description": "A shop owner in an apron holding a product in a small store.",
     "url": "https://images.unsplash.com/photo-1658314756218-72907d818aa7?ixid=M3wxMjA3fDB8MXxzZWFyY2h8MTB8fHNtYWxsJTIwYnVzaW5lc3MlMjBvd25lciUyMHdvcmtpbmd8ZW58MXx8fHwxNzg1MDEwODE1fDA&ixlib=rb-4.1.0&auto=format&fit=crop&w=1200&h=675&q=82",
     "previewUrl": "https://images.unsplash.com/photo-1658314756218-72907d818aa7?ixid=M3wxMjA3fDB8MXxzZWFyY2h8MTB8fHNtYWxsJTIwYnVzaW5lc3MlMjBvd25lciUyMHdvcmtpbmd8ZW58MXx8fHwxNzg1MDEwODE1fDA&ixlib=rb-4.1.0&auto=format&fit=crop&w=640&h=360&q=76",
     "photographer": "Centre for Ageing Better",

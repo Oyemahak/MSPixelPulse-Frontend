@@ -2546,21 +2546,243 @@ const performancePosts = [
   },
   {
     slug: "domain-dns-email-ownership-checklist",
-    title: "Domain, DNS, and Business Email Ownership Checklist",
+    title: "Who Owns Your Website and Domain? What If a Past Designer Has Them?",
     category: "Digital Ownership",
     pillar: "Performance & Care",
-    tags: ["Domain ownership", "DNS", "Business email"],
-    readingTime: "8 min read",
-    excerpt: "Keep registration, renewal, recovery, DNS, email authentication, provider roles, and vendor access under documented business control.",
-    seoTitle: "Domain DNS and Business Email Ownership Checklist",
-    metaDescription: "Protect domain, DNS, and business email with documented registration, renewal, recovery, provider roles, MFA, vendor access, and handoff.",
-    openingHeading: "The domain is a business-critical account, not just a URL",
-    challenge: "Losing domain or email control can interrupt the website, invoices, password resets, customer messages, and brand trust. Risk increases when ownership sits in a former employee's personal account or one vendor controls every recovery path.",
-    priorities: ["Keep registrant, billing, and primary recovery under business-controlled accounts.", "Enable multi-factor authentication and protect recovery codes.", "Document registrar, DNS, hosting, email, website, analytics, and authorized administrators.", "Review SPF, DKIM, DMARC, renewals, locks, and vendor access with qualified support."],
-    steps: [{ title: "Inventory control", body: "Record providers, account owners, recovery methods, renewal dates, and current administrators." }, { title: "Reduce single points of failure", body: "Separate duties where practical and remove former staff or vendors safely." }, { title: "Prepare handoff", body: "Document DNS records, email senders, dependencies, transfer steps, and verification tests." }],
-    measurement: "Review renewal confirmation, access audits, authentication reports, delivery failures, recovery tests, DNS changes, and ownership gaps. Keep the inventory private and access-controlled.",
-    nextStep: "Use branded business email for public contact and account administration while preserving a secure independent recovery path.",
-    resourceKeys: ["webSecurity", "privacyCanada"],
+    tags: ["Domain ownership", "Website handover", "Business email"],
+    excerpt: "Check who controls your domain in five minutes, ask a past designer for it back politely, and move it without losing your email.",
+    seoTitle: "Who Owns Your Website and Domain? A Five-Minute Check",
+    metaDescription: "Find out who controls your domain, website and email. Includes a handover checklist, a message for a silent designer and fake renewal letter signs.",
+    resourceKeys: [],
+    updatedAt: "2026-12-29",
+    shortAnswer: {
+      text: "The registrant, meaning the person or business named on the registration, has the strongest hold on a domain, whoever paid for it. Look up your domain, note the registrar, then try to sign in to that account yourself. If a past designer holds it, ask in writing for a transfer, gather proof that the domain serves your business, and contact the registrar if nobody replies.",
+      points: [
+        "Get the domain first. A lost website can be rebuilt, but your domain also carries your email.",
+        "Copy every DNS record before you change anything, or your email may stop.",
+        "Never pay a renewal letter until you have checked it against your own registrar account.",
+      ],
+    },
+    sections: [
+      {
+        heading: "Who actually owns a business website?",
+        blocks: [
+          "You paid for the website, so it feels like one thing that belongs to you. In practice it is five things, often in five accounts, and a past designer may still hold some of them, usually for convenience.",
+          table({
+            caption: "The five parts of a website, and who really controls each one",
+            columns: ["Part", "Who controls it", "If someone else has it"],
+            rows: [
+              ["Domain name", "The registrant on record, and whoever can sign in to the registrar account", "They can let it expire, point it elsewhere or block a move"],
+              ["DNS settings", "Whoever can sign in where the name servers point", "They can switch off your website or email, even by accident"],
+              ["Hosting or site builder", "The account owner, not an invited editor", "The site can go offline when their card is declined"],
+              ["Design, code, text and photos", "Whoever holds the copyright, or a licence to use it", "You may not be free to copy or rework it"],
+              ["Email, analytics and Google profile", "The administrator of each account", "You lose messages, history and control of your reviews"],
+            ],
+          }),
+          "The fourth row surprises people. Canada's intellectual property office says that when you commission someone to create content, that person may legally own the copyright. A paid invoice does not settle it. A written agreement does.",
+        ],
+      },
+      {
+        heading: "How do I check who owns my domain name?",
+        blocks: [
+          steps([
+            { title: "Look it up", body: "Enter your domain at [ICANN's lookup tool](https://lookup.icann.org/en). It is built for names such as .com and .org. If a .ca name returns nothing useful, use the WHOIS search on a Canadian registrar's website." },
+            { title: "Write down three things", body: "The registrar (the company the domain is registered with), the expiry date, and the name servers (where the DNS settings live)." },
+            { title: "Look for the registrant", body: "This is the owner on record. It may be hidden by a privacy service, which is normal." },
+            { title: "Sign in to the registrar", body: "This is the real test. Try the password reset with your business email. If nothing arrives, the account probably belongs to somebody else." },
+            { title: "Check the name inside", body: "Your business should be the registrant, with an email address you will still have in five years. Then turn on auto-renew and two-step sign-in." },
+          ]),
+          "We looked up our own domain on 29 December 2026. The public record showed the registrar, expiry date, name servers and a transfer lock, but a privacy service stood in for the owner. So a lookup tells you which company to call. Only signing in proves you have control.",
+        ],
+      },
+      {
+        heading: "What should a web designer hand over?",
+        blocks: [
+          "Ask for everything on this list when a project ends. Share passwords through a password manager, not email, and change each one once you are in.",
+          checklist(
+            [
+              "**Domain:** moved to a registrar account in the business's name, with the expiry date noted.",
+              "**DNS:** an export or screenshots of every record, with a note on what each one does.",
+              "**Hosting or site builder:** you are the account owner and your card pays the bill.",
+              "**WordPress:** an administrator login of your own, plus a list of paid themes and plugins and who holds each licence.",
+              "**Custom-coded site:** the code repository, build instructions, and access to the hosting project and its settings.",
+              "**Backup:** a full copy of files and database, stored somewhere you control.",
+              "**Email:** administrator access, not just your own mailbox.",
+              "**Google accounts:** owner access to Analytics, Search Console and your Business Profile.",
+              "**Rights:** written confirmation of who owns the design, code, text and photos.",
+              "**Old access:** the designer's logins removed after testing.",
+            ],
+            "Website handover checklist",
+          ),
+          "A backup only counts once someone has restored it. Our [backup and recovery guide](/blog/website-backup-recovery-plan-small-business) shows how to test one.",
+        ],
+      },
+      {
+        heading: "My web designer has my domain and won't reply. What do I do?",
+        blocks: [
+          "Start friendly. People change jobs, close businesses and miss emails. A polite, specific request is easy to say yes to, and it reads well later if a registrar sees it.",
+          callout(
+            "Copy this message",
+            "Subject: Moving [yourdomain.ca] into our account. Hi [name], I hope you're well. We're putting all of our business accounts in one place, and I'd like to move [yourdomain.ca] into an account in our company's name. Could you please tell me which registrar it is with, and either move it to our account there or unlock it and send me the authorization code? Please leave the DNS settings as they are so our email keeps working. If there's a fee or an unpaid invoice, send me the details and I'll look at it this week. Could you reply by [date, one week away]? Thank you. [Your name, business, phone]",
+          ),
+          "If the date passes, send one reminder and phone. Then take these steps in order.",
+          ol([
+            "**Gather proof.** Invoices that mention the domain, bank records, emails about it, your business registration, and dated copies of the site and email addresses using it.",
+            "**Contact the registrar.** Explain the situation and ask what evidence it needs. Rules differ: one registrar, NameSilo, publishes a process with two 72-hour waits before it reviews evidence, and says it stays out of payment disputes.",
+            "**Use your position if you are the registrant.** For names such as .com, ICANN says the registrar must provide the authorization code within five calendar days of your request. If it does not, you can file a transfer complaint with ICANN.",
+            "**Watch the expiry date.** Ask the registrar whether you can pay for a renewal without having account access.",
+          ]),
+          "It can work. A 2014 post on the blog of Webnames, a Canadian registrar, describes a community group whose domain sat in an account nobody could open. A letter from the group's president and some security questions got them in. It helped that the group was listed as the organization on the record.",
+        ],
+      },
+      {
+        heading: "How do I move a domain without losing email?",
+        blocks: [
+          "Your website and email both depend on the domain's DNS. The records that deliver mail are called MX records. Lose those in a move and mail can stop while the website looks perfectly fine.",
+          ol([
+            "**Copy every DNS record first.** Include MX records and the text records used by your email and newsletter tools.",
+            "**Ask where the DNS lives.** If it is with the old registrar or host, rebuild the records at the new provider before switching name servers.",
+            "**Change one thing at a time.** Move the domain, test, then move hosting another week. Keep the old services running meanwhile.",
+            "**Mind the 60-day lock.** For .com and similar names, changing the registrant's name, organization or email can block a move to another registrar for 60 days. ICANN suggests moving first and updating the details afterwards. For .ca, ask your registrar what applies.",
+            "**Pick a quiet day.** Google says new MX records can take up to 72 hours to be recognized.",
+            "**Test from outside.** Send and receive mail with a personal account, then submit your own contact form.",
+          ]),
+          "Use a recovery email on a different domain, so one failure does not lock you out.",
+        ],
+      },
+      {
+        heading: "Is this domain renewal letter real?",
+        blocks: [
+          "If you were not expecting it, be suspicious. The trick is known as domain slamming: an official-looking notice that is really a request to move your domain to another company. Webnames points out that the official registry for .ca is CIRA, not a sender calling itself “Domain Registry”. Carleton University warned in October 2026 that these notices often charge five times the average price.",
+          table({
+            caption: "Real renewal notice or sales trick?",
+            columns: ["Check", "Probably real", "Treat as a trick"],
+            rows: [
+              ["Who sent it", "The registrar you found in the five-minute check", "A company you have never dealt with"],
+              ["What it asks for", "A renewal you can also see when you sign in", "A transfer, or a “notification service”"],
+              ["Timing", "Matches the expiry date in your account", "Years early, or urgent for no clear reason"],
+              ["Price", "Close to what you paid last time", "Several times more, such as the $180 emails Webnames describes"],
+            ],
+            note: "Based on warnings from Webnames and Carleton University, checked 29 December 2026.",
+          }),
+          "Ignore the link and phone number in the notice and sign in to your registrar directly. Warn whoever pays your bills too.",
+        ],
+      },
+      {
+        heading: "What should my next web design contract say?",
+        blocks: [
+          "Five plain lines prevent most of this. Have a lawyer adapt them if the project is large.",
+          ol([
+            "“The domain will be registered in the Client's name, in an account the Client controls.”",
+            "“Hosting, email, analytics and other accounts will be opened in the Client's name. The Designer will be given access, which the Client can remove.”",
+            "“When the final invoice is paid, the Designer assigns copyright in the custom design, code and content to the Client in writing. Third-party and reused items are listed, with their licences.”",
+            "“The Designer will hand over the items on the attached checklist within [10] business days of launch or cancellation.”",
+            "“A payment dispute will not affect the Client's control of its domain or email.”",
+          ]),
+          "The word “assigns” matters. Canadian law firm Smart & Biggar explains that a contractor's copyright moves to the client only through a signed, written assignment. If you are offered a licence instead, ask whether you can change the work and take it to another provider.",
+          "Our own published promise is short: your domain, website and accounts stay in your name. Ask every provider for the same, and see our [maintenance plan buying guide](/blog/website-maintenance-plan-buying-guide).",
+        ],
+      },
+      {
+        heading: "When is it time to call a lawyer?",
+        blocks: [
+          "Get advice before you send anything angry, especially when:",
+          ul([
+            "the designer refuses to release the domain, or demands money you do not owe;",
+            "you disagree about an unpaid invoice or what the contract says;",
+            "someone is using the domain to impersonate you or collect your customers' messages.",
+          ]),
+          "Have a fallback too: a second domain in your own account, with email ready, that you could put on your Google profile and invoices.",
+          callout("General information, not legal advice", "The rules and sources here were checked on 29 December 2026. Your contract and your province's law decide your own case.", "caution"),
+          "Not sure what is safe to touch? Our [website maintenance service](/services/website-maintenance) can record your accounts and DNS, plan a move and test your email afterwards. It costs $25 CAD per approved hour, with no monthly contract. We cannot force a registrar or former designer to act, and we will say so when you need a lawyer instead.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        question: "Can a web designer hold my website until I pay?",
+        answer: "It depends on your contract and the law where you are, so ask a lawyer before you withhold payment or accept a shutdown. Meanwhile, keep the two issues apart in writing: the invoice in one message, control of the domain and email in another.",
+      },
+      {
+        question: "My domain has expired. Is it gone?",
+        answer: "Not necessarily. Sign in or call the registrar today. For .com and similar names, ICANN describes a redemption period in which the current registrar can still restore a name, possibly for an extra fee.",
+      },
+      {
+        question: "My site is on a builder such as Wix or Squarespace. What do I ask for?",
+        answer: "Ask to become the owner of the site's account, not a contributor or editor. Then check where the domain is registered.",
+      },
+      {
+        question: "Should the domain and hosting be with the same company?",
+        answer: "Either works. One company means one bill and one support line; two keeps a hosting dispute away from your domain. What matters is that the business owns both accounts and two trusted people can get in.",
+      },
+    ],
+    extraResources: [
+      {
+        label: "ICANN FAQs for registrants: Transferring your domain name",
+        url: "https://www.icann.org/resources/pages/name-holder-faqs-2017-10-10-en",
+        note: "The 60-day lock, authorization codes within five calendar days, and expired names. Covers names such as .com, not .ca. Checked 29 December 2026.",
+      },
+      {
+        label: "ICANN: About Auth-Code",
+        url: "https://www.icann.org/resources/pages/auth-2013-05-03-en",
+        note: "What the transfer code is, and where to complain if a registrar does not supply it. Checked 29 December 2026.",
+      },
+      {
+        label: "ICANN: About Change of Registrant",
+        url: "https://www.icann.org/resources/pages/ownership-2013-05-03-en",
+        note: "Why to move registrar before changing registrant details. Checked 29 December 2026.",
+      },
+      {
+        label: "Webnames.ca: Who owns your domain name?",
+        url: "https://blog.webnames.ca/who-owns-your-domain-name/",
+        note: "A 2014 first-hand account of recovering a community group's .ca domain. Checked 29 December 2026.",
+      },
+      {
+        label: "Webnames.ca: Domain expiration notices from “Domain Registry”",
+        url: "https://blog.webnames.ca/potential-scam-alert-domain-expiration-notices-from-domain-registry/",
+        note: "How domain slamming letters work, and CIRA's role as the .ca registry. Checked 29 December 2026.",
+      },
+      {
+        label: "Webnames.ca: Misleading domain renewal emails",
+        url: "https://blog.webnames.ca/protecting-your-domains-beware-of-misleading-renewal-emails/",
+        note: "Sample subject lines, the $180 “notification service” and how to report it. Checked 29 December 2026.",
+      },
+      {
+        label: "Carleton University: Beware of deceptive domain renewal practices",
+        url: "https://carleton.ca/cutheme-docs/2026/beware-of-domain-renewal-practices/",
+        note: "Warning signs and typical overcharging. Checked 29 December 2026.",
+      },
+      {
+        label: "NameSilo: Your web designer registered your domain",
+        url: "https://www.namesilo.com/blog/en/domain-disputes/your-web-designer-registered-your-domain-how-to-get-it-into-your-name",
+        note: "One registrar's published process. It applies only to domains held there. Checked 29 December 2026.",
+      },
+      {
+        label: "Canadian Intellectual Property Office: Learn why copyright matters",
+        url: "https://ised-isde.canada.ca/site/canadian-intellectual-property-office/en/copyright-learn-basics/copyright-learn-basics-protect-your-original-works-learn-why-copyright-matters",
+        note: "Why commissioned work needs a written agreement on ownership. Checked 29 December 2026.",
+      },
+      {
+        label: "Smart & Biggar: How to ensure your ownership in copyright",
+        url: "https://www.smartbiggar.ca/insights/publication/how-to-ensure-your-ownership-in-copyright",
+        note: "Contractors, signed written assignments and licences in Canada. Checked 29 December 2026.",
+      },
+      {
+        label: "Google Workspace Help: Set up MX records",
+        url: "https://knowledge.workspace.google.com/admin/domains/set-up-mx-records-for-google-workspace?hl=en",
+        note: "What MX records do, and the wait of up to 72 hours. Checked 29 December 2026.",
+      },
+    ],
+    relatedService: { to: "/services/website-maintenance" },
+    related: [
+      "website-backup-recovery-plan-small-business",
+      "website-maintenance-plan-buying-guide",
+      "website-security-checklist-small-business-canada",
+    ],
+    finalCta: maintenanceQuoteCta("domain-dns-email-ownership-checklist", {
+      heading: "Not sure who holds your domain?",
+      body: "Send us your website address and what you know so far, but no passwords. We will tell you what the public record shows, what to ask for first, and what any hands-on work would cost before you approve it.",
+    }),
   },
   {
     slug: "website-security-headers-form-spam-basics",

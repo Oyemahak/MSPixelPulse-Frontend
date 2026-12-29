@@ -10,6 +10,8 @@ export const blogTopicGroups = [
       "Website budgets, Moodle planning, enrolment, and accessibility for private schools, tutoring centres, and training providers.",
     featured: "private-school-website-cost-canada",
     slugs: [
+      "starting-private-school-ontario-website-lms-checklist",
+      "moodle-4-5-to-5-3-upgrade-plan-small-schools",
       "moodle-lms-setup-private-schools",
       "moodle-customization-vs-custom-learning-platform",
       "online-enrolment-systems-private-schools",
@@ -29,7 +31,9 @@ export const blogTopicGroups = [
       "What a website costs, what each budget buys, why inquiries stall, and what ongoing care should include.",
     featured: "why-business-website-not-generating-leads",
     slugs: [
+      "why-website-not-showing-up-on-google",
       "small-business-website-cost-canada",
+      "fix-or-rebuild-ai-built-website",
       "affordable-website-design-brampton-budget-guide",
       "website-maintenance-small-businesses",
       "brampton-web-design-conversion-checklist",

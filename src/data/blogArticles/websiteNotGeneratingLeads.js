@@ -98,7 +98,7 @@ export const websiteNotGeneratingLeadsPost = {
       heading: "Fixing each link",
       blocks: [
         h3("Found: match pages to what people search for"),
-        "Search engines match pages to queries. If you offer six services and have one “Services” page, you have one chance to match where you could have six. Give each main service its own page that describes the work, the area you serve and what happens next. Small, new websites rarely rank for broad terms; specific services and locations are more realistic.",
+        "Search engines match pages to queries. If you offer six services and have one “Services” page, you have one chance to match where you could have six. Give each main service its own page that describes the work, the area you serve and what happens next. Small, new websites rarely rank for broad terms; specific services and locations are more realistic. If you are not sure Google has your pages at all, start with [why a website does not show up on Google](/blog/why-website-not-showing-up-on-google).",
         h3("Understood: pass the five-second test"),
         "Show your home page to someone outside your trade for five seconds, then ask what you do and where. If they cannot say, visitors cannot either. The fix is words, not design. See the [small business homepage first-screen checklist](/blog/small-business-homepage-first-screen-checklist).",
         h3("Trusted: replace claims with specifics"),
@@ -179,9 +179,9 @@ export const websiteNotGeneratingLeadsPost = {
   relatedService: { to: "/services/website-redesign" },
   relatedProject: "unity-and-hope-home-care",
   related: [
+    "why-website-not-showing-up-on-google",
     "contact-form-conversion-lead-quality",
     "small-business-homepage-first-screen-checklist",
-    "website-form-crm-lead-routing",
   ],
   finalCta: auditCta(slug, {
     heading: "Not sure which link is broken?",

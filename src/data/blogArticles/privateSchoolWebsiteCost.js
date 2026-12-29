@@ -32,7 +32,7 @@ export const privateSchoolWebsiteCostPost = {
     {
       heading: "What the numbers look like in CAD",
       blocks: [
-        "There is no public Canadian dataset that isolates school websites, so any single “average price” you read is a guess. What you can compare honestly are published prices for websites of a similar size. The table below does that and names each source.",
+        "There is no public Canadian dataset that isolates school websites, so any single “average price” you read is a guess. What you can compare honestly are published prices for websites of a similar size. The table below does that and names each source. If your school has not opened yet, first check [what a new private school may say on its website](/blog/starting-private-school-ontario-website-lms-checklist).",
         table({
           caption: "Four ways to get a school website, with published prices",
           columns: ["Route", "One-time cost (CAD)", "Running cost", "Best suited to"],

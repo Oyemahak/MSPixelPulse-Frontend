@@ -669,7 +669,7 @@ export const servicePages = [
     catalogueDescription: "Affordable website packages for local service businesses, with published starting prices and a free demo before you commit.",
     tags: ["Published packages", "Lead generation", "Mobile-first"],
     keywords: ["small business website packages", "affordable web design", "local SEO", "contact forms", "Toronto"],
-    lastModified: "2026-12-15",
+    lastModified: "2026-12-29",
     primaryIntent: "small business web design Toronto",
     seoTitle: "Small Business Web Design Toronto | Packages & Prices | MSPixelPulse",
     metaDescription:
@@ -701,12 +701,12 @@ export const servicePages = [
     ],
     sections: [
       {
-        heading: "Which package fits?",
-        body: "The three core packages differ mainly in page count. All include custom design, responsive layouts, an enquiry form, basic search setup, and launch support.",
+        heading: "Web design packages for Toronto and Ontario small businesses",
+        body: "The three core packages differ mainly in page count. All include custom design, responsive layouts, an enquiry form, basic search setup, and launch support. Prices are starting prices in CAD, before tax. Hosting, your domain and paid tools are separate.",
         bullets: [
-          "One-Page Website: one page with up to six sections, for a new offer, a personal brand, or a single service",
-          "Starter Business Website: up to five core pages, for a service business that needs services, about, and contact pages",
-          "Growth Website: up to ten core pages, for more services, locations, or customer journeys",
+          "One-Page Website, from $1,000: one page with up to six sections, for a new offer, a personal brand, or a single service",
+          "Starter Business Website, from $2,000: up to five core pages, for a service business that needs services, about, and contact pages",
+          "Growth Website, from $3,000: up to ten core pages, for more services, locations, or customer journeys",
         ],
         links: [
           { to: "/pricing", label: "Compare packages and build an estimate" },
@@ -926,7 +926,7 @@ export const servicePages = [
     catalogueDescription: "Content updates, WordPress updates, speed fixes, and health checks billed only for the time you approve.",
     tags: ["Pay for approved time", "WordPress updates", "Speed fixes"],
     keywords: ["website support and maintenance", "website maintenance Mississauga", "website maintenance cost", "WordPress maintenance", "speed optimization", "backups"],
-    lastModified: "2026-12-15",
+    lastModified: "2026-12-29",
     primaryIntent: "website maintenance Toronto",
     seoTitle: "Website Maintenance & Support Toronto & GTA | MSPixelPulse",
     metaDescription:
@@ -958,6 +958,48 @@ export const servicePages = [
     ],
     sections: [
       {
+        heading: "What website maintenance costs in Toronto",
+        body: "Many providers sell maintenance as a fixed monthly plan. MSPixelPulse charges one published rate instead, $25 CAD per hour, only for time you approve. These are examples of the arithmetic, not quotes. Each request gets its own estimate first.",
+        bullets: [
+          "One approved hour, for example new prices, staff changes and a tested contact form: $25 CAD",
+          "Three approved hours, for example WordPress and plugin updates with a backup and checks afterwards: three times $25 CAD",
+          "A month when nothing needs doing: no maintenance charge",
+        ],
+        links: [
+          { to: "/blog/website-maintenance-plan-buying-guide", label: "Monthly plan or hourly: how to compare" },
+          { to: "/pricing", label: "See the published rate" },
+        ],
+      },
+      {
+        heading: "If your website is already broken",
+        body: "Send the address, what you see, and roughly when it started. A broken contact form, a failed update, a missing page or a login nobody has any more is looked at first for the cause. You then get an estimate for the repair, or a plain explanation if a rebuild would cost you less.",
+        bullets: [
+          "Do not delete anything or reinstall plugins first: the current state shows what went wrong",
+          "Find out who holds your domain, hosting and administrator login, and ask your host whether a recent backup exists",
+          "If a past designer has your accounts, start with the ownership guide below",
+        ],
+        links: [
+          { to: "/blog/domain-dns-email-ownership-checklist", label: "Who owns your website and domain?" },
+          { to: "/blog/why-website-not-showing-up-on-google", label: "Website not showing up on Google?" },
+          { to: "/contact?service=Website%20Maintenance%20%26%20Support&interest=website-maintenance", label: "Describe the problem" },
+        ],
+      },
+      {
+        heading: "Remote support for Toronto, Mississauga and GTA businesses",
+        body: "MSPixelPulse is an online-first Canadian agency, so maintenance runs remotely wherever your business is. You send a request by email, WhatsApp or the private client portal, receive an estimate, and approve it before any time is spent. Access is shared through your own hosting and WordPress accounts, and removed when you ask.",
+        bullets: [
+          "Toronto, Mississauga, Brampton and the rest of the GTA, plus clients across Canada",
+          "One person who knows your site, instead of a new technician for every ticket",
+          "A short written report after each session: what changed, what was checked, what needs a decision",
+          "Urgent problems such as a broken contact form are prioritized when you report them",
+        ],
+        links: [
+          { to: "/blog/website-maintenance-small-businesses", label: "What website maintenance includes" },
+          { to: "/blog/woocommerce-maintenance-small-business-store", label: "WooCommerce store maintenance" },
+          { to: "/web-design-brampton", label: "Web design and support for Brampton businesses" },
+        ],
+      },
+      {
         heading: "How maintenance is billed",
         body: "There is no monthly retainer to sign. Routine maintenance and small updates are billed at $25 CAD per hour for actual approved time. You describe what you need, MSPixelPulse confirms the estimated time, and work starts once you approve it.",
         bullets: [
@@ -986,21 +1028,6 @@ export const servicePages = [
           { to: "/blog/website-image-optimization-guide", label: "Website image optimization guide" },
           { to: "/blog/interaction-to-next-paint-business-website", label: "Slow taps and menus (INP)" },
           { to: "/blog/website-performance-budget-before-redesign", label: "Setting a performance budget" },
-        ],
-      },
-      {
-        heading: "Remote support for Toronto, Mississauga and GTA businesses",
-        body: "MSPixelPulse is an online-first Canadian agency, so maintenance runs remotely wherever your business is. You send a request by email, WhatsApp or the private client portal, receive an estimate, and approve it before any time is spent. Access is shared through your own hosting and WordPress accounts, and removed when you ask.",
-        bullets: [
-          "Toronto, Mississauga, Brampton and the rest of the GTA, plus clients across Canada",
-          "One person who knows your site, instead of a new technician for every ticket",
-          "A short written report after each session: what changed, what was checked, what needs a decision",
-          "Urgent problems such as a broken contact form are prioritized when you report them",
-        ],
-        links: [
-          { to: "/blog/website-maintenance-small-businesses", label: "What website maintenance includes" },
-          { to: "/blog/woocommerce-maintenance-small-business-store", label: "WooCommerce store maintenance" },
-          { to: "/web-design-brampton", label: "Web design and support for Brampton businesses" },
         ],
       },
       {
@@ -1076,15 +1103,15 @@ export const servicePages = [
     catalogueDescription: "Moodle setup, customization, hosting planning, upgrades, and support for private schools and training organizations in Canada.",
     tags: ["Moodle setup", "Roles and enrolment", "Hosting and upgrades"],
     keywords: ["Moodle developer", "Moodle customization", "Moodle hosting Canada", "learning management system", "online learning"],
-    lastModified: "2026-12-15",
+    lastModified: "2026-12-29",
     primaryIntent: "Moodle LMS development Canada",
-    seoTitle: "Moodle LMS Development Canada | Schools & Training | MSPixelPulse",
+    seoTitle: "Moodle LMS Development & Customization Canada | MSPixelPulse",
     metaDescription:
-      "Moodle LMS development for Canadian private schools and training organizations: setup, customization, roles, enrolment, hosting planning, upgrades, and support.",
+      "Moodle LMS development and customization for Canadian schools and training providers, from $1,000 CAD: setup, themes, roles, enrolment, upgrades and support.",
     eyebrow: "Moodle LMS development",
-    headline: "Moodle LMS development for Canadian schools and training organizations.",
+    headline: "Moodle LMS development and customization for Canadian schools and training organizations.",
     summary:
-      "MSPixelPulse is a Canadian Moodle LMS developer for private schools, online schools and training providers: Moodle implementation, customization, hosting planning, upgrades and ongoing support, delivered remotely across Ontario and Canada.",
+      "MSPixelPulse is a Canadian Moodle LMS developer for private schools, online schools and training providers: Moodle implementation, customization, hosting planning, upgrades and ongoing support, delivered remotely across Ontario and Canada. Work starts from $1,000 CAD, confirmed in a written quote.",
     intro:
       "Most small schools do not need an enterprise learning platform or an enterprise partner. They need Moodle installed properly, organized so learners can find their courses, branded to match the school, backed up, and looked after by someone who answers. That is the scope of this service.",
     audience: [
@@ -1108,20 +1135,6 @@ export const servicePages = [
     ],
     sections: [
       {
-        heading: "Hosting options and Canadian data residency",
-        body: "Moodle is open-source software, so you choose where it runs. That choice affects cost, control, and where learner data is stored.",
-        bullets: [
-          "MoodleCloud: hosting sold by Moodle HQ. It is quick to start and has limits on plugins and customization",
-          "Self-hosted Moodle: installed on a server you rent. It gives full control over plugins, themes, backups, and upgrades, and it needs someone to maintain it",
-          "Canadian data residency: if your school needs learner records stored in Canada, a self-hosted site can use a provider with a Canadian data-centre region. Confirm your own privacy obligations with your privacy officer or legal adviser",
-          "Hosting fees are paid to the hosting provider. They are not part of an MSPixelPulse quote unless written into it",
-        ],
-        links: [
-          { to: "/blog/custom-moodle-lms-development-canada", label: "Planning a Moodle LMS in Canada" },
-          { to: "/blog/website-backup-recovery-plan-small-business", label: "Backup and recovery planning" },
-        ],
-      },
-      {
         heading: "What Moodle customization covers",
         body: "Customization here means configuring and extending Moodle so it fits the school, not replacing it with new software. Each item is agreed in the written scope.",
         bullets: [
@@ -1133,6 +1146,20 @@ export const servicePages = [
         ],
         links: [
           { to: "/blog/moodle-customization-vs-custom-learning-platform", label: "Customize Moodle or build a custom platform?" },
+        ],
+      },
+      {
+        heading: "Hosting options and Canadian data residency",
+        body: "Moodle is open-source software, so you choose where it runs. That choice affects cost, control, and where learner data is stored.",
+        bullets: [
+          "MoodleCloud: hosting sold by Moodle HQ. It is quick to start and has limits on plugins and customization",
+          "Self-hosted Moodle: installed on a server you rent. It gives full control over plugins, themes, backups, and upgrades, and it needs someone to maintain it",
+          "Canadian data residency: if your school needs learner records stored in Canada, a self-hosted site can use a provider with a Canadian data-centre region. Confirm your own privacy obligations with your privacy officer or legal adviser",
+          "Hosting fees are paid to the hosting provider. They are not part of an MSPixelPulse quote unless written into it",
+        ],
+        links: [
+          { to: "/blog/custom-moodle-lms-development-canada", label: "Planning a Moodle LMS in Canada" },
+          { to: "/blog/website-backup-recovery-plan-small-business", label: "Backup and recovery planning" },
         ],
       },
       {
@@ -1180,6 +1207,7 @@ export const servicePages = [
     relatedServices: ["education-technology", "school-websites", "client-portal-development", "website-maintenance"],
     guideSlug: "custom-moodle-lms-development-canada",
     guides: [
+      { slug: "moodle-4-5-to-5-3-upgrade-plan-small-schools", label: "Moodle 4.5 to 5.3 LTS upgrade plan" },
       { slug: "custom-moodle-lms-development-canada", label: "Planning a Moodle LMS in Canada" },
       { slug: "moodle-lms-setup-private-schools", label: "Moodle LMS setup for private schools" },
       { slug: "moodle-customization-vs-custom-learning-platform", label: "Customize Moodle or build a custom platform?" },
@@ -1914,7 +1942,7 @@ export const servicePages = [
     catalogueDescription: "AODA and WCAG accessibility audits with a prioritized fix list, plus the repairs themselves, for Ontario organizations and schools.",
     tags: ["AODA and WCAG audits", "Manual testing", "Fixes, not overlays"],
     keywords: ["AODA website compliance", "WCAG 2.0 AA audit", "accessibility audit Ontario", "accessible website", "remediation"],
-    lastModified: "2026-12-12",
+    lastModified: "2026-12-29",
     primaryIntent: "AODA website compliance Ontario",
     seoTitle: "AODA Website Compliance Ontario | WCAG Audits & Fixes | MSPixelPulse",
     metaDescription:
@@ -1961,7 +1989,7 @@ export const servicePages = [
       },
       {
         heading: "The standard and the reporting cycle",
-        body: "The required standard is WCAG 2.0 Level AA, with two exceptions: success criterion 1.2.4 (live captions) and 1.2.5 (pre-recorded audio descriptions). Separately, businesses and non-profits with 20 or more employees must file an accessibility compliance report every three years. When this page was written in December 2026, ontario.ca listed December 31, 2026 as the reporting deadline for businesses and non-profits. Check the government page for the current date.",
+        body: "The required standard is WCAG 2.0 Level AA, with two exceptions: success criterion 1.2.4 (live captions) and 1.2.5 (pre-recorded audio descriptions). Separately, businesses and non-profits with 20 or more employees must file an accessibility compliance report every three years. The deadline in the current cycle is December 31, 2026. If you have missed it, start with the government page below, which explains how to file.",
         bullets: [
           "MSPixelPulse tests against WCAG 2.0 Level AA, the level Ontario names, and notes newer WCAG 2.1 and 2.2 criteria as recommendations",
           "Ontario's guidance suggests keeping a record of the accessibility issues that have been resolved, which the retest record supports",

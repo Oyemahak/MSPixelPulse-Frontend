@@ -1,6 +1,6 @@
 import { moodleDeveloperBriefPost } from "./blogEducationPosts.js";
 import { callout, checklist, ol, steps, table, ul } from "./blogBlocks.js";
-import { sources } from "./blogArticles/sources.js";
+import { contactCta, founderByline, sources } from "./blogArticles/sources.js";
 
 const officialResources = {
   helpfulContent: {
@@ -488,7 +488,7 @@ const postSpecs = [
             columns: ["Employees in Ontario", "Public website must meet WCAG 2.0 Level AA?", "Other duties to know"],
             rows: [
               ["1 to 19", "Not required by the website rule", "Create accessibility policies; train staff and volunteers; tell the public you will provide accessible formats on request"],
-              ["20 to 49", "Not required by the website rule", "All of the above, plus file an accessibility compliance report every three years. The next report is due by 31 December 2026 for organizations that must file"],
+              ["20 to 49", "Not required by the website rule", "All of the above, plus file an accessibility compliance report every three years. The deadline in the current cycle is 31 December 2026"],
               ["50 or more", "Yes", "All of the above, plus document your policies, post a multi-year accessibility plan on your website, and review it at least every five years"],
               ["Designated public sector", "Yes, at any size", "Compliance reports every two years"],
             ],
@@ -877,34 +877,220 @@ const postSpecs = [
   },
   {
     slug: "ai-chatbot-small-business-website-guide",
-    title: "AI Chatbots for Small Business Websites: A Practical Planning Guide",
+    title: "Should Your Small Business Website Have an AI Chatbot?",
     category: "AI",
     pillar: "Platforms & Growth",
-    tags: ["AI chatbot", "Small business", "Automation"],
-    readingTime: "7 min read",
+    tags: ["AI chatbot", "Small business", "Automation", "Privacy", "Canada"],
     excerpt:
-      "Use an AI chatbot when it can answer bounded questions, route inquiries, surface approved information, and hand off clearly to a person when confidence is low.",
-    seoTitle: "AI Chatbot Guide for Small Business Websites | MSPixelPulse",
+      "An honest guide for Canadian owners: when a chatbot helps, when a better FAQ wins, what it must never answer, what it costs, and a two-week test.",
+    seoTitle: "AI Chatbots for Small Business Websites in Canada",
     metaDescription:
-      "Plan an AI chatbot for a small-business website with approved knowledge, scope limits, human handoff, privacy, accessibility, testing, and useful measurement.",
-    openingHeading: "Start with a bounded customer job",
-    challenge:
-      "A chatbot is not automatically helpful because it uses AI. It needs a clear job, reliable source information, limits, privacy-aware data handling, accessible controls, and an obvious route to a person.",
-    priorities: [
-      "Define the questions and actions the assistant is allowed to handle.",
-      "Use approved business information and keep time-sensitive answers maintained.",
-      "Show uncertainty and provide human handoff instead of inventing an answer.",
-      "Minimize personal data collection and explain how submitted information is handled.",
-      "Test keyboard use, mobile layout, loading, errors, abuse cases, and escalation paths.",
+      "Does your small business need an AI chatbot? When a FAQ or form works better, what it may answer, Canadian privacy guidance, costs and a two-week test.",
+    ...founderByline,
+    updatedAt: "2026-12-29",
+    shortAnswer: {
+      text: "An AI chatbot is worth testing if customers ask the same questions many times a week, often after hours, and the answers are already written down. If you get a handful of enquiries, a clear FAQ and a short form will usually serve people better for less. Whichever you choose, your business answers for what the website tells customers.",
+      points: [
+        "Let it repeat facts you have approved. Send prices, promises, complaints and advice to a person.",
+        "Tell visitors it is AI, and ask them not to share private details.",
+        "Run a two-week test with a pass mark before you commit to a yearly plan.",
+      ],
+    },
+    sections: [
+      {
+        heading: "Do I need a chatbot, or just a better FAQ?",
+        blocks: [
+          "Start with your inbox, not a product demo. Read your last 50 enquiries and sort them into three piles: the same question again, a question that needs judgment, and people ready to buy. The largest pile tells you what to fix.",
+          table({
+            caption: "What to try first, based on what your customers ask",
+            columns: ["What you see", "Try this first", "Why"],
+            rows: [
+              ["The same five questions every week", "A clear FAQ on the relevant page", "It costs little, is quick to scan and is easy to correct"],
+              ["“How much would it cost for...?”", "A short quote form with starting prices", "You need details, and the customer wants your number, not a guess"],
+              ["“Can I come in on Thursday?”", "Online booking", "A calendar gives a definite answer; a chat may not"],
+              ["Dozens of varied questions, many after hours", "A chatbot test", "There is enough volume to help people and to learn from"],
+              ["Complaints, urgent problems or personal matters", "A phone number and a named person", "People want to be heard, and mistakes cost more"],
+              ["Hardly any enquiries at all", "Fix the page or the traffic", "A chatbot cannot answer visitors who never arrive"],
+            ],
+          }),
+          "Writing the FAQ may solve most of the problem on its own. If you add a chatbot later, it will need those same approved answers. See our guide to [FAQ sections that help people decide](/blog/faq-section-conversion-accessibility).",
+        ],
+      },
+      {
+        heading: "What should an AI chatbot be allowed to answer?",
+        blocks: [
+          "Think of it as a new helper on their first day. You would let them read out your opening hours. You would not let them invent a discount.",
+          table({
+            caption: "A simple permission list for a small-business chatbot",
+            columns: ["It can answer", "It should pass to a person", "It should never do"],
+            rows: [
+              ["Hours, service area and parking", "Quotes for a specific job", "Invent a price, discount or refund"],
+              ["What a service includes", "Changes to a booking or an order", "Give medical, legal, financial or safety advice"],
+              ["Published prices, with a link to the page", "Complaints and refund requests", "Promise a date or a result"],
+              ["How to book, return or prepare", "Anything it cannot find in your content", "Ask for card, health card or ID numbers"],
+            ],
+          }),
+          "Then give it one source of truth. If your website and an old PDF list different hours, the bot may repeat the wrong ones. Fix those conflicts first, and name one person to keep the answers current.",
+        ],
+      },
+      {
+        heading: "What if the chatbot gives a customer the wrong answer?",
+        blocks: [
+          "Assume you will have to stand behind it. In Moffatt v. Air Canada (2024 BCCRT 149), a grieving customer asked the airline's website chatbot about bereavement fares. It suggested they could apply for the lower fare after travelling. Another page on the same site said otherwise, and the airline refused.",
+          "British Columbia's Civil Resolution Tribunal sided with the customer. Air Canada argued that the chatbot was responsible for its own actions. The tribunal answered that it was “still just a part of Air Canada's website”. CBC News reported an order to pay $812.",
+          "Keep it in proportion. This is one small-claims decision, and technology lawyer Barry Sookman notes a later report that this particular chatbot was not built with AI. The practical lesson for an owner is still plain: if your website says it, a customer may reasonably rely on it.",
+          ul([
+            "**Link every policy answer to the page it came from**, so the customer can read the full rule.",
+            "**Do not depend on small print.** “Answers may be wrong” is useful, but it does not replace checking the answers.",
+            "**Keep a record of each version** of your approved answers, with dates.",
+            "**Fix mistakes the same day**, and contact the customer if they may have relied on one.",
+          ]),
+          callout("General information, not legal advice", "The case commentary and privacy guidance here were checked on 29 December 2026. Ask a lawyer about your own situation, especially if you work in a regulated field.", "caution"),
+        ],
+      },
+      {
+        heading: "What does Canadian privacy guidance say about chatbots?",
+        blocks: [
+          "The Office of the Privacy Commissioner of Canada (OPC) says businesses that use AI tools must follow Canada's privacy laws. Its generative AI principles, written with provincial and territorial regulators, mention customer-facing chatbots directly. In short:",
+          ul([
+            "**Say that it is AI.** People should know they are using a generative AI tool, and what the privacy risks are.",
+            "**Collect less.** Take only what you need for a purpose you have stated.",
+            "**Set a deletion date.** The principles say prompts should not be kept, reused or disclosed unless otherwise required. If you review chats to catch mistakes, say so, and delete them on schedule.",
+            "**Do not coax.** The regulators expect that bots built to nudge people into revealing personal details may be off limits.",
+            "**Stay accountable.** Give people a way to ask privacy questions, and to see or correct what you hold about them.",
+          ]),
+          "Before you sign up, ask the vendor four things in writing. Where are chats stored? For how long? Are they used to train AI? Can we delete one customer's chat on request? Update your privacy policy to match the answers, and check whether the widget sets cookies. See our guide to [privacy-friendly analytics and consent](/blog/privacy-friendly-analytics-cookie-consent-canada).",
+          "If you serve children, patients or people in crisis, the bar is higher. The OPC singles out children and other vulnerable groups for extra care. A form and a person may be the better choice.",
+        ],
+      },
+      {
+        heading: "How should a chatbot hand over to a real person?",
+        blocks: [
+          "Put “Talk to a person” in view from the first message, not after three failed answers. Hand over when the visitor asks, when the bot has no approved answer, when it has missed twice, or when the topic is on your “pass to a person” list.",
+          "Say when a person will reply, and keep that promise. The handover should carry the question along so nobody has to repeat it, and it must land somewhere you check every day. [Routing website leads to the right place](/blog/website-form-crm-lead-routing) explains how to set that up.",
+          callout(
+            "Copy these three messages",
+            "Opening: “Hi, I'm an AI assistant for [business]. I can answer questions about [topics]. Please don't share health, payment or other private details here. You can ask for a person at any time.” When it does not know: “I don't have a confirmed answer to that, and I don't want to guess. Shall I pass your question to [name or team]? They reply by [time].” After hours: “We're closed until [time]. Leave your name, one way to reach you and your question. For anything urgent, call [number].”",
+          ),
+          "Test it with a keyboard and on a phone as well. The chat button must not cover your phone number or the button that submits your form.",
+        ],
+      },
+      {
+        heading: "How much does a chatbot cost for a small business?",
+        blocks: [
+          "The bill usually follows the number of conversations, and vendors count those differently. Here are two published examples, not recommendations.",
+          table({
+            caption: "Two ways vendors charge, from their own pricing pages",
+            columns: ["Vendor", "Published price", "What counts as use"],
+            rows: [
+              ["Tidio, Starter with AI", "$33 a month when billed yearly ($390)", "50 conversations a month, shared between the AI and your staff"],
+              ["Intercom, Fin AI Agent", "$0.99 per outcome, plus $29 a month list price per seat on the entry helpdesk plan (a $19 new-customer offer, billed yearly, was also showing)", "Includes a customer not asking for more help, and some handovers to staff"],
+            ],
+            note: "Read on 29 December 2026. The pages showed dollar signs without naming a currency, so confirm that and the taxes before you buy.",
+          }),
+          "On those figures, 100 charged outcomes in a month with Fin come to $99, plus $29 for one seat at list price: $128. The same 100 conversations would be twice the allowance of that Tidio plan. Count your real conversations first.",
+          "The larger cost is often time. Someone has to write the approved answers, connect your booking or customer system, read the chats and correct mistakes. Track those hours during your test.",
+        ],
+      },
+      {
+        heading: "How do I test a chatbot in two weeks?",
+        blocks: [
+          "Pick one job, such as answering questions about a single service. Use a free trial if there is one, and decide what counts as a pass before you start.",
+          steps([
+            { title: "Days 1 and 2: write the answers", body: "Take the 20 questions customers ask most. Write a short approved answer to each, with a link to the page that supports it." },
+            { title: "Days 3 and 4: try to break it", body: "Ask those 20 questions in messy, everyday wording. Then ask 10 it should refuse: a discount, a diagnosis, a competitor's price, another customer's booking." },
+            { title: "Day 5: fix or stop", body: "Correct the content and ask again. If it still invents prices or policies, do not put it in front of customers." },
+            { title: "Days 6 to 12: go live on one page", body: "Keep your form and phone number visible. Read every conversation daily, and reply yourself where it fell short." },
+            { title: "Days 13 and 14: decide", body: "Fill in the scorecard below. Keep it, limit it to fewer topics, or turn it off and publish the best answers as a FAQ." },
+          ]),
+          checklist(
+            [
+              "Real conversations: ____ (under 20 is too few to judge)",
+              "Answered correctly from approved content: ____ out of ____",
+              "Wrong answers about price, policy or safety: ____ (pass mark: zero)",
+              "Asked for a person: ____, and reached one on time: ____",
+              "Useful enquiries that came through chat: ____",
+              "Form and phone enquiries that week, compared with a normal week: ____",
+              "Our time spent: ____ hours",
+              "Decision, date and who is responsible: ____",
+            ],
+            "Two-week scorecard to copy",
+          ),
+          "That sixth line matters. If chat enquiries go up while form enquiries fall by the same amount, you have moved your customers, not gained any.",
+        ],
+      },
+      {
+        heading: "What we would do first",
+        blocks: [
+          "Write the 20 answers this week and publish the best ones. If the same questions keep arriving after that, a chatbot has earned a test.",
+          "Our [business automation service](/services/business-automation) can help you choose between a FAQ, a form, a booking tool and an AI assistant, then connect the one that fits. We do not have a published chatbot project to show you, so we would start small, agree the limits in writing and let your own test decide.",
+        ],
+      },
     ],
-    steps: [
-      { title: "Choose the job", body: "Start with one high-volume support or qualification workflow." },
-      { title: "Build the knowledge boundary", body: "Define approved sources, fallback behaviour, and information that must never be guessed." },
-      { title: "Evaluate before expanding", body: "Review answer quality, handoff rate, customer feedback, and failure cases before adding more scope." },
+    faq: [
+      {
+        question: "Will a chatbot improve my Google ranking?",
+        answer: "Do not buy one for that. Answers given inside a private chat are not pages people can find in search. If a question comes up often, publish the answer on your website.",
+      },
+      {
+        question: "Should the chat window open by itself?",
+        answer: "Usually not. A window that opens unasked can cover what someone came to read, especially on a phone. Start with a clearly labelled button.",
+      },
+      {
+        question: "Can a chatbot take bookings?",
+        answer: "Yes, if it connects to your real calendar and shows a confirmation the customer can keep. If it only collects a preferred time, it should say clearly that nothing is booked until a person confirms.",
+      },
+      {
+        question: "Can it answer in French or other languages?",
+        answer: "Many tools can, but fluent is not the same as accurate. Have someone who speaks the language check your main answers, and make sure a customer who asks for a person can be helped in that language too.",
+      },
+      {
+        question: "What is the difference between a chatbot and live chat?",
+        answer: "Live chat connects a visitor to a person. A chatbot answers automatically. Some bots only follow set buttons, which keeps every answer in your control. For a short list of questions, that can be the safer choice.",
+      },
     ],
-    measurement:
-      "Track successful resolutions, human handoffs, unanswered questions, incorrect answers, abandonment, lead quality, latency, and customer feedback. Review conversations with appropriate privacy controls.",
-    resources: [officialResources.aiContent, officialResources.privacyCanada, officialResources.wcag],
+    resources: [
+      {
+        label: "Office of the Privacy Commissioner of Canada: AI, privacy, and your business",
+        url: "https://www.priv.gc.ca/en/privacy-topics/technology/artificial-intelligence/ai_business/",
+        note: "Short privacy tips for businesses that build or use AI. Checked 29 December 2026.",
+      },
+      {
+        label: "Office of the Privacy Commissioner of Canada: Principles for generative AI technologies",
+        url: "https://www.priv.gc.ca/en/privacy-topics/technology/artificial-intelligence/gd_principles_ai/",
+        note: "Transparency, limited collection, retention, accountability and vulnerable groups. Checked 29 December 2026.",
+      },
+      {
+        label: "Barry Sookman: Moffatt v. Air Canada, a misrepresentation by an AI chatbot",
+        url: "https://barrysookman.com/2024/02/16/moffatt-v-air-canada-a-misrepresentation-by-an-ai-chatbot/",
+        note: "A technology lawyer's commentary with extracts from 2024 BCCRT 149. Checked 29 December 2026.",
+      },
+      {
+        label: "CBC News: Air Canada found liable for chatbot's bad advice on plane tickets",
+        url: "https://www.cbc.ca/news/canada/british-columbia/air-canada-chatbot-lawsuit-1.7116416",
+        note: "News report on the decision and the amount ordered. Checked 29 December 2026.",
+      },
+      {
+        label: "Tidio: Pricing",
+        url: "https://www.tidio.com/pricing/",
+        note: "Plan prices and how conversations are counted. Checked 29 December 2026.",
+      },
+      {
+        label: "Intercom: Pricing",
+        url: "https://www.intercom.com/pricing",
+        note: "Fin AI Agent price per outcome, what counts as an outcome, and seat prices. Checked 29 December 2026.",
+      },
+    ],
+    relatedService: { to: "/services/business-automation" },
+    related: [
+      "website-form-crm-lead-routing",
+      "faq-section-conversion-accessibility",
+      "privacy-friendly-analytics-cookie-consent-canada",
+    ],
+    finalCta: contactCta("ai-chatbot-small-business-website-guide", "business-automation", {
+      heading: "Not sure if you need a chatbot or a better form?",
+      body: "Tell us the five questions customers ask you most and how they reach you today. You will get a plain-language suggestion for a sensible first step, even if the answer is a FAQ.",
+    }),
   },
   {
     slug: "landing-page-conversion-small-business",

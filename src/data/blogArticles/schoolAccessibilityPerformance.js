@@ -23,7 +23,7 @@ export const schoolAccessibilityPerformancePost = {
   shortAnswer: {
     text: "Under Ontario's accessibility law (the AODA), designated public sector organizations and businesses or non-profits with 50 or more employees must make their public websites meet WCAG 2.0 Level AA. A private school with fewer than 50 employees is not covered by that specific website rule, but it still has accessibility duties, and an accessible, fast website is a better admissions tool for every family.",
     points: [
-      "Businesses and non-profits with 20 or more employees must file an accessibility compliance report by **31 December 2026**.",
+      "Businesses and non-profits with 20 or more employees must file an accessibility compliance report every three years. The deadline in the current cycle is **31 December 2026**.",
       "Every organization, at any size, must tell the public it will provide information in accessible formats on request.",
       "For speed, aim for Google's “good” thresholds: LCP 2.5 seconds or less, INP 200 milliseconds or less, CLS 0.1 or less.",
     ],
@@ -51,7 +51,7 @@ export const schoolAccessibilityPerformancePost = {
           columns: ["Employees in Ontario", "Public website must meet WCAG 2.0 Level AA?", "Other duties to know"],
           rows: [
             ["1 to 19", "Not required by the website rule", "Create accessibility policies; train staff and volunteers; tell the public you will provide accessible formats on request"],
-            ["20 to 49", "Not required by the website rule", "All of the above, plus file an accessibility compliance report every three years. The next report is due by 31 December 2026 for organizations that must file"],
+            ["20 to 49", "Not required by the website rule", "All of the above, plus file an accessibility compliance report every three years. The deadline in the current cycle is 31 December 2026"],
             ["50 or more", "Yes", "All of the above, plus document your policies, post a multi-year accessibility plan on your website, and review it at least every five years"],
             ["Designated public sector", "Yes, at any size", "Compliance reports every two years"],
           ],
@@ -159,7 +159,7 @@ export const schoolAccessibilityPerformancePost = {
           { title: "Week 3: forms and documents", body: "Repair the inquiry and application forms, and convert the three most-used PDFs into web pages." },
           { title: "Week 4: speed, statement and habits", body: "Resize the heaviest images, remove unused widgets, add a note that accessible formats are available on request, and give content editors a one-page guide." },
         ]),
-        "If your school has 20 or more employees, add one more task: file the accessibility compliance report before 31 December 2026. Ontario describes filing as a legal obligation under the AODA, and organizations with fewer than 20 employees do not file but must still meet the requirements that apply to them.",
+        "If your school has 20 or more employees, add one more task: the accessibility compliance report, with a deadline of 31 December 2026. If you have missed it, file as soon as you can. Ontario describes filing as a legal obligation under the AODA, and organizations with fewer than 20 employees do not file but must still meet the requirements that apply to them.",
       ],
     },
   ],

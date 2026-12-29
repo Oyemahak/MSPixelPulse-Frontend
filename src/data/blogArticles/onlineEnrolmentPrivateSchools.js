@@ -195,7 +195,7 @@ export const onlineEnrolmentPrivateSchoolsPost = {
   related: [
     "private-school-website-cost-canada",
     "digital-marketing-private-schools-ontario",
-    "moodle-lms-setup-private-schools",
+    "starting-private-school-ontario-website-lms-checklist",
   ],
   finalCta: contactCta(slug, "school-websites", {
     heading: "Want your admissions flow mapped?",

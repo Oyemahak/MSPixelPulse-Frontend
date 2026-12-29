@@ -21,8 +21,8 @@ import { agencyPromoVideo, heroMedia, heroMediaQueries } from "../src/data/media
 export const staticHomeHeroCopy = {
   eyebrow: "Canadian web design and development agency",
   titleLines: ["Build your brand.", "Make your business stand out."],
-  lead: "Professional websites, memorable brand experiences and powerful digital solutions designed to help your business make a lasting impression.",
-  sub: "Online-first, serving businesses and organizations in Toronto, Brampton, Mississauga, the GTA and across Canada.",
+  lead: "Web design and development for small businesses in Toronto, the GTA and across Canada. Professional websites that explain what you do, work well on every phone and make it easy to get in touch.",
+  sub: "Online-first and founder-led: you work directly with the person who designs and builds your website.",
   primary: { label: "Get Your Free Website Demo", to: "/free-website-demo" },
   secondary: { label: "Explore Our Work", to: "/projects" },
   note: "Free to review. No card, no obligation.",

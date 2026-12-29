@@ -29,7 +29,7 @@ export default {
   ],
   development: [
     "The site is a single-page application built with React 19, Vite 7 and React Router 7. Course and blog records live in structured data files, and two dynamic routes render a detail page and an outline page for each course. Catalogue search ranks results by match quality, so an exact course code comes first, followed by code prefixes and then title matches.",
-    "Build scripts generate course summaries, a sitemap and a separate HTML file for each route with its own title and meta description, so pages can be indexed before the application loads.",
+    "Build scripts generate course summaries, a sitemap and a separate HTML file for each route with its own title and meta description. The page text itself appears once the application has loaded.",
   ],
   stack: [
     { name: "React 19", role: "Pages, course search, filters, accordions and cart." },

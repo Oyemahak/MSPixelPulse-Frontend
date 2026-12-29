@@ -55,7 +55,7 @@ export const privateSchoolMarketingPost = {
       heading: "Claims to avoid",
       blocks: [
         ul([
-          "**“Ministry-accredited”, “government-approved” or “endorsed by the Ministry”.** Ontario says it provides none of these for private schools. If your school is inspected to grant OSSD credits, say exactly that.",
+          "**“Ministry-accredited”, “government-approved” or “endorsed by the Ministry”.** Ontario says it provides none of these for private schools. If your school is inspected to grant OSSD credits, say exactly that. A school that has not opened yet has tighter limits: see [what a new Ontario private school can say on its website](/blog/starting-private-school-ontario-website-lms-checklist).",
           "**“Ontario College of Teachers certified staff”** unless it is true for the staff you mean. Ontario notes private school teachers do not need to be certified, and parents can look teachers up.",
           "**Results you cannot evidence,** such as “100% university acceptance”, without the year, the number of students and what counts.",
           "**Rankings or awards** without the source and date.",

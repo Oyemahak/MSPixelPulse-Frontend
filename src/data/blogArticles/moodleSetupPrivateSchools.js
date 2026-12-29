@@ -65,7 +65,7 @@ export const moodleSetupPrivateSchoolsPost = {
         }),
         "Whichever route you choose, ask two questions in writing: in which country is student data stored, and who can access it? The federal privacy commissioner's guidance expects safeguards that match how sensitive the information is, and student records are sensitive.",
         h3("2. Version and upgrade path"),
-        "Moodle publishes a major release every six months, in April and October, and designates some as long-term support. According to Moodle's release calendar, 4.5 LTS (October 2024) receives security fixes until 4 October 2027, and 5.3 LTS (October 2026) until 1 October 2029. A school that does not want to upgrade twice a year should sit on an LTS release and plan one upgrade window per year, in the summer.",
+        "Moodle publishes a major release every six months, in April and October, and designates some as long-term support. According to Moodle's release calendar, 4.5 LTS (October 2024) receives security fixes until 4 October 2027, and 5.3 LTS (October 2026) until 1 October 2029. A school that does not want to upgrade twice a year should sit on an LTS release and plan one upgrade window per year, in the summer. If you are already on 4.5, use our [Moodle 4.5 to 5.3 upgrade plan](/blog/moodle-4-5-to-5-3-upgrade-plan-small-schools).",
         "Each version has minimum server requirements. Moodle 4.5, for example, needs PHP 8.1 or newer and MariaDB 10.6.7, MySQL 8.0 or PostgreSQL 13 at minimum. Bargain hosting that cannot keep PHP current will block your upgrades.",
         h3("3. Course and category structure"),
         "Decide how courses are grouped (by grade, department or term) and adopt one naming pattern, such as ENG4U-2026-27-S1. Decide what happens in June: are courses archived, reset for the next cohort, or copied from a template? Schools that skip this end up with hundreds of ambiguous courses within two years.",
@@ -196,7 +196,7 @@ export const moodleSetupPrivateSchoolsPost = {
   related: [
     "moodle-customization-vs-custom-learning-platform",
     "custom-moodle-lms-development-canada",
-    "online-enrolment-systems-private-schools",
+    "moodle-4-5-to-5-3-upgrade-plan-small-schools",
   ],
   finalCta: contactCta(slug, "moodle-lms-development", {
     heading: "Planning a Moodle setup for your school?",

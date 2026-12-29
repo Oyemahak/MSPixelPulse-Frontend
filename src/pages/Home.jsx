@@ -247,11 +247,11 @@ export default function Home() {
               <span>Build your brand.</span> <span>Make your business stand{"\u00a0"}out.</span>
             </h1>
             <p className="hx-hero-lead">
-              Professional websites, memorable brand experiences and powerful digital solutions designed to help your
-              business make a lasting impression.
+              Web design and development for small businesses in Toronto, the GTA and across Canada. Professional
+              websites that explain what you do, work well on every phone and make it easy to get in touch.
             </p>
             <p className="hx-hero-sub">
-              Online-first, serving businesses and organizations in Toronto, Brampton, Mississauga, the GTA and across Canada.
+              Online-first and founder-led: you work directly with the person who designs and builds your website.
             </p>
             <div className="hx-hero-actions">
               <Link

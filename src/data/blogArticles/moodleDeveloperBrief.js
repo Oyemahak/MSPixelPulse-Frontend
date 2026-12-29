@@ -86,7 +86,7 @@ export const moodleDeveloperBriefPost = {
           ],
           note: "Version and support dates are from Moodle's release calendar, checked 12 December 2026: 4.5 LTS has security support until 4 October 2027, and 5.3 LTS until 1 October 2029.",
         }),
-        "Most projects combine two or three of these. If you are weighing custom development against simply configuring Moodle well, read [Moodle customization vs a custom learning platform](/blog/moodle-customization-vs-custom-learning-platform) first.",
+        "Most projects combine two or three of these. For the upgrade row, our [Moodle 4.5 to 5.3 upgrade plan](/blog/moodle-4-5-to-5-3-upgrade-plan-small-schools) has an inventory worksheet you can attach to the brief. If you are weighing custom development against simply configuring Moodle well, read [Moodle customization vs a custom learning platform](/blog/moodle-customization-vs-custom-learning-platform) first.",
       ],
     },
     {

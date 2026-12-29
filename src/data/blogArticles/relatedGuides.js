@@ -42,7 +42,7 @@ export const curatedGuideLinks = {
   "brampton-web-design-conversion-checklist": { related: ["affordable-website-design-brampton-budget-guide", "small-business-homepage-first-screen-checklist", "contact-form-conversion-lead-quality"] },
   "landing-page-conversion-small-business": { related: ["google-business-profile-landing-page-conversion", "brampton-web-design-conversion-checklist", "small-business-homepage-first-screen-checklist"] },
   "authentic-website-photography-business-trust": { related: ["real-photos-stock-ai-website-trust", "video-seo-small-business-websites", "alt-text-local-business-website-images"] },
-  "google-reviews-on-business-website": { related: ["google-review-request-workflow-canada", "professional-website-builds-local-trust", "honest-case-studies-demo-labels-website-agency"] },
+  "google-reviews-on-business-website": { related: ["google-review-request-workflow-canada", "immigration-consultant-website-checklist-canada", "professional-website-builds-local-trust"] },
   "bilingual-website-planning-canada": { related: ["website-navigation-small-business-ux", "service-page-content-strategy-local-business", "website-content-refresh-strategy"] },
   "service-page-content-strategy-local-business": { related: ["content-clusters-local-service-website", "faq-section-conversion-accessibility", "service-area-pages-without-doorway-content"] },
   "website-content-refresh-strategy": { related: ["website-redesign-vs-content-refresh", "bilingual-website-planning-canada", "local-keyword-research-customer-questions"] },

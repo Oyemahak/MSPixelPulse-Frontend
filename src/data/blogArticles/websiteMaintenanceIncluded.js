@@ -149,7 +149,7 @@ export const websiteMaintenancePost = {
     {
       heading: "What maintenance cannot promise",
       blocks: [
-        "Maintenance does not guarantee that a website will never fail, be attacked or lose search visibility. It reduces avoidable risk: clear ownership, tested backups, timely updates and regular checks mean small issues are found early and recovery is quick. Google's “good” thresholds for page experience, such as main content loading in 2.5 seconds or less, are targets to work toward, not outcomes any provider controls completely.",
+        "Maintenance does not guarantee that a website will never fail, be attacked or lose search visibility. It reduces avoidable risk: clear ownership, tested backups, timely updates and regular checks mean small issues are found early and recovery is quick. Google's “good” thresholds for page experience, such as main content loading in 2.5 seconds or less, are targets to work toward, not outcomes any provider controls completely. Our [survey of Brampton business websites](/blog/brampton-small-business-website-report-2027) shows how often these things slip, from security errors to web addresses that lead nowhere.",
       ],
     },
   ],

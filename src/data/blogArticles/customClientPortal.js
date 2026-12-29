@@ -137,7 +137,7 @@ export const customClientPortalPost = {
         h3("A renovation contractor"),
         "Clients want progress photos, approvals for change orders and a running total that matches the contractor's own costing sheet. No product models change orders the way this firm prices them. Verdict: a small custom portal, starting with photos, approvals and the running total. It pairs naturally with [replacing the costing spreadsheet with a web application](/blog/replace-spreadsheets-with-web-application).",
         h3("An immigration consultancy"),
-        "Each file has a checklist of documents that differs by application type, with expiry dates that matter. Verdict: try a configurable ready-made tool first. Go custom only if the checklists and reminders cannot be modelled.",
+        "Each file has a checklist of documents that differs by application type, with expiry dates that matter. Verdict: try a configurable ready-made tool first. Go custom only if the checklists and reminders cannot be modelled. The public website needs care too: see our [immigration consultant website checklist](/blog/immigration-consultant-website-checklist-canada).",
       ],
     },
     {

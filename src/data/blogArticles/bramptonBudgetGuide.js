@@ -109,7 +109,7 @@ export const bramptonBudgetGuidePost = {
           ],
           "Non-negotiables at any price",
         ),
-        "After launch, the [Brampton business website conversion checklist](/blog/brampton-web-design-conversion-checklist) is a good way to check whether the site is actually helping visitors contact you.",
+        "After launch, the [Brampton business website conversion checklist](/blog/brampton-web-design-conversion-checklist) is a good way to check whether the site is actually helping visitors contact you. To see how other local sites do on the basics, read our [Brampton small business website report](/blog/brampton-small-business-website-report-2027).",
       ],
     },
     {

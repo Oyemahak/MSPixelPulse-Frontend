@@ -9,6 +9,9 @@ export const checklist = (items, title) => ({ type: "checklist", items, title })
 export const steps = (items) => ({ type: "steps", items });
 export const table = ({ caption, columns, rows, note }) => ({ type: "table", caption, columns, rows, note });
 export const figure = ({ src, alt, width, height, caption }) => ({ type: "figure", src, alt, width, height, caption });
+// Horizontal bars on a fixed 0-100% scale. `detail` carries the counts, so the
+// chart reads as a plain list without colour or graphics.
+export const bars = ({ caption, items, note }) => ({ type: "bars", caption, items, note });
 export const callout = (title, text, tone = "info") => ({ type: "callout", title, text, tone });
 export const links = (items) => ({ type: "links", items });
 

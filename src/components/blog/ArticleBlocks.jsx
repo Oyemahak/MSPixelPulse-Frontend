@@ -72,6 +72,32 @@ function ArticleFigure({ block }) {
   );
 }
 
+function ArticleBars({ block }) {
+  return (
+    <figure className="article-bars">
+      <figcaption>{block.caption}</figcaption>
+      <ul>
+        {block.items.map((item) => (
+          <li key={item.label}>
+            <span className="article-bars-label">{item.label}</span>
+            <span className="article-bars-value">
+              <strong>{item.value}%</strong> {item.detail}
+            </span>
+            <span className="article-bars-track" aria-hidden="true">
+              <span style={{ width: `${item.value}%` }} />
+            </span>
+          </li>
+        ))}
+      </ul>
+      {block.note ? (
+        <p className="article-table-note">
+          <RichText text={block.note} />
+        </p>
+      ) : null}
+    </figure>
+  );
+}
+
 export function ArticleBlock({ block }) {
   if (typeof block === "string") {
     return (
@@ -138,6 +164,8 @@ export function ArticleBlock({ block }) {
       );
     case "table":
       return <ArticleTable block={block} />;
+    case "bars":
+      return <ArticleBars block={block} />;
     case "figure":
       return <ArticleFigure block={block} />;
     case "callout": {

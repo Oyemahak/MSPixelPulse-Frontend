@@ -191,7 +191,7 @@ export const websiteNotOnGooglePost = {
           "Seven checks for a page that is indexed but ranking low",
         ),
         "Start with the one service that brings you the best work. Our guide to [service page content](/blog/service-page-content-strategy-local-business) shows what to put on its page. [Customer questions](/blog/local-keyword-research-customer-questions) will give you the words people really use.",
-        "For nearby customers, your Google Business Profile matters too. Google says local results are mainly based on relevance, distance and how well known a business is. Someone across the city may not see you.",
+        "For nearby customers, your Google Business Profile matters too. Google says local results are mainly based on relevance, distance and how well known a business is. Someone across the city may not see you. Check that the website link on every listing still works, too: in our [Brampton website report](/blog/brampton-small-business-website-report-2027), about 1 in 12 listed websites did not lead to a working site.",
       ],
     },
     {

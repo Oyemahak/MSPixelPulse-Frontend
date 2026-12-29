@@ -55,6 +55,7 @@ export const locationPages = [
           "Reviews: link to reviews on independent platforms rather than copying them into the site without a source",
         ],
         links: [
+          { to: "/blog/brampton-small-business-website-report-2027", label: "Brampton small business website report 2027" },
           { to: "/blog/brampton-web-design-conversion-checklist", label: "Brampton web design conversion checklist" },
           { to: "/blog/service-area-pages-without-doorway-content", label: "Service-area pages without doorway content" },
           { to: "/blog/bilingual-website-planning-canada", label: "Planning a bilingual website in Canada" },

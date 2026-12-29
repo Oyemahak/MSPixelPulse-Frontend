@@ -104,7 +104,7 @@ export default function About() {
             </p>
             <SocialContactLinks
               className="about-founder-socials"
-              include={["linkedin", "github", "portfolio"]}
+              include={["founderLinkedin", "github", "portfolio"]}
             />
             </div>
           }

@@ -38,6 +38,15 @@ export default function SocialContactLinks({
       external: true,
     },
     {
+      key: "founderLinkedin",
+      style: "linkedin",
+      label: "LinkedIn",
+      href: site.founderLinkedin,
+      ariaLabel: "Visit Mahak Patel on LinkedIn",
+      icon: SiLinkedin,
+      external: true,
+    },
+    {
       key: "github",
       label: "GitHub",
       href: site.github,
@@ -95,7 +104,7 @@ export default function SocialContactLinks({
         return (
           <a
             key={link.key}
-            className={`social-contact-link social-contact-link--${link.key}`}
+            className={`social-contact-link social-contact-link--${link.style || link.key}`}
             href={link.href}
             aria-label={link.ariaLabel}
             title={link.label}

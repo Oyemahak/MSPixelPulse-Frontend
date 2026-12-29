@@ -18,7 +18,9 @@ export const site = {
   messagesHref: "sms:+13658830338",
   whatsappBase: "https://wa.me/13658830338",
   portfolio: "https://mahakpatel.com",
-  linkedin: "https://www.linkedin.com/in/mahak-patel-167640150/",
+  // Agency page first; the founder's own profile is used only for the founder.
+  linkedin: "https://www.linkedin.com/company/mspixelpulse",
+  founderLinkedin: "https://www.linkedin.com/in/mahak-patel-167640150/",
   github: "https://github.com/MSPixelPulseAgency",
   youtube: "https://www.youtube.com/@MSPixelPulseWebSolutions",
   email: runtimeEnv.VITE_SUPPORT_EMAIL || "info@mspixelpulse.com",

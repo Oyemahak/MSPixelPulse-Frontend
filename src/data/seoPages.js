@@ -76,7 +76,7 @@ export const organizationJsonLd = {
     availableLanguage: "English",
   },
   // Agency profiles only. The founder's own profiles belong to the Person below.
-  sameAs: [site.github, site.youtube],
+  sameAs: [site.linkedin, site.github, site.youtube],
 };
 
 export const websiteJsonLd = {
@@ -100,7 +100,7 @@ export const founderJsonLd = {
   url: absolute("/about"),
   jobTitle: "Founder, Web Developer & UX Designer",
   worksFor: organizationRef,
-  sameAs: [site.portfolio, site.linkedin],
+  sameAs: [site.portfolio, site.founderLinkedin],
 };
 
 export const seoPages = {

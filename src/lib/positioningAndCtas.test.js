@@ -93,7 +93,7 @@ test("llms files describe the online-first model without an address", () => {
   for (const file of ["public/llms.txt", "public/llms-full.txt"]) {
     const text = read(file);
     assert.match(text, /online-first Canadian digital agency/i, `${file} is missing the positioning`);
-    assert.doesNotMatch(text, /street address:|\b\d+\s+Malta\b/i, `${file} contains an address`);
+    assert.doesNotMatch(text, /street address:|\b\d{1,5}\s+(?:[A-Za-z]+\s+){1,3}(?:street|st|avenue|ave|road|rd|drive|dr|boulevard|blvd|crescent|cres|court|lane|way)\b|\b[A-Z]\d[A-Z]\s?\d[A-Z]\d\b/i, `${file} contains an address`);
   }
   assert.match(read("public/llms-full.txt"), /no physical customer-facing office/);
 });

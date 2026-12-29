@@ -16,17 +16,8 @@ export const SPEED_INSIGHTS_HOST = "mspixelpulse.com";
 // Same-origin script served by Vercel; compatible with script-src 'self'.
 export const SPEED_INSIGHTS_SCRIPT = "/_vercel/speed-insights/script.js";
 
-// Paths that are public routes but carry one-time links or account state.
-const EXCLUDED_PREFIXES = ["/academy/verify", "/academy/set-password", "/portal-shell", "/share-your-experience"];
-
 export function shouldLoadSpeedInsights({ isProduction, hostname } = {}) {
   return Boolean(isProduction) && String(hostname || "").toLowerCase() === SPEED_INSIGHTS_HOST;
-}
-
-function isReportablePath(pathname) {
-  const path = String(pathname || "/");
-  if (EXCLUDED_PREFIXES.some((prefix) => path === prefix || path.startsWith(prefix + "/"))) return false;
-  return isTrackablePublicPath(path);
 }
 
 /** beforeSend middleware: drop non-public pages, strip query and hash. */
@@ -38,7 +29,7 @@ export function speedInsightsBeforeSend(event) {
   } catch {
     return null;
   }
-  if (!isReportablePath(url.pathname)) return null;
+  if (!isTrackablePublicPath(url.pathname)) return null;
   url.search = "";
   url.hash = "";
   return { ...event, url: url.toString() };

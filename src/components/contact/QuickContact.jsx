@@ -97,7 +97,8 @@ export default function QuickContact({
   function markStarted() {
     if (started.current) return;
     started.current = true;
-    trackEvent("form_start", { form_name: source });
+    // Not "form_start": GA4 sends its own event with that name.
+    trackEvent("quick_contact_start", { form_name: source });
   }
 
   function setField(key, value) {

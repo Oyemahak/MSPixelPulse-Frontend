@@ -53,6 +53,8 @@ const clickIdKeys = new Set([
 ]);
 
 const excludedPublicPaths = new Set(["/login", "/register", "/debug"]);
+// Public routes that carry one-time links or account state.
+const excludedPublicPrefixes = ["/academy/verify", "/academy/set-password", "/portal-shell", "/share-your-experience"];
 const emailPattern = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i;
 const phonePattern = /(?:\+?\d[\s().-]*){10,}/;
 
@@ -282,6 +284,7 @@ export function isTrackablePublicPath(pathname) {
   const path = String(pathname || "/");
   return !(
     excludedPublicPaths.has(path) ||
+    excludedPublicPrefixes.some((prefix) => path === prefix || path.startsWith(`${prefix}/`)) ||
     isPortalPath(path)
   );
 }

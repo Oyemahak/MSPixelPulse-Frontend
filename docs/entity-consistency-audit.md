@@ -1,29 +1,30 @@
 # MSPixelPulse entity consistency audit
 
-Updated: 2026-09-12
+Updated: 2026-12-29
 
 ## Canonical public entity
 
 | Field | Approved value | Implementation source |
 | --- | --- | --- |
-| Name | MSPixelPulse | `src/data/site.js`, page copy, metadata, manifests, structured data, LLM files |
+| Name | MSPixelPulse (alternate name: MSPixelPulse Web Solutions) | `src/data/site.js`, page copy, metadata, manifests, structured data, LLM files |
 | Canonical website | `https://mspixelpulse.com` | canonical tags, sitemaps, robots, structured data, public organization JSON |
 | Stable organization ID | `https://mspixelpulse.com/#organization` | Organization and related page schema |
 | Description | Website design and development agency serving Brampton, Toronto, the GTA, and Canada with WordPress, React, e-commerce, SEO foundations, redesigns, and support. | `src/data/site.js` and aligned public metadata |
 | Public email | `info@mspixelpulse.com` | site data, contact paths, public organization JSON |
 | Public phone | `+1 (365) 883-0338` | site data, contact paths, public organization JSON |
-| Location | Toronto, Ontario, Canada | page copy, Organization schema, public organization JSON |
+| Location | Online-first, no office and no street address (owner decision, 13 and 29 December 2026). Never publish an address. | `src/data/site.js` |
 | Service areas | Brampton, Toronto, Mississauga, the GTA, Ontario, and remote clients across Canada | service pages, location hub, FAQ, Organization schema |
 | Founder | Mahak Patel | About-page Person schema linked to the organization |
 | GitHub profile | `https://github.com/MSPixelPulseAgency` | site data and Organization `sameAs` |
-| LinkedIn profile | `https://www.linkedin.com/in/mahak-patel-167640150/` | site data and Organization `sameAs` |
-| Portfolio | `https://mahakpatel.com` | site data and Organization `sameAs` |
+| YouTube channel | `https://www.youtube.com/@MSPixelPulseWebSolutions` | site data and Organization `sameAs` |
+| Founder LinkedIn | `https://www.linkedin.com/in/mahak-patel-167640150/` | Person `sameAs` only; there is no agency LinkedIn page |
+| Founder portfolio | `https://mahakpatel.com` | Person `sameAs` only |
 
 ## Consistency findings and decisions
 
 - The apex HTTPS domain is the only canonical website identity. `www.mspixelpulse.com` and known Vercel aliases are redirect hosts, not separate entities.
 - The production contact email and phone already present on the website remain the public source of truth. Demo placeholder contact details from agency templates were not substituted into the production site.
-- The agency is described as serving Brampton, Toronto, the GTA, Ontario, and remote clients across Canada. Toronto remains the published location; `/web-design-brampton` explicitly describes a service area and does not claim a Brampton storefront or address.
+- The agency is described as serving Brampton, Toronto, the GTA, Ontario, and remote clients across Canada. No location is published, only service areas; `/web-design-brampton` explicitly describes a service area and does not claim a Brampton storefront or address.
 - No founding date, employee count, award, certification, rating, review total, client total, or unsupported performance statistic is asserted.
 - Published projects retain their existing evidence labels. Live, demo, concept, and technical work must not be blended into a single claim of completed client work.
 - CanSTEM Education is the founder's employer, not an MSPixelPulse client (2026-10-26). Its project is labeled "Founder's in-house work" with a visible disclosure, credits the founder in `CreativeWork.creator`, and publishes no repository link. The label is release-managed in `src/lib/publicPortfolio.js` so an older API record cannot restore client wording. The founder's public title is "Founder, Web Developer & UX Designer".
@@ -35,7 +36,7 @@ Updated: 2026-09-12
 
 | Surface | Consistency control |
 | --- | --- |
-| Visible homepage/about/footer copy | Uses MSPixelPulse, Toronto/Canada scope, approved contact paths, and factual service wording |
+| Visible homepage/about/footer copy | Uses MSPixelPulse, GTA and Canada service areas, approved contact paths, and factual service wording |
 | Page titles and descriptions | Use the same agency name, service terminology, and canonical domain |
 | Open Graph and X/Twitter cards | Reuse canonical titles, descriptions, URLs, images, and image alt text |
 | JSON-LD | Reuses `#organization`, `#website`, and canonical page URLs |

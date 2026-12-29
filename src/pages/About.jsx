@@ -54,7 +54,7 @@ export default function About() {
           eyebrow="About MSPixelPulse"
           eyebrowIcon={LuHeartHandshake}
           title="A Canadian web studio built around clear, useful customer journeys."
-          description="MSPixelPulse is an online-first digital agency that helps businesses and schools turn scattered details into websites that explain what they offer, build trust, and make the next step easy. You work directly with the founder, wherever you are in Canada."
+          description="MSPixelPulse, also known as MSPixelPulse Web Solutions, is an online-first Canadian digital agency that helps businesses and schools turn scattered details into websites that explain what they offer, build trust, and make the next step easy. You work directly with the founder, wherever you are in Canada."
           actions={
             <>
               <Link

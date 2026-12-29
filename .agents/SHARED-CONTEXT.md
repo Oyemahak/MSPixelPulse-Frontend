@@ -1,6 +1,6 @@
 # Shared Context
 
-MSPixelPulse is a Toronto, Ontario web agency project focused on professional, responsive, business-focused websites and persistent client/project workflows.
+MSPixelPulse is an online-only Canadian web agency (no office, never publish a street address) project focused on professional, responsive, business-focused websites and persistent client/project workflows.
 
 Current production site: https://mspixelpulse.com
 Current backend: https://api.mspixelpulse.com

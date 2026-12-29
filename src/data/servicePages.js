@@ -1782,12 +1782,12 @@ export const servicePages = [
     heroProjects: ["savora-kitchen-table", "nexus-education-private-school"],
     catalogueDescription: "Web apps and connected forms that replace spreadsheets, retyping, and reminder emails with one workflow your team can see.",
     tags: ["Forms to workflows", "Bookings and enrolment", "Notifications and reports"],
-    keywords: ["business process automation", "workflow automation", "replace spreadsheets", "custom web app", "online forms"],
-    lastModified: "2026-12-12",
+    keywords: ["business process automation", "workflow automation", "AI automation", "replace spreadsheets", "custom web app", "online forms"],
+    lastModified: "2026-12-29",
     primaryIntent: "business process automation Toronto",
-    seoTitle: "Business Process Automation Toronto | Web Apps | MSPixelPulse",
+    seoTitle: "Business Process & AI Automation Toronto | MSPixelPulse",
     metaDescription:
-      "Business process automation in Toronto: replace spreadsheets and manual admin with web apps, form workflows, bookings, enrolment, notifications, and reporting.",
+      "Business process and AI automation in Toronto: replace spreadsheets and manual admin with web apps, form workflows, bookings, notifications, and reporting.",
     eyebrow: "Business process automation",
     headline: "Business process automation that replaces spreadsheets and manual admin with a web app.",
     summary:
@@ -1827,6 +1827,20 @@ export const servicePages = [
         links: [
           { to: "/blog/website-form-crm-lead-routing", label: "Routing website form leads to a CRM" },
           { to: "/blog/online-booking-flow-local-service-business", label: "Adding online booking to your website" },
+        ],
+      },
+      {
+        heading: "Where AI automation helps, and where it does not",
+        body: "Clear rules come first: when this happens, do that. AI is worth adding for the steps that involve reading or writing text, as a helper inside the workflow and not as the one making decisions. Before anything is built, the scope says what information the AI service receives, what it costs to run, and how the step works if the service is unavailable.",
+        bullets: [
+          "Sorting enquiries by topic so they reach the right person",
+          "Drafting a reply or a summary that a person checks before it is sent",
+          "Pulling dates, names, or amounts out of documents, with a review step",
+          "Answering common website questions from content you have approved",
+        ],
+        links: [
+          { to: "/blog/ai-chatbot-small-business-website-guide", label: "Planning an AI chatbot for a small-business website" },
+          { to: "/contact", label: "Ask about an AI-assisted step" },
         ],
       },
       {
@@ -1882,7 +1896,7 @@ export const servicePages = [
       { question: "Can you connect our website form to a spreadsheet or CRM?", answer: "Yes, when the spreadsheet or CRM provides a supported way to receive data. The connection is tested with real submissions, and personal information is sent only to the systems you approve." },
       { question: "What happens to the data in our current spreadsheet?", answer: "The records you still need can be cleaned and imported into the new workflow. What is imported, and what is archived, is agreed in the scope. Your data can also be exported again at any time." },
       { question: "Can the system send emails and reminders automatically?", answer: "Yes. Confirmations, reminders, and status updates can be sent by email when a step is completed. Text-message reminders need a third-party messaging service, which is scoped and charged by that provider." },
-      { question: "Is this AI automation?", answer: "Not by default. Most office workflows are better served by clear rules: when this happens, do that. Where an AI feature would be useful, it is proposed separately, with its limits explained." },
+      { question: "Is this AI automation?", answer: "It can include AI, but it does not have to. Most office workflows are better served by clear rules: when this happens, do that. Where an AI step would save real time, such as sorting enquiries or drafting replies, it is scoped separately, a person reviews the result, and its limits are explained." },
       { question: "Who owns the system and the data?", answer: "Ownership of the code, hosting accounts, and data is confirmed in writing before production work. MSPixelPulse recommends that your organization holds its own hosting and third-party accounts." },
     ],
   },

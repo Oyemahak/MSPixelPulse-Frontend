@@ -82,6 +82,9 @@ test("tracks public pages but excludes auth and portal paths", () => {
   assert.equal(isTrackablePublicPath("/"), true);
   assert.equal(isTrackablePublicPath("/services/website-design"), true);
   assert.equal(isTrackablePublicPath("/login"), false);
+  assert.equal(isTrackablePublicPath("/academy/set-password"), false);
+  assert.equal(isTrackablePublicPath("/academy/verify"), false);
+  assert.equal(isTrackablePublicPath("/share-your-experience"), false);
   assert.equal(isTrackablePublicPath("/admin"), false);
   assert.equal(isTrackablePublicPath("/client/projects"), false);
   assert.equal(isTrackablePublicPath("/dev/requirements"), false);

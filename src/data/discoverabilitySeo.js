@@ -3,7 +3,7 @@ import { locationPages } from "./locationPages.js";
 import { servicePages, servicePath } from "./servicePages.js";
 import {
   breadcrumbJsonLd,
-  organizationId,
+  organizationRef,
   seoReleaseDate,
   webPageJsonLd,
 } from "./seoPages.js";
@@ -134,7 +134,7 @@ export function servicePageSeo(service) {
     url: absolute(path),
     description: service.summary,
     keywords: [service.primaryIntent, ...(service.keywords || [])].filter(Boolean).join(", "),
-    provider: { "@id": organizationId },
+    provider: organizationRef,
     areaServed: [
       { "@type": "City", name: "Toronto, Ontario, Canada" },
       { "@type": "City", name: "Brampton, Ontario, Canada" },
@@ -214,7 +214,7 @@ export function locationPageSeo(location) {
         serviceType: "Website design and development",
         url: absolute(path),
         description: location.summary,
-        provider: { "@id": organizationId },
+        provider: organizationRef,
         areaServed: { "@type": "City", name: "Brampton, Ontario, Canada" },
       },
       {

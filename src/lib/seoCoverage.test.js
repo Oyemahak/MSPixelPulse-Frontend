@@ -143,9 +143,12 @@ test("robots.txt points to the production sitemap index, blocks private paths an
   assert.ok(groups.some((group) => /^User-agent: \*$/m.test(group)), "robots.txt needs a catch-all group");
   for (const group of groups) {
     const disallowed = [...group.matchAll(/^Disallow:\s*(\S*)/gm)].map((match) => match[1]);
-    for (const path of ["/admin", "/client", "/dev", "/student", "/tutor", "/login", "/register", "/debug", "/api/"]) {
+    for (const path of ["/admin", "/client", "/dev", "/student", "/tutor", "/debug", "/api/"]) {
       assert.ok(disallowed.includes(path), `robots.txt group "${group.split("\n")[0]}" must disallow ${path}`);
     }
+    // /login and /register are linked from public pages, so crawlers must be able
+    // to fetch them and read their noindex header; a block would hide it.
+    for (const path of ["/login", "/register"]) assert.ok(!disallowed.includes(path), `robots.txt must let crawlers read the noindex on ${path}`);
     for (const rule of disallowed) {
       assert.notEqual(rule, "/", "robots.txt must not block the whole site");
       for (const needed of ["/assets/", "/hero/", "/media/", "/projects/", "/blog/", "/favicon.svg", "/index.js", "/index.css"]) {

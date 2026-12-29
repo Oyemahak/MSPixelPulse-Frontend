@@ -6,6 +6,8 @@ const publicSiteUrl = (runtimeEnv.VITE_SITE_URL || "https://mspixelpulse.com")
 export const site = {
   name: "MSPixelPulse",
   legalName: "MSPixelPulse",
+  // The longer name used in client-site credits and business accounts.
+  alternateName: "MSPixelPulse Web Solutions",
   // Online-first: there is no customer-facing office and no street address is
   // published anywhere (owner decision, 13 Dec 2026). Never add one here.
   location: "Online-first · Serving the GTA and Canada",

@@ -8,6 +8,12 @@
   "theme_color": "#f6f8fc",
   "icons": [
     {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
       "src": "/app-icon.svg?v=white-tile-v11",
       "sizes": "any",
       "type": "image/svg+xml",

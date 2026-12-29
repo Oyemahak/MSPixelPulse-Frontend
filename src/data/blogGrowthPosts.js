@@ -1202,7 +1202,7 @@ const postSpecs = [
       {
         heading: "Start smaller than you think",
         blocks: [
-          callout("Not legal advice", "Language obligations in Canada depend on who you are, where you operate and who you serve. This guide covers planning, not law. Confirm what applies to your organization with a qualified adviser before deciding which pages must be in which language.", "caution"),
+          callout("Not legal advice", "Language obligations in Canada depend on who you are, where you operate and who you serve. This guide covers planning, not law. Confirm what applies to your organization with a qualified adviser before deciding which pages must be in which language. Some professions also have their own advertising rules; our [immigration consultant website checklist](/blog/immigration-consultant-website-checklist-canada) shows one example.", "caution"),
           "A second language doubles every page you publish and every change you make afterwards. The most common failure is not a bad translation; it is a French or second-language version that was complete at launch and quietly fell behind. So start with the pages that matter most, and add the rest when you know you can keep them current.",
           "That is the advice on our Brampton page too: add “extra languages later, when the core site is working”, and get translation “from you or a professional translator rather than an automatic tool”. When MSPixelPulse scopes a second language, the quote states how many pages and languages are included. We have not yet published a bilingual project in our portfolio, so this guide is planning advice rather than a case study.",
           table({

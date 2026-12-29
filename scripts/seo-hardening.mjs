@@ -121,6 +121,8 @@ function blockMarkup(block) {
       return `<ol>${block.items.map((step) => `<li><strong>${escapeHtml(step.title)}</strong><p>${rich(step.body)}</p></li>`).join("")}</ol>`;
     case "table":
       return `<table>${block.caption ? `<caption>${escapeHtml(block.caption)}</caption>` : ""}<thead><tr>${block.columns.map((column) => `<th scope="col">${escapeHtml(column)}</th>`).join("")}</tr></thead><tbody>${block.rows.map((row) => `<tr>${row.map((cell, index) => (index === 0 ? `<th scope="row">${rich(cell)}</th>` : `<td>${rich(cell)}</td>`)).join("")}</tr>`).join("")}</tbody></table>${block.note ? `<p>${rich(block.note)}</p>` : ""}`;
+    case "bars":
+      return `<figure><figcaption>${escapeHtml(block.caption)}</figcaption><ul>${block.items.map((item) => `<li>${escapeHtml(item.label)}: <strong>${escapeHtml(item.value)}%</strong> ${escapeHtml(item.detail)}</li>`).join("")}</ul>${block.note ? `<p>${rich(block.note)}</p>` : ""}</figure>`;
     case "figure":
       return `<figure><img src="${escapeHtml(block.src)}" alt="${escapeHtml(block.alt)}" width="${escapeHtml(block.width)}" height="${escapeHtml(block.height)}" loading="lazy" />${block.caption ? `<figcaption>${rich(block.caption)}</figcaption>` : ""}</figure>`;
     case "callout":

@@ -31,6 +31,7 @@ export const blogTopicGroups = [
       "What a website costs, what each budget buys, why inquiries stall, and what ongoing care should include.",
     featured: "why-business-website-not-generating-leads",
     slugs: [
+      "brampton-small-business-website-report-2027",
       "why-website-not-showing-up-on-google",
       "small-business-website-cost-canada",
       "fix-or-rebuild-ai-built-website",

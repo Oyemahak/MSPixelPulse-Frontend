@@ -1,0 +1,76 @@
+section,group,measure,count,out_of,percent
+listing,all,lists its own website,2102,2691,78.1
+listing,all,lists no website,565,2691,21.0
+listing,all,lists only a social or booking page,24,2691,0.9
+listing,lists no website,gives a social media page in a separate field,97,565,17.2
+listing by employees,1-4,lists no website,441,1486,29.7
+listing by employees,5-9,lists no website,97,623,15.6
+listing by employees,10-19,lists no website,21,311,6.8
+listing by employees,20-99,lists no website,6,271,2.2
+listing by type of work,Health care,lists no website,78,452,17.3
+listing by type of work,"Repair, salons and personal services",lists no website,184,452,40.7
+listing by type of work,Retail,lists no website,161,419,38.4
+listing by type of work,Restaurants and food,lists no website,55,285,19.3
+listing by type of work,Manufacturing,lists no website,35,282,12.4
+listing by type of work,Professional services,lists no website,18,240,7.5
+listing by type of work,All other types,lists no website,9,172,5.2
+listing by type of work,Construction and trades,lists no website,9,126,7.1
+listing by type of work,Wholesale,lists no website,4,105,3.8
+listing by type of work,Education and training,lists no website,4,90,4.4
+listing by type of work,Transport and warehousing,lists no website,8,68,11.8
+website status,all listed websites,not checked or unclear,84,2042,4.1
+website status,all checked websites,worked,1798,1958,91.8
+website status,all checked websites,address did not lead to any server,59,1958,3.0
+website status,all checked websites,error page or no response,47,1958,2.4
+website status,all checked websites,"parked, suspended, unfinished, blank or coming soon",31,1958,1.6
+website status,all checked websites,security error,17,1958,0.9
+website status,all checked websites,unrelated site at the address,6,1958,0.3
+website status,all working websites,worked only without a secure connection,62,1798,3.4
+home page,all working websites,specific page title,1750,1798,97.3
+home page,all working websites,working secure connection,1736,1798,96.6
+home page,all working websites,mobile viewport setting,1684,1798,93.7
+home page,all working websites,meta description,1233,1798,68.6
+home page,all working websites,tap-to-call phone link,1003,1798,55.8
+home page,all working websites,all five basics,744,1798,41.4
+home page,all working websites,four of five basics,630,1798,35.0
+home page,no phone link,likely phone number in the text but not linked,468,795,58.9
+home page by type of work,Health care,tap-to-call phone link,235,326,72.1
+home page by type of work,Health care,meta description,247,326,75.8
+home page by type of work,Health care,all five basics,190,326,58.3
+home page by type of work,"Repair, salons and personal services",tap-to-call phone link,107,191,56.0
+home page by type of work,"Repair, salons and personal services",meta description,120,191,62.8
+home page by type of work,"Repair, salons and personal services",all five basics,69,191,36.1
+home page by type of work,Retail,tap-to-call phone link,95,217,43.8
+home page by type of work,Retail,meta description,155,217,71.4
+home page by type of work,Retail,all five basics,73,217,33.6
+home page by type of work,Restaurants and food,tap-to-call phone link,93,176,52.8
+home page by type of work,Restaurants and food,meta description,116,176,65.9
+home page by type of work,Restaurants and food,all five basics,67,176,38.1
+home page by type of work,Manufacturing,tap-to-call phone link,99,223,44.4
+home page by type of work,Manufacturing,meta description,148,223,66.4
+home page by type of work,Manufacturing,all five basics,66,223,29.6
+home page by type of work,Professional services,tap-to-call phone link,115,197,58.4
+home page by type of work,Professional services,meta description,127,197,64.5
+home page by type of work,Professional services,all five basics,88,197,44.7
+home page by type of work,All other types,tap-to-call phone link,90,146,61.6
+home page by type of work,All other types,meta description,103,146,70.5
+home page by type of work,All other types,all five basics,68,146,46.6
+home page by type of work,Construction and trades,tap-to-call phone link,65,108,60.2
+home page by type of work,Construction and trades,meta description,74,108,68.5
+home page by type of work,Construction and trades,all five basics,47,108,43.5
+home page by type of work,Wholesale,tap-to-call phone link,41,93,44.1
+home page by type of work,Wholesale,meta description,59,93,63.4
+home page by type of work,Wholesale,all five basics,29,93,31.2
+home page by type of work,Education and training,tap-to-call phone link,38,75,50.7
+home page by type of work,Education and training,meta description,57,75,76.0
+home page by type of work,Education and training,all five basics,30,75,40.0
+home page by type of work,Transport and warehousing,tap-to-call phone link,28,51,54.9
+home page by type of work,Transport and warehousing,meta description,31,51,60.8
+home page by type of work,Transport and warehousing,all five basics,19,51,37.3
+search sample,no website listed,own website found,7,100,7.0
+search sample,no website listed,"only social, booking or directory pages",46,100,46.0
+search sample,no website listed,branch of a larger brand,4,100,4.0
+search sample,no website listed,no website found or business not found,43,100,43.0
+
+notes,Survey date 29 December 2026. Method and limits: https://mspixelpulse.com/blog/brampton-small-business-website-report-2027,,,,
+source,"Contains data from the Brampton Business Directory, City of Brampton (CC BY 4.0), filtered and analysed by MSPixelPulse. Not endorsed by the City.",,,,

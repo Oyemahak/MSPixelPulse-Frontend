@@ -3,7 +3,8 @@
 //   [link label](/internal-path or https://external)   and   **strong text**
 // Anything else is rendered as literal text, so copy can never inject markup.
 
-const inlinePattern = /\[([^\]]+)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*/g;
+// A link may be wrapped in strong marks: **[label](/path)**
+const inlinePattern = /\*\*\[([^\]]+)\]\(([^)\s]+)\)\*\*|\[([^\]]+)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*/g;
 
 export function parseInline(text = "") {
   const source = String(text);
@@ -12,8 +13,9 @@ export function parseInline(text = "") {
 
   for (const match of source.matchAll(inlinePattern)) {
     if (match.index > cursor) tokens.push({ type: "text", value: source.slice(cursor, match.index) });
-    if (match[1]) tokens.push({ type: "link", label: match[1], href: match[2] });
-    else tokens.push({ type: "strong", value: match[3] });
+    if (match[1]) tokens.push({ type: "link", label: match[1], href: match[2], strong: true });
+    else if (match[3]) tokens.push({ type: "link", label: match[3], href: match[4] });
+    else tokens.push({ type: "strong", value: match[5] });
     cursor = match.index + match[0].length;
   }
 
@@ -37,7 +39,8 @@ export function inlineToHtml(text = "", escapeHtml = (value) => value) {
       if (token.type === "strong") return `<strong>${escapeHtml(token.value)}</strong>`;
       if (token.type === "link") {
         const rel = isExternalHref(token.href) ? ' rel="noopener noreferrer"' : "";
-        return `<a href="${escapeHtml(token.href)}"${rel}>${escapeHtml(token.label)}</a>`;
+        const link = `<a href="${escapeHtml(token.href)}"${rel}>${escapeHtml(token.label)}</a>`;
+        return token.strong ? `<strong>${link}</strong>` : link;
       }
       return escapeHtml(token.value);
     })

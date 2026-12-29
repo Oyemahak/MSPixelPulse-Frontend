@@ -11,7 +11,7 @@ export default function Meta({
   image,
   imageAlt,
   type = "website",
-  robots = "index, follow",
+  robots = "index, follow, max-image-preview:large",
   jsonLd,
 }) {
   useEffect(() => {

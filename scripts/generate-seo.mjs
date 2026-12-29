@@ -40,7 +40,7 @@ function replaceOrInsert(html, pattern, tag) {
 function renderHead(baseHtml, entry, manifest) {
   const canonical = absolute(entry.canonical || entry.path);
   const image = absolute(entry.image || defaultImage);
-  const robots = entry.robots || "index, follow";
+  const robots = entry.robots || "index, follow, max-image-preview:large";
   const type = entry.type || "website";
   let html = baseHtml;
 

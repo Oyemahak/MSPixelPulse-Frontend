@@ -199,6 +199,7 @@ for (const route of routes) {
   headings.set(h1, route);
 
   const schemaTypes = new Set();
+  const articles = [];
   for (const match of html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
     let parsed;
     try {
@@ -207,7 +208,23 @@ for (const route of routes) {
       throw new Error(`Invalid JSON-LD on ${route}: ${error.message}`);
     }
     for (const block of [parsed].flat()) schemaTypes.add(block?.["@type"]);
+    for (const block of [parsed].flat()) {
+      // Google reads the author, publisher and provider where they are written,
+      // so a bare {"@id"} pointing at another page counts as unnamed.
+      for (const role of ["author", "publisher", "provider", "creator"]) {
+        for (const party of [block?.[role]].flat().filter(Boolean)) {
+          assert(party["@type"] && party.name, `${block["@type"]} JSON-LD on ${route} has a ${role} without a type and name.`);
+        }
+      }
+      if (["Article", "BlogPosting"].includes(block?.["@type"])) articles.push(block);
+    }
     schemaBlocks += 1;
+  }
+  if (route.startsWith("/blog/")) {
+    assert(articles.length === 1, `Expected one article JSON-LD block on ${route}, found ${articles.length}.`);
+    for (const field of ["headline", "image", "datePublished", "dateModified", "author"]) {
+      assert(articles[0][field], `Article JSON-LD on ${route} is missing ${field}.`);
+    }
   }
   if (route !== "/") assert(schemaTypes.has("BreadcrumbList"), `Missing BreadcrumbList JSON-LD on ${route}.`);
 

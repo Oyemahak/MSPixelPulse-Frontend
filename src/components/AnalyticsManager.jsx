@@ -2,12 +2,31 @@ import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import {
   ANALYTICS_CONSENT_EVENT,
-  hasAnalyticsConsent,
+  ANALYTICS_CONSENT_KEY,
+  applyCollectionRules,
+  describeContentLink,
+  getAnalyticsConsent,
   getLeadAttribution,
-  initializeAnalytics,
   isTrackablePublicPath,
+  stopAnalytics,
   trackEvent,
+  trackPageView,
 } from "@/lib/analytics.js";
+
+// Meta.jsx sets the title and canonical once the page's own code has loaded.
+// Wait for the canonical to name this page, so its page view carries its title.
+function whenHeadIsReady(pathname, send) {
+  const deadline = Date.now() + 3000;
+  let timer = 0;
+  const check = () => {
+    const canonical = document.querySelector('link[rel="canonical"]')?.href;
+    const ready = canonical && new URL(canonical).pathname.replace(/(.)\/$/, "$1") === pathname.replace(/(.)\/$/, "$1");
+    if (ready || Date.now() > deadline) send();
+    else timer = window.setTimeout(check, 100);
+  };
+  timer = window.setTimeout(check, 0);
+  return () => window.clearTimeout(timer);
+}
 
 export default function AnalyticsManager() {
   const { pathname } = useLocation();
@@ -18,20 +37,34 @@ export default function AnalyticsManager() {
     getLeadAttribution();
   }, []);
 
+  // One page view per path. Google's own page views are off, because they carry
+  // the raw address of every page, portal pages included.
   useEffect(() => {
-    if (isTrackablePublicPath(pathname) && hasAnalyticsConsent()) {
-      initializeAnalytics();
-    }
+    applyCollectionRules(pathname);
+    if (!isTrackablePublicPath(pathname)) return undefined;
+    const cancel = whenHeadIsReady(pathname, trackPageView);
 
     function handleConsent(event) {
-      if (event.detail === "granted" && isTrackablePublicPath(pathname)) {
-        initializeAnalytics();
-      }
+      if (event.detail !== "granted") return;
+      applyCollectionRules(pathname);
+      trackPageView();
     }
 
     window.addEventListener(ANALYTICS_CONSENT_EVENT, handleConsent);
-    return () => window.removeEventListener(ANALYTICS_CONSENT_EVENT, handleConsent);
+    return () => {
+      cancel();
+      window.removeEventListener(ANALYTICS_CONSENT_EVENT, handleConsent);
+    };
   }, [pathname]);
+
+  // Permission withdrawn in another tab stops this one too.
+  useEffect(() => {
+    function handleStorage(event) {
+      if ((event.key === ANALYTICS_CONSENT_KEY || event.key === null) && getAnalyticsConsent() !== "granted") stopAnalytics();
+    }
+    window.addEventListener("storage", handleStorage);
+    return () => window.removeEventListener("storage", handleStorage);
+  }, []);
 
   useEffect(() => {
     if (!isTrackablePublicPath(pathname)) return undefined;
@@ -45,7 +78,7 @@ export default function AnalyticsManager() {
         ? target.getAttribute("href") || ""
         : "";
       const normalizedHref = href.toLowerCase();
-      const placement = target.dataset.analyticsPlacement || "public_site";
+      const placement = target.closest("[data-analytics-placement]")?.dataset.analyticsPlacement || "public_site";
       const ctaId = target.dataset.analyticsCta || "";
       let eventName = "";
 
@@ -56,7 +89,12 @@ export default function AnalyticsManager() {
       else if (normalizedHref.includes("calendly.com/")) eventName = "booking_click";
       else if (ctaId) eventName = "cta_click";
 
-      if (!eventName) return;
+      if (!eventName) {
+        // Links inside articles that lead to a service, price or contact page.
+        const found = href ? describeContentLink(target.href, window.location.origin, pathname) : null;
+        if (found) trackEvent("content_link_click", { ...found, cta_placement: placement });
+        return;
+      }
       trackEvent(eventName, {
         page_path: pathname,
         cta_placement: placement,

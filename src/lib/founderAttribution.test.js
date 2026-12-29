@@ -10,7 +10,7 @@ const founderCredited = new Set(["founder-in-house", "founder-freelance"]);
 function creatorOf(project) {
   const seo = projectSeo(project);
   const blocks = JSON.stringify(seo);
-  const match = blocks.match(/"creator":\{"@id":"([^"]+)"\}/);
+  const match = blocks.match(/"creator":\{[^{}]*"@id":"([^"]+)"[^{}]*\}/);
   assert.ok(match, `${project.slug}: no creator in JSON-LD`);
   return match[1];
 }

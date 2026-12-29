@@ -23,6 +23,7 @@ export default function handler(req, res) {
 
   const payload = {
     name: site.name,
+    alternateName: site.alternateName,
     canonicalId: `${site.url}/#organization`,
     url: `${site.url}/`,
     description:
@@ -61,7 +62,8 @@ export default function handler(req, res) {
       email: site.email,
       url: absolute("/contact"),
     },
-    sameAs: [site.github, site.linkedin, site.portfolio],
+    founder: { name: "Mahak Patel", url: absolute("/about"), sameAs: [site.portfolio, site.linkedin] },
+    sameAs: [site.github, site.youtube],
   };
 
   if (req.method === "HEAD") {

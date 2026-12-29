@@ -263,7 +263,7 @@ export default function VideoPlayer({
   const vertical = orientation === "portrait";
   const width = vertical ? 1080 : 1920;
   const height = vertical ? 1920 : 1080;
-  const eventBase = { video_id: id || title, video_title: title };
+  const eventBase = { video_id: id || title };
   const playing = state === "playing";
   const transcriptId = `${uid}-transcript`;
 
@@ -288,7 +288,6 @@ export default function VideoPlayer({
       video.load();
     } else if (state === "error") video.load();
     setState("loading");
-    trackEvent("video_start", eventBase);
     video.muted = false;
     const current = ++attempt.current;
     const request = video.play();
@@ -344,6 +343,19 @@ export default function VideoPlayer({
     details.querySelector("summary")?.focus();
   }
 
+  // Once per page view: a replay is not a second viewer.
+  function trackOnce(mark, name) {
+    if (milestones.current.has(mark)) return;
+    milestones.current.add(mark);
+    trackEvent(name, eventBase);
+  }
+
+  // Counted when the picture moves, so a video that fails to load is not a start.
+  function onPlaying() {
+    setState("playing");
+    trackOnce("start", "site_video_start");
+  }
+
   function onTimeUpdate(event) {
     const video = event.currentTarget;
     if (!video.duration) return;
@@ -351,7 +363,7 @@ export default function VideoPlayer({
     [25, 50, 75].forEach((mark) => {
       if (percent >= mark && !milestones.current.has(mark)) {
         milestones.current.add(mark);
-        trackEvent("video_progress", { ...eventBase, video_percent: String(mark) });
+        trackEvent("site_video_progress", { ...eventBase, video_percent: String(mark) });
       }
     });
   }
@@ -384,9 +396,9 @@ export default function VideoPlayer({
             controlsList="nofullscreen"
             disablePictureInPicture
             tabIndex={playing ? 0 : -1}
-            onPlaying={() => setState("playing")}
+            onPlaying={onPlaying}
             onTimeUpdate={onTimeUpdate}
-            onEnded={() => trackEvent("video_complete", eventBase)}
+            onEnded={() => trackOnce("complete", "site_video_complete")}
             onError={() => fail()}
           >
             {attached && sources.map((source, index) => (

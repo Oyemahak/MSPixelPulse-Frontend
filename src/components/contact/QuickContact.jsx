@@ -4,12 +4,14 @@ import { LuChevronDown, LuCircleCheck, LuSend, LuX } from "react-icons/lu";
 import Button from "@/components/ui/Button.jsx";
 import { API_BASE } from "@/lib/api.js";
 import { formatLeadAttribution, getLeadAttribution, trackEvent } from "@/lib/analytics.js";
+import { fieldErrorType, requestErrorType } from "@/lib/analyticsEvents.js";
 import {
   CONTACT_METHODS,
   QUICK_CONTACT_LIMITS,
   QuickContactError,
   isValidEmail,
   isValidPhone,
+  leadEventParams,
   quickContactMessages,
   submitQuickContact,
   suggestedContactMethod,
@@ -97,7 +99,17 @@ export default function QuickContact({
   function markStarted() {
     if (started.current) return;
     started.current = true;
-    trackEvent("form_start", { form_name: source });
+    trackEvent("contact_form_start", formEvent());
+  }
+
+  // The same two values as generate_lead, so starts, failures and enquiries compare.
+  function formEvent() {
+    const { lead_type, form_source } = leadEventParams({ leadType, formSource: source });
+    return { lead_type, form_source };
+  }
+
+  function trackFormError(errorType) {
+    if (errorType) trackEvent("contact_form_error", { ...formEvent(), error_type: errorType });
   }
 
   function setField(key, value) {
@@ -146,6 +158,7 @@ export default function QuickContact({
     if (Object.keys(validation).length) {
       setErrors(validation);
       focusFirstError(validation);
+      trackFormError(fieldErrorType(validation));
       return;
     }
 
@@ -183,6 +196,7 @@ export default function QuickContact({
       setSent(true);
       onSuccess?.(result);
     } catch (error) {
+      trackFormError(requestErrorType(error?.kind));
       if (error instanceof QuickContactError && error.kind === "validation" && error.field) {
         // The server named the field it rejected: show the message there.
         const next = { [error.field]: error.message };

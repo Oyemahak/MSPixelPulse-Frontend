@@ -6,6 +6,21 @@ const absolute = (path = "/") => (path.startsWith("http") ? path : `${site.url}$
 export const organizationId = `${site.url}/#organization`;
 const websiteId = `${site.url}/#website`;
 const founderId = `${site.url}/about#mahak-patel`;
+// Named references. A bare {"@id"} only means something on a page that also
+// defines the entity, and most pages do not, so every author, publisher,
+// provider and creator carries its type and name (checked by seo:validate).
+export const organizationRef = {
+  "@type": "Organization",
+  "@id": organizationId,
+  name: site.name,
+  url: `${site.url}/`,
+};
+export const founderRef = {
+  "@type": "Person",
+  "@id": founderId,
+  name: "Mahak Patel",
+  url: absolute("/about"),
+};
 // Project relationships whose work is credited to the founder rather than the agency.
 const founderCredited = new Set(["founder-in-house", "founder-freelance"]);
 export const seoReleaseDate = "2026-09-17";
@@ -15,14 +30,16 @@ export const organizationJsonLd = {
   "@type": "Organization",
   "@id": organizationId,
   name: site.name,
-  legalName: site.legalName,
+  alternateName: site.alternateName,
   url: `${site.url}/`,
   email: site.email,
   logo: {
     "@type": "ImageObject",
     "@id": `${site.url}/#logo`,
-    url: absolute("/icon.svg"),
-    contentUrl: absolute("/icon.svg"),
+    url: absolute("/icon-512.png"),
+    contentUrl: absolute("/icon-512.png"),
+    width: 512,
+    height: 512,
     caption: site.name,
   },
   description: site.description,
@@ -39,8 +56,10 @@ export const organizationJsonLd = {
     "School website development",
     "Google Ads management",
     "Social media management",
+    "Business process automation",
+    "AI-assisted workflow automation",
   ],
-  founder: { "@id": founderId },
+  founder: founderRef,
   areaServed: [
     { "@type": "City", name: "Toronto, Ontario, Canada" },
     { "@type": "City", name: "Brampton, Ontario, Canada" },
@@ -56,7 +75,8 @@ export const organizationJsonLd = {
     areaServed: "CA",
     availableLanguage: "English",
   },
-  sameAs: [site.portfolio, site.linkedin, site.github],
+  // Agency profiles only. The founder's own profiles belong to the Person below.
+  sameAs: [site.github, site.youtube],
 };
 
 export const websiteJsonLd = {
@@ -64,11 +84,12 @@ export const websiteJsonLd = {
   "@type": "WebSite",
   "@id": websiteId,
   name: site.name,
+  alternateName: site.alternateName,
   url: `${site.url}/`,
   description: site.description,
   inLanguage: "en-CA",
-  publisher: { "@id": organizationId },
-  creator: { "@id": organizationId },
+  publisher: organizationRef,
+  creator: organizationRef,
 };
 
 export const founderJsonLd = {
@@ -78,7 +99,7 @@ export const founderJsonLd = {
   name: "Mahak Patel",
   url: absolute("/about"),
   jobTitle: "Founder, Web Developer & UX Designer",
-  worksFor: { "@id": organizationId },
+  worksFor: organizationRef,
   sameAs: [site.portfolio, site.linkedin],
 };
 
@@ -93,7 +114,7 @@ export const seoPages = {
     component: "src/pages/Home.jsx",
     jsonLd: [organizationJsonLd, websiteJsonLd],
     // Homepage redesign and free-demo promotion shipped 2026-12-12.
-    lastModified: "2026-12-13",
+    lastModified: "2026-12-29",
   },
   projects: {
     path: "/projects",
@@ -127,7 +148,7 @@ export const seoPages = {
         name: "MSPixelPulse web design and development services",
         url: absolute("/services"),
         isPartOf: { "@id": websiteId },
-        about: { "@id": organizationId },
+        about: organizationRef,
       },
       breadcrumbJsonLd([
         { name: "Home", path: "/" },
@@ -230,7 +251,7 @@ export const seoPages = {
         url: absolute("/blog"),
         inLanguage: "en-CA",
         isPartOf: { "@id": websiteId },
-        publisher: { "@id": organizationId },
+        publisher: organizationRef,
       },
       // Matches the "Website design blog" crumb every article breadcrumb uses.
       breadcrumbJsonLd([
@@ -258,7 +279,7 @@ export const seoPages = {
       ]),
     ],
     // Online-first positioning and remote-working section added 2026-12-13.
-    lastModified: "2026-12-13",
+    lastModified: "2026-12-29",
   },
   websiteAudit: {
     path: "/free-website-audit",
@@ -281,7 +302,7 @@ export const seoPages = {
           "A first-pass audit of one web page covering search visibility basics, mobile and accessibility markup, security, link previews, and speed signals.",
         isAccessibleForFree: true,
         offers: { "@type": "Offer", price: "0", priceCurrency: "CAD" },
-        provider: { "@id": organizationId },
+        provider: organizationRef,
       },
       webPageJsonLd("/free-website-audit", "Free website audit"),
       breadcrumbJsonLd([
@@ -342,7 +363,7 @@ export function webPageJsonLd(path, name, type = "WebPage") {
     url: absolute(path),
     name,
     isPartOf: { "@id": websiteId },
-    about: { "@id": organizationId },
+    about: organizationRef,
     inLanguage: "en-CA",
   };
 }
@@ -368,7 +389,7 @@ export function videoObjectJsonLd(video, { pageUrl, about } = {}) {
     inLanguage: "en",
     ...(video.transcript?.length ? { transcript: video.transcript.join(" ") } : {}),
     ...(about ? { about } : {}),
-    publisher: { "@id": organizationId },
+    publisher: organizationRef,
   };
 }
 
@@ -419,7 +440,7 @@ export function projectSeo(project, videos = [], { verifiedOn } = {}) {
         about: project.industry,
         // Founder in-house (employer) work and the founder's own freelance work are
         // credited to the founder, not the agency.
-        creator: { "@id": founderCredited.has(project.relationship) ? founderId : organizationId },
+        creator: founderCredited.has(project.relationship) ? founderRef : organizationRef,
         keywords: [...(project.stack || []), ...(project.services || [])].join(", "),
       },
       {
@@ -461,10 +482,11 @@ export function blogPostSeo(post) {
     // Guides credited to the founder point at the Person entity on /about;
     // every other guide stays credited to the organization.
     author: post.author === "Mahak Patel"
-      ? { "@type": "Person", "@id": founderId, name: "Mahak Patel", url: absolute("/about") }
-      : { "@id": organizationId },
+      ? founderRef
+      : organizationRef,
     publisher: {
-      "@id": organizationId,
+      ...organizationRef,
+      logo: { "@type": "ImageObject", url: absolute("/icon-512.png"), width: 512, height: 512 },
     },
     mainEntityOfPage: { "@id": `${absolute(path)}#webpage` },
   };
@@ -481,7 +503,7 @@ export function blogPostSeo(post) {
     jsonLd: [
       article,
       {
-        ...webPageJsonLd(path, post.title, "Article"),
+        ...webPageJsonLd(path, post.title),
         mainEntity: { "@id": `${absolute(path)}#article` },
       },
       breadcrumbJsonLd([

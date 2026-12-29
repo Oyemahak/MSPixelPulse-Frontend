@@ -5,6 +5,7 @@
 // from the environment unless `now` is omitted — everything is computed from
 // the lead records the Admin API returns, so every number can be traced back
 // to stored leads.
+import { AI_ASSISTANT_SOURCES, SEARCH_SOURCES } from "./analytics.js";
 
 /* ---------------------------------------------------------
    Pipeline statuses
@@ -259,8 +260,8 @@ export function parseLeadAttribution(message) {
    --------------------------------------------------------- */
 
 export const SOURCE_GROUPS = Object.freeze([
-  { key: "organic", label: "Organic search", detail: "Google and Bing results" },
-  { key: "ai", label: "AI assistants", detail: "ChatGPT, Perplexity, Gemini, Copilot" },
+  { key: "organic", label: "Organic search", detail: "Google, Bing and other search results" },
+  { key: "ai", label: "AI assistants", detail: "ChatGPT, Perplexity, Gemini, Copilot, Claude and others" },
   { key: "direct", label: "Direct", detail: "Typed address, bookmark or untracked link" },
   { key: "social", label: "Social", detail: "Social campaigns and social referrers" },
   { key: "referral", label: "Referral", detail: "Links from other websites" },
@@ -272,8 +273,8 @@ export const SOURCE_GROUPS = Object.freeze([
 
 const SOURCE_GROUP_LABELS = new Map(SOURCE_GROUPS.map((group) => [group.key, group.label]));
 
-const AI_SOURCES = new Set(["chatgpt", "perplexity", "gemini", "copilot"]);
-const SEARCH_SOURCES = new Set(["google", "bing"]);
+const AI_SOURCES = new Set(AI_ASSISTANT_SOURCES);
+const SEARCH_SOURCE_NAMES = new Set(SEARCH_SOURCES);
 const PAID_MEDIUMS = /^(cpc|ppc|paid|paidsearch|paid[-_ ]?search|paid[-_ ]?social|display|cpm|ads?)$/;
 const SOCIAL_MEDIUMS = /^(social|social[-_ ]?media|organic[-_ ]?social|sm)$/;
 const SOCIAL_NAMES = [
@@ -300,7 +301,7 @@ export function sourceGroupOf(attribution) {
   if (attribution.paidClick || PAID_MEDIUMS.test(medium)) return "paid";
 
   const source = attribution.trafficSource;
-  if (SEARCH_SOURCES.has(source)) return "organic";
+  if (SEARCH_SOURCE_NAMES.has(source)) return "organic";
   if (AI_SOURCES.has(source)) return "ai";
   if (source === "direct") return "direct";
   if (source === "internal") return "internal";
@@ -319,7 +320,9 @@ export function sourceGroupLabel(key) {
 
 const TRAFFIC_SOURCE_NAMES = new Map([
   ["google", "Google"], ["bing", "Bing"], ["chatgpt", "ChatGPT"], ["perplexity", "Perplexity"],
-  ["gemini", "Gemini"], ["copilot", "Copilot"], ["direct", "Direct"], ["internal", "Internal page"],
+  ["gemini", "Gemini"], ["copilot", "Copilot"], ["claude", "Claude"], ["deepseek", "DeepSeek"],
+  ["grok", "Grok"], ["meta_ai", "Meta AI"], ["mistral", "Mistral"], ["you", "You.com"],
+  ["duckduckgo", "DuckDuckGo"], ["yahoo", "Yahoo"], ["direct", "Direct"], ["internal", "Internal page"],
   ["campaign", "Campaign"], ["other_referral", "Referral"],
 ]);
 

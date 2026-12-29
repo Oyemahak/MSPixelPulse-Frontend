@@ -1,5 +1,14 @@
+// Everything the site measures goes through this file. docs/ANALYTICS.md
+// explains the events, the consent rules and the matching GA4 settings.
+//
+// Google Analytics runs only on the production site, on public pages, after
+// the visitor pressed "Accept analytics", and never when the browser sends a
+// privacy signal. Names, emails, phone numbers and messages are never sent.
+import { ANALYTICS_EVENTS } from "./analyticsEvents.js";
 import { isPortalPath } from "./portalRoutes.js";
 
+export const PRODUCTION_HOST = "mspixelpulse.com";
+export const OWNER_SWITCH_KEY = "mspixelpulse-stats-off";
 export const ANALYTICS_CONSENT_KEY = "mspixelpulse-analytics-consent-v1";
 export const ANALYTICS_CONSENT_EVENT = "mspixelpulse:analytics-consent";
 export const ANALYTICS_PREFERENCES_EVENT = "mspixelpulse:open-analytics-preferences";
@@ -52,7 +61,17 @@ const clickIdKeys = new Set([
   "msclkid",
 ]);
 
-const excludedPublicPaths = new Set(["/login", "/register", "/debug"]);
+// Public addresses that carry an account, a one-time link or a private code.
+// Nothing on them is measured, by this file or by Vercel Speed Insights.
+const EXCLUDED_PREFIXES = [
+  "/login",
+  "/register",
+  "/debug",
+  "/portal-shell",
+  "/academy/verify",
+  "/academy/set-password",
+  "/share-your-experience",
+];
 const emailPattern = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i;
 const phonePattern = /(?:\+?\d[\s().-]*){10,}/;
 
@@ -124,7 +143,8 @@ export function sanitizePageReferrer(value, siteOrigin = "https://mspixelpulse.c
   const site = parseUrl(siteOrigin);
   if (!referrer) return "";
   if (site && referrer.origin === site.origin) {
-    return `${referrer.origin}${referrer.pathname}`;
+    // A sign-in or portal address is never named, only the site.
+    return isTrackablePublicPath(referrer.pathname) ? `${referrer.origin}${referrer.pathname}` : `${referrer.origin}/`;
   }
   return `${referrer.origin}/`;
 }
@@ -147,6 +167,32 @@ function matchesBing(source) {
   return source === "bing" || source.startsWith("bing_") || /(^|\.)bing\.com$/i.test(source);
 }
 
+// Assistants recognized by the site that sent the visitor.
+const ASSISTANT_HOSTS = new Map([
+  ["claude.ai", "claude"],
+  ["chat.deepseek.com", "deepseek"],
+  ["grok.com", "grok"],
+  ["meta.ai", "meta_ai"],
+  ["chat.mistral.ai", "mistral"],
+  ["you.com", "you"],
+]);
+const SEARCH_HOSTS = [
+  [/(^|\.)duckduckgo\.com$/, "duckduckgo"],
+  [/(^|\.)search\.yahoo\.com$/, "yahoo"],
+];
+
+export const AI_ASSISTANT_SOURCES = Object.freeze([
+  "chatgpt", "perplexity", "gemini", "copilot", ...ASSISTANT_HOSTS.values(),
+]);
+export const SEARCH_SOURCES = Object.freeze(["google", "bing", "duckduckgo", "yahoo"]);
+
+/** ai_assistant, search, campaign, direct, internal or referral. */
+export function trafficSourceType(group) {
+  if (AI_ASSISTANT_SOURCES.includes(group)) return "ai_assistant";
+  if (SEARCH_SOURCES.includes(group)) return "search";
+  return ["campaign", "direct", "internal"].includes(group) ? group : "referral";
+}
+
 export function classifyTrafficSource({ landingUrl = "", referrer = "", siteOrigin = "" } = {}) {
   const landing = parseUrl(landingUrl);
   const site = parseUrl(siteOrigin || landing?.origin);
@@ -164,6 +210,10 @@ export function classifyTrafficSource({ landingUrl = "", referrer = "", siteOrig
   ) return "copilot";
   if (matchesGoogle(source)) return "google";
   if (matchesBing(source)) return "bing";
+  const assistant = ASSISTANT_HOSTS.get(source) || [...ASSISTANT_HOSTS.values()].find((name) => name === utmSource);
+  if (assistant) return assistant;
+  const search = SEARCH_HOSTS.find(([pattern]) => pattern.test(source));
+  if (search) return search[1];
   if (utmSource) return "campaign";
   if (!referrerHost) return "direct";
   if (site && referrerUrl?.origin === site.origin) return "internal";
@@ -178,7 +228,6 @@ export function getAttributionContext(context = initialContext) {
   };
 }
 
-const initialAttribution = getAttributionContext(initialContext);
 const initialReferrer = sanitizePageReferrer(initialContext.referrer, initialContext.siteOrigin);
 
 const LEAD_ATTRIBUTION_KEY = "mspixelpulse-lead-attribution-v1";
@@ -244,30 +293,114 @@ export function formatLeadAttribution(attribution = getLeadAttribution()) {
   ];
 }
 
+// Where the visit began, kept through reloads. Added to every event.
+function visitSource() {
+  const { trafficSource, referringDomain } = getLeadAttribution();
+  return {
+    traffic_source_group: trafficSource,
+    traffic_source_type: trafficSourceType(trafficSource),
+    referring_domain: referringDomain,
+  };
+}
+
+function storage(scope = globalThis.window) {
+  try {
+    return scope?.localStorage || null;
+  } catch {
+    return null; // Storage can be blocked. Then nothing is measured.
+  }
+}
+
+/**
+ * ?stats=off keeps the owner's own visits (and test runs) in this browser out
+ * of the numbers; ?stats=on undoes it. Kept apart from the consent choice.
+ */
+export function readOwnerSwitch(search, store = storage()) {
+  const value = new URLSearchParams(search || "").get("stats");
+  try {
+    if (value === "off") store?.setItem(OWNER_SWITCH_KEY, "1");
+    if (value === "on") store?.removeItem(OWNER_SWITCH_KEY);
+  } catch {
+    // Without storage nothing is measured anyway.
+  }
+}
+
+/** The owner's browsers and automated browsers are not visitors. */
+export function isCountedVisitor(scope = globalThis.window) {
+  if (scope?.navigator?.webdriver) return false;
+  try {
+    return storage(scope)?.getItem(OWNER_SWITCH_KEY) !== "1";
+  } catch {
+    return true;
+  }
+}
+
+const debugRequested = new URLSearchParams(parseUrl(initialContext.landingUrl)?.search || "").get("ga_debug") === "1";
+
+/**
+ * Whether analytics may be offered at all: the production site, a counted
+ * visitor, working storage and no privacy signal. Global Privacy Control and
+ * Do Not Track both count as "no", without asking. ?ga_debug=1 allows another
+ * host, for testing.
+ */
+export function analyticsAvailable(scope = globalThis.window, debug = debugRequested) {
+  if (!scope || !storage(scope)) return false;
+  if (!debug && String(scope.location?.hostname || "").replace(/^www\./, "") !== PRODUCTION_HOST) return false;
+  if (scope.navigator?.globalPrivacyControl || scope.navigator?.doNotTrack === "1") return false;
+  return isCountedVisitor(scope);
+}
+
 export function getAnalyticsConsent() {
-  if (typeof window === "undefined") return "unset";
-  const choice = window.localStorage.getItem(ANALYTICS_CONSENT_KEY);
-  return choice === "granted" || choice === "essential" ? choice : "unset";
+  try {
+    const choice = storage()?.getItem(ANALYTICS_CONSENT_KEY);
+    return choice === "granted" || choice === "essential" ? choice : "unset";
+  } catch {
+    return "unset";
+  }
 }
 
 export function hasAnalyticsConsent() {
   return getAnalyticsConsent() === "granted";
 }
 
+function setCollectionBlocked(blocked) {
+  for (const id of ANALYTICS_MEASUREMENT_IDS) {
+    // Google's own off switch: while it is true the tag sends nothing and
+    // sets no cookies, including the events it would record by itself.
+    if (blocked) window[`ga-disable-${id}`] = true;
+    else delete window[`ga-disable-${id}`];
+  }
+}
+
+function clearAnalyticsCookies() {
+  const names = document.cookie
+    .split("; ")
+    .map((pair) => pair.split("=")[0])
+    .filter((name) => /^_ga(_|$)/.test(name));
+  const host = window.location.hostname;
+  for (const name of names) {
+    for (const domain of ["", `; domain=${host}`, `; domain=.${host}`]) {
+      document.cookie = `${name}=; Max-Age=0; path=/${domain}`;
+    }
+  }
+}
+
+/** Stop at once and remove Google's cookies. Also used when another tab withdrew. */
+export function stopAnalytics() {
+  if (typeof window === "undefined") return;
+  setCollectionBlocked(true);
+  clearAnalyticsCookies();
+}
+
 export function setAnalyticsConsent(choice) {
   if (typeof window === "undefined") return;
   const safeChoice = choice === "granted" ? "granted" : "essential";
-  window.localStorage.setItem(ANALYTICS_CONSENT_KEY, safeChoice);
-
-  if (typeof window.gtag === "function") {
-    window.gtag("consent", "update", {
-      analytics_storage: safeChoice === "granted" ? "granted" : "denied",
-      ad_storage: "denied",
-      ad_user_data: "denied",
-      ad_personalization: "denied",
-    });
+  if (safeChoice === "essential") stopAnalytics();
+  try {
+    storage()?.setItem(ANALYTICS_CONSENT_KEY, safeChoice);
+  } catch {
+    return; // The answer cannot be kept, so nothing starts.
   }
-
   window.dispatchEvent(
     new CustomEvent(ANALYTICS_CONSENT_EVENT, { detail: safeChoice }),
   );
@@ -280,15 +413,27 @@ export function openAnalyticsPreferences() {
 
 export function isTrackablePublicPath(pathname) {
   const path = String(pathname || "/");
-  return !(
-    excludedPublicPaths.has(path) ||
-    isPortalPath(path)
-  );
+  if (EXCLUDED_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`))) return false;
+  return !isPortalPath(path);
 }
 
-function isDebugMode() {
-  if (typeof window === "undefined") return false;
-  return new URLSearchParams(window.location.search).get("ga_debug") === "1";
+// Google's script reads the real address of the page it starts on. It starts
+// only where that address holds nothing personal in its other parameters.
+export function mayStartOn(address) {
+  const url = parseUrl(address);
+  if (!url || !isTrackablePublicPath(url.pathname)) return false;
+  return ![...url.searchParams].some(([key, value]) => (
+    !campaignKeys.has(key.toLowerCase()) && !clickIdKeys.has(key.toLowerCase()) && containsPotentialPii(value)
+  ));
+}
+
+function allowed() {
+  return typeof window !== "undefined"
+    && mode === "direct"
+    && ANALYTICS_MEASUREMENT_IDS.length > 0
+    && analyticsAvailable()
+    && hasAnalyticsConsent()
+    && isTrackablePublicPath(window.location.pathname);
 }
 
 function ensureGtag() {
@@ -307,46 +452,142 @@ function appendAnalyticsScript() {
   document.head.appendChild(script);
 }
 
-export function initializeAnalytics() {
-  if (
-    typeof window === "undefined" ||
-    initialized ||
-    !hasAnalyticsConsent() ||
-    mode !== "direct" ||
-    !ANALYTICS_MEASUREMENT_IDS.length
-  ) {
-    return initialized;
-  }
+const sendTo = () => (ANALYTICS_MEASUREMENT_IDS.length === 1 ? ANALYTICS_MEASUREMENT_IDS[0] : ANALYTICS_MEASUREMENT_IDS);
 
+function start(page) {
+  if (initialized) return;
+  initialized = true;
   ensureGtag();
   window.gtag("consent", "default", {
-    analytics_storage: "denied",
-    ad_storage: "denied",
-    ad_user_data: "denied",
-    ad_personalization: "denied",
-  });
-  window.gtag("consent", "update", {
     analytics_storage: "granted",
     ad_storage: "denied",
     ad_user_data: "denied",
     ad_personalization: "denied",
   });
-  window.gtag("set", initialAttribution);
   window.gtag("js", new Date());
-  const config = {
-    send_page_view: true,
+  // "set" and not "config": a value given to config would stay on every later
+  // event, and this site changes pages without a reload.
+  window.gtag("set", page);
+  ANALYTICS_MEASUREMENT_IDS.forEach((id) => window.gtag("config", id, {
+    send_page_view: false,
     allow_google_signals: false,
     allow_ad_personalization_signals: false,
     ads_data_redaction: true,
-    ...initialAttribution,
-    page_location: sanitizePageLocation(initialContext.landingUrl),
-    ...(initialReferrer ? { page_referrer: initialReferrer } : {}),
-    ...(isDebugMode() ? { debug_mode: true } : {}),
-  };
-  ANALYTICS_MEASUREMENT_IDS.forEach((id) => window.gtag("config", id, { ...config }));
+    ...(debugRequested ? { debug_mode: true } : {}),
+  }));
   appendAnalyticsScript();
-  initialized = true;
+  measureSpeed(page.page_location);
+}
+
+let lastPageSent = "";
+let previousPage = "";
+let pageViews = 0;
+
+// A visitor may accept on their third page. The first page view then still
+// carries the campaign tags of the page the visit began on.
+function withLandingCampaign(address) {
+  const url = parseUrl(address);
+  const landing = parseUrl(sanitizePageLocation(initialContext.landingUrl));
+  landing?.searchParams.forEach((value, key) => {
+    if (!url.searchParams.has(key)) url.searchParams.append(key, value);
+  });
+  return url.toString();
+}
+
+/** One page_view per public page, with a cleaned address. Called by AnalyticsManager. */
+export function trackPageView() {
+  if (!allowed()) return false;
+  const address = sanitizePageLocation();
+  if (address === lastPageSent) return false;
+  if (!initialized && !mayStartOn(window.location.href)) return false;
+
+  const page = {
+    page_location: pageViews === 0 ? withLandingCampaign(address) : address,
+    page_title: document.title,
+    page_referrer: previousPage || initialReferrer,
+  };
+  start(page);
+  setCollectionBlocked(false);
+  window.gtag("set", page);
+  window.gtag("event", "page_view", {
+    ...page,
+    ...visitSource(),
+    ...(debugRequested ? { debug_mode: true } : {}),
+    send_to: sendTo(),
+  });
+  lastPageSent = address;
+  previousPage = address;
+  pageViews += 1;
   return true;
+}
+
+/**
+ * Called first on every page change. On sign-in, portal and one-time-link pages,
+ * and without consent, Google's tag is switched off entirely.
+ */
+export function applyCollectionRules(pathname) {
+  if (typeof window === "undefined") return;
+  if (!isTrackablePublicPath(pathname)) {
+    // The next public page names only the site as the page before it.
+    lastPageSent = "";
+    previousPage = `${window.location.origin}/`;
+  }
+  setCollectionBlocked(!isTrackablePublicPath(pathname) || !allowed());
+}
+
+/** Core Web Vitals as whole numbers: milliseconds, and layout shift times 1,000. */
+export function speedDetails({ name, value, rating }) {
+  return { metric: String(name).toLowerCase(), rating, metric_value: Math.round(name === "CLS" ? value * 1000 : value) };
+}
+
+// Google's script holds an event for a few seconds and cannot take it back, so
+// measurements wait here until the page is hidden. A visitor who withdraws
+// consent before that sends nothing.
+export function holdUntilHidden(send, doc = document) {
+  const held = new Map();
+  const release = () => {
+    if (doc.visibilityState !== "hidden") return;
+    const metrics = [...held.values()];
+    held.clear();
+    metrics.forEach(send);
+  };
+  doc.addEventListener("visibilitychange", release);
+  return (metric) => {
+    held.set(metric.name, metric);
+    release();
+  };
+}
+
+// The numbers describe the page the visit began on, so they carry its address.
+// The library is downloaded only by visitors who accepted analytics.
+function measureSpeed(pageLocation) {
+  const hold = holdUntilHidden((metric) => trackEvent("page_speed", speedDetails(metric), { pageLocation }));
+  import("web-vitals").then(({ onCLS, onINP, onLCP }) => {
+    for (const watch of [onLCP, onINP, onCLS]) watch(hold);
+  }).catch(() => {}); // Measuring must never disturb the page.
+}
+
+const CONTENT_LINKS = [
+  [/^\/services(\/|$)/, "service"],
+  [/^\/pricing$/, "pricing"],
+  [/^\/contact$/, "contact"],
+  [/^\/free-website-demo$/, "demo"],
+  [/^\/free-website-audit$/, "audit"],
+  [/^\/projects(\/|$)/, "project"],
+  [/^\/web-design-[a-z-]+$/, "location"],
+];
+
+/**
+ * A click in a blog article that leads towards the business: which kind of
+ * page, and its path without any query. Null for every other link.
+ */
+export function describeContentLink(address, origin, pathname) {
+  if (!/^\/blog(\/|$)/.test(String(pathname || ""))) return null;
+  const url = parseUrl(address, origin);
+  if (!url || url.origin !== origin) return null;
+  const path = url.pathname.replace(/(.)\/$/, "$1");
+  const match = CONTENT_LINKS.find(([pattern]) => pattern.test(path));
+  return match ? { link_type: match[1], link_target: path } : null;
 }
 
 export function sanitizeAnalyticsParameters(parameters = {}) {
@@ -376,14 +617,9 @@ export function sanitizeAnalyticsParameters(parameters = {}) {
 }
 
 export function trackEvent(name, parameters = {}, options = {}) {
-  if (typeof window === "undefined" || !hasAnalyticsConsent()) return false;
-  if (!initializeAnalytics()) return false;
-
-  const safeName = String(name || "")
-    .toLowerCase()
-    .replace(/[^a-z0-9_]/g, "")
-    .slice(0, 40);
-  if (!safeName) return false;
+  const permitted = ANALYTICS_EVENTS[name];
+  if (!permitted || !allowed()) return false;
+  if (!initialized && !mayStartOn(window.location.href)) return false;
 
   // With several destinations gtag can call event_callback once per
   // destination, so the caller's callback (often a navigation) runs only once.
@@ -399,18 +635,24 @@ export function trackEvent(name, parameters = {}, options = {}) {
   const timeout = Number.isFinite(options.timeout)
     ? Math.max(0, Math.min(options.timeout, 5000))
     : 1000;
+  const pageLocation = options.pageLocation || sanitizePageLocation();
+  const details = Object.fromEntries(permitted.map((key) => [key, parameters[key]]));
   const safeParameters = sanitizeAnalyticsParameters({
-    ...initialAttribution,
-    page_location: sanitizePageLocation(),
-    ...parameters,
-    ...(isDebugMode() ? { debug_mode: true } : {}),
+    ...details,
+    ...visitSource(),
+    page_location: pageLocation,
+    ...(debugRequested ? { debug_mode: true } : {}),
   });
 
-  window.gtag("event", safeName, {
+  start({ page_location: pageLocation, page_title: document.title, page_referrer: previousPage || initialReferrer });
+  setCollectionBlocked(false);
+  window.gtag("event", name, {
     ...safeParameters,
-    send_to: ANALYTICS_MEASUREMENT_IDS.length === 1 ? ANALYTICS_MEASUREMENT_IDS[0] : ANALYTICS_MEASUREMENT_IDS,
+    send_to: sendTo(),
     transport_type: "beacon",
     ...(callback ? { event_callback: callback, event_timeout: timeout } : {}),
   });
   return true;
 }
+
+if (typeof window !== "undefined") readOwnerSwitch(window.location.search);

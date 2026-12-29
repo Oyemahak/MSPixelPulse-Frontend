@@ -256,7 +256,8 @@ export async function postQuickContact(payload, { apiBase, fetchImpl = globalThi
 
 /**
  * Validate, send and record one submission. `track` is the consent-aware
- * trackEvent from analytics.js; it is called only after a 2xx answer.
+ * trackEvent from analytics.js; it is called only after a 2xx answer that
+ * created a new enquiry.
  * Returns `{ ok: true, duplicate }` or `{ ok: false, errors }` (field errors),
  * and rethrows QuickContactError for request failures.
  */
@@ -275,7 +276,8 @@ export async function submitQuickContact({
 
   const payload = buildQuickContactPayload(values, context, attribution, attributionLines);
   const result = await postQuickContact(payload, { apiBase, fetchImpl });
-  if (typeof track === "function") {
+  // A repeat of an enquiry we already hold is a success, not a second lead.
+  if (typeof track === "function" && !result.duplicate) {
     track("generate_lead", leadEventParams({
       leadType: analytics.leadType,
       formSource: analytics.formSource || context.source,

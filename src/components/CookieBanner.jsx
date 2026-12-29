@@ -4,6 +4,7 @@ import { LuCookie, LuX } from "react-icons/lu";
 import { useTheme } from "@/lib/theme.js";
 import {
   ANALYTICS_PREFERENCES_EVENT,
+  analyticsAvailable,
   getAnalyticsConsent,
   setAnalyticsConsent,
 } from "@/lib/analytics.js";
@@ -15,7 +16,8 @@ export default function CookieBanner() {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    setVisible(getAnalyticsConsent() === "unset");
+    // Nothing to ask when nothing would be measured (a privacy signal, for example).
+    setVisible(analyticsAvailable() && getAnalyticsConsent() === "unset");
 
     function openPreferences() {
       setVisible(true);
@@ -47,7 +49,7 @@ export default function CookieBanner() {
         <h2 className="cookie-title">Analytics preferences</h2>
         <p className="cookie-copy">
           Essential storage keeps the site and portal working. With your permission,
-          privacy-limited analytics help us understand public pages and conversions.
+          Google Analytics shows us which public pages and buttons are used.
         </p>
       </div>
       <div className="cookie-actions">

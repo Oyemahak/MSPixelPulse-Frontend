@@ -10,7 +10,7 @@ const groupIcons = {
 
 export default function BlogTopicGroups({ groups }) {
   return (
-    <div className="blog-topic-groups">
+    <div className="blog-topic-groups" data-analytics-placement="blog_topic_group">
       {groups.map((group, index) => {
         const Icon = groupIcons[group.id] || LuBriefcaseBusiness;
         const lead = group.featuredPost;

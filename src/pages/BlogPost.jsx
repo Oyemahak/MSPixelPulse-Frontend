@@ -126,7 +126,7 @@ export default function BlogPost() {
 
             <div className="blog-article-main">
               {post.shortAnswer ? (
-                <aside className="blog-short-answer" aria-labelledby="short-answer-heading">
+                <aside className="blog-short-answer" aria-labelledby="short-answer-heading" data-analytics-placement="blog_text">
                   <h2 id="short-answer-heading">
                     <LuLightbulb aria-hidden="true" />
                     The short answer
@@ -161,7 +161,7 @@ export default function BlogPost() {
                 </aside>
               ) : null}
 
-              <div className="blog-article-prose">
+              <div className="blog-article-prose" data-analytics-placement="blog_text">
                 {post.sections.map((section) => (
                   <section id={sectionId(section.heading)} key={section.heading}>
                     <h2>{section.heading}</h2>
@@ -191,7 +191,7 @@ export default function BlogPost() {
                     ) : null}
                     {section.blocks?.length > 0 ? <ArticleBlocks blocks={section.blocks} /> : null}
                     {section.links?.length > 0 ? (
-                      <div className="article-internal-links">
+                      <div className="article-internal-links" data-analytics-placement="blog_section_link">
                         {section.links.map((link) => (
                           <ButtonLink key={`${link.to}-${link.label}`} variant="card" size="compact" to={link.to}>
                             {link.label}
@@ -273,7 +273,7 @@ export default function BlogPost() {
                 ))}
               </div>
 
-              <aside className="blog-related-service" aria-labelledby="related-service-heading">
+              <aside className="blog-related-service" aria-labelledby="related-service-heading" data-analytics-placement="blog_related">
                 <span className="blog-related-service-icon">
                   <LuBriefcaseBusiness aria-hidden="true" />
                 </span>

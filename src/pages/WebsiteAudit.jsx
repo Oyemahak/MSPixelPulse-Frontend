@@ -248,8 +248,13 @@ function ConsultationForm({ report }) {
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [status, setStatus] = useState({ type: "", message: "" });
+  const started = useRef(false);
 
   function setField(key, value) {
+    if (!started.current) {
+      started.current = true;
+      trackEvent("contact_form_start", { lead_type: "website_audit", form_source: "website_audit" });
+    }
     setForm((current) => ({ ...current, [key]: value }));
     if (errors[key]) setErrors((current) => ({ ...current, [key]: "" }));
   }
@@ -295,6 +300,11 @@ function ConsultationForm({ report }) {
       trackEvent("generate_lead", { lead_type: "website_audit", form_source: "website_audit" });
     } catch (error) {
       const networkFailure = error instanceof TypeError || /failed to fetch|load failed|networkerror/i.test(error?.message || "");
+      trackEvent("contact_form_error", {
+        lead_type: "website_audit",
+        form_source: "website_audit",
+        error_type: networkFailure ? "network" : "server",
+      });
       setStatus({
         type: "error",
         message: networkFailure

@@ -211,12 +211,11 @@ test("generate_lead fires once after a 201, without personal details", async () 
   assertNoPii(h.events[0].params);
 });
 
-test("a duplicate submission is a success and still counts once", async () => {
+test("a duplicate submission is a success and is not counted as a second lead", async () => {
   const h = harness(200, { ok: true, duplicate: true });
   const result = await submitQuickContact({ values, context, analytics, ...h.options });
   assert.deepEqual(result, { ok: true, duplicate: true });
-  assert.equal(h.events.length, 1);
-  assertNoPii(h.events[0].params);
+  assert.equal(h.events.length, 0);
 });
 
 test("validation errors stop the request and send no event", async () => {

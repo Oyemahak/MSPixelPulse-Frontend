@@ -61,7 +61,7 @@ https://api.mspixelpulse.com/api
 - `src/pages/` - public pages and auth views
 - `src/portals/` - admin, client, and developer portal screens
 - `src/components/` - layout, UI, auth, and shared components
-- `api/` - Vercel serverless handlers for contact/feedback
+- `api/` - Vercel serverless function for public organization data
 
 ## Installation
 
@@ -95,16 +95,8 @@ VITE_SITE_URL=https://mspixelpulse.com
 VITE_SUPPORT_EMAIL=info@mspixelpulse.com
 ```
 
-The Vercel contact function also uses these existing server-side variables:
-
-```text
-RESEND_API_KEY
-FORMS_TO_EMAIL
-FORMS_FROM_EMAIL
-```
-
-The free-demo form reuses the same contact function and does not require a new
-environment variable. Preserve the configured values when updating the site.
+The contact and free-demo forms post to the backend API, so this project needs
+no email variables.
 
 Never add backend-only secrets to Vercel frontend variables:
 

@@ -68,7 +68,7 @@ export default function BlogCard({ post, rank, featured = false }) {
               href={post.coverCredit.sourceUrl}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`Cover photo by ${post.coverCredit.photographer} on Unsplash`}
+              aria-label={`Photo: ${post.coverCredit.photographer}, on Unsplash`}
             >
               Photo: {post.coverCredit.photographer}
               <LuExternalLink aria-hidden="true" />

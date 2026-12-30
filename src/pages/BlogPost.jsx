@@ -282,7 +282,7 @@ export default function BlogPost() {
                   <h2 id="related-service-heading">{relatedService.name}</h2>
                   <p>{relatedService.summary}</p>
                   <div className="article-internal-links">
-                    <ButtonLink variant="card" size="compact" to={relatedService.path} aria-label={`View the related MSPixelPulse service: ${relatedService.name}`}>
+                    <ButtonLink variant="card" size="compact" to={relatedService.path} aria-label={`View related service: ${relatedService.name}`}>
                       View related service
                       <LuArrowRight aria-hidden="true" />
                     </ButtonLink>

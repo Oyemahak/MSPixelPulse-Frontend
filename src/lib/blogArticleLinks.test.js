@@ -112,6 +112,8 @@ test("an article never calls a demo or concept project a case study", async () =
     const project = relatedProjectFor(post, relatedServiceFor(post).path);
     if (!project) continue;
     const link = relatedProjectLink(project);
+    // Voice control matches the visible words, so the accessible name starts with them.
+    assert.ok(link.aria.toLowerCase().startsWith(link.button.toLowerCase()), `${post.slug}: ${link.aria}`);
     if (["demo", "concept"].includes(projectCategory(project))) {
       assert.match(link.anchor, /demo$/, `${post.slug}: ${link.anchor}`);
       assert.doesNotMatch(`${link.anchor} ${link.button} ${link.aria}`, /case study/i, post.slug);

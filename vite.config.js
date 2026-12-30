@@ -18,16 +18,6 @@ export default defineConfig(({ mode }) => ({
     host: true,
     port: 5173,
     open: true,
-    // Dev-only proxy so localhost can call your Vercel Serverless Functions
-    proxy: {
-      // Any request to /vercel-api/* will be proxied to the production contact functions.
-      "/vercel-api": {
-        target: "https://mspixelpulse.com",
-        changeOrigin: true,
-        secure: true,
-        rewrite: (pathStr) => pathStr.replace(/^\/vercel-api/, "/api"),
-      },
-    },
   },
   preview: { port: 4173 },
   build: {

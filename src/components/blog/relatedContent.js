@@ -58,10 +58,10 @@ export function relatedProjectFor(post, servicePathValue) {
 export function relatedProjectLink(project) {
   const category = projectCategory(project);
   if (category === "demo") {
-    return { kind: "demo", button: "See the demo", aria: `Demo website: ${project.title}`, anchor: `See the ${project.title} demo` };
+    return { kind: "demo", button: "See the demo", aria: `See the demo: ${project.title}`, anchor: `See the ${project.title} demo` };
   }
   if (category === "concept") {
-    return { kind: "concept", button: "See the concept demo", aria: `Concept demo: ${project.title}`, anchor: `See the ${project.title} concept demo` };
+    return { kind: "concept", button: "See the concept demo", aria: `See the concept demo: ${project.title}`, anchor: `See the ${project.title} concept demo` };
   }
   return { kind: "case-study", button: "Case Study", aria: `Case study: ${project.title}`, anchor: `Review the ${project.title} case study` };
 }

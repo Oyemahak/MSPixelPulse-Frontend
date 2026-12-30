@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { Link } from "react-router-dom";
 import { LuChevronDown, LuCircleCheck, LuSend, LuX } from "react-icons/lu";
 import Button from "@/components/ui/Button.jsx";
@@ -143,10 +144,19 @@ export default function QuickContact({
     setErrors((current) => (current.preferredContact ? { ...current, preferredContact: "" } : current));
   }
 
-  function focusFirstError(next) {
-    if (next.contact || next.email) emailRef.current?.focus();
-    else if (next.phone) phoneRef.current?.focus();
-    else if (next.preferredContact) methodRef.current?.querySelector("input:checked, input")?.focus();
+  function showErrors(next) {
+    // Render the messages first: they move the fields down the page.
+    flushSync(() => setErrors(next));
+    let field = null;
+    if (next.contact || next.email) field = emailRef.current;
+    else if (next.phone) field = phoneRef.current;
+    else if (next.preferredContact) field = methodRef.current?.querySelector("input:checked, input");
+    if (!field) return;
+    field.focus();
+    // Browsers skip scrolling when part of the field already shows, which can
+    // leave it under the sticky header.
+    const headerSpace = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    if (field.getBoundingClientRect().top < headerSpace) field.scrollIntoView({ block: "center" });
   }
 
   async function submit(event) {
@@ -156,8 +166,7 @@ export default function QuickContact({
     const formValues = { ...values, preferredContact: method };
     const validation = validateQuickContact(formValues);
     if (Object.keys(validation).length) {
-      setErrors(validation);
-      focusFirstError(validation);
+      showErrors(validation);
       trackFormError(fieldErrorType(validation));
       return;
     }
@@ -187,8 +196,7 @@ export default function QuickContact({
         track: trackEvent,
       });
       if (!result.ok) {
-        setErrors(result.errors);
-        focusFirstError(result.errors);
+        showErrors(result.errors);
         return;
       }
       setErrors({});
@@ -199,9 +207,7 @@ export default function QuickContact({
       trackFormError(requestErrorType(error?.kind));
       if (error instanceof QuickContactError && error.kind === "validation" && error.field) {
         // The server named the field it rejected: show the message there.
-        const next = { [error.field]: error.message };
-        setErrors(next);
-        focusFirstError(next);
+        showErrors({ [error.field]: error.message });
       } else {
         setRequestError(error instanceof QuickContactError ? error.message : quickContactMessages.generic);
       }

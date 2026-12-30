@@ -464,13 +464,13 @@ function renderBlogPostSnapshot(post) {
 function renderBlogIndexSnapshot() {
   // Business-owner topic groups lead, matching the rendered /blog page.
   const topicGroups = resolveTopicGroups(publishedBlogPosts);
-  const topicSections = topicGroups.map((group) => `<section><h2>${escapeHtml(group.label)}: ${escapeHtml(group.heading)}</h2><p>${escapeHtml(group.description)}</p><ul>${[group.featuredPost, ...group.posts].map((post) => `<li><a href="/blog/${escapeHtml(post.slug)}">${escapeHtml(post.title)}</a></li>`).join("")}</ul><p>${group.services.map((service) => `<a href="${escapeHtml(service.to)}">${escapeHtml(service.label)}</a>`).join(" · ")}</p></section>`).join("");
+  const topicSections = topicGroups.map((group) => `<section id="topic-${escapeHtml(group.id)}"><h2>${escapeHtml(group.label)}: ${escapeHtml(group.heading)}</h2><p>${escapeHtml(group.description)}</p><ul>${[group.featuredPost, ...group.posts].map((post) => `<li><a href="/blog/${escapeHtml(post.slug)}">${escapeHtml(post.title)}</a></li>`).join("")}</ul><p>${group.services.map((service) => `<a href="${escapeHtml(service.to)}">${escapeHtml(service.label)}</a>`).join(" · ")}</p></section>`).join("");
   // The same "All guides by topic" component Blog.jsx renders from the index,
   // so the prerendered and hydrated /blog link to exactly the same guides.
   const allGuides = renderComponent(BlogAllGuides, { posts: publishedBlogPosts.map(blogIndexEntry) });
   const { pillars, popularPosts, topicGroups: heroGroups, heroPost } = blogListing(publishedBlogPosts);
   const hero = renderComponent(BlogHero, { topicGroups: heroGroups, popularPosts, heroPost, postCount: publishedBlogPosts.length, categoryCount: pillars.length - 1 });
-  return appShellSnapshot("blog-index", `<div class="blog-page">${hero}<div class="seo-static-shell seo-static-shell--after-hero"><p>${escapeHtml(seoPages.blog.description)}</p>${topicSections}${allGuides}<p><a href="/services">Explore website services</a> · <a href="/contact">Contact MSPixelPulse</a></p></div></div>`);
+  return appShellSnapshot("blog-index", `<div class="blog-page">${hero}<div class="seo-static-shell seo-static-shell--after-hero"><p>${escapeHtml(seoPages.blog.description)}</p>${topicSections}<div id="article-library">${allGuides}</div><p><a href="/services">Explore website services</a> · <a href="/contact">Contact MSPixelPulse</a></p></div></div>`);
 }
 
 function renderProjectsSnapshot() {

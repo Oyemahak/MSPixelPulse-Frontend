@@ -59,6 +59,13 @@ test("no JSON-LD block on any public page emits a postal or street address", () 
   }
 });
 
+test("the public organization data links the company page to the company and the founder's profile to the founder", () => {
+  const payload = organizationPayload();
+  assert.deepEqual(payload.sameAs, organizationJsonLd.sameAs);
+  assert.ok(payload.sameAs.includes(site.linkedin));
+  assert.deepEqual(payload.founder.sameAs, [site.portfolio, site.founderLinkedin]);
+});
+
 test("the organization is described as online-first and serves Canada", () => {
   const countries = organizationJsonLd.areaServed.filter((area) => area["@type"] === "Country").map((area) => area.name);
   assert.ok(countries.includes("Canada"), "areaServed must include Canada");
